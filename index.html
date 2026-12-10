@@ -1052,7 +1052,7 @@ const TRI='<svg class="tri" viewBox="0 0 34 31" aria-hidden="true"><path d="M17 
 const CHK='<svg class="tri" viewBox="0 0 34 31" aria-hidden="true"><circle cx="17" cy="15.5" r="13.5" fill="#063d20"/><path d="m10.5 16 4.5 4.5 8.5-9" fill="none" stroke="#1fbf6a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 let cdT=0,cdF=0;function cdBanner(x,sound){cdF=Date.now();const b=$('cdb'),clr=x.type==='clear',rg=(x.regions||[]).slice(0,6),rk=rg.filter(r=>SAR[r]);
  b.className='cdb'+(clr?' clr':'')+(x.demo?' demo':'');b.hidden=false;mw.classList.add('cdon');
- b.innerHTML=`${clr?CHK:TRI}<div class="cdt"><b>${clr?'زوال الخطر':'إنذار مبكر'} <em>${x.demo?'DEMO · عيّنة':'الدفاع المدني'}</em></b>${rg.length?`<span class="rg">${rg.map(r=>`<i>${esc(r)}</i>`).join('')}</span>`:''}<span>${esc(x.demo?'عيّنة لشكل التنبيه — ليست إنذاراً حقيقياً':(x.text||''))}${x.demo?'':' · '+esc(fmtT(x.created_at))}</span></div><button class="cdx" aria-label="إغلاق">✕</button>`;
+ b.innerHTML=`${clr?CHK:TRI}<div class="cdt"><b>${clr?'زوال الخطر':'إنذار مبكر'} <em>${x.demo?'DEMO · عيّنة':'الدفاع المدني'}</em></b>${rg.length?`<span class="rg">${rg.map(r=>`<i>${esc(r)}</i>`).join('')}</span>`:''}<span>${esc(x.demo?'عيّنة لشكل التنبيه — ليست إنذاراً حقيقياً':String(x.text||'').replace(/#(\S+)/g,(m,w)=>w.replace(/_/g,' ')).replace(/^تم إطلاق إنذار من /,''))}${x.demo?'':' · '+esc(fmtT(x.created_at))}</span></div><button class="cdx" aria-label="إغلاق">✕</button>`;
  b.querySelector('.cdx').onclick=ev=>{ev.stopPropagation();b.hidden=true;mw.classList.remove('cdon')};
  b.onclick=()=>{if(x.url)window.open(x.url,'_blank','noopener')};
  if(sound&&SND){(clr?SFX.cdc:SFX.cdw)();try{navigator.vibrate&&navigator.vibrate(clr?[80]:[200,100,200,100,200])}catch(_){}}
