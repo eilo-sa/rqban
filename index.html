@@ -484,7 +484,7 @@ header h1{letter-spacing:0}
 @media(prefers-reduced-motion:reduce){.radar,.arc,.bc img,.sweep,.ev .p,.live i,.tkp::after,.tkm.in,.tkflash.go{animation:none}}
 .tk.calm .tkb{background:linear-gradient(180deg,#1f4a39,#12301f);color:#bfe9d3}.tk.calm .tkflash{display:none}
 .cd em.na{background:#2a2f2c;color:#9aa8a1}
-.mtf{height:340px;border:1px solid #1d3a2e;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#04110c}.mtf iframe{width:100%;height:100%;border:0}
+.mtf{height:400px;border:1px solid #1d3a2e;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#04110c}.mtf iframe{width:100%;height:100%;border:0}
 </style>
 </head>
 <body>
@@ -819,8 +819,8 @@ async function fltLoad(){if(!EMBED)return;try{const r=await fetch('flights.json?
 let SHIPLIVE=false,SHIPU='',TRN=null;
 async function trnLoad(){if(!EMBED)return;try{const r=await fetch('transits.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(typeof j.avg7!=='number')throw 0;TRN=j;side()}catch(e){}}
 setTimeout(()=>{trnLoad();setInterval(trnLoad,1800000)},1600);
-let MTON=false;const mtIF=()=>`<iframe src="${MTU}" title="MarineTraffic" loading="lazy" allowfullscreen></iframe>`;const MTU='https://www.marinetraffic.com/en/ais/embed/zoom:7/centery:13.6/centerx:43.4/maptype:4/shownames:false/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:/remember:false';
-function mtHTML(){return `<div class="mod mtw"><h3>السفن الحية الآن <span class="tag rl">MarineTraffic</span></h3><div class="mtf" id="mtf">${MTON?mtIF():'<button class="chip" id="mtgo" type="button">عرض خريطة السفن الحية · باب المندب</button>'}</div><div class="srcn">خريطة MarineTraffic الرسمية المدمجة · السفن التي تطفئ أجهزة التتبع لا تظهر · <a href="https://www.marinetraffic.com/en/ais/home/centerx:43.4/centery:13.6/zoom:7" target="_blank" rel="noopener" style="color:var(--g)">فتح في MarineTraffic</a></div></div>`}
+let MTON=false;const mtIF=()=>`<iframe src="${MTU()}" title="VesselFinder" loading="lazy" allowfullscreen></iframe>`;const MTU=()=>'https://www.vesselfinder.com/aismap?zoom=7&lat=13.6&lon=43.4&width=100%25&height=400&names=false&track=false&fleet=false&fleet_name=false&fleet_hide_old_positions=false&clicktoact=false&store_pos=false&default_maptype=3&ra='+encodeURIComponent(location.href);
+function mtHTML(){return `<div class="mod mtw"><h3>السفن الحية الآن <span class="tag rl">VesselFinder</span></h3><div class="mtf" id="mtf">${MTON?mtIF():'<button class="chip" id="mtgo" type="button">عرض خريطة السفن الحية · باب المندب</button>'}</div><div class="srcn">خريطة VesselFinder الرسمية المدمجة · السفن التي تطفئ أجهزة التتبع لا تظهر · <a href="https://www.vesselfinder.com/?zoom=7&lat=13.6&lon=43.4" target="_blank" rel="noopener" style="color:var(--g)">فتح في VesselFinder</a> · <a href="https://www.marinetraffic.com/en/ais/home/centerx:43.4/centery:13.6/zoom:7" target="_blank" rel="noopener" style="color:var(--g)">MarineTraffic</a></div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#mtgo');if(!b)return;MTON=true;$('mtf').innerHTML=mtIF()});
 function trnHTML(){if(!TRN)return '<div class="mod"><h3>العبور في باب المندب <span class="tag">بانتظار الربط</span></h3><p style="margin:0;font-size:13px">عدد السفن العابرة يومياً من IMF PortWatch يظهر هنا على الموقع المنشور.</p></div>';
  const j=TRN,sp=j.ser.map(x=>x[1]),W=300,Hh=50,mx=Math.max(j.base||0,...sp)*1.05,pts=sp.map((v,i)=>`${(i/(sp.length-1)*W).toFixed(1)},${(Hh-v/mx*Hh).toFixed(1)}`).join(' '),by=j.base?(Hh-j.base/mx*Hh).toFixed(1):null;
