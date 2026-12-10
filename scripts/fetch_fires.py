@@ -2,7 +2,7 @@
 """Thermal hotspots over Yemen from NASA FIRMS (VIIRS + MODIS, last 24h). Needs a free MAP_KEY
 in the FIRMS_KEY secret (https://firms.modaps.eosdis.nasa.gov/api/map_key/). Writes fires.json."""
 import csv, io, json, os, sys, urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 KEY = os.environ.get("FIRMS_KEY", "").strip()
 OUT = "fires.json"
 BOX = "41.5,11.8,54.8,19.2"  # west,south,east,north (Yemen incl. Socotra, Bab al-Mandab)
@@ -11,7 +11,7 @@ if not KEY:
     print("FIRMS_KEY not set; skipping."); sys.exit(0)
 pts, seen, ok = [], set(), 0
 for s in SRC:
-    u = f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{KEY}/{s}/{BOX}/1"
+    u = f"https://firms.modaps.eosdis.nasa.gov/api/area/csv/{KEY}/{s}/{BOX}/2"
     try:
         txt = urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "rqban-feed/1.0"}), timeout=40).read().decode()
     except Exception as e:
@@ -29,6 +29,7 @@ for s in SRC:
         conf = r.get("confidence", "")
         if conf in ("l", "low") or (conf.isdigit() and int(conf) < 30): continue
         t = r["acq_date"] + "T" + r["acq_time"].zfill(4)[:2] + ":" + r["acq_time"].zfill(4)[2:] + ":00Z"
+        if datetime.now(timezone.utc) - datetime.fromisoformat(t.replace("Z", "+00:00")) > timedelta(hours=24): continue
         pts.append({"lat": la, "lon": lo, "frp": round(float(r.get("frp") or 0), 1), "t": t, "sat": s.split("_")[0] + ("" if s.startswith("MODIS") else "-" + s.split("_")[1]), "dn": r.get("daynight", "")})
 if not ok:
     print("all sources failed; keep old"); sys.exit(0)
