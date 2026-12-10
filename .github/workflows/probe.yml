@@ -1,0 +1,21 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (X11; Linux x86_64) Chrome/124"
+          t(){ echo "=========== $1"; curl -sL --compressed -A "$UA" -m 25 "$1" | python3 -c "
+          import sys,re,html
+          h=sys.stdin.read()
+          h=re.sub(r'(?s)<(script|style)[^>]*>.*?</\1>',' ',h)
+          s=re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>',' \n',h)))
+          print(s[:$2])"; }
+          t https://api.myshiptracking.com/docs/vessels-in-zone 6000
+          t https://api.myshiptracking.com/docs/authentication 2500
+          t https://api.myshiptracking.com/docs/rate-limits 2500
+          t https://api.myshiptracking.com/docs/vessel-current-position 2500
+          git clone -q --depth 1 https://github.com/Flightradar24/fr24api-sdk-python /tmp/sdk 2>&1 | tail -1 || true
+          if [ -d /tmp/sdk ]; then grep -rn "Accept-Version\|Authorization\|flight-positions\|bounds\|BASE_URL\|base_url" /tmp/sdk/src 2>/dev/null | head -25; f=$(grep -rl "class FlightPositionsLight\|class LiveFlightPosition\|FlightPositionsFull" /tmp/sdk/src | head -3); for x in $f; do echo "--- $x"; sed -n 1,120p $x; done; fi
+          t https://fr24api.flightradar24.com/docs/endpoints/overview 3000
