@@ -6,9 +6,9 @@ jobs:
     steps:
       - run: |
           pip -q install h3
-          curl -s -m 30 https://gpsjam.org/data/manifest.csv | tail -3
-          D=$(curl -s -m 30 https://gpsjam.org/data/manifest.csv | tail -1 | cut -d, -f1); echo "date $D"
-          curl -s -m 60 "https://gpsjam.org/data/$D-h3_4.csv" -o g.csv; head -3 g.csv; wc -l g.csv
+          curl --compressed -s -m 30 https://gpsjam.org/data/manifest.csv | tail -3
+          D=$(curl --compressed -s -m 30 https://gpsjam.org/data/manifest.csv | tail -1 | cut -d, -f1); echo "date $D"
+          curl --compressed -s -m 60 "https://gpsjam.org/data/$D-h3_4.csv" -o g.csv; head -3 g.csv; wc -l g.csv
           python3 - <<'P'
           import csv,h3
           rows=list(csv.DictReader(open('g.csv')));out=[]
@@ -19,4 +19,4 @@ jobs:
               g,b=int(r['count_good_aircraft']),int(r['count_bad_aircraft']);out.append((round(la,2),round(lo,2),g,b,round(b/(g+b)*100) if g+b else 0))
           print('cells in region',len(out));[print(x) for x in sorted(out,key=lambda x:-x[4])[:25]]
           P
-          curl -sI -m 20 https://gpsjam.org/ | grep -i "license\|terms" ; curl -s -m 20 https://gpsjam.org/faq | grep -io "licen[^<]\{0,200\}\|commercial[^<]\{0,200\}" | head
+          curl -sI -m 20 https://gpsjam.org/ | grep -i "license\|terms" ; curl --compressed -s -m 20 https://gpsjam.org/faq | grep -io "licen[^<]\{0,200\}\|commercial[^<]\{0,200\}" | head
