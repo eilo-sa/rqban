@@ -27,12 +27,14 @@ def series(kind, code, frm, until):
 def pct(fr, step, v, until):
     pts = [(fr + i * step, x) for i, x in enumerate(v) if x is not None]
     if len(pts) < 20: return None, None
-    recent = [x for t, x in pts if t >= until - 3600]
+    pts = pts[:-1]  # newest bucket is often still being filled
+    recent = [x for t, x in pts if t >= until - 7200][-3:]
     hist = [x for t, x in pts if t < until - 7200]
     if not recent or not hist: return None, None
     base = statistics.median(hist)
     if not base: return None, None
-    return min(120, round(100 * recent[-1] / base)), base
+    p = round(100 * statistics.median(recent) / base)
+    return (min(100, p) if p > 0 else None), base
 now = int(time.time()); frm = now - 7 * 86400
 try:
     C = series("country", "YE", frm, now)
@@ -50,10 +52,10 @@ ser = []
 k = "ping-slash24" if "ping-slash24" in C else next(iter(C))
 fr, st, v = C[k]; _, base = pct(fr, st, v, now)
 if base:
-    for h in range(24, 0, -1):
+    for h in range(25, 1, -1):
         a, b = now - h * 3600, now - (h - 1) * 3600
         xs = [x for i, x in enumerate(v) if x is not None and a <= fr + i * st < b]
-        ser.append(min(120, round(100 * statistics.mean(xs) / base)) if xs else None)
+        ser.append(min(110, round(100 * statistics.mean(xs) / base)) if xs else None)
 isp = []
 for code, name in ASN:
     try:
