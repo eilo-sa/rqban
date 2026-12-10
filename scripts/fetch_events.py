@@ -6,7 +6,7 @@ Google News searches (same outlet whitelist and Houthi-outlet rules as the ticke
 import json, re, sys, hashlib
 from datetime import datetime, timezone, timedelta
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from fetch_ticker import collect, KEY
+from fetch_ticker import collect, KEY, neutral
 
 OUT, KEEP_H = "events.json", 72
 QS = ['(اليمن OR الحوثي OR الحوثية OR الحوثيين) (غارة OR غارات OR قصف OR اشتباكات OR معارك OR مسيرة OR صاروخ OR هجوم OR استهداف) when:2d',
@@ -66,7 +66,7 @@ T = [
  ("hum",   re.compile(r"مساعدات|إغاثة|إغاثية|إنسانية|كوليرا|نازح|نازحين|النزوح|سيول|فيضانات|مياه صالحة|مركز الملك سلمان|البرنامج السعودي|إعمار|مجاعة|أمن غذائي|حملة طبية|مشروع مسام|نزع الألغام"), None),
 ]
 NOT_DRONE = re.compile(r"مسيرة (?:حاشدة|جماهيرية|سلمية)|مسيرات (?:حاشدة|جماهيرية)|المسيرة القرآنية|قناة المسيرة")
-TALK = re.compile(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|ورشة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|تحذر|يحذر|تحذير|يرحب|ترحب|تقرير أممي")
+TALK = re.compile(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|ورشة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|تحذر|يحذر|تحذير|يرحب|ترحب|تقرير أممي|مزاعم|يزعم|تزعم|ينفي|تنفي|نفى|عارية|يفند|تفند|أكاذيب")
 
 def place(text):
     best = None
@@ -84,7 +84,7 @@ def kind(text):
     return None
 
 def jitter(seed, lv):
-    h = hashlib.sha1(seed.encode()).digest(); r = (0.015, 0.06, 0.12)[min(lv, 2)] if lv else 0.25
+    h = hashlib.sha1(seed.encode()).digest(); r = (0.015, 0.09, 0.05)[min(lv, 2)] if lv else 0.25
     return (h[0] / 255 - .5) * 2 * r, (h[1] / 255 - .5) * 2 * r
 
 def main():
@@ -97,6 +97,10 @@ def main():
     except Exception as e: print("rss fail", e)
     try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
     except Exception: old = []
+    for e in old:
+        if e.get("tr") == 5: e["title"] = neutral(e["title"])
+    old0 = [e["id"] for e in old]
+    old = [e for e in old if kind(e["title"])]
     cand = []
     for it in src:
         h = re.sub(r"\s+", " ", it.get("h", "")).strip()
@@ -130,7 +134,7 @@ def main():
         ev[eid] = {"id": eid, "t": c["t"], "type": c["k"], "lat": round(la + dy, 4), "lon": round(lo + dx, 4), "place": n,
                    "prec": lv, "title": c["h"][:220], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
     items = sorted(ev.values(), key=lambda e: e["t"], reverse=True)[:120]
-    if [e["id"] for e in old] == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
+    if old0 == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
         print("no change", len(items)); return
     json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "items": items},
               open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
