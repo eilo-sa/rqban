@@ -5,11 +5,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sL --compressed -A "Mozilla/5.0 (X11; Linux x86_64) Chrome/124" -H "Referer: https://www.ukmto.org/recent-incidents" -m 30 -o /tmp/a -w "%{http_code} %{size_download}\n" https://www.ukmto.org/api/ukmto/all
-          python3 - <<'PY'
-          import json
-          d=json.load(open('/tmp/a'));print(type(d),len(d))
-          print(json.dumps(d[0],ensure_ascii=False)[:2500])
-          for x in sorted(d,key=lambda x:str(x.get('utcDateOfIncident') or x.get('date') or ''),reverse=True)[:12]:
-            print({k:(str(v)[:90]) for k,v in x.items() if k not in('body','content','description')})
-          PY
+          UA="Mozilla/5.0 (X11; Linux x86_64) Chrome/124"
+          curl -sL --compressed -A "$UA" -m 25 -o /tmp/o https://www.ukmto.org/recent-incidents
+          grep -oE 'src="[^"]+\.js"' /tmp/o | cut -d'"' -f2 > /tmp/js
+          for js in $(cat /tmp/js); do u=$js; case $u in http*) ;; *) u="https://www.ukmto.org$js";; esac; curl -sL --compressed -A "$UA" -m 20 "$u" -o /tmp/c.js
+            grep -oE '.{0,100}(xv=|xv:|function [a-z]+\([a-z]\)\{return [a-z]\?|isDraftMode\?).{0,200}' /tmp/c.js | head -5
+            grep -oE 'https://[a-zA-Z0-9.-]+(royalnavy|azure|ukmto|sitecore|edge)[a-zA-Z0-9./-]*' /tmp/c.js | sort -u | head -10
+          done
+          for base in https://sccd.royalnavy.mod.uk https://www.ukmto.org/ukmto; do curl -sL --compressed -A "$UA" -m 20 -o /tmp/a -w "$base %{http_code} %{size_download}\n" "$base/api/ukmto/all"; head -c 300 /tmp/a; echo; done
