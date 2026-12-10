@@ -482,6 +482,7 @@ header h1{letter-spacing:0}
  .hud.br{display:none} header .clock{display:none} header .logo{height:32px} header h1{font-size:13px}
 }
 @media(prefers-reduced-motion:reduce){.radar,.arc,.bc img,.sweep,.ev .p,.live i,.tkp::after,.tkm.in,.tkflash.go{animation:none}}
+.tk.calm .tkb{background:linear-gradient(180deg,#1f4a39,#12301f);color:#bfe9d3}.tk.calm .tkflash{display:none}
 </style>
 </head>
 <body>
@@ -612,9 +613,13 @@ let NEWS=[
  {u:0,s:"قناة إخبارية",m:160,h:"تحليل: تأثير التوتر في البحر الأحمر على حركة الشحن العالمية"}];
 let TKQ=[],tkI=-1,tkT=0;
 const nwM=n=>n.t?Math.max(0,Math.round((Date.now()-new Date(n.t))/6e4)):n.m;
-async function newsLoad(){if(!EMBED)return;try{const r=await fetch('news.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const L=(j.items||[]).filter(x=>x&&x.h);if(L.length<3)throw 0;
- const first=!NEWSLIVE;NEWS=L.map(x=>({u:x.u?1:0,s:x.s||'',t:x.t,h:x.h,url:x.url,id:x.id}));NEWSLIVE=true;const d=$('tkdemo');if(d)d.remove();
- const keep=TKQ[tkI]&&TKQ[tkI].id;side();if(first){tkI=-1;clearTimeout(tkT);tkT=setTimeout(tkNext,300)}else if(keep){const k=TKQ.findIndex(x=>x.id===keep);if(k>=0)tkI=k}}catch(e){}}
+const isU=n=>n.u&&(!NEWSLIVE||nwM(n)<45);
+const nwK=h=>h.replace(/[^\u0621-\u064Aa-z0-9]/gi,'').slice(0,40);
+function tkHead(n){const h=document.querySelector('#tk .tkh');if(!h)return;const u=n?isU(n):TKQ.some(isU);h.innerHTML=u?'<i class="tkp"></i>عاجل':'آخر الأخبار';$('tk').classList.toggle('calm',!u)}
+async function newsLoad(){if(!EMBED)return;try{const gj=f=>fetch(f+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]}));const [a,b]=await Promise.all([gj('breaking.json'),gj('news.json')]);const sn=new Set(),L=[];
+ for(const x of (b.items||[]).concat(a.items||[]).filter(x=>x&&x.h&&x.t).sort((p,q)=>p.t<q.t?1:-1)){const k=nwK(x.h);if(sn.has(k))continue;sn.add(k);L.push(x)}if(L.length<1)throw 0;
+ const first=!NEWSLIVE;NEWS=L.slice(0,40).map(x=>({u:x.u?1:0,s:x.s||'',t:x.t,h:x.h,url:x.url,id:x.id,tg:x.tg}));NEWSLIVE=true;const d=$('tkdemo');if(d)d.remove();
+ const keep=TKQ[tkI]&&TKQ[tkI].id;side();if(first){tkI=-1;clearTimeout(tkT);tkT=setTimeout(tkNext,300)}else if(keep){const k=TKQ.findIndex(x=>x.id===keep);if(k>=0)tkI=k}tkHead()}catch(e){}}
 const FLIGHTS=[
  {id:"DEMO101",k:"civ",ty:"A320",fr:"عدن",to:"القاهرة",alt:34000,kt:450,r:[[45.03,12.83],[44.2,13.6],[43.2,14.9],[41.6,17.3],[39.8,19.6]],sp:5.5},
  {id:"DEMO202",k:"civ",ty:"B787",fr:"دبي",to:"أديس أبابا",alt:39000,kt:490,r:[[55.2,17.4],[52.5,15.4],[49.5,13.6],[46.5,12.35],[43.4,11.7],[41.4,11.5]],sp:7},
@@ -768,7 +773,7 @@ function side(){
  if(tab==='events'){h=`<div class="sub"><div class="chips">${Object.entries(TYP).map(([k,t])=>`<button class="chip" data-t="${k}" aria-pressed="${on[k]}"><i style="background:${t.c}"></i>${t.n}</button>`).join('')}</div></div><ul id="feed">`+E.map((e,i)=>`<li data-e="${i}" tabindex="0"><i style="background:${TYP[e.t]?.c||'#fff'}"></i><span class="t">${esc(e.title)}</span><span class="m"><span>${esc(TYP[e.t]?.n||e.t)}</span><span>${esc(e.place||'')}</span><span class="mono">${ago(+e.h||0)}</span></span></li>`).join('')+'</ul>'}
  if(tab==='coal')h=`<div class="gh">${CTDEMO?(EMBED?'جارِ جلب بيانات التحالف…':'عيّنة لشكل الإشعار — تظهر البيانات الحقيقية في نسخة الموقع'):'بيانات قوات التحالف كما نشرتها وكالة الأنباء السعودية (واس) · تُحدَّث كل 5 دقائق'}</div><ul class="ctl">`+CT.map(x=>`<li class="ctw${x.demo?' demo':''}"><span class="cth">${SHLD}<b>${esc(COAL.n)}</b><em>${x.demo?'DEMO':'عبر '+COAL.s}</em></span><p>${esc(ctTxt(x.text))}</p><span class="ctm"><span class="mono">${x.demo?'عيّنة':esc(fmtT(x.created_at))}</span>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">المصدر ↗</a>`:''}</span></li>`).join('')+'</ul>';
  if(tab==='tv')h=`<div class="gh">${EMBED?'اضغط على القناة لفتح البث في نافذة عائمة · اسحبها وغيّر حجمها كما تريد':'يفتح البث في صفحة القناة الرسمية خارج المنصة'}</div><div class="tvg">`+TV.map((c,i)=>`<a class="tvc" href="${c.u}" target="_blank" rel="noopener noreferrer"${EMBED&&c.id?` data-tv="${i}"`:''}><span class="tvh"><i></i><b>${esc(c.n)}</b><em class="mono">LIVE</em></span><span class="tvd">${esc(c.d)}</span><span class="tvw">شاهد البث المباشر<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></a>`).join('')+'</div>';
- if(tab==='news')h=`<div class="gh">${NEWSLIVE?'آخر الأخبار عن اليمن من وسائل الإعلام · تُحدَّث كل 5 دقائق · اضغط الخبر لفتح المصدر':'عناوين تجريبية — عند الربط يظهر اسم القناة أو الجهة ورابط الخبر الأصلي'}</div><ul id="feed" class="nwl">`+NEWS.map(n=>{const m=nwM(n);return `<li${n.url?` data-url="${esc(n.url)}"`:''}><i style="background:${n.u?'#d61f1f':'#3d6b58'}"></i><span class="t">${n.u?'<span class="ur">عاجل</span>':''}${esc(n.h)}</span><span class="m"><span class="src">${esc(n.s)}</span><span class="mono">${m<60?`قبل ${m} د`:ago(m/60)}</span></span></li>`}).join('')+'</ul>';
+ if(tab==='news')h=`<div class="gh">${NEWSLIVE?'من مصادر معتمدة فقط · شارة «عاجل» لأخبار آخر 45 دقيقة · العربية والحدث والجزيرة والشرق لحظياً · اضغط الخبر لفتح المصدر':'عناوين تجريبية — عند الربط يظهر اسم القناة أو الجهة ورابط الخبر الأصلي'}</div><ul id="feed" class="nwl">`+NEWS.map(n=>{const m=nwM(n);return `<li${n.url?` data-url="${esc(n.url)}"`:''}><i style="background:${isU(n)?'#d61f1f':'#3d6b58'}"></i><span class="t">${isU(n)?'<span class="ur">عاجل</span>':''}${esc(n.h)}</span><span class="m"><span class="src">${esc(n.s)}</span><span class="mono">${m<60?`قبل ${m} د`:ago(m/60)}</span></span></li>`}).join('')+'</ul>';
  if(tab==='flights')h='<div class="gh">حركة تجريبية — المصدر عند الربط: ADS-B Exchange / OpenSky</div><ul id="feed">'+FLIGHTS.map((f,i)=>`<li data-f="${i}" tabindex="0"><i style="background:${f.k==='mil'?'#fb923c':f.k==='cargo'?'#e5e7eb':'#fde047'}"></i><span class="t mono" style="text-align:right">${esc(f.id)} · ${esc(f.ty)}</span><span class="m"><span>${esc(f.fr)} ← ${esc(f.to)}</span><span>${esc(AK[f.k])}</span><span class="mono">FL${Math.round(f.alt/100)} · ${f.kt}kt</span></span></li>`).join('')+'</ul>';
  if(tab==='ships')h='<div class="gh">حركة تجريبية — المصدر عند الربط: MarineTraffic / AISStream</div><ul id="feed">'+SHIPS.map((s,i)=>`<li data-s="${i}" tabindex="0"><i style="background:${VK[s.k].c}"></i><span class="t mono" style="text-align:right">${esc(s.id)}</span><span class="m"><span>${VK[s.k].n}</span><span>الوجهة: ${esc(s.to)}</span><span class="mono">${s.kt} kn</span></span></li>`).join('')+'</ul>';
  if(tab==='intel'){
@@ -787,7 +792,7 @@ function side(){
  }
  if(tab==='src'){let g0='';h=SOURCES.map(s=>{let x='';if(s.g!==g0){g0=s.g;x=`<div class="gh">${s.g}</div>`}return x+`<div class="srcl"><h3>${esc(s.n)}<span class="st">لم يُربط بعد</span></h3><p>${esc(s.d)}</p></div>`}).join('')}
  $('pane').innerHTML=h;
- TKQ=NEWSLIVE?NEWS.slice(0,12):NEWS.filter(n=>n.u).concat(NEWS.filter(n=>!n.u).slice(0,3));if(!tkT)tkT=setTimeout(tkNext,400);
+ TKQ=NEWSLIVE?NEWS.filter(isU).concat(NEWS.filter(n=>!isU(n))).slice(0,12):NEWS.filter(n=>n.u).concat(NEWS.filter(n=>!n.u).slice(0,3));if(!tkT)tkT=setTimeout(tkNext,400);tkHead();
 }
 function render(){draw();side()}
 
@@ -1107,7 +1112,7 @@ function decrypt(el,txt,ms=650){if(RM||!el){if(el)el.textContent=txt;return}cons
  if(RM){SQ.forEach(q=>add(q[0],q[1]));prog(100,'ready');bt.classList.add('ready');showGate()}else setTimeout(next,250);}
 function tkNext(){if(!TKQ.length)return;clearTimeout(tkT);tkI=(tkI+1)%TKQ.length;const n=TKQ[tkI],m=$('tkm'),tt=$('tkt'),bar=$('tkbar'),fl=$('tkflash');
  {const m=nwM(n);$('tks').innerHTML=`${esc(n.s)} <i>· ${m<60?`قبل ${m} د`:m<1440?`قبل ${Math.round(m/60)} س`:'أمس'}</i>`}$('tkx').innerHTML=`<b>${String(tkI+1).padStart(2,'0')}</b>/${String(TKQ.length).padStart(2,'0')}`;
- tt.style.transition='none';tt.style.transform='none';m.classList.remove('in');fl.classList.remove('go');void m.offsetWidth;m.classList.add('in');if(n.u)fl.classList.add('go');
+ tt.style.transition='none';tt.style.transform='none';m.classList.remove('in');fl.classList.remove('go');void m.offsetWidth;m.classList.add('in');if(isU(n))fl.classList.add('go');if(NEWSLIVE)tkHead(n);
  decrypt(tt,n.h,700);
  setTimeout(()=>{const box=tt.parentElement,ov=tt.scrollWidth-box.clientWidth;let pan=0;if(ov>4&&!RM){pan=ov/45;tt.style.transition=`transform ${pan.toFixed(2)}s linear 1.2s`;tt.style.transform=`translateX(${ov+8}px)`;pan+=1.2}
   const dur=Math.max(6.5,1+pan+2.5);bar.style.transition='none';bar.style.transform='scaleX(0)';void bar.offsetWidth;bar.style.transition=`transform ${dur}s linear`;bar.style.transform='scaleX(1)';tkT=setTimeout(tkNext,dur*1000)},760)}
@@ -1165,7 +1170,7 @@ let tq=0;function alertSim(){
  fx.insertAdjacentHTML('beforeend',`<g>${[0,.35,.7].map(d=>`<circle class="sh" cx="${x}" cy="${y}" r="0" stroke="${c}"><animate attributeName="r" from="0" to="${R1}" dur="1.8s" begin="${d}s" fill="freeze"/><animate attributeName="opacity" from="1" to="0" dur="1.8s" begin="${d}s" fill="freeze"/></circle>`).join('')}<circle cx="${x}" cy="${y}" r="${4/Math.sqrt(view.k)}" fill="${c}"><animate attributeName="opacity" values="1;.2;1" dur=".4s" repeatCount="6"/></circle></g>`);
  const gEl=fx.lastElementChild;setTimeout(()=>gEl.remove(),3000);
 }
-if(!RM)setTimeout(()=>{alertSim();setInterval(alertSim,16000)},10000);
+// demo alert simulator disabled: alerts will come only from real sourced events
 newsLoad();if(EMBED)setInterval(newsLoad,120000);
 // ---- timeline UI removed (history data kept for future use)
 // ---- globe

@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Real-time breaking news about Yemen from the public Telegram channels of trusted outlets
+(free web preview at t.me/s/<channel>). Writes breaking.json; the page merges it with news.json."""
+import json, re, sys, hashlib, urllib.request
+from datetime import datetime, timezone, timedelta
+from fetch_civil import TG, iso
+OUT = "breaking.json"
+# channel -> (display name, tier, whole channel is breaking-only)
+CH = {"alhadath_brk": ("الحدث", 2, True), "AlHadath": ("الحدث", 2, False), "AlArabiya": ("العربية", 2, False),
+      "ajanews": ("الجزيرة", 2, False), "asharqnews": ("الشرق", 2, False), "almasdaronline": ("المصدر أونلاين", 3, False)}
+KEY = re.compile(r"اليمن|يمني|الحوثي|حوثي|صنعاء|عدن|مأرب|الحديدة|تعز|باب المندب|خليج عدن|البحر الأحمر|تحالف دعم الشرعية|الشرعية|ذمار|صعدة|المكلا|حضرموت|شبوة|الضالع|لحج|أبين|الجوف اليمني|البيضاء|حجة|المهرة|سقطرى|المخا|الساحل الغربي|مجلس القيادة|العليمي|الصراري|صبر")
+SKIP = re.compile(r"محافظة البحر الأحمر|الغردقة|مهرجان البحر الأحمر|مباراة|الدوري|منتخب|كرة القدم")
+URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|يستهدف|تستهدف|اعتراض|قتلى|مقتل|سفينة|معارك|مواجهات")
+def clean(t):
+    t = re.sub(r"https?://\S+", " ", t)
+    t = re.sub(r"#(\w+)", lambda m: m.group(1).replace("_", " "), t)
+    t = t.replace("‏", "").replace("‎", "")
+    t = re.split(r"\n\s*\n", t.strip())[0]
+    return re.sub(r"\s+", " ", t).strip(" |:-")
+now = datetime.now(timezone.utc)
+try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
+except Exception: old = []
+by = {x["id"]: x for x in old if now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
+ok = 0
+for ch, (name, tier, brk) in CH.items():
+    try:
+        req = urllib.request.Request("https://t.me/s/" + ch, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)", "Accept-Language": "ar"})
+        p = TG(); p.feed(urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")); ok += 1
+    except Exception as e:
+        print("fail", ch, e); continue
+    for m in p.msgs:
+        raw = m["text"].strip(); t = iso(m["time"])
+        if not raw or not t or now - datetime.fromisoformat(t.replace("Z", "+00:00")) > timedelta(hours=24): continue
+        h = clean(raw)
+        if len(h) < 20 or not KEY.search(h) or SKIP.search(h): continue
+        u = brk or h.startswith("عاجل") or bool(URG.search(h))
+        h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)[:220]
+        k = re.sub(r"\W", "", h)[:50]
+        pid = ch + "/" + m["post"].split("/")[-1]
+        if k in seen and pid not in by: continue
+        seen.add(k)
+        by[pid] = {"id": hashlib.sha1(pid.encode()).hexdigest()[:12], "t": t, "s": name, "h": h, "url": "https://t.me/" + m["post"],
+                   "tr": tier, "u": 1 if u and tier <= 2 else 0, "tg": 1}
+items = sorted(by.values(), key=lambda x: x["t"], reverse=True)[:40]
+if not ok: print("all channels failed; keep old"); sys.exit(0)
+if items == sorted(old, key=lambda x: x["t"], reverse=True)[:40]: print("no change"); sys.exit(0)
+json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("saved", len(items), "urgent", sum(x["u"] for x in items))

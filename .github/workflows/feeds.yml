@@ -16,7 +16,7 @@ jobs:
       CIVIL_CHANNEL: ${{ vars.CIVIL_CHANNEL || 'SaudiDCD' }}
     steps:
       - uses: actions/checkout@v4
-      - name: Poll feeds (~4.5 min, civil defense every 20s)
+      - name: Poll feeds (~4.5 min, civil defense every 20s, breaking every 40s)
         run: |
           git config user.name "rqban-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -31,10 +31,10 @@ jobs:
           python3 scripts/fetch_sats.py || true
           python3 scripts/fetch_ticker.py || true
           push
-          end=$((SECONDS+270))
+          end=$((SECONDS+270)); n=0
           while [ $SECONDS -lt $end ]; do
             python3 scripts/fetch_civil.py || true
+            [ $((n++ % 2)) -eq 0 ] && { python3 scripts/fetch_breaking.py || true; }
             push
-            [ -z "$CIVIL_CHANNEL" ] && break
             sleep 20
           done
