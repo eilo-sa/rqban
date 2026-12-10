@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T07:58:06Z",
+ "updated": "2026-12-10T08:21:44Z",
  "items": [
   {
    "id": "93b98c7c123c",
@@ -29,6 +29,15 @@
    "u": 0
   },
   {
+   "id": "5cf17c41a21d",
+   "t": "2026-12-10T06:54:13Z",
+   "s": "الساحل الغربي",
+   "h": "تعز: شهيد و7 مصابين من المدنيين بقصف مسيرة حوثية وقذائف مدفعية",
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE44OGVMbzNUTTUwS0t5dXVmTW5MLVdKU25FMzVJdHhxNGRhYU83OXpCRm9rUHdjOGtqRDdSYXUwWXgxYkNmVEd4WDBDd3p1XzA?oc=5",
+   "tr": 3,
+   "u": 0
+  },
+  {
    "id": "f963bd0acd8a",
    "t": "2026-12-10T06:54:00Z",
    "s": "العربية",
@@ -52,6 +61,15 @@
    "s": "المصدر أونلاين",
    "h": "تعز.. شؤون الحصار: مليشيا الحوثي استولت على 4666 مسجدا في أرياف المحافظة وحولت بعضها لمقايل وثكنات عسكرية",
    "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1yY1RnX2JlaXJKazdzZ1BZZE90RjVtRUtTSS1VeXU2cUgxdmY0eFRnb0NsSC1WSG9EenFPcGVTcWktWjNkWG9KaVgzaTJ4SF92dUdIRQ?oc=5",
+   "tr": 3,
+   "u": 0
+  },
+  {
+   "id": "830856f0a371",
+   "t": "2026-12-10T06:03:51Z",
+   "s": "الساحل الغربي",
+   "h": "أعنف المواجهات على جبهات غرب مدينة تعز بإسناد جوي (فيديو)",
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5jSnBuZHIzdnEwcXF6a2FCdFpGTFlXY0pBVDZUdXBNSDBqWEJCVEFpcndHelVVNVJzZFF1Ql8zYmRmZTkzSXlqaTNfWXJVakU?oc=5",
    "tr": 3,
    "u": 0
   },
@@ -182,6 +200,15 @@
    "u": 1
   },
   {
+   "id": "87ed70643a60",
+   "t": "2026-12-09T23:56:09Z",
+   "s": "الإخبارية",
+   "h": "وزير خارجية ألمانيا لـ صدى البلد: أمن الملاحة في مضيقي هرمز وباب المندب أولوية في مباحثات برلين",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9oZk91SFI2UWt3a1ctWFhuMk16VWN3aEpyWXlOaWRwMkNWQ0laR1VQWDZWQm9qSk1lX1NicFpJaUdEbTBlelJLUW93MmN6eFBVMGV3?oc=5",
+   "tr": 2,
+   "u": 0
+  },
+  {
    "id": "767ece90ae9b",
    "t": "2026-12-09T23:27:02Z",
    "s": "البلاد",
@@ -242,33 +269,6 @@
    "h": "محافظ عدن يبحث مع إدارة \"موانئ خليج عدن\" تفعيل الأوعية الإيرادية وتسهيل حركة السفن",
    "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9Vd3p5ekZMZzE5TkRqdm1xenNqdEpJWE8wZWdxLXdfalBiSlRQaEs5ZXlaQjF2dnZvT0p3Nm5Kczlqclg4XzJGdmxzcWUxYTA?oc=5",
    "tr": 3,
-   "u": 0
-  },
-  {
-   "id": "5c5e49ab726f",
-   "t": "2026-12-09T21:55:00Z",
-   "s": "عكاظ",
-   "h": "اليمن يجدد تضامنه مع السعودية ويؤكد المضي في استعادة الدولة وإنهاء الانقلاب",
-   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBfcXJPcUVpUFkyYUR5WmtITlJhUDIxckROcjIwOGdRUHhTcmJNU21RaENfTEgzc3ZhaVZZQVhfeHYzLVdUQ1N4U1VkVmtpYnphbWpFYWtB0gFUQVVfeXFMUG9PWG5yS0dVQ2Y1d0ZMdjhEdTVtcjNfbG5ELVhLaDhCelgzSHk3TjJsRm9qc3VMOGRKcDBuaWJocWp5RWdZMEdORVBHUGU0TGx4dE01?oc=5",
-   "tr": 2,
-   "u": 0
-  },
-  {
-   "id": "858c2ad561ea",
-   "t": "2026-12-09T21:09:00Z",
-   "s": "عكاظ",
-   "h": "إدانات عربية وخليجية لهجمات الحوثي.. وتضامن كامل مع المملكة",
-   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE42NjJKUEtram5sSjdDTTRqazlMMHhONE1QZzR0ZkFDSTFTeHlmc2QxUU9uNFB1OERsVUc1ajlSQnN1MzJ0OHZWNlp3OEJrVWpfS0HSAVRBVV95cUxNSmJDYnZwSWJVSVpMQlJPT2RWRDhYZXpjaHJsbU9WQWE3a3JBX2R2ckpHUnByVkpfRE0yZ1QxVWlsY2pJdnB1WFJEM2c3MGlqNDYzQUQ?oc=5",
-   "tr": 2,
-   "u": 0
-  },
-  {
-   "id": "a79b163951a7",
-   "t": "2026-12-09T21:09:00Z",
-   "s": "عكاظ",
-   "h": "نائب أمير الرياض يتفقد الأبراج المتضررة ويدين نهج الحوثي الإرهابي",
-   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1mWDJKNkxOYnV4NFRQcW03a2ZXaGRSLUFIR2tvbnVZM194bzZLQTZQZHZMeV91aXNnVzdOSERkeHVGNko4aEtROXRvRmtjdS1wZnfSAVRBVV95cUxOWkVXZ3daUnQ5T0o5aWNDaTEwVExJUEpNdjVjZjdhSTdkMFA2Z242V3BCWnBSOFBraW9kYzF4Y0dUaS1fbzlOOUV5UERmNEJGYXEyZTc?oc=5",
-   "tr": 2,
    "u": 0
   }
  ]
