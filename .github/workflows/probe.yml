@@ -6,5 +6,6 @@ jobs:
     steps:
       - run: |
           UA="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1"
-          curl -s -m 30 -A "$UA" https://www.vesselfinder.com/aismap.js
-          echo; echo "== embed page snippet"; curl -s -m 30 -A "$UA" https://www.vesselfinder.com/embed | grep -o "<pre[^<]*\|&lt;script[^<]\{0,600\}\|var [a-z_]* = [^;]*;" | head -30
+          curl -s -m 30 -A "$UA" https://www.vesselfinder.com/aismap.js | tail -c 700; echo
+          U="https://www.vesselfinder.com/aismap?zoom=7&lat=13.6&lon=43.4&width=100%25&height=400&names=false&track=false&fleet=false&fleet_name=false&fleet_hide_old_positions=false&clicktoact=false&store_pos=false&ra=https%3A%2F%2Feilo-sa.github.io%2Frqban%2F"
+          curl -s -m 30 -A "$UA" -e "https://eilo-sa.github.io/rqban/" -D h.txt -o b.txt "$U"; grep -i "^HTTP\|x-frame\|content-security" h.txt | cut -c1-300; wc -c b.txt; grep -o "<title>[^<]*" b.txt
