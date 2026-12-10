@@ -11,6 +11,24 @@ URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|�
 KEY = re.compile(r"اليمن|يمني|الحوثي|حوثي|صنعاء|عدن|مأرب|الحديدة|تعز|باب المندب|خليج عدن|التحالف|الشرعية|ذمار|صعدة|المكلا|حضرموت|شبوة|الضالع|لحج|أبين|إب |الجوف|البيضاء|حجة|المهرة|سقطرى|المخا|الساحل الغربي|مجلس القيادة")
 SRC = {"新华网": "شينخوا", "sabanew.net": "سبأ", "alyaum": "اليوم", "Masrawy": "مصراوي"}
 SKIP = re.compile(r"محافظة البحر الأحمر|«البحر الأحمر»|الجونة|التعريفة|فندق|الغردقة|تموين|مؤتمر البحر الأحمر|مهرجان البحر الأحمر|مباراة|الدوري|كرة القدم|منتخب|طقس|أسعار الصرف|سعر الصرف|الذهب|برج|وظائف")
+# Houthi-affiliated outlets: keep airstrike reports only, label them, neutralise loaded terms
+HOU = re.compile(r"26 ?سبتمبر|٢٦ ?سبتمبر|26sep|المسيرة|almasirah|saba\.ye|الثورة نت|althawrah|الساحات|yemen\.ye", re.I)
+HOU_LABEL = "الإعلام التابع لمليشيا الحوثي"
+STRIKE = re.compile(r"غارة|غارات|قصف|طيران|ضربة|ضربات")
+NAT = r"(?:\s+(?:و?ال)?(?:أمريكي|أمريكية|سعودي|سعودية|إسرائيلي|إسرائيلية|صهيوني|صهيونية|بريطاني|بريطانية|إماراتي|إماراتية)(?:[-–](?:ال)?\w+)*)*"
+NEUTRAL = [
+    (r"(طيران|غارات|غارة|قصف|ضربات|ضربة)\s+(?:لل|ال)?(?:عدوان|عدو)" + NAT, r"\1"),
+    (r"لل(?:عدو|كيان)\s+(?:ال)?صهيوني", "إسرائيلية"),
+    (r"(?:ال)?(?:عدو|كيان)\s+(?:ال)?صهيوني", "إسرائيل"),
+    (r"مرتزقة\s+(?:ال)?(?:عدوان|عدو)" + NAT + r"|(?:ال)?مرتزقة", "القوات الحكومية"),
+    (r"(?:لل|ال)?(?:عدوان|عدو)(?!\w)" + NAT, ""),
+    (r"استشهاد", "مقتل"), (r"(?:ال)?شهداء", "قتلى"), (r"(?:ال)?شهيدين", "قتيلين"), (r"(?:ال)?شهيدة?(?!\w)", "قتيل"),
+    (r"(?:ال)?غاشمة?|(?:ال)?همجية?|(?:ال)?إجرامية?(?!\w)", ""),
+]
+def neutral(s):
+    for a, b in NEUTRAL: s = re.sub(a, b, s)
+    if s.startswith("طيران "): s = "ال" + s
+    return re.sub(r"\s{2,}", " ", s).strip(" :،-")
 def rss(q):
     u = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, "hl": "ar", "gl": "SA", "ceid": "SA:ar"})
     req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)"})
@@ -29,6 +47,9 @@ for q in QS:
         if src.startswith("http"): src = urllib.parse.urlparse(src).netloc.replace("www.", "")
         src = SRC.get(src, src)
         if not title or len(title) < 25 or SKIP.search(title) or not KEY.search(title + " "): continue
+        if HOU.search(src):
+            if not STRIKE.search(title): continue
+            title, src = neutral(title), HOU_LABEL
         try: t = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc)
         except Exception: continue
         if now - t > timedelta(hours=24): continue
