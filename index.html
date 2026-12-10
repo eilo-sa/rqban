@@ -629,15 +629,8 @@ const FLIGHTS=[
  {id:"DEMO505",k:"cargo",ty:"B777F",fr:"جدة",to:"مسقط",alt:36000,kt:480,r:[[41.2,19.5],[45.0,18.9],[49.0,18.6],[52.5,18.0],[55.2,18.3]],sp:7},
  {id:"DEMO606",k:"mil",ty:"P-8",fr:"—",to:"دورية",alt:22000,kt:320,r:[[43.6,12.3],[44.6,11.9],[46.4,12.1],[47.5,12.6],[46.0,12.6],[44.4,12.25],[43.6,12.3]],sp:3,loop:1},
  {id:"DEMO707",k:"civ",ty:"A321",fr:"عدن",to:"جدة",alt:31000,kt:440,r:[[45.03,12.83],[44.0,13.3],[42.9,15.0],[42.0,17.2],[41.3,19.4]],sp:5,off:.55}];
-const SHIPS=[
- {id:"DEMO-T1",k:"tanker",fl:"—",kt:12,to:"قناة السويس",r:[[50.5,12.6],[47.0,12.2],[44.6,12.15],[43.35,12.6],[42.6,13.9],[41.8,15.9],[41.2,17.2]],sp:.9},
- {id:"DEMO-C2",k:"container",fl:"—",kt:16,to:"سنغافورة",r:[[41.2,17.6],[41.9,15.6],[42.7,13.6],[43.4,12.5],[45.5,12.05],[50.5,12.4]],sp:1.1,off:.3},
- {id:"DEMO-B3",k:"cargo",fl:"—",kt:10,to:"ميناء عدن",r:[[49.0,12.9],[47.0,12.6],[45.3,12.7],[45.0,12.78]],sp:.7},
- {id:"DEMO-T4",k:"tanker",fl:"—",kt:11,to:"الخليج العربي",r:[[43.35,12.6],[45.5,12.3],[48.5,12.9],[51.5,13.8],[55.2,15.4]],sp:.8,off:.6},
- {id:"DEMO-W5",k:"war",fl:"—",kt:14,to:"دورية",r:[[43.1,12.9],[43.6,12.3],[44.4,12.0],[43.7,12.55],[43.1,12.9]],sp:.6,loop:1},
- {id:"DEMO-C6",k:"container",fl:"—",kt:15,to:"جدة",r:[[43.45,12.45],[42.9,13.4],[42.3,14.8],[41.7,16.4],[41.2,18.1]],sp:1,off:.75},
- {id:"DEMO-A7",k:"cargo",fl:"—",kt:0,to:"راسية",r:[[42.85,14.85],[42.86,14.86]],sp:0},
- {id:"DEMO-W8",k:"war",fl:"—",kt:12,to:"دورية",r:[[42.0,15.2],[41.6,16.2],[42.2,15.0],[42.0,15.2]],sp:.5,loop:1}];
+// demo ships removed: no free live AIS for the Red Sea (AISStream sign-ups closed). Live AIS loader kept below for a future key.
+const SHIPS=[];
 const VK={tanker:{n:"ناقلة نفط",c:"#f87171"},container:{n:"حاويات",c:"#60a5fa"},cargo:{n:"بضائع",c:"#34d399"},war:{n:"سفينة حربية",c:"#f472b6"},pax:{n:"ركاب",c:"#fbbf24"},fish:{n:"صيد",c:"#94a3b8"},other:{n:"أخرى",c:"#cbd5e1"}};
 const AK={civ:"تجاري",cargo:"شحن جوي",mil:"عسكري / دورية"};
 const SOURCES=[
@@ -770,13 +763,13 @@ function side(){
  $('layers').innerHTML=Object.keys(L).map(k=>`<button class="chip" data-l="${k}" aria-pressed="${lay[k]}">${L[k]}</button>`).join('');
  const E=evs(),d1=E.filter(e=>e.h<24).length;
  const now=new Date(),sn=sun(now),aS=alt(15.35,44.21,sn),mo=moon(now);
- const CD=[[E.length,'حدث',0],[NET.now+'%','الإنترنت',NETLIVE?1:0],['—','تشويش GPS',2],[FIRES.length,'نقاط حرارية',FIRELIVE?1:0],[FLIGHTS.length,'طائرة',FLTLIVE?1:0],[ORB.length,'قمر مرصود',ORB.some(o=>o.real)?1:0],[SHIPS.length,'سفينة',SHIPLIVE?1:0],[aS>0?'نهار':aS>-6?'شفق':'ليل','صنعاء الآن',1],[Math.round(mo.il*100)+'%','إضاءة القمر',1]];
+ const CD=[[E.length,'حدث',0],[NET.now+'%','الإنترنت',NETLIVE?1:0],['—','تشويش GPS',2],[FIRES.length,'نقاط حرارية',FIRELIVE?1:0],[FLIGHTS.length,'طائرة',FLTLIVE?1:0],[ORB.length,'قمر مرصود',ORB.some(o=>o.real)?1:0],[TRN?Math.round(TRN.avg7):'—','عبور باب المندب/يوم',TRN?1:0],[aS>0?'نهار':aS>-6?'شفق':'ليل','صنعاء الآن',1],[Math.round(mo.il*100)+'%','إضاءة القمر',1]];
  $('stats').innerHTML=CD.map(c=>`<div class="cd"><em class="${c[2]===1?'rl':c[2]===2?'na':''}">${c[2]===1?'LIVE':c[2]===2?'N/A':'DEMO'}</em><strong>${c[0]}</strong><span>${c[1]}</span></div>`).join('');
  const lvl=Math.min(10,Math.round(d1*.75)),LV=lvl>=8?['حرج','#ff4d4d']:lvl>=6?['مرتفع','#ff9b2f']:lvl>=3?['متوسط','#f5d142']:['منخفض','#3dff9a'];
  const bins=Array.from({length:14},(_,i)=>E.filter(e=>e.h>=i*7&&e.h<(i+1)*7).length).reverse(),mx=Math.max(1,...bins);
  if(!$('bal').dataset.ok){$('bal').dataset.ok=1;$('bal').innerHTML=balHTML();setTimeout(()=>$('bal').querySelectorAll('.bb i').forEach(i=>i.style.width=i.dataset.w+'%'),400)}
  $('thr').innerHTML=`<div class="row"><span>مؤشر التصعيد</span><b style="color:${LV[1]}">${LV[0]} <span class="mono">${lvl}/10</span></b></div><div class="seg">${Array.from({length:10},(_,i)=>`<i style="${i<lvl?`background:${LV[1]};box-shadow:0 0 6px ${LV[1]}`:''}"></i>`).join('')}</div><div class="row" style="color:var(--dim);font-size:12px"><span>النشاط خلال 4 أيام</span><span class="mono">7h/bar</span></div><div class="spark">${bins.map(b=>`<i style="height:${Math.max(4,b/mx*100)}%"></i>`).join('')}</div>`;
- const T={intel:['البيانات',''],events:['الأحداث',E.length],news:['الأخبار',NEWS.length],flights:['الطيران',FLIGHTS.length],ships:['الملاحة',SHIPS.length],tv:['البث',''],coal:['التحالف',''],src:['المصادر','']};
+ const T={intel:['البيانات',''],events:['الأحداث',E.length],news:['الأخبار',NEWS.length],flights:['الطيران',FLIGHTS.length],ships:['الملاحة',SHIPS.length||''],tv:['البث',''],coal:['التحالف',''],src:['المصادر','']};
  $('tabs').innerHTML=Object.entries(T).map(([k,[n,c]])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab===k}">${n}${c!==''?`<span>${c}</span>`:''}</button>`).join('');
  $('dt').style.display=tab==='events'?'':'none';
  let h='';
@@ -785,7 +778,7 @@ function side(){
  if(tab==='tv')h=`<div class="gh">${EMBED?'اضغط على القناة لفتح البث في نافذة عائمة · اسحبها وغيّر حجمها كما تريد':'يفتح البث في صفحة القناة الرسمية خارج المنصة'}</div><div class="tvg">`+TV.map((c,i)=>`<a class="tvc" href="${c.u}" target="_blank" rel="noopener noreferrer"${EMBED&&c.id?` data-tv="${i}"`:''}><span class="tvh"><i></i><b>${esc(c.n)}</b><em class="mono">LIVE</em></span><span class="tvd">${esc(c.d)}</span><span class="tvw">شاهد البث المباشر<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></a>`).join('')+'</div>';
  if(tab==='news')h=`<div class="gh">${NEWSLIVE?'من مصادر معتمدة فقط · شارة «عاجل» لأخبار آخر 20 دقيقة فقط · العربية والحدث والجزيرة والشرق لحظياً · اضغط الخبر لفتح المصدر':'عناوين تجريبية — عند الربط يظهر اسم القناة أو الجهة ورابط الخبر الأصلي'}</div><ul id="feed" class="nwl">`+NEWS.map(n=>{const m=nwM(n);return `<li${n.url?` data-url="${esc(n.url)}"`:''}><i style="background:${isU(n)?'#d61f1f':'#3d6b58'}"></i><span class="t">${isU(n)?'<span class="ur">عاجل</span>':''}${esc(n.h)}</span><span class="m"><span class="src">${esc(n.s)}</span><span class="mono">${m<60?`قبل ${m} د`:ago(m/60)}</span></span></li>`}).join('')+'</ul>';
  if(tab==='flights')h=(FLTLIVE?`<div class="gh">طائرات حقيقية تبث إشاراتها · المصدر: adsb.lol (شبكة استقبال مجتمعية) · تحديث كل 5 دقائق · آخر تحديث ${esc(new Date(FLTU).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}))}</div>`+(FLIGHTS.length?'':'<div class="srcl"><h3>لا توجد تغطية استقبال حالياً فوق اليمن</h3><p>شبكات الاستقبال المجانية لا تملك محطات تقريباً في اليمن والبحر الأحمر. تظهر هنا فقط الطائرات التي تُلتقط فعلاً، ومنها الطائرات العسكرية التي تبث إشارتها.</p></div>'):'<div class="gh">حركة تجريبية — المصدر عند الربط: adsb.lol</div>')+'<ul id="feed">'+FLIGHTS.map((f,i)=>`<li data-f="${i}" tabindex="0"><i style="background:${f.k==='mil'?'#fb923c':f.k==='cargo'?'#e5e7eb':'#fde047'}"></i><span class="t mono" style="text-align:right">${esc(f.id)} · ${esc(f.ty)}</span><span class="m"><span>${f.live?esc(f.fr):esc(f.fr)+' ← '+esc(f.to)}</span><span>${esc(AK[f.k])}</span><span class="mono">FL${Math.round(f.alt/100)} · ${f.kt}kt</span></span></li>`).join('')+'</ul>';
- if(tab==='ships')h=(SHIPLIVE?`<div class="gh">سفن حقيقية تبث موقعها (AIS) · المصدر: AISStream · آخر ساعتين · آخر تحديث ${esc(new Date(SHIPU).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}))}</div>`+(SHIPS.length?'':'<div class="srcl"><h3>لا توجد سفن ملتقطة حالياً</h3><p>تعتمد البيانات المجانية على محطات استقبال ساحلية، وكثير من السفن في البحر الأحمر تطفئ أجهزة التتبع لأسباب أمنية.</p></div>'):'<div class="gh">حركة تجريبية — المصدر عند الربط: AISStream</div>')+'<ul id="feed">'+SHIPS.map((s,i)=>`<li data-s="${i}" tabindex="0"><i style="background:${VK[s.k].c}"></i><span class="t mono" style="text-align:right">${esc(s.id)}</span><span class="m"><span>${VK[s.k].n}</span><span>الوجهة: ${esc(s.to)}</span><span class="mono">${s.kt} kn</span></span></li>`).join('')+'</ul>';
+ if(tab==='ships')h=trnHTML()+(SHIPLIVE?`<div class="gh">سفن حقيقية تبث موقعها (AIS) · المصدر: AISStream · آخر ساعتين · آخر تحديث ${esc(new Date(SHIPU).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}))}</div>`+(SHIPS.length?'':'<div class="srcl"><h3>لا توجد سفن ملتقطة حالياً</h3><p>تعتمد البيانات المجانية على محطات استقبال ساحلية، وكثير من السفن في البحر الأحمر تطفئ أجهزة التتبع لأسباب أمنية.</p></div>'):'<div class="gh">تتبّع السفن لحظياً غير متاح مجاناً للبحر الأحمر حالياً</div>')+'<ul id="feed">'+SHIPS.map((s,i)=>`<li data-s="${i}" tabindex="0"><i style="background:${VK[s.k].c}"></i><span class="t mono" style="text-align:right">${esc(s.id)}</span><span class="m"><span>${VK[s.k].n}</span><span>الوجهة: ${esc(s.to)}</span><span class="mono">${s.kt} kn</span></span></li>`).join('')+'</ul>';
  if(tab==='intel'){
   const rs=riseSet(15.35,44.21,now),ill=mo.il,sh=mo.a<mo.P/2?`inset ${(-34*(1-ill*2)).toFixed(0)}px 0 0 0 #020504`:`inset ${(34*(1-ill*2)).toFixed(0)}px 0 0 0 #020504`;
   const sp=NET.ser,W=300,Hh=44,lo=Math.min(80,Math.floor((Math.min(...sp)-5)/10)*10),hi=Math.max(100,...sp),pts=sp.map((v,i)=>`${(i/(sp.length-1)*W).toFixed(1)},${(Hh-(v-lo)/(hi-lo)*Hh).toFixed(1)}`).join(' ');
@@ -822,7 +815,19 @@ async function fltLoad(){if(!EMBED)return;try{const r=await fetch('flights.json?
  const nT=L.map((o,i)=>{const T={o,i,f:1};trInit(T);T.o.sp=o.kt?T.L/H:0;T.d=Math.min(T.L*.9,(T.o.sp||0)*age);return T});
  if(selT&&selT.f===1)selT=null;TR.splice(0,FLIGHTS.length,...nT);FLIGHTS.length=0;FLIGHTS.push(...L);TR.forEach((T,n)=>{if(T.f===1)T.i=n});
  FLTLIVE=true;FLTU=j.updated;buildTrf();side();apply()}catch(e){}}
-let SHIPLIVE=false,SHIPU='';
+let SHIPLIVE=false,SHIPU='',TRN=null;
+async function trnLoad(){if(!EMBED)return;try{const r=await fetch('transits.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(typeof j.avg7!=='number')throw 0;TRN=j;side()}catch(e){}}
+setTimeout(()=>{trnLoad();setInterval(trnLoad,1800000)},1600);
+function trnHTML(){if(!TRN)return '<div class="mod"><h3>العبور في باب المندب <span class="tag">بانتظار الربط</span></h3><p style="margin:0;font-size:13px">عدد السفن العابرة يومياً من IMF PortWatch يظهر هنا على الموقع المنشور.</p></div>';
+ const j=TRN,sp=j.ser.map(x=>x[1]),W=300,Hh=50,mx=Math.max(j.base||0,...sp)*1.05,pts=sp.map((v,i)=>`${(i/(sp.length-1)*W).toFixed(1)},${(Hh-v/mx*Hh).toFixed(1)}`).join(' '),by=j.base?(Hh-j.base/mx*Hh).toFixed(1):null;
+ const TN={n_tanker:'ناقلات',n_container:'حاويات',n_dry_bulk:'بضائع سائبة',n_general_cargo:'بضائع عامة',n_roro:'سيارات (رورو)'};
+ const d=s=>new Date(s+'T12:00:00Z').toLocaleDateString('ar-SA-u-nu-latn',{day:'numeric',month:'long'});
+ return `<div class="mod"><h3>العبور في باب المندب <span class="tag rl">حقيقي · IMF PortWatch</span></h3><div style="display:flex;align-items:baseline;gap:10px"><span class="big">${j.avg7}</span><span style="color:var(--dim);font-size:12px">سفينة يومياً · متوسط آخر 7 أيام حتى ${d(j.last_date)}</span></div>
+ ${j.pct!=null?`<div class="kv"><span>من المعتاد قبل الأزمة</span><b style="color:${j.pct<50?'#ef4444':j.pct<80?'#fb923c':'#3dff9a'}">${j.pct}%</b><span>المعتاد يومياً (2023)</span><b>${Math.round(j.base)} سفينة</b></div>`:''}
+ <svg class="spk" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none">${by?`<line x1="0" x2="${W}" y1="${by}" y2="${by}" stroke="#fb923c" stroke-dasharray="4 3" stroke-width="1" vector-effect="non-scaling-stroke"/>`:''}<polyline points="0,${Hh} ${pts} ${W},${Hh}" fill="rgba(61,255,154,.12)" stroke="none"/><polyline points="${pts}" fill="none" stroke="#3dff9a" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>
+ <div class="srcn" style="margin-top:0">آخر 4 أشهر · الخط المتقطع = المعتاد قبل الأزمة</div>
+ ${Object.keys(TN).map(k=>{const v=j.types[k]||0,b=(j.base_types||{})[k]||v||1;return `<div class="bar"><span>${TN[k]}</span><i><b style="width:${Math.min(100,v/b*100).toFixed(0)}%"></b></i><span class="mono">${v}</span></div>`}).join('')}
+ <div class="srcn">الأرقام محسوبة من بيانات AIS عبر الأقمار الصناعية وتتأخر عدة أيام · الشريط = نسبة كل نوع من معدله قبل الأزمة · المصدر: صندوق النقد الدولي وجامعة أكسفورد</div></div>`}
 async function shipLoad(){if(!EMBED)return;try{const r=await fetch('ships.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j.ships))throw 0;
  const H=1200,now=Date.now()/1000;
  const L=j.ships.map(s=>{const mv=s.kt>=.5,nm=mv?s.kt*H/3600/60:.001,rd=(s.cog||0)*Math.PI/180,la2=s.lat+nm*Math.cos(rd),lo2=s.lon+nm*Math.sin(rd)/Math.cos(s.lat*Math.PI/180);
@@ -1118,7 +1123,7 @@ function decrypt(el,txt,ms=650){if(RM||!el){if(el)el.textContent=txt;return}cons
   ['','proj: equirect lat0=15.0 · scale='+S.toFixed(2)+' px/°',60,40,'proj'],
   ['k','net: feeds ... 6 endpoints',120,46,'network'],
   ['w','adsb: bbox YE ... '+FLIGHTS.length+' tracks [DEMO]',130,54,'adsb'],
-  ['w','ais : red-sea/aden ... '+SHIPS.length+' vsl [DEMO]',110,61,'ais'],
+  ['w','portwatch: bab-el-mandeb transits [IMF]',110,61,'ais'],
   ['','orbit: sgp4 ... '+ORB.length+' TLE',150,69,'orbit'],
   ['','orbit: passes 24h ... done',90,73],
   ['w','wire: '+NEWS.length+' items [DEMO]',90,79,'wire'],
