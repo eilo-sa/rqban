@@ -27,6 +27,7 @@ for u in SOURCES:
     for it in root.iter("item"):
         t = (it.findtext("title") or "").strip()
         t = re.sub(r"\s+[-–|]\s*(واس|وكالة الأنباء السعودية|SPA)\s*$", "", t)
+        t = re.sub(r"^\s*(عام|سياسي|محلي|دولي)\s*/\s*", "", t)
         link = (it.findtext("link") or "").strip()
         if not t or not KEY.search(t): continue
         got.append({"id": hashlib.sha1((link or t).encode()).hexdigest()[:16], "created_at": iso(it.findtext("pubDate") or ""),
@@ -37,10 +38,13 @@ if not used:
     print("no source returned items"); sys.exit(0)
 try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
 except Exception: old = []
+for x in old:
+    x["text"] = re.sub(r"^\s*(عام|سياسي|محلي|دولي)\s*/\s*", "", x["text"])
 seen, merged = set(), []
-for x in items + old:
-    if x["id"] in seen: continue
-    seen.add(x["id"]); merged.append(x)
+for x in sorted(items + old, key=lambda x: x["created_at"]):
+    k = re.sub(r"\W", "", x["text"])
+    if x["id"] in seen or k in seen: continue
+    seen.update((x["id"], k)); merged.append(x)
 merged.sort(key=lambda x: x["created_at"], reverse=True)
 merged = merged[:20]
 if merged == old:
