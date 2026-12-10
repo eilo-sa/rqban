@@ -1,0 +1,28 @@
+name: coalition-tweets
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: tweets
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch tweets
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+        run: python3 scripts/fetch_tweets.py
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain tweets.json)" ]; then
+            git config user.name "rqban-bot"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add tweets.json
+            git commit -m "tweets: update"
+            git push
+          fi
