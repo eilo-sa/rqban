@@ -1,0 +1,17 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://api.ioda.inetintel.cc.gatech.edu/v2
+          N=$(date +%s); F=$((N-86400*2))
+          echo "== ASNs"; curl -s -m 30 "$B/entities/query?entityType=asn&relatedTo=country/YE&limit=40" | head -c 3000; echo
+          echo "== regions"; curl -s -m 30 "$B/entities/query?entityType=region&relatedTo=country/YE&limit=40" | head -c 2500; echo
+          echo "== signals"; curl -s -m 30 "$B/signals/raw/country/YE?from=$F&until=$N" | python3 -c "
+          import json,sys;d=json.load(sys.stdin)
+          for g in d['data']:
+            for s in g:
+              v=s.get('values') or [];print(s['datasource'],s.get('step'),len(v),v[-6:])"
+          echo "== alerts"; curl -s -m 30 "$B/outages/events?entityType=country&entityCode=YE&from=$((N-86400*7))&until=$N" | head -c 1500; echo
