@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
-      CIVIL_CHANNEL: ${{ vars.CIVIL_CHANNEL }}
+      CIVIL_CHANNEL: ${{ vars.CIVIL_CHANNEL || 'SaudiDCD' }}
     steps:
       - uses: actions/checkout@v4
       - name: Poll feeds (~4.5 min, civil defense every 20s)
