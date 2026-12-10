@@ -34,6 +34,7 @@ jobs:
           python3 scripts/fetch_ticker.py || true
           python3 scripts/fetch_flights.py || true
           python3 scripts/fetch_net.py || true
+          python3 scripts/fetch_events.py || true
           if [ ! -f transits.json ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ $(( 10#$(date +%M) )) -lt 10 ]; then python3 scripts/fetch_transits.py || true; python3 scripts/fetch_gibs.py || true; fi
           if [ ! -f fires.json ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ $(( 10#$(date +%M) % 15 )) -lt 5 ]; then python3 scripts/fetch_fires.py || true; fi
           push
@@ -41,7 +42,7 @@ jobs:
           end=$((SECONDS+270)); n=0
           while [ $SECONDS -lt $end ]; do
             python3 scripts/fetch_civil.py || true
-            [ $((n++ % 2)) -eq 0 ] && { python3 scripts/fetch_breaking.py || true; }
+            [ $((n++ % 2)) -eq 0 ] && { python3 scripts/fetch_breaking.py || true; [ $((n % 6)) -eq 1 ] && { python3 scripts/fetch_events.py || true; }; }
             push
             sleep 20
           done

@@ -54,41 +54,46 @@ def rss(q):
     u = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, "hl": "ar", "gl": "SA", "ceid": "SA:ar"})
     req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)"})
     return ET.fromstring(urllib.request.urlopen(req, timeout=25).read())
-now = datetime.now(timezone.utc); items, seen = [], set()
-for q in QS:
-    try:
-        root = rss(q)
-    except Exception as e:
-        print("skip", q[:30], type(e).__name__, e); continue
-    for it in root.iter("item"):
-        title = (it.findtext("title") or "").strip()
-        src = (it.findtext("source") or "").strip()
-        if src and title.endswith(" - " + src): title = title[: -len(src) - 3].strip()
-        elif " - " in title and not src: title, src = title.rsplit(" - ", 1)
-        if src.startswith("http"): src = urllib.parse.urlparse(src).netloc.replace("www.", "")
-        if not title or len(title) < 25 or SKIP.search(title) or not KEY.search(title + " "): continue
-        if HOU.search(src):
-            if not STRIKE.search(title): continue
-            title, src, tier = neutral(title), HOU_LABEL, 5
-        else:
-            src, tier = outlet(src)
-            if not src: continue
-        try: t = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc)
-        except Exception: continue
-        if now - t > timedelta(hours=24): continue
-        key = re.sub(r"\W", "", title)[:60]
-        if key in seen: continue
-        seen.add(key)
-        items.append({"id": hashlib.sha1(key.encode()).hexdigest()[:12], "t": t.strftime("%Y-%m-%dT%H:%M:%SZ"),
-                      "s": src[:40], "h": title[:200], "url": (it.findtext("link") or "").strip(), "tr": tier,
-                      "u": 1 if tier <= 2 and URG.search(title) else 0})
-items.sort(key=lambda x: x["t"], reverse=True)
-items = items[:30]
-if len(items) < 1:
-    print("too few items; keep old"); sys.exit(0)
-try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
-except Exception: old = []
-if [x["id"] for x in old] == [x["id"] for x in items]:
-    print("no change"); sys.exit(0)
-json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("saved", len(items), "urgent", sum(x["u"] for x in items))
+def collect(qs, hours=24):
+    now = datetime.now(timezone.utc); items, seen = [], set()
+    for q in qs:
+        try:
+            root = rss(q)
+        except Exception as e:
+            print("skip", q[:30], type(e).__name__, e); continue
+        for it in root.iter("item"):
+            title = (it.findtext("title") or "").strip()
+            src = (it.findtext("source") or "").strip()
+            if src and title.endswith(" - " + src): title = title[: -len(src) - 3].strip()
+            elif " - " in title and not src: title, src = title.rsplit(" - ", 1)
+            if src.startswith("http"): src = urllib.parse.urlparse(src).netloc.replace("www.", "")
+            if not title or len(title) < 25 or SKIP.search(title) or not KEY.search(title + " "): continue
+            if HOU.search(src):
+                if not STRIKE.search(title): continue
+                title, src, tier = neutral(title), HOU_LABEL, 5
+            else:
+                src, tier = outlet(src)
+                if not src: continue
+            try: t = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc)
+            except Exception: continue
+            if now - t > timedelta(hours=hours): continue
+            key = re.sub(r"\W", "", title)[:60]
+            if key in seen: continue
+            seen.add(key)
+            items.append({"id": hashlib.sha1(key.encode()).hexdigest()[:12], "t": t.strftime("%Y-%m-%dT%H:%M:%SZ"),
+                          "s": src[:40], "h": title[:200], "url": (it.findtext("link") or "").strip(), "tr": tier,
+                          "u": 1 if tier <= 2 and URG.search(title) else 0})
+    return items
+if __name__ == "__main__":
+    now = datetime.now(timezone.utc)
+    items = collect(QS)
+    items.sort(key=lambda x: x["t"], reverse=True)
+    items = items[:30]
+    if len(items) < 1:
+        print("too few items; keep old"); sys.exit(0)
+    try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
+    except Exception: old = []
+    if [x["id"] for x in old] == [x["id"] for x in items]:
+        print("no change"); sys.exit(0)
+    json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("saved", len(items), "urgent", sum(x["u"] for x in items))

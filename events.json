@@ -1,0 +1,156 @@
+{
+ "updated": "2026-12-10T21:57:20Z",
+ "keep_h": 72,
+ "items": [
+  {
+   "id": "1456eedd83",
+   "t": "2026-12-10T21:05:35Z",
+   "type": "hum",
+   "lat": 13.5896,
+   "lon": 43.9817,
+   "place": "تعز",
+   "prec": 1,
+   "title": "المملكة تضخ مياه صالحة للشرب في تعز وعدن ولحج",
+   "src": "الرياض",
+   "tr": 2,
+   "srcs": [
+    "الرياض"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTFBpSW16TmIwekE0SGFOMjBjeGt6VGQwMkV3WGZ0TmVwaElnYkJPaDBxQ3BlSnhuSFdDeTdwSG03UzhrcU90SVE?oc=5"
+  },
+  {
+   "id": "47355def99",
+   "t": "2026-12-10T18:53:00Z",
+   "type": "clash",
+   "lat": 13.5289,
+   "lon": 44.0085,
+   "place": "تعز",
+   "prec": 1,
+   "title": "فيديو.. القوات اليمنية تكبد الحوثيين 43 قتيلًا و56 جريحًا في تعز",
+   "src": "اليوم",
+   "tr": 2,
+   "srcs": [
+    "اليوم",
+    "المصدر أونلاين"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMitwRBVV95cUxONFBZZXhodjZpMVBnN2pLOWhlUVJJYXF5c2I0R0JWRmVMbVJEaEE2TDdnMTNWUjJfelJWUkpOUjBFUnItUUNBZEJKSEVNY3VBZm8wT3ZKN3BzZlhSaVJhS0d5bHd6TW9IcVd1OWRoQjZlLXlsMnRxUHNHeEdQb3ZIUWthOTZhV3FPaFRzSmEwTWlJUWVMVEZpR1ppTnBUWlhyVjN0cHIySWlrMkI0aWVib3plS2FMcUU0cjhKNzI3c1AxU2Y3MlgzRjVoOUEtTWZjWUdkSFdUd2NJQzBaNTNqaDc5dDVldmp5NUl1bGxvUlpqdXZYd1p1Mjh4d3NWTk5yTzN1eS1KRVZMRUd6MW8tZTBxNWhPUWpIY3dsbnN2blJkMHpqc182eE5tUFRVWWZud3M2TnVyNHJtMkl6d1ltaVIwVHhPb0ZIRGNCbEdETHFfY2xEOXJGS3R0azdEUTVjRkFnSVM0TTdISGlSdy1Lb2QwNmRKRDZWU2kwd29wNmhfNC1iTm5vSUR2TmZLUmJFMHZ2QUpoc2RWX1RNMjVSdzlGX2E2cGRhZGZ0blBsSlZPRFBNWG91MDRvbm4yZ196QUgyRllGYjJsekp3V0hMWDIxVDM0eTFNeW5JZEVycG9hQzhaS21BRkNsVmEyVFNRX1pVc2E1V0hrOHQzd253UTBHVzN4N2N3T0N6ZXlSdW9FQ0lfVVhna2Q3enlkeGdXbVpZdDBsUDBoSm1YdmdudzVwZWUwUmfSAVNBVV95cUxNRG1WUTNpZnZpZEFjbDZiUnR6MW1yX1FTVkNxNGtUcTYtSTVnbDlJZHFqVTFwVHFtU1BiTXUzcTM0UVBHVGhhRmlreUZTX1ZBbkFtdw?oc=5"
+  },
+  {
+   "id": "6784754169",
+   "t": "2026-12-10T15:48:58Z",
+   "type": "clash",
+   "lat": 13.5726,
+   "lon": 43.9779,
+   "place": "تعز",
+   "prec": 1,
+   "title": "القوات المسلحة اليمنية: قواتنا كبدت ميليشيا الحوثي 43 قتيلا في جبهات تعز",
+   "src": "الحدث",
+   "tr": 2,
+   "srcs": [
+    "المصدر أونلاين",
+    "الحدث",
+    "الشرق الأوسط",
+    "العربية"
+   ],
+   "url": "https://t.me/alhadath/54397"
+  },
+  {
+   "id": "735f5bcd38",
+   "t": "2026-12-10T10:23:58Z",
+   "type": "clash",
+   "lat": 13.6296,
+   "lon": 43.9897,
+   "place": "تعز",
+   "prec": 1,
+   "title": "مكتب شؤون الحصار: مقتل طفلة وإصابة ثلاثة أطفال آخرين، اليوم الخميس، جراء قصف ميليشيا الحوثي حي المطار القديم بمدينة تعز.",
+   "src": "المصدر أونلاين",
+   "tr": 3,
+   "srcs": [
+    "المصدر أونلاين"
+   ],
+   "url": "https://t.me/almasdaronline/34939"
+  },
+  {
+   "id": "5404ea5ed9",
+   "t": "2026-12-10T07:04:31Z",
+   "type": "clash",
+   "lat": 13.5364,
+   "lon": 44.0481,
+   "place": "تعز",
+   "prec": 1,
+   "title": "قصف للأحياء وقطع للاتصالات.. الجيش اليمني يكسر هجوماً حوثياً واسعاً في تعز",
+   "src": "العربية",
+   "tr": 2,
+   "srcs": [
+    "العربية"
+   ],
+   "url": "https://t.me/Alarabiya/171712"
+  },
+  {
+   "id": "52bc4a46b4",
+   "t": "2026-12-10T06:41:53Z",
+   "type": "air",
+   "lat": 13.5981,
+   "lon": 43.9676,
+   "place": "تعز",
+   "prec": 1,
+   "title": "القوات الحكومية اليمنية: الطيران الحربي شن 16 غارة على مواقع وتجمعات للحوثيين في جبهات صبر وغرب تعز",
+   "src": "الجزيرة",
+   "tr": 2,
+   "srcs": [
+    "الجزيرة",
+    "الشرق"
+   ],
+   "url": "https://t.me/AjaNews/525600"
+  },
+  {
+   "id": "ef7ac1e38e",
+   "t": "2026-12-10T06:26:57Z",
+   "type": "clash",
+   "lat": 13.4521,
+   "lon": 44.0411,
+   "place": "الصراري · تعز",
+   "prec": 2,
+   "title": "القوات الحكومية اليمنية: نخوض معارك عنيفة ضد جماعة الحوثي في جبهة الصراري بصبر جنوبي تعز",
+   "src": "الجزيرة",
+   "tr": 2,
+   "srcs": [
+    "الجزيرة"
+   ],
+   "url": "https://t.me/AjaNews/525599"
+  },
+  {
+   "id": "027fe2fcf0",
+   "t": "2026-12-10T03:49:35Z",
+   "type": "clash",
+   "lat": 13.5623,
+   "lon": 44.0598,
+   "place": "تعز",
+   "prec": 1,
+   "title": "محور تعز العسكري: قواتنا المسلحة، مسنودة بالمقاومة الشعبية، تخوض مواجهات عنيفة مع ميليشيا الحوثي الإرهابية في الجبهة الغربية للمدينة ومنطقة الدفاع الجوي شمال غربي المدينة، بالتزامن مع مواجهات أخرى في صبر جنوباً، ومناطق ا",
+   "src": "المصدر أونلاين",
+   "tr": 3,
+   "srcs": [
+    "المصدر أونلاين"
+   ],
+   "url": "https://t.me/almasdaronline/34936"
+  },
+  {
+   "id": "c0792ae72a",
+   "t": "2026-12-10T03:48:47Z",
+   "type": "clash",
+   "lat": 13.5214,
+   "lon": 44.1114,
+   "place": "جبل صبر",
+   "prec": 2,
+   "title": "القوات الحكومية اليمنية: تصدينا لهجوم حوثي واسع على قرى كحلان بصبر الموادم في تعز",
+   "src": "الجزيرة",
+   "tr": 2,
+   "srcs": [
+    "المصدر أونلاين",
+    "الجزيرة"
+   ],
+   "url": "https://t.me/AjaNews/525592"
+  }
+ ]
+}

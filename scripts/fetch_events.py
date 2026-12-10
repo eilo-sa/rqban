@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""Real map events from trusted news: classify each headline (airstrike / clash / missile-drone /
+maritime / humanitarian), geocode it with a Yemen gazetteer, merge duplicates across outlets and
+keep the last 72 hours in events.json. Inputs: news.json, breaking.json and two incident-focused
+Google News searches (same outlet whitelist and Houthi-outlet rules as the ticker)."""
+import json, re, sys, hashlib
+from datetime import datetime, timezone, timedelta
+sys.path.insert(0, __file__.rsplit("/", 1)[0])
+from fetch_ticker import collect, KEY
+
+OUT, KEEP_H = "events.json", 72
+QS = ['(اليمن OR الحوثي OR الحوثية OR الحوثيين) (غارة OR غارات OR قصف OR اشتباكات OR معارك OR مسيرة OR صاروخ OR هجوم OR استهداف) when:2d',
+      '(تعز OR مأرب OR الحديدة OR الضالع OR صعدة OR البيضاء OR لحج OR شبوة OR الجوف OR حجة OR "باب المندب" OR "البحر الأحمر") (قصف OR اشتباكات OR هجوم OR غارات OR سفينة OR مسيرة) when:2d']
+
+# Gazetteer: name pattern -> (display, lat, lon, level). level 2 = district/town/front, 1 = governorate/city, 0 = sea area
+G = [
+ # sea areas and ports
+ (r"باب المندب", "باب المندب", 12.62, 43.33, 0), (r"خليج عدن", "خليج عدن", 12.45, 47.2, 0),
+ (r"البحر الأحمر|البحر الاحمر", "البحر الأحمر", 15.2, 41.85, 0), (r"البحر العربي", "البحر العربي", 14.2, 53.6, 0),
+ (r"رأس عيسى|راس عيسى", "رأس عيسى", 15.15, 42.6, 2), (r"الصليف", "الصليف", 15.31, 42.68, 2), (r"كمران", "كمران", 15.35, 42.6, 2),
+ (r"ميون|بريم", "ميون", 12.66, 43.42, 2), (r"ذوباب", "ذوباب", 12.95, 43.42, 2), (r"ميناء الحديدة", "ميناء الحديدة", 14.83, 42.93, 2),
+ # Taiz fronts
+ (r"الصراري", "الصراري · تعز", 13.43, 44.13, 2), (r"جبل صبر|صبر الموادم", "جبل صبر", 13.52, 44.03, 2), (r"الحوبان", "الحوبان · تعز", 13.59, 44.08, 2),
+ (r"مقبنة", "مقبنة · تعز", 13.53, 43.73, 2), (r"الوازعية", "الوازعية · تعز", 13.36, 43.61, 2), (r"المخا", "المخا", 13.32, 43.25, 2),
+ (r"ذباب", "ذباب", 12.95, 43.42, 2), (r"الكدحة", "الكدحة · تعز", 13.46, 43.85, 2), (r"حيفان", "حيفان · تعز", 13.22, 44.28, 2),
+ (r"المسراخ", "المسراخ · تعز", 13.43, 44.0, 2), (r"جبل حبشي", "جبل حبشي · تعز", 13.57, 43.9, 2), (r"الضباب", "الضباب · تعز", 13.53, 43.95, 2),
+ # Hodeidah / west coast
+ (r"الخوخة", "الخوخة", 13.78, 43.25, 2), (r"حيس", "حيس", 13.93, 43.48, 2), (r"التحيتا", "التحيتا", 14.0, 43.24, 2),
+ (r"الدريهمي", "الدريهمي", 14.62, 43.03, 2), (r"بيت الفقيه", "بيت الفقيه", 14.51, 43.32, 2), (r"زبيد", "زبيد", 14.2, 43.32, 2),
+ (r"الساحل الغربي", "الساحل الغربي", 13.75, 43.3, 1), (r"ميدي", "ميدي", 16.33, 42.8, 2), (r"حرض", "حرض", 16.42, 43.06, 2), (r"عبس", "عبس", 16.0, 43.2, 2),
+ # Marib / Jawf / Shabwa / Baydha fronts
+ (r"صرواح", "صرواح · مأرب", 15.45, 45.0, 2), (r"حريب", "حريب · مأرب", 14.93, 45.5, 2), (r"الجوبة", "الجوبة · مأرب", 15.15, 45.28, 2),
+ (r"العبدية", "العبدية · مأرب", 14.7, 45.4, 2), (r"رغوان", "رغوان · مأرب", 15.75, 45.15, 2), (r"الكسارة", "الكسارة · مأرب", 15.57, 45.18, 2),
+ (r"مدغل", "مدغل · مأرب", 15.73, 45.0, 2), (r"البلق", "البلق · مأرب", 15.38, 45.3, 2), (r"نهم", "نهم", 15.55, 44.6, 2),
+ (r"الحزم", "الحزم · الجوف", 16.16, 44.78, 2), (r"خب والشعف", "خب والشعف", 16.9, 45.4, 2), (r"بيحان", "بيحان · شبوة", 14.8, 45.73, 2),
+ (r"عسيلان", "عسيلان · شبوة", 15.0, 45.85, 2), (r"مكيراس", "مكيراس", 13.95, 45.68, 2), (r"رداع", "رداع", 14.42, 44.83, 2),
+ (r"قانية", "قانية", 14.35, 45.15, 2), (r"لودر", "لودر · أبين", 13.88, 45.87, 2), (r"مودية", "مودية · أبين", 13.95, 46.09, 2), (r"شقرة", "شقرة · أبين", 13.36, 45.69, 2),
+ # Dhale / Lahj / Ibb
+ (r"قعطبة", "قعطبة · الضالع", 13.86, 44.7, 2), (r"مريس", "مريس · الضالع", 13.92, 44.75, 2), (r"دمت", "دمت", 14.09, 44.67, 2),
+ (r"الفاخر", "الفاخر · الضالع", 13.8, 44.55, 2), (r"كرش", "كرش · لحج", 13.3, 44.75, 2), (r"طور الباحة", "طور الباحة · لحج", 13.2, 44.35, 2),
+ (r"المسيمير", "المسيمير · لحج", 13.4, 44.6, 2), (r"يافع", "يافع", 13.6, 45.3, 2), (r"ردفان", "ردفان", 13.55, 44.9, 2), (r"يريم", "يريم", 14.3, 44.38, 2),
+ # Saada / Hajjah border
+ (r"باقم", "باقم · صعدة", 17.18, 43.6, 2), (r"كتاف", "كتاف · صعدة", 17.05, 44.15, 2), (r"رازح", "رازح · صعدة", 16.95, 43.42, 2),
+ (r"شدا", "شدا · صعدة", 16.98, 43.33, 2), (r"البقع", "البقع", 17.4, 44.6, 2), (r"منبه", "منبه · صعدة", 16.85, 43.2, 2), (r"الملاحيظ", "الملاحيظ", 16.65, 43.4, 2),
+ # Saudi border areas (cross-border attacks)
+ (r"جازان|جيزان", "جازان", 16.89, 42.57, 1), (r"نجران", "نجران", 17.49, 44.13, 1), (r"ظهران الجنوب", "ظهران الجنوب", 17.66, 43.5, 2),
+ # governorates / cities
+ (r"صنعاء", "صنعاء", 15.354, 44.207, 1), (r"عدن", "عدن", 12.785, 45.018, 1), (r"تعز", "تعز", 13.579, 44.021, 1),
+ (r"الحديدة", "الحديدة", 14.798, 42.954, 1), (r"مأرب|مارب", "مأرب", 15.462, 45.322, 1), (r"إب", "إب", 13.967, 44.183, 1),
+ (r"ذمار", "ذمار", 14.542, 44.405, 1), (r"صعدة", "صعدة", 16.94, 43.76, 1), (r"حجة", "حجة", 15.695, 43.605, 1),
+ (r"عمران", "عمران", 15.659, 43.944, 1), (r"(?<!الدار )البيضاء", "البيضاء", 13.986, 45.573, 1), (r"الضالع", "الضالع", 13.696, 44.731, 1),
+ (r"لحج", "لحج", 13.05, 44.88, 1), (r"أبين|ابين", "أبين", 13.13, 45.38, 1), (r"شبوة", "شبوة", 14.535, 46.83, 1), (r"عتق", "عتق · شبوة", 14.535, 46.83, 2),
+ (r"المكلا", "المكلا", 14.542, 49.124, 2), (r"سيئون", "سيئون", 15.943, 48.789, 2), (r"حضرموت", "حضرموت", 15.3, 48.5, 1),
+ (r"المهرة", "المهرة", 16.2, 52.17, 1), (r"الغيضة", "الغيضة", 16.208, 52.176, 2), (r"سقطرى", "سقطرى", 12.65, 54.03, 1),
+ (r"الجوف اليمني|محافظة الجوف|الجوف", "الجوف", 16.16, 44.78, 1), (r"ريمة", "ريمة", 14.63, 43.7, 1), (r"المحويت", "المحويت", 15.47, 43.545, 1),
+]
+PFX = r"(?<![\w])(?:و|ف)?(?:ب|ل|لل|ك)?"
+G = [(re.compile(PFX + "(?:" + p + r")(?![\w])"), n, la, lo, lv) for p, n, la, lo, lv in G]
+
+ATTACK = r"هجوم|هجمات|استهداف|استهدف|يستهدف|تستهدف|اعتراض|اعترض|إصابة|أصيبت|انفجار|حادث|حادثة|اختطاف|احتجاز|قرصنة|ضربة|إطلاق|أطلق"
+T = [
+ ("sea",   re.compile(r"(?:سفينة|سفن|ناقلة|ناقلات|زورق|زوارق|قارب|قوارب|خفر السواحل|بحارة|طاقم|ملاحة)"), re.compile(ATTACK)),
+ ("drone", re.compile(r"مسيّرة|مسيرة|مسيرات|مسيّرات|طائرة بدون طيار|صاروخ|صواريخ|باليستي|بالستي|مقذوف"), None),
+ ("air",   re.compile(r"غارة|غارات|ضربات جوية|ضربة جوية|عمليات جوية|قصف جوي|طيران التحالف|مقاتلات|(?<![\w])الطيران"), None),
+ ("clash", re.compile(r"اشتباك|اشتباكات|معارك|معركة|مواجهات|هجوم|هجمات|قصف|قنص|قناص|تسلل|كمين|عبوة|لغم|ألغام|انفجار|مقتل|قتلى|قتيل|جرحى|إصابة|إصابات|ضحايا|استهداف|اغتيال"), None),
+ ("hum",   re.compile(r"مساعدات|إغاثة|إغاثية|إنسانية|كوليرا|نازح|نازحين|النزوح|سيول|فيضانات|مياه صالحة|مركز الملك سلمان|البرنامج السعودي|إعمار|مجاعة|أمن غذائي|حملة طبية|مشروع مسام|نزع الألغام"), None),
+]
+NOT_DRONE = re.compile(r"مسيرة (?:حاشدة|جماهيرية|سلمية)|مسيرات (?:حاشدة|جماهيرية)|المسيرة القرآنية|قناة المسيرة")
+TALK = re.compile(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|ورشة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|تحذر|يحذر|تحذير|يرحب|ترحب|تقرير أممي")
+
+def place(text):
+    best = None
+    for rx, n, la, lo, lv in G:
+        m = rx.search(text)
+        if m and (best is None or lv > best[4] or (lv == best[4] and m.start() < best[5])):
+            best = (n, la, lo, lv, lv, m.start())
+    return best
+
+def kind(text):
+    if TALK.search(text): return None
+    for k, rx, need in T:
+        if k == "drone" and NOT_DRONE.search(text) and not re.search(r"صاروخ|صواريخ|باليستي", text): continue
+        if rx.search(text) and (need is None or need.search(text)): return k
+    return None
+
+def jitter(seed, lv):
+    h = hashlib.sha1(seed.encode()).digest(); r = (0.015, 0.06, 0.12)[min(lv, 2)] if lv else 0.25
+    return (h[0] / 255 - .5) * 2 * r, (h[1] / 255 - .5) * 2 * r
+
+def main():
+    now = datetime.now(timezone.utc)
+    src = []
+    for f in ("news.json", "breaking.json"):
+        try: src += json.load(open(f, encoding="utf-8")).get("items", [])
+        except Exception as e: print("no", f, e)
+    try: src += collect(QS, hours=48)
+    except Exception as e: print("rss fail", e)
+    try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
+    except Exception: old = []
+    cand = []
+    for it in src:
+        h = re.sub(r"\s+", " ", it.get("h", "")).strip()
+        if not h or not KEY.search(h + " "): continue
+        k = kind(h); p = place(h) if k else None
+        if not k or not p: continue
+        if p[3] == 0 and k not in ("sea", "drone", "air"): continue
+        if it.get("tr", 9) == 5 and k != "air": continue
+        cand.append({"t": it["t"], "k": k, "p": p, "h": h, "s": it.get("s", ""), "tr": it.get("tr", 9), "url": it.get("url", "")})
+    cand.sort(key=lambda c: (c["t"], -c["tr"]))
+    ev = {e["id"]: e for e in old if now - datetime.fromisoformat(e["t"].replace("Z", "+00:00")) < timedelta(hours=KEEP_H)}
+    words = lambda s: set(w for w in re.findall(r"\w{3,}", s))
+    for c in cand:
+        t = datetime.fromisoformat(c["t"].replace("Z", "+00:00"))
+        if now - t > timedelta(hours=KEEP_H): continue
+        n, la, lo, lv = c["p"][:4]
+        hit = None
+        for e in ev.values():
+            if e["type"] != c["k"] or e["place"] != n: continue
+            dt = abs((datetime.fromisoformat(e["t"].replace("Z", "+00:00")) - t).total_seconds()) / 3600
+            if dt > 6: continue
+            a, b = words(e["title"]), words(c["h"])
+            if dt <= 3 or len(a & b) / max(1, min(len(a), len(b))) > .35: hit = e; break
+        if hit:
+            if c["s"] not in hit["srcs"]: hit["srcs"].append(c["s"])
+            if c["tr"] < hit["tr"]: hit.update(title=c["h"][:220], src=c["s"], tr=c["tr"], url=c["url"])
+            continue
+        eid = hashlib.sha1((c["k"] + n + c["h"][:50]).encode()).hexdigest()[:10]
+        if eid in ev: continue
+        dx, dy = jitter(eid, lv)
+        ev[eid] = {"id": eid, "t": c["t"], "type": c["k"], "lat": round(la + dy, 4), "lon": round(lo + dx, 4), "place": n,
+                   "prec": lv, "title": c["h"][:220], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
+    items = sorted(ev.values(), key=lambda e: e["t"], reverse=True)[:120]
+    if [e["id"] for e in old] == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
+        print("no change", len(items)); return
+    json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "items": items},
+              open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    from collections import Counter
+    print("saved", len(items), dict(Counter(e["type"] for e in items)))
+
+if __name__ == "__main__":
+    main()
