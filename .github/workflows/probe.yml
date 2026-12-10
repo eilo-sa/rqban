@@ -1,0 +1,12 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/124 Safari/537.36"
+          for u in https://www.ukmto.org/recent-incidents https://www.ukmto.org/indian-ocean/recent-incidents https://www.ukmto.org/api/incidents https://www.ukmto.org/ukmto-products/warnings https://www.maritime.dot.gov/msci-advisories https://www.maritime.dot.gov/msci-alerts "https://news.google.com/rss/search?q=UKMTO+when:7d&hl=en&gl=US&ceid=US:en" https://t.me/s/UKMTO_Ops https://t.me/s/ukmto; do
+            echo "=== $u"; curl -sL --compressed -A "$UA" -m 25 -o /tmp/o -w "%{http_code} %{size_download} %{content_type}\n" "$u"; head -c 1500 /tmp/o | tr '\n' ' '; echo
+            grep -oE '(api|_next/data|incident)[^"'"'"' ]{0,120}' /tmp/o | sort -u | head -30
+          done
