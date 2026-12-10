@@ -31,6 +31,7 @@ jobs:
           python3 scripts/fetch_sats.py || true
           python3 scripts/fetch_ticker.py || true
           python3 scripts/fetch_flights.py || true
+          python3 scripts/fetch_net.py || true
           push
           end=$((SECONDS+270)); n=0
           while [ $SECONDS -lt $end ]; do
