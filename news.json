@@ -1,6 +1,33 @@
 {
- "updated": "2026-12-10T06:36:45Z",
+ "updated": "2026-12-10T07:03:45Z",
  "items": [
+  {
+   "id": "e4d76ccde627",
+   "t": "2026-12-10T07:02:02Z",
+   "s": "الإخبارية",
+   "h": "وزارة حقوق الإنسان تطلق «مِرصاد» لاستقبال بلاغات المواطنين عن انتهاكات مليشيا الحوثي عبر خمس قنوات إلكترونية",
+   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE9IS0F6V3U1bFhCZzQxbjM0OW4tN1I4NmdHWWRlUXo2UUlaTGo5T1YzRUhhbEVFdTZPUUhoMlF2RkQ0TzQyX3V5LWFxRQ?oc=5",
+   "tr": 2,
+   "u": 0
+  },
+  {
+   "id": "e1e97b01c5a4",
+   "t": "2026-12-10T06:42:24Z",
+   "s": "المشهد اليمني",
+   "h": "عاجل- الحوثيون يطلقون صاروخين باليستيين من صنعاء باتجاه السعودية",
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5QdnJwbjJfdXczN2trVkF1WU1PNko5VDRwczdUdmFOUHp3dlVYYkJkdzczcnB3cmZQSUVSSmJ5OGpLQWlCWlh3X214X3g3LVE?oc=5",
+   "tr": 3,
+   "u": 0
+  },
+  {
+   "id": "8764e8d15fbd",
+   "t": "2026-12-10T06:40:03Z",
+   "s": "الإخبارية",
+   "h": "تعز: الحوثيون يستولون على 4,666 مسجداً ويفرضون خطابهم الطائفي فيها",
+   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE4zWmVuV3VZbWN6cEJjUG1sbTkxazB3Q2lVOEhyY1pmUlhRMUNoVlZYU3pOazlCZUFFUUNEcFdYQm5ybThmb21iOHpvRQ?oc=5",
+   "tr": 2,
+   "u": 0
+  },
   {
    "id": "8880c8108109",
    "t": "2026-12-10T06:34:04Z",
@@ -11,12 +38,12 @@
    "u": 0
   },
   {
-   "id": "4345db5412e6",
-   "t": "2026-12-10T05:49:56Z",
-   "s": "الإعلام التابع لمليشيا الحوثي",
-   "h": "الطيران يستهدف صنعاء وذمار وتعز والحديدة",
-   "url": "https://news.google.com/rss/articles/CBMiWEFVX3lxTFBOUVV6dktrY2hVUG00RGxncUtGeHV0ZE1NWjRfVHRWMDY5RWExOFJGZ2pkQVY2djVvU2RfbVBvdHNZRVM3eGszWDEtSFA4MkNQSVhnOXlVc1U?oc=5",
-   "tr": 5,
+   "id": "adf2ef1a1527",
+   "t": "2026-12-10T05:28:54Z",
+   "s": "المشهد اليمني",
+   "h": "مطاردة الأشباح في صنعاء.. مقتل خبراء إيرانيين يربك حسابات الحوثيين ويدفعهم لمراقبة قياداتهم - [تفاصيل]",
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE82MGp5WGFQeXA2b0wtR3ZEMVlRRTJ4c3QyZXE3ejc2WG9sN2dhMHV2YVBwZFpLaklMMGt4dVFsQlJSOG9YbTZlNzZlTmEwLVk?oc=5",
+   "tr": 3,
    "u": 0
   },
   {
@@ -29,15 +56,6 @@
    "u": 0
   },
   {
-   "id": "8a6544ee3ff1",
-   "t": "2026-12-10T04:43:48Z",
-   "s": "الشرق الأوسط",
-   "h": "إصابات مدنية باعتداء حوثي استهدف محطة غاز في السعودية",
-   "url": "https://news.google.com/rss/articles/CBMixwRBVV95cUxPQ1hNNmt0aFJxZ2VfdFJqeDk4clZnOWZOXzV2cUwxekszMXM0TGFVUWpJNW1KMFBHMGhSUnZrRHRMakV5amVGRGtKSGdKbWZ1N0xEUlRXaFRBSk9EOWtQT0lSVDZMeTF2YVg3TFhkbHhwWVlPcXc4WlZqNmc5bFVvNFp5cWdGa2h2R3pVdnU3dUw5Ry1iUzFXa0J2MTNReHc0NXUzNHlNSVBvSmpWWmVsbUVCR05EdHdHdGpreUZWRDRRVy1mRnhacHAwVnFvMXFOMXVzdXpMWTY1SzQxRlJSUjZUb2h1Q2U5Tmt0blNiWUhWYy1iQW9wMWxlOVplWmIxclMwWVpVazZWdnMyZGQ1S2VCbTJPRXVWSjlNN3V1NC0yb29JUktXRHNPY2VUa19iTF9qX2VlS0h5bzk5ankxSXdpckdyejV3ZThlVmhhQm9kVGlUUy0wVEhGc1BncGVBLVZYMENfcVdVQVI4alFoeWdfRzhpYWZXSzI5amV5TWVqSm1uS3BEc0lDRTVJNk1zMXNZMFhIWHdaWENxVlRUbndQYkJHUjlUUmE0NmdaUVMwZUZZeDB4a0lBR2xYdlF1TVJNY3pyZUpKeG1ZVFhKT1pPTnQ5UzZ6SS1tNTJUWGttZzBQYnUyenJpMmU0dEhJaDdfQ0paZ054T2p6QmFlTTZCYTBUVXFwRzRvMExiMndZMzFySi12U09Gc0VvR21nS0NOekpWSUdTNENYbkRqOFNxNWFObmhMZDk5Q0FsemVhcWpvUW9j?oc=5",
-   "tr": 2,
-   "u": 0
-  },
-  {
    "id": "d733902202b4",
    "t": "2026-12-10T04:41:14Z",
    "s": "المصدر أونلاين",
@@ -47,8 +65,17 @@
    "u": 0
   },
   {
+   "id": "a7742319b366",
+   "t": "2026-12-10T04:05:42Z",
+   "s": "المشهد اليمني",
+   "h": "تعز على صفيح ساخن... اشتداد المواجهات الشرسة في 3 جهات وغارات جوية تدمر مركز قيادة وآليات للحوثيين - [فيديوهات]",
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9TVE9fS2JteEZad0tPb3RMR1MtcFdxaXM3OVpCTzk3eVUyRHhHb2FQdGVEc3RhWVljRXdNNFdmYUtNcVlYM2JKYXhSTlUta1k?oc=5",
+   "tr": 3,
+   "u": 0
+  },
+  {
    "id": "325330d33c7d",
-   "t": "2026-12-10T04:04:25Z",
+   "t": "2026-12-10T04:03:49Z",
    "s": "البلاد",
    "h": "الجيش اليمني يستهدف الحوثيين في مأرب وتعز",
    "url": "https://news.google.com/rss/articles/CBMi1gJBVV95cUxOam4tdktVME9SNDhkYmNxZDFoWEQ4WW9nb0lFN2JmSzBTSlV5VVZZRkVJa2Z4N1R3UWhJTm1GQ2M2eThjdHJua1FtQ3ZRQVc2V1hicVc3bmV6RkJHbjVmNHRNeWxLRkZtTUJvOHpQSHRodHJMZTJ3TUJHRHF2R3E1NTVNZFNjTHVaX1NTQVpFTm5UVkdGaHhwbHhkRWY2TDdCcmFhZldPa2xZS2FBY0Q1WkZIVjFtbUtDMUpZMmp0UDJocEE2REljZDNGUHZBU2RSc3pkSTAwOTlZZ1kwbE1Mb1lwb0l2M0JoeWRtbUg2TVZFMWcxdzFMOHJsV3dKQzRiRjBFTGpNVG5TZUt2SWlwWDE3V1JwMm9XS2xHdjRpQ2pDZHJKVFFoVHBtVmRGVnV4SlRHbXo0cFJNSXU1dW1MU2d0Y2xJTXJ6Ykp5bDM2YXlfQTV6a1E?oc=5",
@@ -57,7 +84,7 @@
   },
   {
    "id": "838e549bd6e6",
-   "t": "2026-12-10T03:50:15Z",
+   "t": "2026-12-10T04:02:17Z",
    "s": "الشرق",
    "h": "مجلس القيادة اليمني يؤكد مواصلة أهداف \"فجر اليمن\" والحد من قدرات الحوثيين",
    "url": "https://news.google.com/rss/articles/CBMizwNBVV95cUxNSGRTVC1oS1NudjhDTUc2YWJMTjhEam1HWk0xN3FKWW84UFpWbDMxeTJkOGVOZUdXRlF5cjBpU2FIUnVfOGxpaE1VbXFXWldCcnJhVkJzNDRSSk0yLTFfUzV0ZG1Na2FtRGg3NnNQQmI2V3ltUl9pYXFMNVdfenF6TlNFX0c2YU1KdXJ1bWR4SF9PTVlPRkNhbVVRc1VSQVo0ZTl4UnVwcmtMdGVncXA4bTJsbzdWZEtvYXBDbmpfdGp5Zl9qUjFiV2dJRWo4aWc3QS1QYVo3ZEdkRVVaU19xNWtqTGhJb3lEQmdkbV9pZTI4XzZUVmJaSUNiOG5qWTdaX3pUWmQ1TTBsOXdTS1lVUlpDVC0wMlJkUmpzcjdPU1A0a0lJc2pRUWREcGk2czVkUTBjaUVsU3lObm9yR1FpX2pSRnN2aDUybnQycDliV3pGTEZiNWtVT05VMDhfbktrb2RPVjJsRVpiOFRwX0lsTEFvekZxbHBaeVNaT1hzMUI0WWZGYkdFWkI2aEJIQUZGZWVnY0hPVkdYWGNCTjdaRWJJNmNvWlkxWG14RmFuTzZVRVpoN2JINXlMOUVYZk16YnR5ZGExZUlNU0hMWnFn?oc=5",
@@ -74,11 +101,38 @@
    "u": 0
   },
   {
+   "id": "0bfbee905eb2",
+   "t": "2026-12-10T03:31:27Z",
+   "s": "المشهد اليمني",
+   "h": "مليشيا الحوثي تطلق عملية هجومية واسعة لاجتياح تعز - [التفاصيل كاملة]",
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5GcUNZY0NyRVlYRThsX2owWDFZQ1hNMXU1QWhlQVpDd1FGN0VvS205blRoREoxdDNEWUw1RGdSRzBDUG5MUExiME0xSGxZbGs?oc=5",
+   "tr": 3,
+   "u": 0
+  },
+  {
    "id": "63c28faa3e6d",
    "t": "2026-12-10T03:21:25Z",
    "s": "الساحل الغربي",
    "h": "مواجهات ضد مليشيا الحوثي الإرهابية بالجبهات الغربية لمدينة تعز",
    "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBmZUNBaU9DM1RGN0dWb1l2ckJzaFA2LXVja1BTQXg0T1N2d3F6dFdSUXk2ZXdRb3FiMXNHakFsQ1B0QmhzblEyZHptalN0ZEU?oc=5",
+   "tr": 3,
+   "u": 0
+  },
+  {
+   "id": "7c527ee7e922",
+   "t": "2026-12-10T02:58:04Z",
+   "s": "المشهد اليمني",
+   "h": "عزالدين الأصبحي - بين المرشد والقائد... الحوثي وطهران!",
+   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1GcGxNMFkzdzl6MndxUnRiRDdjb2hsUm1pS3pIRG00ZG1hUUdIQkJNaDdMSU15X3h1b3k1YldlTnFjVWJtZk80a1FsN1RuSDVJR3c?oc=5",
+   "tr": 3,
+   "u": 0
+  },
+  {
+   "id": "a63c911f4e04",
+   "t": "2026-12-10T02:43:31Z",
+   "s": "المشهد اليمني",
+   "h": "اشتداد المعارك في تعز.. مليشيا الحوثي تشن هجمات عنيفة باتجاه اللواء 35 مدرع والمطار القديم وتمطر كحلان بقذائف الهاون",
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBtbEw5QkllQVItSlJEUzBxcEJsOXZUS0tfRl82aThGaHc4NlRTaWZwZVJTcVdUSEJoVXRCanRGSHI2aXphUlZxcGFMbHRzOFE?oc=5",
    "tr": 3,
    "u": 0
   },
@@ -90,6 +144,15 @@
    "url": "https://news.google.com/rss/articles/CBMi_gNBVV95cUxNcmx1Rk1oazhRUFB4QUJ1VE9CWDRSMXpIUmJqUlFhQkVlSGdCdjZxaTBvZGpCc2N0S1dOQWZEOWpwYkZCWHFvSlREaXFOY1Q4YXhNZl9vMnZTNTEzajJHRFFxRlJ3a3B4dFNaaUJ1QkxpTExPR1d0U2taWTQ4VU1BSlhwQ0xfdlA2VnNzdExrQVd2dWVwMUxmS19sT1V5bzZDTEpjMVpxM0lBWGpTMkxHOWlsMGRNQWRFeW9jTkVWM1VwSUZjUTlQekw3eUZZLWJuR3VoZ1I1TGE1ek1Yb1JabUpaUXh1N2R6NHNHb1pHM1JoMkxSTGJzRWVEM1BvWEFQaFhqU2dIaWhPZS04U0pVc1RIckVpYjExV1NWd2x1OVRtbHB2S2J0Tm9JT0JwRjVHNElYWDgwNV9UWnN0T3V2eUNzaVg0MU1TdnY3UzRfVVdOUWR4VDlKS0JtQUhVcU9UZmVOSWU1VHlsaVhoWm1ManktRWlzR0lUY0tMMnNodV9qM0p3d1RtbE5SaTdTRk1YWDgwRUs5dkp6RFhKU1NtOGZyTFJNajVZOHo1NGdVYkpxa3lTcGhhUlhoQXF5VkZwTWxjcHFwcHVsNldValdQOVJFUV9xQ3QwUmhYOHN1d0pWZGlOUjNTR19VVEVPYjhKelpYVnpTSUI1QW5uSlHSAVNBVV95cUxOUzBXdVEwVEctMmtYTXgtUHgtRkFJSXpFdVA4ZXVkcnQ2Yk9JSGxiRnBiMy1VaU9YLVYwNFE5VEp3Wi02RldmTmFpVHVod2RwVlRZaw?oc=5",
    "tr": 2,
    "u": 1
+  },
+  {
+   "id": "21122e08e919",
+   "t": "2026-12-10T02:04:09Z",
+   "s": "الشرق الأوسط",
+   "h": "اليمن مهاجماً إيران: تختزل شعباً بأسره في ميليشيا يسلّحها نظامها ويموّلها",
+   "url": "https://news.google.com/rss/articles/CBMioAVBVV95cUxOUVh3V1VyX0h1X0xzenphSVhjcnVXWTJVeGM3cG1odTlaSHFFUEFubl9YNHlNSFZheVg1QW5FRzk3UGp4dERYQ1BvMGQwUjVWM3hkUDJXU3o0NFY1b0V5SkkwWkVFcWJoWlc4WlFZemlFdHQ1RGhpckZLY1NjTHlGSGZrQWtKNnZHZFQ4bUN2dk9iQ1c4dUFSbUY2bDBTWmVJNlRIcnBJTFdQM2NhN0xwR29ZeV92M1VMT2ZMcjVqMk9IMk9NbnlKTHdYdkNrUjdiemhnSjJGUG1KTkJsR3VmSERCcGlmWjBTQkdPSFUzOWZzUVFaNDZNb3NLOVNVNWVmLVg5enExVXlHdXROUDNfNmp6S1dsa1BmdEo3bWNlcnBfYWZmbDVRSEp3MVVuVlRZTFFndHlnTm9lN2QtSTRRU1lnc0c3ZmpTR3RqbmRMWFVUaE1xU2hjdFRyTE5DVDNyQ1pJT3JmSTdzd2ZNdm1vVzJldWRhSGM0eXptTG5wTGxHUWRXa0JxT2plOEZtVVh0U0s5RFUyZmIxV1NGQ2lYYmVRenRobEhQUEdUTTlSckQxNnBxbXNpVThETVhkOFphWkJTUEh4bFJvazB3dTVwdVowOEk2aGJkNTBidVJzUGhrMko3NHRFdmRpaTJjc2FIVkxiSEc4R29VRU5IN1FaZm5HeGxrM1h6SzhRQlhEZE1WZHIwbmNjZ1ZoT1poT181Wm1BOUFBUXhxS056VHpjZXliT25PdlpGVDAtRGtYWnZYYlg4ZjhOanFnbnBpYXV6T3l6UDRLVlZzdGZJd1doVHlObW1leVJLMzVMZWc4TlU0M1RJcFh2ZUlxR1NXcnprcmFaR3J0UE02bXJVNlpaMVM0ZWg4eUxrQUZaNnpSWGI?oc=5",
+   "tr": 2,
+   "u": 0
   },
   {
    "id": "f83f0e69e64f",
@@ -134,6 +197,15 @@
    "h": "اعتداءات الحوثي تصيب اليمن قبل أن تطال أبراج الرياض",
    "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE90T3BvNkwxMmoybjVVNWkwak94YnZjZUVvMV90Q3lDRThQS2RHb3VjUjJKUDJwYnJzeWU2YjlKMVl6V29yUk4xQzJKWndIYnRUTVdad0hQVkhZRUY4?oc=5",
    "tr": 2,
+   "u": 1
+  },
+  {
+   "id": "87ed70643a60",
+   "t": "2026-12-09T23:56:09Z",
+   "s": "الإخبارية",
+   "h": "وزير خارجية ألمانيا لـ صدى البلد: أمن الملاحة في مضيقي هرمز وباب المندب أولوية في مباحثات برلين",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9oZk91SFI2UWt3a1ctWFhuMk16VWN3aEpyWXlOaWRwMkNWQ0laR1VQWDZWQm9qSk1lX1NicFpJaUdEbTBlelJLUW93MmN6eFBVMGV3?oc=5",
+   "tr": 2,
    "u": 0
   },
   {
@@ -152,7 +224,7 @@
    "h": "إدانات إقليمية واسعة لاعتداءات ميليشيا الحوثي الإرهابية على المملكة",
    "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE8xR0htVGNib0FYcFJGOXU1MEdONGV4VzBQTkc2a1NVNHNkMEY0SkVkckhjdV9UaUEwNzBfd2drb3A0UkZfNUU2bDQyWjFpU21FMWhyRGRVTFloVG5k?oc=5",
    "tr": 2,
-   "u": 0
+   "u": 1
   },
   {
    "id": "b5e8b6712861",
@@ -171,15 +243,6 @@
    "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTE1taENZQXlOSlRoWndFOUZ4YnI0U0IyS3YwX2pzdGZ1VnVvVVVlbVdjb1lQX1FYNEtMQUlpa2IzN2xwYzl5YVE?oc=5",
    "tr": 2,
    "u": 1
-  },
-  {
-   "id": "677f61c600b9",
-   "t": "2026-12-09T22:52:23Z",
-   "s": "المصدر أونلاين",
-   "h": "مجلس القيادة: فك الحصار عن تعز ودحر ميليشيا الحوثي من مناطق ريفية في لحج في مقدمة أولويات الدولة",
-   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE4yZlpLaXY5ODFua1A3cGxtYXJ4dFg5bFFMWHNEM3dPN1VuZm5lak9zQlBsbE0wTmFvUVg1bloyV3AydjlzbWFQTVJ6Y0lwNFVMT3NuOA?oc=5",
-   "tr": 3,
-   "u": 0
   },
   {
    "id": "7ec7ff83f4b8",
@@ -207,69 +270,6 @@
    "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9Vd3p5ekZMZzE5TkRqdm1xenNqdEpJWE8wZWdxLXdfalBiSlRQaEs5ZXlaQjF2dnZvT0p3Nm5Kczlqclg4XzJGdmxzcWUxYTA?oc=5",
    "tr": 3,
    "u": 0
-  },
-  {
-   "id": "5c5e49ab726f",
-   "t": "2026-12-09T21:55:00Z",
-   "s": "عكاظ",
-   "h": "اليمن يجدد تضامنه مع السعودية ويؤكد المضي في استعادة الدولة وإنهاء الانقلاب",
-   "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBfcXJPcUVpUFkyYUR5WmtITlJhUDIxckROcjIwOGdRUHhTcmJNU21RaENfTEgzc3ZhaVZZQVhfeHYzLVdUQ1N4U1VkVmtpYnphbWpFYWtB0gFUQVVfeXFMUG9PWG5yS0dVQ2Y1d0ZMdjhEdTVtcjNfbG5ELVhLaDhCelgzSHk3TjJsRm9qc3VMOGRKcDBuaWJocWp5RWdZMEdORVBHUGU0TGx4dE01?oc=5",
-   "tr": 2,
-   "u": 0
-  },
-  {
-   "id": "858c2ad561ea",
-   "t": "2026-12-09T21:09:00Z",
-   "s": "عكاظ",
-   "h": "إدانات عربية وخليجية لهجمات الحوثي.. وتضامن كامل مع المملكة",
-   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE42NjJKUEtram5sSjdDTTRqazlMMHhONE1QZzR0ZkFDSTFTeHlmc2QxUU9uNFB1OERsVUc1ajlSQnN1MzJ0OHZWNlp3OEJrVWpfS0HSAVRBVV95cUxNSmJDYnZwSWJVSVpMQlJPT2RWRDhYZXpjaHJsbU9WQWE3a3JBX2R2ckpHUnByVkpfRE0yZ1QxVWlsY2pJdnB1WFJEM2c3MGlqNDYzQUQ?oc=5",
-   "tr": 2,
-   "u": 0
-  },
-  {
-   "id": "a79b163951a7",
-   "t": "2026-12-09T21:09:00Z",
-   "s": "عكاظ",
-   "h": "نائب أمير الرياض يتفقد الأبراج المتضررة ويدين نهج الحوثي الإرهابي",
-   "url": "https://news.google.com/rss/articles/CBMiUkFVX3lxTE1mWDJKNkxOYnV4NFRQcW03a2ZXaGRSLUFIR2tvbnVZM194bzZLQTZQZHZMeV91aXNnVzdOSERkeHVGNko4aEtROXRvRmtjdS1wZnfSAVRBVV95cUxOWkVXZ3daUnQ5T0o5aWNDaTEwVExJUEpNdjVjZjdhSTdkMFA2Z242V3BCWnBSOFBraW9kYzF4Y0dUaS1fbzlOOUV5UERmNEJGYXEyZTc?oc=5",
-   "tr": 2,
-   "u": 0
-  },
-  {
-   "id": "a1ee30129118",
-   "t": "2026-12-09T21:06:18Z",
-   "s": "سبأ",
-   "h": "إصابة طفل بقذائف مدفعية أطلقتها مليشيا الحوثي الارهابية جنوبي تعز",
-   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFBWOXNLSmxPVlM3dzZuaTJWYi1tMU1PX2VMMGFJS0gxQkxIZjk4N2VsLVNsQzFpeXF4SllfZXV4SlhlVl9mSmgxVVRaWmQ1VmdE?oc=5",
-   "tr": 1,
-   "u": 0
-  },
-  {
-   "id": "57af2994affe",
-   "t": "2026-12-09T20:49:05Z",
-   "s": "الرياض",
-   "h": "البرلمان العربي يدين استمرار الاعتداءات الإرهابية التي تشنّها ميليشيا الحوثي على المملكة",
-   "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE0wcEs5RkFWdEgwQ3dXcGFHRndVMGw5RGpUR0Vzdm85alo2U0w3ZWRVN2dCRG5Ba1czS3BQa0FXTGRNRjRBQ29J?oc=5",
-   "tr": 2,
-   "u": 0
-  },
-  {
-   "id": "d85da343838f",
-   "t": "2026-12-09T20:35:48Z",
-   "s": "سكاي نيوز عربية",
-   "h": "الإمارات تدين بشدة استهداف جماعة الحوثي مدينة الرياض",
-   "url": "https://news.google.com/rss/articles/CBMi0ANBVV95cUxQWGxFQThXNTlNQTJhMXZjS2JjbVd3VEVaWk9TWTlFem1WOHUwN3ZWalJPRGdPUUd0cFNrdDdlODJBZ2U0clVyMndqMlB1X2VvbzhuOHV6MWdRaERsYzFTdHhZYkxSTGltOHRxS2RwMEVQUHVUQS1odmV2UlNxaWIyLXpyWUdwQ1ZnbXIxclNTNTNaZ3NIaFN1OTlkSExuUVY0Y1NfMXJfRWZKbHhCRzJNVUwzYkJma2VkVVZEMVVNbGxYTV9FQVNpWjJ2V3hxaGlfeGJ5R0pucGNKTkdDMjNnaUhXWk14dUVwQXlsTUJ6MV9ob0Ezd1hEQ0VhU0kwMUFhZzVmazQyS0RmbFg2M1JIdXBnTV9iNW5iSmh0U0lzU0FEN0VoczRBaUFfbHNRbV8tOWdKcjFBMnBqWktyTmE0dHJJNTVkWmlhUlRsUUxrT2t0U0NHVkM5X3dLeVZEWkdCTldFT2VlcmFsSTRqVjd1OEtjV0sxSHpMODlWV0IxU3dWbHpoZTRJSWNnZWhoZlduVUJpOWhmT3lxcHUyX2pXMHFkcFpDMzdiVzJPSzYtZE9MNzFkdlpHeGxQTHNmcmhDdEwzTTJZNFBXMjkxU0VlcNIB1gNBVV95cUxNUFNTeEN4YWMwNGxPLXhIcDZGM2ZXbG1PbV9GM2I5aTFaMU96RUNnTGx0OG1iQ0N4azBxU3F5MGU1LTlDRU5kWHJwMDVnN1hScUtNYUlUZVlUVUFDcmE3NTlVT3poTmxUb0NyelJZNmRubXZCdk51ZHlPOE05aVAtUm9Xd29NdzhxVGlJRDJPVGZLZ1B5ZHFEMS1kZWZzbzJNbEx1bTZ3ZGF5VTYzT0VSRXB2eU1GLVlFVG50YVAtd2szVU82UGxIcXJVNlM4V04xdC1TY2t1TzBxVEZzWVJGY0t6VFBzN25ia3hXQUV6RjJRMll3V25UNjg0NWxCZ0VvUHdRQUlmaGRwLUgwaHlRemJFTjBkTEVIdGdFc3dFN3JJc003RWFjRnUxRWVNMTVkVi1HMFFmRENxRUJfRU9ma1Z6R1hSZ0oxVG1hc2hkcXp6UEFOYk5DQWlsRUZvZHpqbDhneWVqbEdCZERZaERod3hjZzRuVjNaREoxdHRaLV9hbGc2VXBwS3dadFhNSEQyRGZmcERNMG45V0dXMlZuaGZQTDFlTFhhQVF6RDVBUDZRWHhrZW9iOEtvQXVDMUFPaTRUQUtheWtOUXR3Z1FBM041STd3dw?oc=5",
-   "tr": 2,
-   "u": 1
-  },
-  {
-   "id": "40e0f389d399",
-   "t": "2026-12-09T20:30:00Z",
-   "s": "اليوم",
-   "h": "الإمارات تدين استهداف ميليشيا الحوثي الإرهابية الرياض",
-   "url": "https://news.google.com/rss/articles/CBMi7gRBVV95cUxNWHdoOUdtVTNHazhZdlQ3ZHlpSjkyX1BTa3ZUODZIRHFGRWp2bEQ3TmxwUy1yUmdhZ2lhbTNlOXFVZVVwTjdmZjNFLVMxMEY5bUlwZmdBUkxMSnlOMVE4OFlYT3d2TmtyalNWSXdYTk5CUFZIRjhqVDh0MDdWWmxaZ3lYRkpfa0k2WlZnTE9aRFZraTVONDM0ckJaMXRRS1RhaDgzQ0ZVOEYxeG1obGV5Z2FHZmhCaVpXZzN1RV9TRmhrc1U1dU5DQXUyUTEwYk1yYU1sUFNUQzhJbkh0TGxuZVE2d2VjZ2hXZjQxRjlNSTMyWjI2amtrT3dGcTR5Q2FQQXZLdWQxX09ONW84Z3RTT1NpLXJUQ09sV20zV256dXFhei1ka1hERC1BVkwwd2hVZUg0cjN6bExEbXVVX09WclE2NDdrX0s5a2NoN1QxTnhpV21CbjdaQXRlcTU0YjhOQnpPUWJvd19pcVRCU1VwdE5rcEd1TlQtRmROck9JTkZCdVVGNmpxUXdDRkRkME5VM2hyMkhEVm9IUGdLSHpVOEZyYnV2Qlh0Zkk0VXcwUzhCZ2ZLSm12eXNCOE9BSFhTaTJwSWQydVJDZ3hQSmVwZHp0ZHhMNFJrcnI0SDdTaHRhQmladzlQNDV4OURhbzc5YkpBRVZoQnRabmU0MWc2VXdibDhTRkstMHgxZ2tUdmFnaFYyMVdCZEctRE04S3JDNGliblh3ZVBLVHBRdUNHcE13VENEaDM5Q2NaMEYxb3V6a2pQbnF1bVpNNk5MREZiQ1ZCbEQ2c3lqUk5GSXcySDRDeFVSZjNxQmhkT0F30gFTQVVfeXFMT2hyYXloZjV2LUMwejVnSUc4Q1BOXzNSRVc4RU1nNkd2dDl5ZU9weGJJZFdHd2N5ejZibDItMGwyTEtmV254WHdYNGdJeFNNNWpRY3M?oc=5",
-   "tr": 2,
-   "u": 1
   }
  ]
 }
