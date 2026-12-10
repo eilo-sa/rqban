@@ -1,0 +1,12 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1"
+          for u in "https://www.marinetraffic.com/en/ais/embed/zoom:7/centery:13.5/centerx:43.5/maptype:4/shownames:false/mmsi:0/shipid:0/fleet:/fleet_id:/vtypes:/showmenu:/remember:false" "https://www.marinetraffic.com/js/embed.js" "https://www.marinetraffic.com/en/p/embed-map" "https://www.vesselfinder.com/aismap?zoom=7&lat=13.5&lon=43.5&width=100%25&height=400&names=false&track=false&fleet=false&fleet_name=false&fleet_hide_old_positions=false&clicktoact=false&store_pos=false&ra=" "https://www.vesselfinder.com/aismap.js" "https://www.vesselfinder.com/embed"; do
+            echo "== $u"; curl -s -L -m 30 -A "$UA" -D h.txt -o b.txt "$u"; grep -i "^HTTP\|x-frame-options\|content-security-policy\|^location\|cf-mitigated" h.txt | cut -c1-300
+            echo "size $(wc -c < b.txt)"; grep -io "<title>[^<]*\|iframe[^>]\{0,200\}\|free[^<]\{0,120\}\|terms[^<]\{0,120\}" b.txt | head -6
+          done
