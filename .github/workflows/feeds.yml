@@ -14,6 +14,7 @@ jobs:
     timeout-minutes: 8
     env:
       CIVIL_CHANNEL: ${{ vars.CIVIL_CHANNEL || 'SaudiDCD' }}
+      FIRMS_KEY: ${{ secrets.FIRMS_KEY }}
     steps:
       - uses: actions/checkout@v4
       - name: Poll feeds (~4.5 min, civil defense every 20s, breaking every 40s)
@@ -32,6 +33,7 @@ jobs:
           python3 scripts/fetch_ticker.py || true
           python3 scripts/fetch_flights.py || true
           python3 scripts/fetch_net.py || true
+          if [ ! -f fires.json ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ $(( 10#$(date +%M) % 15 )) -lt 5 ]; then python3 scripts/fetch_fires.py || true; fi
           push
           end=$((SECONDS+270)); n=0
           while [ $SECONDS -lt $end ]; do
