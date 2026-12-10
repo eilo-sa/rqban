@@ -4,12 +4,15 @@ jobs:
   p:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
-          UA="Mozilla/5.0 (X11; Linux x86_64) Chrome/124"
-          curl -sL --compressed -A "$UA" -m 25 -o /tmp/o https://www.ukmto.org/recent-incidents
-          grep -oE 'src="[^"]+\.js"' /tmp/o | cut -d'"' -f2 > /tmp/js
-          for js in $(cat /tmp/js); do u=$js; case $u in http*) ;; *) u="https://www.ukmto.org$js";; esac; curl -sL --compressed -A "$UA" -m 20 "$u" -o /tmp/c.js
-            grep -oE '.{0,100}(xv=|xv:|function [a-z]+\([a-z]\)\{return [a-z]\?|isDraftMode\?).{0,200}' /tmp/c.js | head -5
-            grep -oE 'https://[a-zA-Z0-9.-]+(royalnavy|azure|ukmto|sitecore|edge)[a-zA-Z0-9./-]*' /tmp/c.js | sort -u | head -10
-          done
-          for base in https://sccd.royalnavy.mod.uk https://www.ukmto.org/ukmto; do curl -sL --compressed -A "$UA" -m 20 -o /tmp/a -w "$base %{http_code} %{size_download}\n" "$base/api/ukmto/all"; head -c 300 /tmp/a; echo; done
+          python3 scripts/fetch_ukmto.py -v
+          python3 -c "
+          import json;d=json.load(open('ukmto.json'))
+          from collections import Counter;print(Counter((x['type'],x['col'],x['lvl']) for x in d['items']))
+          for x in d['items'][:8]: print(json.dumps(x,ensure_ascii=False)[:900])"
+          curl -sL -m 30 https://sccd.royalnavy.mod.uk/api/ukmto/all | python3 -c "
+          import json,sys;d=json.load(sys.stdin);from collections import Counter
+          print('ALL types',Counter((x.get('incidentTypeName'),x.get('pinColour'),x.get('incidentTypeLevel')) for x in d))
+          print('years',Counter(str(x.get('utcDateOfIncident'))[:7] for x in d).most_common(14))
+          x=max(d,key=lambda x:str(x.get('utcDateOfIncident')));print(json.dumps(x)[:2500])"
