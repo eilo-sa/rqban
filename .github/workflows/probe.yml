@@ -1,0 +1,13 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for u in "https://api.adsb.lol/v2/point/15.5/45.5/250" "https://api.airplanes.live/v2/point/15.5/45.5/250" "https://opendata.adsb.fi/api/v2/lat/15.5/lon/45.5/dist/250"; do
+            echo "== $u"; curl -s -D h.txt -o b.json -m 20 -H "Origin: https://eilo-sa.github.io" "$u"; grep -i "^HTTP\|access-control\|ratelimit\|retry" h.txt
+            python3 -c "import json;d=json.load(open('b.json'));a=d.get('ac') or d.get('aircraft') or [];print('n',len(a));[print(x.get('flight'),x.get('t'),x.get('r'),x.get('lat'),x.get('lon'),x.get('alt_baro'),x.get('gs'),x.get('track'),x.get('dbFlags'),x.get('category')) for x in a[:12]]" || head -c 300 b.json
+            sleep 2
+          done
+          for pt in "18.5/40.5" "12.8/45" "15.5/50" "16.5/53"; do curl -s -m 20 "https://api.adsb.lol/v2/point/$pt/250" | python3 -c "import json,sys;print('$pt',len(json.load(sys.stdin).get('ac',[])))"; sleep 1; done
