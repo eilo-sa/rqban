@@ -485,6 +485,8 @@ header h1{letter-spacing:0}
 .tk.calm .tkb{background:linear-gradient(180deg,#1f4a39,#12301f);color:#bfe9d3}.tk.calm .tkflash{display:none}
 .cd em.na{background:#2a2f2c;color:#9aa8a1}
 .mtb{display:flex;gap:10px;flex-wrap:wrap}.mtb .chip{flex:1;text-align:center;text-decoration:none;padding:12px 10px;font-size:14px}
+.gibs{pointer-events:none}.gibs.night{mix-blend-mode:screen;opacity:.95}.gibs.true{opacity:.9}
+svg.satv .cz{opacity:.16}svg.satv .terr,svg.satv .tcn{opacity:.15}svg.satn .cz{opacity:.1}svg.satn .gibs.night{opacity:1;filter:brightness(2.2) contrast(1.3) sepia(.35) saturate(2.2)}
 </style>
 </head>
 <body>
@@ -698,7 +700,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ring=r=>'M'+r.map(p=>P(p[0],p[1]).join(',')).join('L')+'Z';
 const path=f=>(f.t==='Polygon'?[f.c]:f.c).map(poly=>poly.map(ring).join('')).join('');
 let data=JSON.parse(JSON.stringify(SAMPLE));
-const lay={zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:true,sats:true,rings:false,track:true,cities:true,lane:true,flights:true,ships:true};
+const lay={nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:true,sats:true,rings:false,track:true,cities:true,lane:true,flights:true,ships:true};
 let tab='intel',selT=null,follow=false;
 const on=Object.fromEntries(Object.keys(TYP).map(k=>[k,true]));
 let sel=null;
@@ -725,6 +727,7 @@ function placeLabels(L,k,obs){
  const lab=box.slice(L.length+obs.length);let mk='';L.forEach(l=>{if(!l.mk)return;const X=l.x*k,Y=l.y*k,r=l.r;if(l.own||!lab.some(o=>X+r>o[0]&&X-r<o[2]&&Y+r>o[1]&&Y-r<o[3]))mk+=l.mk});
  return mk+'<g class="lbs">'+out.join('')+'</g>'}
 function draw(){
+ svg.classList.toggle('satv',lay.nlight||lay.tcolor);svg.classList.toggle('satn',lay.nlight);
  const gk=view.k,f9=(9/gk).toFixed(2),f11=(11/Math.sqrt(gk)).toFixed(2);let g='<g class="grid">';
  for(let x=42;x<=55;x++){const [a]=P(x,0);g+=`<line x1="${a}" y1="0" x2="${a}" y2="${H0}"/>`;if(gk>.6||x%2===0)g+=`<text x="${+a+3/gk}" y="${H0-6/gk}" font-size="${f9}">${x}°E</text>`}
  for(let y=12;y<=19;y++){const b=P(0,y)[1];g+=`<line x1="0" y1="${b}" x2="${W0}" y2="${b}"/><text x="${4/gk}" y="${b-3/gk}" font-size="${f9}">${y}°N</text>`}
@@ -734,8 +737,8 @@ function draw(){
  const ALL=GEO.ye.map(path).join('');
  g+=`<path d="${ALL}" fill="none" stroke="#3dff9a" stroke-opacity=".07" stroke-width="16" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="${ALL}" fill="none" stroke="#3dff9a" stroke-opacity=".1" stroke-width="7" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
  for(const s of [6,2])g+=`<path class="plinth" transform="translate(0 ${s*1.5/Math.sqrt(gk)})" d="${ALL}" fill="${s===2?'#0e3a2a':'#03100b'}" stroke="#1d6b4a" stroke-opacity="${s===6?.8:0}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;
- g+=`<path d="${ALL}" fill="#0b1a14"/>`;if(lay.zones)g+=`<path class="cz" d="${path(CTRL.hou)}" fill="${FAC.hou.c}"/><path class="cz" d="${path(CTRL.gov)}" fill="${FAC.gov.c}"/>`;
- if(lay.terrain){g+='<use href="#terr" class="terr"/>';if(gk/base>2.8)g+=`<use href="#tcn" class="tcn${gk/base>5.5?' fine':''}"/>`}
+ g+=`<path d="${ALL}" fill="#0b1a14"/>`;if(lay.tcolor)g+=gibsImg('true');if(lay.zones)g+=`<path class="cz" d="${path(CTRL.hou)}" fill="${FAC.hou.c}"/><path class="cz" d="${path(CTRL.gov)}" fill="${FAC.gov.c}"/>`;
+ if(lay.terrain){g+='<use href="#terr" class="terr"/>';if(gk/base>2.8)g+=`<use href="#tcn" class="tcn${gk/base>5.5?' fine':''}"/>`}if(lay.nlight)g+=gibsImg('night');
  g+=GEO.ye.map((f,i)=>`<path class="gov${sel===f.n?' sel':''}" data-g="${i}" d="${path(f)}" fill="#fff"/>`).join('');
  if(lay.night)g+=`<g class="night" id="night" opacity=".55" style="pointer-events:none">${nightSVG()}</g>`;
  if(lay.cables)g+=CABLES.map(l=>`<path class="cable" d="M${l.map(p=>P(...p).join(',')).join('L')}"/>`).join('')+LANDS.map(l=>{const [x,y]=P(l[1],l[2]);return `<rect class="land" x="${x-3/Math.sqrt(gk)}" y="${y-3/Math.sqrt(gk)}" width="${6/Math.sqrt(gk)}" height="${6/Math.sqrt(gk)}" data-ld="${esc(l[0])}"/>`}).join('');
@@ -760,7 +763,7 @@ const ago=h=>h<1?'الآن':h<24?`قبل ${Math.round(h)} س`:`قبل ${Math.rou
 
 function side(){
  const used=new Set(Object.values(C()));$('legend').innerHTML='<b role="button" tabindex="0"><span>دليل الخريطة <small class="mono">MAP KEY</small></span><span class="mono">±</span></b><p class="lh">السيطرة الميدانية</p>'+[FAC.hou,FAC.gov].map(f=>`<div><span class="sw${f.c.startsWith('url')?' hatch':''}" style="${f.c.startsWith('url')?'':'background:'+f.c}"></span>${f.n}</div>`).join('')+(lay.terrain?'<p class="lh">التضاريس</p><div><span class="sw" style="border:0;border-top:1.5px solid rgba(243,231,196,.7);height:0;align-self:center"></span>خط كنتور · كل 500 م</div><div><span class="sw" style="border:0;background:none;color:#f3e7c4;font-size:11px;line-height:12px;text-align:center">▲</span>قمة جبلية وارتفاعها</div>':'')+'<p class="lh">الحركة الجوية والبحرية</p><div><span class="sw" style="border:0;border-top:2px dotted #22d3ee;height:0"></span>ممر الملاحة</div><div><span class="sw" style="background:#fde047;border-radius:50%"></span>طائرة (برتقالي: عسكري)</div>'+Object.values(VK).map(v=>`<div><span class="sw" style="background:${v.c}"></span>${v.n}</div>`).join('');
- const L={zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',cables:'كابلات بحرية',sats:'أقمار صناعية',rings:'المسافات',flights:'الطيران',ships:'السفن',cities:'المدن',lane:'ممر الملاحة'};
+ const L={nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',cables:'كابلات بحرية',sats:'أقمار صناعية',rings:'المسافات',flights:'الطيران',ships:'السفن',cities:'المدن',lane:'ممر الملاحة'};
  $('layers').innerHTML=Object.keys(L).map(k=>`<button class="chip" data-l="${k}" aria-pressed="${lay[k]}">${L[k]}</button>`).join('');
  const E=evs(),d1=E.filter(e=>e.h<24).length;
  const now=new Date(),sn=sun(now),aS=alt(15.35,44.21,sn),mo=moon(now);
@@ -808,6 +811,11 @@ const SATI='M-2.5,0L0,-2.5L2.5,0L0,2.5Z M-9,-1.2h5.5v2.4h-5.5z M3.5,-1.2h5.5v2.4
 TR.forEach(T=>{const pts=T.o.r.map(p=>P(p[0],p[1]));let L=0;T.seg=pts.slice(1).map((p,j)=>{const d=Math.hypot(p[0]-pts[j][0],p[1]-pts[j][1]);L+=d;return d});T.pts=pts;T.L=L||1;T.d=(T.o.off||0)*L});
 setTimeout(()=>{fltLoad();setInterval(fltLoad,60000)},1500);
 let FLTLIVE=false,FLTU='';
+const GIBS={night:{layer:'VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance',fmt:'png',date:new Date(Date.now()-864e5).toISOString().slice(0,10)},true:{layer:'VIIRS_NOAA20_CorrectedReflectance_TrueColor',fmt:'jpeg',date:new Date(Date.now()-864e5).toISOString().slice(0,10)}};
+const gibsU=k=>{const o=GIBS[k],w=k==='night'?1600:1800;return `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&amp;REQUEST=GetMap&amp;VERSION=1.3.0&amp;LAYERS=${o.layer}&amp;CRS=EPSG:4326&amp;BBOX=11.5,41.2,19.6,55.2&amp;WIDTH=${w}&amp;HEIGHT=${Math.round(w*8.1/14)}&amp;FORMAT=image/${o.fmt}&amp;TIME=${o.date}`};
+async function gibsLoad(){if(!EMBED)return;try{const r=await fetch('gibs.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();let ch=0;for(const k of ['night','true'])if(j[k]&&j[k].date!==GIBS[k].date){Object.assign(GIBS[k],j[k]);ch=1}if(ch&&(lay.nlight||lay.tcolor))render()}catch(e){}}
+setTimeout(()=>{gibsLoad();setInterval(gibsLoad,3600000)},2200);
+function gibsImg(k){const [x0,y0]=P(41.2,19.6),[x1,y1]=P(55.2,11.5);return `<image class="gibs ${k}" href="${gibsU(k)}" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" preserveAspectRatio="none"/>`}
 function trInit(T){const pts=T.o.r.map(p=>P(p[0],p[1]));let L=0;T.seg=pts.slice(1).map((p,j)=>{const d=Math.hypot(p[0]-pts[j][0],p[1]-pts[j][1]);L+=d;return d});T.pts=pts;T.L=L||1;T.d=(T.o.off||0)*L}
 async function fltLoad(){if(!EMBED)return;try{const r=await fetch('flights.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j.ac))throw 0;
  const age=Math.max(0,(Date.now()-new Date(j.updated))/1000),H=1200;
@@ -1285,9 +1293,9 @@ function sheet(s){if(!mq.matches)return;sst=s;const y=sheetY(s);as.style.transfo
 {const dl=$('dial'),db=$('dialb'),dm=$('dimm');
  const IC={terrain:'<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.5 10.5l1.5 1.5 1.5-1.5"/>',zones:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',events:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/>',fires:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2 0-3 0-5z"/>',cities:'<path d="M4 20V9l5-3v14M9 20V4l6 3v13M15 20v-8l5 2v6M3 20h18"/>',rings:'<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6" stroke-dasharray="2 2"/><circle cx="12" cy="12" r="10" stroke-dasharray="2 3"/>',
   flights:'<path d="M12 3l1.5 6 7 3.5v1.5l-7-1.5-.5 5 2.5 2v1l-3.5-1-3.5 1v-1l2.5-2-.5-5-7 1.5V12.5l7-3.5z"/>',ships:'<path d="M4 15l2 4h12l2-4zM7 15V9h10v6M12 9V4M9 6h6"/>',lane:'<path d="M3 17c4-6 8 2 12-4s5-6 6-6" stroke-dasharray="3 2.5"/>',sats:'<path d="M9 9l6 6M7 11l4-4 6 6-4 4z"/><path d="M4 4l4 4M16 16l4 4M18 4a6 6 0 0 1 2 4"/>',
-  night:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',gps:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><path d="M4 4l16 16"/>',cables:'<path d="M3 8c3 0 3 8 6 8s3-8 6-8 3 8 6 8"/><circle cx="3" cy="8" r="1.5"/><circle cx="21" cy="16" r="1.5"/>'};
- const NM={zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري',cities:'المدن',track:'تتبّع الإنذارات',rings:'المسافات',flights:'الطيران',ships:'السفن',lane:'ممر الملاحة',sats:'أقمار صناعية',night:'الليل والنهار',gps:'تشويش GPS',cables:'كابلات بحرية'};
- const GR=[['الميدان',['zones','terrain','events','track','fires','cities','rings']],['الأجواء والبحر',['flights','ships','lane','sats']],['البيئة والاتصالات',['night','gps','cables']]];
+  night:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',nlight:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',tcolor:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',gps:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><path d="M4 4l16 16"/>',cables:'<path d="M3 8c3 0 3 8 6 8s3-8 6-8 3 8 6 8"/><circle cx="3" cy="8" r="1.5"/><circle cx="21" cy="16" r="1.5"/>'};
+ const NM={nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية يومية',zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري',cities:'المدن',track:'تتبّع الإنذارات',rings:'المسافات',flights:'الطيران',ships:'السفن',lane:'ممر الملاحة',sats:'أقمار صناعية',night:'الليل والنهار',gps:'تشويش GPS',cables:'كابلات بحرية'};
+ const GR=[['من الفضاء · NASA',['nlight','tcolor']],['الميدان',['zones','terrain','events','track','fires','cities','rings']],['الأجواء والبحر',['flights','ships','lane','sats']],['البيئة والاتصالات',['night','gps','cables']]];
  const cnt=()=>Object.keys(NM).filter(k=>lay[k]).length;
  function badge(){db.querySelector('b').textContent=cnt();const s=dl.querySelector('.dh span');if(s)s.textContent=cnt()+'/'+Object.keys(NM).length+' ACTIVE'}
  function build(){let i=0;dl.innerHTML='<div class="dh"><h3>طبقات العرض</h3><div><span></span><button class="dx" aria-label="إغلاق">✕</button></div></div>'+GR.map(([g,ks])=>`<div class="dg">${g}</div><div class="gr">${ks.map(k=>`<button data-dk="${k}" aria-pressed="${lay[k]}" style="transition-delay:${(i++)*18}ms"><svg viewBox="0 0 24 24">${IC[k]}</svg>${NM[k]}</button>`).join('')}</div>`).join('');badge()}

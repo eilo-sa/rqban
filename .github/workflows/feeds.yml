@@ -34,7 +34,7 @@ jobs:
           python3 scripts/fetch_ticker.py || true
           python3 scripts/fetch_flights.py || true
           python3 scripts/fetch_net.py || true
-          if [ ! -f transits.json ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ $(( 10#$(date +%M) )) -lt 10 ]; then python3 scripts/fetch_transits.py || true; fi
+          if [ ! -f transits.json ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ $(( 10#$(date +%M) )) -lt 10 ]; then python3 scripts/fetch_transits.py || true; python3 scripts/fetch_gibs.py || true; fi
           if [ ! -f fires.json ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ $(( 10#$(date +%M) % 15 )) -lt 5 ]; then python3 scripts/fetch_fires.py || true; fi
           push
           if [ -n "$AISSTREAM_KEY" ]; then (pip install -q websockets && python3 scripts/fetch_ships.py) & fi
