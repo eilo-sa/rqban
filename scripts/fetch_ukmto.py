@@ -31,14 +31,16 @@ def main():
             continue
         if not (BOX[0] <= lat <= BOX[1] and BOX[2] <= lon <= BOX[3]): continue
         if now - t > timedelta(days=DAYS): continue
-        body = txt(pick(d, "incidentDescription", "description", "body", "content", "summary") or "")
+        body = txt(pick(d, "otherDetails", "incidentDescription", "description") or "")
         out.append({"id": d.get("sitecoreId") or f"{d.get('incidentIssuer')}-{d.get('incidentNumber')}",
                     "num": d.get("incidentNumber"), "iss": d.get("incidentIssuer") or "UKMTO",
                     "t": t.strftime("%Y-%m-%dT%H:%M:%SZ"), "type": d.get("incidentTypeName") or "",
                     "lvl": d.get("incidentTypeLevel"), "col": (d.get("pinColour") or "").lower(),
                     "lat": round(lat, 3), "lon": round(lon, 3),
-                    "title": txt(pick(d, "title", "incidentTitle", "heading", "name") or "")[:160],
-                    "area": d.get("reportingArea") or d.get("region") or "", "text": body[:600]})
+                    "place": txt(d.get("place") or "")[:120], "vessel": txt(d.get("vesselName") or "")[:60], "vtype": txt(d.get("vesselType") or "")[:40],
+                    "crew": bool(d.get("crewHeld")), "pirate": bool(d.get("vesselUnderPirateControl")),
+                    "gnss": bool(re.search(r"GNSS|GPS|jamming|spoof|interference", body, re.I)),
+                    "area": d.get("reportingArea") or d.get("region") or "", "text": body[:700]})
     out.sort(key=lambda x: x["t"], reverse=True)
     try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
     except Exception: old = []
