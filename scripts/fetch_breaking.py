@@ -8,9 +8,9 @@ OUT = "breaking.json"
 # channel -> (display name, tier, whole channel is breaking-only)
 CH = {"alhadath_brk": ("الحدث", 2, True), "AlHadath": ("الحدث", 2, False), "AlArabiya": ("العربية", 2, False),
       "ajanews": ("الجزيرة", 2, False), "asharqnews": ("الشرق", 2, False), "almasdaronline": ("المصدر أونلاين", 3, False)}
-KEY = re.compile(r"اليمن|يمني|الحوثي|حوثي|صنعاء|عدن|مأرب|الحديدة|تعز|باب المندب|خليج عدن|البحر الأحمر|تحالف دعم الشرعية|الشرعية|ذمار|صعدة|المكلا|حضرموت|شبوة|الضالع|لحج|أبين|الجوف اليمني|البيضاء|حجة|المهرة|سقطرى|المخا|الساحل الغربي|مجلس القيادة|العليمي|الصراري|صبر")
+KEY = re.compile(r"(?<![\w])(?:و|ف)?(?:ب|ل|لل)?(?:(?:ال)?يمن\w*|(?:ال)?حوثي\w*|صنعاء|عدن|مأرب|الحديدة|تعز|باب المندب|خليج عدن|البحر الأحمر|تحالف دعم الشرعية|الشرعية|ذمار|صعدة|المكلا|حضرموت|شبوة|الضالع|لحج|أبين|إب|البيضاء|حجة|المهرة|سقطرى|المخا|الساحل الغربي|مجلس القيادة|العليمي|الصراري|صبر|الجوف اليمني)(?![\w])")
 SKIP = re.compile(r"محافظة البحر الأحمر|الغردقة|مهرجان البحر الأحمر|مباراة|الدوري|منتخب|كرة القدم")
-URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|يستهدف|تستهدف|اعتراض|قتلى|مقتل|سفينة|معارك|مواجهات")
+URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|يستهدف|تستهدف|اعتراض|قتلى|مقتل|سفينة|معارك|مواجهات|استهدف|اعتداء|إصابات|إصابة|ضربة|ضربات|مواجهات|تصعيد")
 def clean(t):
     t = re.sub(r"https?://\S+", " ", t)
     t = re.sub(r"#(\w+)", lambda m: m.group(1).replace("_", " "), t)
@@ -20,7 +20,7 @@ def clean(t):
 now = datetime.now(timezone.utc)
 try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
 except Exception: old = []
-by = {x["id"]: x for x in old if now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+by = {x["id"]: x for x in old if KEY.search(x["h"]) and not SKIP.search(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
 ok = 0
 for ch, (name, tier, brk) in CH.items():
