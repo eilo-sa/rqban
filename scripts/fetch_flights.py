@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real aircraft over Yemen / Red Sea / Gulf of Aden. Writes flights.json.
 With secret FR24_API_KEY: Flightradar24 API (paid, covers the region), within a monthly credit
-budget (FR24_MONTHLY_CREDITS, default 333000; FR24_MIN_EVERY minutes, default 10).
+budget (FR24_MONTHLY_CREDITS, default 30000 = Explorer; FR24_MIN_EVERY minutes, default 10).
 Without it: adsb.lol (free community ADS-B, but no receivers in this region)."""
 import json, os, sys, time, urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timezone
@@ -15,7 +15,7 @@ def get(u):
 def fr24():
     from budget import allow, spend
     key = os.environ["FR24_API_KEY"].strip()
-    ok, info = allow("fr24", int(os.environ.get("FR24_MONTHLY_CREDITS") or 333000), float(os.environ.get("FR24_MIN_EVERY") or 10), 400)
+    ok, info = allow("fr24", int(os.environ.get("FR24_MONTHLY_CREDITS") or 30000), float(os.environ.get("FR24_MIN_EVERY") or 10), 400)
     print("fr24:", info)
     if not ok and os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch": sys.exit(0)
     H = {"Accept": "application/json", "Accept-Version": "v1", "Authorization": "Bearer " + key, "User-Agent": "rqban-feed/1.0"}
