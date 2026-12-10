@@ -1,7 +1,23 @@
 {
- "updated": "2026-12-10T22:07:45Z",
+ "updated": "2026-12-10T23:42:28Z",
  "keep_h": 72,
  "items": [
+  {
+   "id": "1e5a881fdb",
+   "t": "2026-12-10T22:49:01Z",
+   "type": "clash",
+   "lat": 13.5405,
+   "lon": 44.1032,
+   "place": "تعز",
+   "prec": 1,
+   "title": "مواجهات عنيفة شرق وجنوب تعز وإحباط هجوم واسع لمليشيا الحوثي",
+   "src": "الإخبارية",
+   "tr": 2,
+   "srcs": [
+    "الإخبارية"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1mZVByTlIwc05kOXlDUWgwd2NsZVAyVlUyZjc1VldCdWlRbTdpU3puVmJ2d3huMFQ5R1lfbkxkdjhISW1KOVZvZ3dkN2xtVjNaNHFN?oc=5"
+  },
   {
    "id": "1456eedd83",
    "t": "2026-12-10T21:05:35Z",
@@ -102,7 +118,9 @@
    "src": "الإخبارية",
    "tr": 2,
    "srcs": [
-    "الإخبارية"
+    "الإخبارية",
+    "الأيام عدن",
+    "الساحل الغربي"
    ],
    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9pdHlMbjBJNFByTUlFWW9sRmthb01VQ0daZS1GcHFJTERlRTZ6WXNFUjRmRnNJZVJFRDRDclFOM0h4WjhOUHp1LVpjOVUyWWRJS2Rr?oc=5"
   },
@@ -130,18 +148,19 @@
    "lon": 43.9779,
    "place": "تعز",
    "prec": 1,
-   "title": "القوات المسلحة اليمنية: قواتنا كبدت ميليشيا الحوثي 43 قتيلا في جبهات تعز",
-   "src": "الحدث",
-   "tr": 2,
+   "title": "مقتل امرأة وإصابة ثلاثة مدنيين بينهم طفلان بقصف حوثي غربي تعز",
+   "src": "سبأ",
+   "tr": 1,
    "srcs": [
     "المصدر أونلاين",
     "الحدث",
     "الشرق الأوسط",
     "العربية",
     "الإخبارية",
-    "الساحل الغربي"
+    "الساحل الغربي",
+    "سبأ"
    ],
-   "url": "https://t.me/alhadath/54397"
+   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFB6UmdwaDRqbHVyVi1xMWdrM1FGT3lUaFRDcG5YSlJlNXBieUlZZ0lRTlVEM3cxRTNKWTBRdThxdTV2QWZzQVpMODk4U3ZIRk9G?oc=5"
   },
   {
    "id": "58d673868c",
