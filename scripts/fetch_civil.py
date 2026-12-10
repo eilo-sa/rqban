@@ -5,7 +5,7 @@ import json, os, re, sys, urllib.request
 from html.parser import HTMLParser
 CH = os.environ.get("CIVIL_CHANNEL", "").strip().lstrip("@")
 OUT = "civil.json"
-REG = ["المنطقة الشرقية", "الحدود الشمالية", "مكة المكرمة", "المدينة المنورة", "ظهران الجنوب", "محايل عسير", "أحد المسارحة",
+REG = ["فرسان", "القنفذة", "الليث", "العارضة", "الدرب", "رابغ", "حفر الباطن", "القريات", "الوجه", "أملج", "ضباء", "نيوم", "المنطقة الشرقية", "الحدود الشمالية", "مكة المكرمة", "المدينة المنورة", "ظهران الجنوب", "محايل عسير", "أحد المسارحة",
        "خميس مشيط", "الرياض", "جدة", "الطائف", "ينبع", "العلا", "تبوك", "الدمام", "الظهران", "الجبيل", "الأحساء", "القصيم",
        "بريدة", "حائل", "الجوف", "سكاكا", "عرعر", "عسير", "أبها", "بيشة", "جازان", "صبيا", "صامطة", "الحرث", "نجران", "شرورة",
        "الباحة", "الخرج"]
@@ -34,13 +34,22 @@ class TG(HTMLParser):
             s.depth -= 1
     def handle_data(s, d):
         if s.tdepth is not None: s.cur["text"] += d
+PLACE = re.compile(r"في\s+(?:منطقة|محافظة|مدينة|مركز|مدن|منطقتي|محافظتي)\s+([^،,.:\n]+?)(?=\s+(?:للتحذير|لتحذير|بسبب|،|,)|[،,.:\n])")
 def regions(text):
     t, found = text, []
+    for m in PLACE.finditer(text):
+        for nm in re.split(r"\s+و(?=\S)|،|,", m.group(1)):
+            nm = re.sub(r"^(?:منطقة|محافظة|مدينة)\s+", "", nm.strip())
+            if nm and len(nm) < 25:
+                nm = ALIAS.get(nm, nm)
+                nm = {"الشرقية": "المنطقة الشرقية"}.get(nm, nm)
+                if nm not in found: found.append(nm)
     for k, v in ALIAS.items():
         t = re.sub(r"(?<![\w])((?:و|ف)?(?:ب|ل)?)" + k + r"(?![\w])", lambda m: m.group(1) + v, t)
     for r in sorted(REG, key=len, reverse=True):
         if re.search(r"(?<![\w])(?:و|ف)?(?:ب|ل)?" + r + r"(?![\w])", t):
-            found.append(r); t = t.replace(r, " ")
+            if r not in found: found.append(r)
+            t = t.replace(r, " ")
     return found
 def iso(s):
     m = re.match(r"(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)([+-]\d\d:\d\d|Z)?", s)
@@ -54,7 +63,10 @@ def parse(html):
         txt = re.sub(r"[ \t]+", " ", m["text"]).strip()
         if not txt: continue
         typ = "clear" if CLEAR.search(txt) else "warn" if WARN.search(txt) else None
-        if not typ: continue
+        if not typ:
+            print("unclassified", m["post"], re.sub(r"\s+", " ", txt)[:140]); continue
+        ar = re.split(r"\s(?=[A-Za-z])", txt, 1)[0].rstrip(" :،,")
+        txt = ar if len(ar) > 20 else txt
         out.append({"id": m["post"].split("/")[-1], "created_at": iso(m["time"]), "type": typ, "regions": regions(txt),
                     "text": re.sub(r"\s+", " ", txt)[:220], "url": "https://t.me/" + m["post"]})
     return out
