@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T07:46:53Z",
+ "updated": "2026-12-10T07:52:10Z",
  "items": [
   {
    "id": "01cd51a22955",
@@ -20,15 +20,6 @@
    "u": 0
   },
   {
-   "id": "5cf17c41a21d",
-   "t": "2026-12-10T06:54:13Z",
-   "s": "الساحل الغربي",
-   "h": "تعز: شهيد و7 مصابين من المدنيين بقصف مسيرة حوثية وقذائف مدفعية",
-   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE44OGVMbzNUTTUwS0t5dXVmTW5MLVdKU25FMzVJdHhxNGRhYU83OXpCRm9rUHdjOGtqRDdSYXUwWXgxYkNmVEd4WDBDd3p1XzA?oc=5",
-   "tr": 3,
-   "u": 0
-  },
-  {
    "id": "f963bd0acd8a",
    "t": "2026-12-10T06:54:00Z",
    "s": "العربية",
@@ -38,12 +29,12 @@
    "u": 1
   },
   {
-   "id": "8764e8d15fbd",
-   "t": "2026-12-10T06:40:03Z",
-   "s": "الإخبارية",
-   "h": "تعز: الحوثيون يستولون على 4,666 مسجداً ويفرضون خطابهم الطائفي فيها",
-   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTE4zWmVuV3VZbWN6cEJjUG1sbTkxazB3Q2lVOEhyY1pmUlhRMUNoVlZYU3pOazlCZUFFUUNEcFdYQm5ybThmb21iOHpvRQ?oc=5",
-   "tr": 2,
+   "id": "e1e97b01c5a4",
+   "t": "2026-12-10T06:42:24Z",
+   "s": "المشهد اليمني",
+   "h": "عاجل- الحوثيون يطلقون صاروخين باليستيين من صنعاء باتجاه السعودية",
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5QdnJwbjJfdXczN2trVkF1WU1PNko5VDRwczdUdmFOUHp3dlVYYkJkdzczcnB3cmZQSUVSSmJ5OGpLQWlCWlh3X214X3g3LVE?oc=5",
+   "tr": 3,
    "u": 0
   },
   {
@@ -52,15 +43,6 @@
    "s": "المصدر أونلاين",
    "h": "تعز.. شؤون الحصار: مليشيا الحوثي استولت على 4666 مسجدا في أرياف المحافظة وحولت بعضها لمقايل وثكنات عسكرية",
    "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE1yY1RnX2JlaXJKazdzZ1BZZE90RjVtRUtTSS1VeXU2cUgxdmY0eFRnb0NsSC1WSG9EenFPcGVTcWktWjNkWG9KaVgzaTJ4SF92dUdIRQ?oc=5",
-   "tr": 3,
-   "u": 0
-  },
-  {
-   "id": "830856f0a371",
-   "t": "2026-12-10T06:03:51Z",
-   "s": "الساحل الغربي",
-   "h": "أعنف المواجهات على جبهات غرب مدينة تعز بإسناد جوي (فيديو)",
-   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5jSnBuZHIzdnEwcXF6a2FCdFpGTFlXY0pBVDZUdXBNSDBqWEJCVEFpcndHelVVNVJzZFF1Ql8zYmRmZTkzSXlqaTNfWXJVakU?oc=5",
    "tr": 3,
    "u": 0
   },
@@ -92,6 +74,15 @@
    "u": 0
   },
   {
+   "id": "a7742319b366",
+   "t": "2026-12-10T04:05:42Z",
+   "s": "المشهد اليمني",
+   "h": "تعز على صفيح ساخن... اشتداد المواجهات الشرسة في 3 جهات وغارات جوية تدمر مركز قيادة وآليات للحوثيين - [فيديوهات]",
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9TVE9fS2JteEZad0tPb3RMR1MtcFdxaXM3OVpCTzk3eVUyRHhHb2FQdGVEc3RhWVljRXdNNFdmYUtNcVlYM2JKYXhSTlUta1k?oc=5",
+   "tr": 3,
+   "u": 0
+  },
+  {
    "id": "325330d33c7d",
    "t": "2026-12-10T04:03:49Z",
    "s": "البلاد",
@@ -119,11 +110,11 @@
    "u": 0
   },
   {
-   "id": "63c28faa3e6d",
-   "t": "2026-12-10T03:21:25Z",
-   "s": "الساحل الغربي",
-   "h": "مواجهات ضد مليشيا الحوثي الإرهابية بالجبهات الغربية لمدينة تعز",
-   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBmZUNBaU9DM1RGN0dWb1l2ckJzaFA2LXVja1BTQXg0T1N2d3F6dFdSUXk2ZXdRb3FiMXNHakFsQ1B0QmhzblEyZHptalN0ZEU?oc=5",
+   "id": "0bfbee905eb2",
+   "t": "2026-12-10T03:31:27Z",
+   "s": "المشهد اليمني",
+   "h": "مليشيا الحوثي تطلق عملية هجومية واسعة لاجتياح تعز - [التفاصيل كاملة]",
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5GcUNZY0NyRVlYRThsX2owWDFZQ1hNMXU1QWhlQVpDd1FGN0VvS205blRoREoxdDNEWUw1RGdSRzBDUG5MUExiME0xSGxZbGs?oc=5",
    "tr": 3,
    "u": 0
   },
@@ -189,6 +180,15 @@
    "url": "https://news.google.com/rss/articles/CBMiXEFVX3lxTE90T3BvNkwxMmoybjVVNWkwak94YnZjZUVvMV90Q3lDRThQS2RHb3VjUjJKUDJwYnJzeWU2YjlKMVl6V29yUk4xQzJKWndIYnRUTVdad0hQVkhZRUY4?oc=5",
    "tr": 2,
    "u": 1
+  },
+  {
+   "id": "87ed70643a60",
+   "t": "2026-12-09T23:56:09Z",
+   "s": "الإخبارية",
+   "h": "وزير خارجية ألمانيا لـ صدى البلد: أمن الملاحة في مضيقي هرمز وباب المندب أولوية في مباحثات برلين",
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9oZk91SFI2UWt3a1ctWFhuMk16VWN3aEpyWXlOaWRwMkNWQ0laR1VQWDZWQm9qSk1lX1NicFpJaUdEbTBlelJLUW93MmN6eFBVMGV3?oc=5",
+   "tr": 2,
+   "u": 0
   },
   {
    "id": "767ece90ae9b",
