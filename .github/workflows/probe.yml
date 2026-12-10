@@ -1,0 +1,10 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          UA="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1"
+          curl -s -m 30 -A "$UA" https://www.vesselfinder.com/aismap.js
+          echo; echo "== embed page snippet"; curl -s -m 30 -A "$UA" https://www.vesselfinder.com/embed | grep -o "<pre[^<]*\|&lt;script[^<]\{0,600\}\|var [a-z_]* = [^;]*;" | head -30
