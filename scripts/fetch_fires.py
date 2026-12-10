@@ -19,7 +19,9 @@ for s in SRC:
     if not txt.startswith("latitude"):
         print("bad response", s, txt[:120]); continue
     ok += 1
-    for r in csv.DictReader(io.StringIO(txt)):
+    rows = list(csv.DictReader(io.StringIO(txt)))
+    print(s, "rows", len(rows), "conf", sorted({r.get("confidence", "") for r in rows})[:8])
+    for r in rows:
         la, lo = round(float(r["latitude"]), 3), round(float(r["longitude"]), 3)
         k = (round(la, 2), round(lo, 2))
         if k in seen: continue
