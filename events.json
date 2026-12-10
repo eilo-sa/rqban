@@ -1,7 +1,23 @@
 {
- "updated": "2026-12-10T21:57:20Z",
+ "updated": "2026-12-10T22:01:42Z",
  "keep_h": 72,
  "items": [
+  {
+   "id": "8b380e5c09",
+   "t": "2026-12-10T21:56:55Z",
+   "type": "clash",
+   "lat": 15.3034,
+   "lon": 44.2355,
+   "place": "صنعاء",
+   "prec": 1,
+   "title": "عام / التحالف: مزاعم الميليشيا الحوثية الإرهابية باستهداف التحالف لمرافق تعليمية بجامعة صنعاء عارية عن الصحة",
+   "src": "واس",
+   "tr": 1,
+   "srcs": [
+    "واس"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiSkFVX3lxTFBVbEVxVU1OX05LTDUtMl83eWdGTWdDV0EtYnU1Z0YtQ3l1bFRkM0gtMXJnTVNjcmtqdnlnNjRSaXBqMVQyRlYzVUln?oc=5"
+  },
   {
    "id": "1456eedd83",
    "t": "2026-12-10T21:05:35Z",
@@ -19,6 +35,39 @@
    "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTFBpSW16TmIwekE0SGFOMjBjeGt6VGQwMkV3WGZ0TmVwaElnYkJPaDBxQ3BlSnhuSFdDeTdwSG03UzhrcU90SVE?oc=5"
   },
   {
+   "id": "04e42e7867",
+   "t": "2026-12-10T19:42:17Z",
+   "type": "air",
+   "lat": 13.5684,
+   "lon": 43.9789,
+   "place": "تعز",
+   "prec": 1,
+   "title": "بإسناد 48 غارة جوية... مصرع 215 وجرح المئات من عناصر مليشيات الحوثي في تعز",
+   "src": "الساحل الغربي",
+   "tr": 3,
+   "srcs": [
+    "الساحل الغربي",
+    "الأيام عدن"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE9fYkdCdVJ6MjNHUHFocXd2YnlfMkZTaE5hUDJlWVNjYms1SExhLXdqazFNRTdnR0VmYzR2NXU2aEZRalY3NlNQMTk3NmcxbjQ?oc=5"
+  },
+  {
+   "id": "3ce7c04a69",
+   "t": "2026-12-10T19:03:52Z",
+   "type": "air",
+   "lat": 15.3105,
+   "lon": 44.1959,
+   "place": "صنعاء",
+   "prec": 1,
+   "title": "جديد يستهدف حي الروضة السكني بالعاصمة صنعاء وإصابة مواطن بغارات جوية وقصف مدفعي في تعز وصعدة",
+   "src": "الإعلام التابع لمليشيا الحوثي",
+   "tr": 5,
+   "srcs": [
+    "الإعلام التابع لمليشيا الحوثي"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFAxRXpqM0k2eGZ4YVhpdHRBVDFXYjh5V1dHT0txVVJnNzZiamMtSEVENXlkbzZfTlRWaFRvSVJ2T1U5WXQ0NWYtZ2gtbGdUUQ?oc=5"
+  },
+  {
    "id": "47355def99",
    "t": "2026-12-10T18:53:00Z",
    "type": "clash",
@@ -31,9 +80,63 @@
    "tr": 2,
    "srcs": [
     "اليوم",
-    "المصدر أونلاين"
+    "المصدر أونلاين",
+    "العربية",
+    "الحدث",
+    "الشرق الأوسط",
+    "الساحل الغربي",
+    "الإخبارية"
    ],
    "url": "https://news.google.com/rss/articles/CBMitwRBVV95cUxONFBZZXhodjZpMVBnN2pLOWhlUVJJYXF5c2I0R0JWRmVMbVJEaEE2TDdnMTNWUjJfelJWUkpOUjBFUnItUUNBZEJKSEVNY3VBZm8wT3ZKN3BzZlhSaVJhS0d5bHd6TW9IcVd1OWRoQjZlLXlsMnRxUHNHeEdQb3ZIUWthOTZhV3FPaFRzSmEwTWlJUWVMVEZpR1ppTnBUWlhyVjN0cHIySWlrMkI0aWVib3plS2FMcUU0cjhKNzI3c1AxU2Y3MlgzRjVoOUEtTWZjWUdkSFdUd2NJQzBaNTNqaDc5dDVldmp5NUl1bGxvUlpqdXZYd1p1Mjh4d3NWTk5yTzN1eS1KRVZMRUd6MW8tZTBxNWhPUWpIY3dsbnN2blJkMHpqc182eE5tUFRVWWZud3M2TnVyNHJtMkl6d1ltaVIwVHhPb0ZIRGNCbEdETHFfY2xEOXJGS3R0azdEUTVjRkFnSVM0TTdISGlSdy1Lb2QwNmRKRDZWU2kwd29wNmhfNC1iTm5vSUR2TmZLUmJFMHZ2QUpoc2RWX1RNMjVSdzlGX2E2cGRhZGZ0blBsSlZPRFBNWG91MDRvbm4yZ196QUgyRllGYjJsekp3V0hMWDIxVDM0eTFNeW5JZEVycG9hQzhaS21BRkNsVmEyVFNRX1pVc2E1V0hrOHQzd253UTBHVzN4N2N3T0N6ZXlSdW9FQ0lfVVhna2Q3enlkeGdXbVpZdDBsUDBoSm1YdmdudzVwZWUwUmfSAVNBVV95cUxNRG1WUTNpZnZpZEFjbDZiUnR6MW1yX1FTVkNxNGtUcTYtSTVnbDlJZHFqVTFwVHFtU1BiTXUzcTM0UVBHVGhhRmlreUZTX1ZBbkFtdw?oc=5"
+  },
+  {
+   "id": "b1fb38a9b4",
+   "t": "2026-12-10T17:12:19Z",
+   "type": "drone",
+   "lat": 13.5369,
+   "lon": 43.9742,
+   "place": "تعز",
+   "prec": 1,
+   "title": "تعز: القوات المسلحة تكسر هجمات الحوثيين وتُسقط مسيرات انتحارية",
+   "src": "الإخبارية",
+   "tr": 2,
+   "srcs": [
+    "الساحل الغربي",
+    "الإخبارية"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE43TVBMUnQ4LVpfSnBIQWFXNWg2ZU85NU44c29fX2ZMTXlRUkpWcUVCRXZQMXdJcVFhWnNacmZib1ZnalA4ZnBZc3kwdzJKUTJybDVB?oc=5"
+  },
+  {
+   "id": "d3995abbaf",
+   "t": "2026-12-10T16:38:39Z",
+   "type": "air",
+   "lat": 13.5294,
+   "lon": 44.0184,
+   "place": "تعز",
+   "prec": 1,
+   "title": "هجوم حوثي على تعز وغارات تستهدف مواقع للجماعة في 6 محافظات",
+   "src": "الإخبارية",
+   "tr": 2,
+   "srcs": [
+    "الإخبارية"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE9pdHlMbjBJNFByTUlFWW9sRmthb01VQ0daZS1GcHFJTERlRTZ6WXNFUjRmRnNJZVJFRDRDclFOM0h4WjhOUHp1LVpjOVUyWWRJS2Rr?oc=5"
+  },
+  {
+   "id": "d9c036737f",
+   "t": "2026-12-10T15:56:11Z",
+   "type": "air",
+   "lat": 13.6014,
+   "lon": 44.1152,
+   "place": "جبل صبر",
+   "prec": 2,
+   "title": "يشن 3 غارات على بئري ماء في صبر الموادم بتعز",
+   "src": "الإعلام التابع لمليشيا الحوثي",
+   "tr": 5,
+   "srcs": [
+    "الإعلام التابع لمليشيا الحوثي"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTFBhU2lJWFRqcTZYY3BBNy1PTkZEVGpBMFFNWngtbVlxN3hIOUw3NGtQUE9ZbTBxaEJmMEJwdEt3bkR6WmRjUjB2dW84NmIwQQ?oc=5"
   },
   {
    "id": "6784754169",
@@ -50,9 +153,61 @@
     "المصدر أونلاين",
     "الحدث",
     "الشرق الأوسط",
-    "العربية"
+    "العربية",
+    "الإخبارية",
+    "الساحل الغربي"
    ],
    "url": "https://t.me/alhadath/54397"
+  },
+  {
+   "id": "58d673868c",
+   "t": "2026-12-10T13:38:37Z",
+   "type": "air",
+   "lat": 13.3259,
+   "lon": 44.1666,
+   "place": "حيفان · تعز",
+   "prec": 2,
+   "title": "الطيران يشن 3 غارات على حيفان بتعز",
+   "src": "الإعلام التابع لمليشيا الحوثي",
+   "tr": 5,
+   "srcs": [
+    "الإعلام التابع لمليشيا الحوثي"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiTkFVX3lxTE9fVzZ0cHVNanVhSHZyQUVqdW5EelhqY0xYM1lfejNXQUhqaTdxLWxRNmxNS2s3R1dzWVJrbmYzR0dTbnM0SjBkWWNRbVEzdw?oc=5"
+  },
+  {
+   "id": "9b88b7093c",
+   "t": "2026-12-10T13:35:43Z",
+   "type": "air",
+   "lat": 13.5204,
+   "lon": 43.9714,
+   "place": "تعز",
+   "prec": 1,
+   "title": "غارات جوية متواصلة تستهدف تجمعات وآليات للحوثيين غربي مدينة تعز",
+   "src": "الإخبارية",
+   "tr": 2,
+   "srcs": [
+    "الإخبارية",
+    "الأيام عدن",
+    "الساحل الغربي"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBmN0FIQ0ZpR3hneG5lZ21KanZlby1FRW9sd0VkVG03d1RZY2Zsak5GclBPWUhQdFp4bWt0NlV6UXBYUUNhOWVfSmtncw?oc=5"
+  },
+  {
+   "id": "9457778c33",
+   "t": "2026-12-10T10:26:38Z",
+   "type": "air",
+   "lat": 16.9322,
+   "lon": 43.7607,
+   "place": "صعدة",
+   "prec": 1,
+   "title": "صعدة: طيران يشن غارات على مران وساقين",
+   "src": "الإعلام التابع لمليشيا الحوثي",
+   "tr": 5,
+   "srcs": [
+    "الإعلام التابع لمليشيا الحوثي"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiXkFVX3lxTE5HZFpwUkJvR1NEVnptUEZVQ25QSnJHZmNuM05SWC1aVlpKUmQ0UVZrOE1VV29RcmNuYlF6X1UtelhzVVVLR1VKTWRldF9QQkNiWFgyRzFBaHhSTzJpOWc?oc=5"
   },
   {
    "id": "735f5bcd38",
@@ -62,13 +217,17 @@
    "lon": 43.9897,
    "place": "تعز",
    "prec": 1,
-   "title": "مكتب شؤون الحصار: مقتل طفلة وإصابة ثلاثة أطفال آخرين، اليوم الخميس، جراء قصف ميليشيا الحوثي حي المطار القديم بمدينة تعز.",
-   "src": "المصدر أونلاين",
-   "tr": 3,
+   "title": "مقتل امرأة وإصابة ثلاثة مدنيين بينهم طفلان بقصف حوثي غربي تعز",
+   "src": "سبأ",
+   "tr": 1,
    "srcs": [
-    "المصدر أونلاين"
+    "المصدر أونلاين",
+    "عكاظ",
+    "الجزيرة",
+    "الساحل الغربي",
+    "سبأ"
    ],
-   "url": "https://t.me/almasdaronline/34939"
+   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFB6UmdwaDRqbHVyVi1xMWdrM1FGT3lUaFRDcG5YSlJlNXBieUlZZ0lRTlVEM3cxRTNKWTBRdThxdTV2QWZzQVpMODk4U3ZIRk9G?oc=5"
   },
   {
    "id": "5404ea5ed9",
@@ -82,9 +241,26 @@
    "src": "العربية",
    "tr": 2,
    "srcs": [
-    "العربية"
+    "العربية",
+    "المصدر أونلاين"
    ],
    "url": "https://t.me/Alarabiya/171712"
+  },
+  {
+   "id": "474d4134cc",
+   "t": "2026-12-10T06:54:13Z",
+   "type": "drone",
+   "lat": 13.5374,
+   "lon": 44.0556,
+   "place": "تعز",
+   "prec": 1,
+   "title": "تعز: شهيد و7 مصابين من المدنيين بقصف مسيرة حوثية وقذائف مدفعية",
+   "src": "الساحل الغربي",
+   "tr": 3,
+   "srcs": [
+    "الساحل الغربي"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE44OGVMbzNUTTUwS0t5dXVmTW5MLVdKU25FMzVJdHhxNGRhYU83OXpCRm9rUHdjOGtqRDdSYXUwWXgxYkNmVEd4WDBDd3p1XzA?oc=5"
   },
   {
    "id": "52bc4a46b4",
@@ -151,6 +327,55 @@
     "الجزيرة"
    ],
    "url": "https://t.me/AjaNews/525592"
+  },
+  {
+   "id": "1b58a4e3da",
+   "t": "2026-12-10T02:35:00Z",
+   "type": "air",
+   "lat": 13.5755,
+   "lon": 43.9789,
+   "place": "تعز",
+   "prec": 1,
+   "title": "فيديو.. غارات تستهدف مواقع وتعزيزات حوثيّة غرب تعز",
+   "src": "اليوم",
+   "tr": 2,
+   "srcs": [
+    "اليوم"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMi_gNBVV95cUxNcmx1Rk1oazhRUFB4QUJ1VE9CWDRSMXpIUmJqUlFhQkVlSGdCdjZxaTBvZGpCc2N0S1dOQWZEOWpwYkZCWHFvSlREaXFOY1Q4YXhNZl9vMnZTNTEzajJHRFFxRlJ3a3B4dFNaaUJ1QkxpTExPR1d0U2taWTQ4VU1BSlhwQ0xfdlA2VnNzdExrQVd2dWVwMUxmS19sT1V5bzZDTEpjMVpxM0lBWGpTMkxHOWlsMGRNQWRFeW9jTkVWM1VwSUZjUTlQekw3eUZZLWJuR3VoZ1I1TGE1ek1Yb1JabUpaUXh1N2R6NHNHb1pHM1JoMkxSTGJzRWVEM1BvWEFQaFhqU2dIaWhPZS04U0pVc1RIckVpYjExV1NWd2x1OVRtbHB2S2J0Tm9JT0JwRjVHNElYWDgwNV9UWnN0T3V2eUNzaVg0MU1TdnY3UzRfVVdOUWR4VDlKS0JtQUhVcU9UZmVOSWU1VHlsaVhoWm1ManktRWlzR0lUY0tMMnNodV9qM0p3d1RtbE5SaTdTRk1YWDgwRUs5dkp6RFhKU1NtOGZyTFJNajVZOHo1NGdVYkpxa3lTcGhhUlhoQXF5VkZwTWxjcHFwcHVsNldValdQOVJFUV9xQ3QwUmhYOHN1d0pWZGlOUjNTR19VVEVPYjhKelpYVnpTSUI1QW5uSlHSAVNBVV95cUxOUzBXdVEwVEctMmtYTXgtUHgtRkFJSXpFdVA4ZXVkcnQ2Yk9JSGxiRnBiMy1VaU9YLVYwNFE5VEp3Wi02RldmTmFpVHVod2RwVlRZaw?oc=5"
+  },
+  {
+   "id": "c77b36398d",
+   "t": "2026-12-09T20:24:16Z",
+   "type": "clash",
+   "lat": 13.6089,
+   "lon": 44.0518,
+   "place": "تعز",
+   "prec": 1,
+   "title": "إصابة 7 مدنيين بينهم أربعة أطفال جراء قصف وقنص حوثي في تعز",
+   "src": "المصدر أونلاين",
+   "tr": 3,
+   "srcs": [
+    "المصدر أونلاين"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9lTUNieDVodk8wd2M5czB3ZnFoWEptYTFuVHIyRlljalVnQ05zcGlaZVBpQnlKeldmNmpOZHhpdEhfV3FhcWRDUFZBV3Npd3plN3FpZA?oc=5"
+  },
+  {
+   "id": "d9d1acce35",
+   "t": "2026-12-09T09:07:41Z",
+   "type": "drone",
+   "lat": 13.5505,
+   "lon": 44.0396,
+   "place": "تعز",
+   "prec": 1,
+   "title": "مقتل مدني وإصابة 7 آخرين بقصف وقنص وهجوم بمسيرة حوثية في تعز",
+   "src": "سبأ",
+   "tr": 1,
+   "srcs": [
+    "المصدر أونلاين",
+    "سبأ"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFB5Q2t2dmlDWjVoTjdFQm9NUi1kQVhOTENQTHJVeHJsU2stVlNQUGF5N0cxNFc3RUNKQ24ycm84eVJXVjRHakZxN1hqMUZfMldL?oc=5"
   }
  ]
 }
