@@ -5,14 +5,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          UA="Mozilla/5.0 (X11; Linux x86_64) Chrome/124"
-          curl -sL --compressed -A "$UA" -m 25 -o /tmp/o https://www.ukmto.org/recent-incidents
+          curl -sL --compressed -A "Mozilla/5.0 (X11; Linux x86_64) Chrome/124" -H "Referer: https://www.ukmto.org/recent-incidents" -m 30 -o /tmp/a -w "%{http_code} %{size_download}\n" https://www.ukmto.org/api/ukmto/all
           python3 - <<'PY'
-          import re,json
-          h=open('/tmp/o',encoding='utf-8').read()
-          d=json.loads(re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>',h,re.S).group(1))
-          for c in d['props']['pageProps']['layoutData']['sitecore']['route']['placeholders']['jss-main']:
-            print('COMP',c['componentName'],json.dumps(c.get('fields'))[:700])
-          open('/tmp/js','w').write('\n'.join(re.findall(r'src="([^"]+\.js)"',h)))
+          import json
+          d=json.load(open('/tmp/a'));print(type(d),len(d))
+          print(json.dumps(d[0],ensure_ascii=False)[:2500])
+          for x in sorted(d,key=lambda x:str(x.get('utcDateOfIncident') or x.get('date') or ''),reverse=True)[:12]:
+            print({k:(str(v)[:90]) for k,v in x.items() if k not in('body','content','description')})
           PY
-          for js in $(cat /tmp/js); do u=$js; case $u in http*) ;; *) u="https://www.ukmto.org$js";; esac; curl -sL --compressed -A "$UA" -m 20 "$u" -o /tmp/c.js; if grep -qiE 'incident' /tmp/c.js; then echo "== $u"; grep -oE '.{0,160}(fetch\(|/api/|axios|graphql|Incident[A-Za-z]*Url|apiUrl|endpoint).{0,200}' /tmp/c.js | head -15; fi; done
