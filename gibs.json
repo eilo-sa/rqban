@@ -1,0 +1,13 @@
+{
+ "updated": "2026-12-10T21:19:06Z",
+ "night": {
+  "layer": "VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance",
+  "date": "2026-12-09",
+  "fmt": "png"
+ },
+ "true": {
+  "layer": "VIIRS_NOAA20_CorrectedReflectance_TrueColor",
+  "date": "2026-12-10",
+  "fmt": "jpeg"
+ }
+}
