@@ -82,6 +82,33 @@ header .clock{margin-inline-start:auto;color:var(--dim);font-size:12px;white-spa
 #mapw.hist #trf,#mapw.hist #fx{display:none}
 .gov:hover,.gov.sel{fill-opacity:.12;stroke:#c8ffe3}
 .gov.hl{animation:govhl 3.2s ease-out}@keyframes govhl{0%,30%{fill-opacity:.22;stroke:#fff;stroke-width:2.2px}100%{fill-opacity:0}}
+.nst{position:absolute;z-index:8;left:50%;bottom:24px;width:min(400px,calc(100% - 24px));transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;pointer-events:none;transition:bottom .35s}
+.nt{--c:#ff4d4d;position:relative;pointer-events:auto;display:flex;align-items:center;gap:11px;padding:10px 13px 11px 12px;border-radius:14px;overflow:hidden;cursor:pointer;color:#eef4f0;
+ background:linear-gradient(270deg,color-mix(in srgb,var(--c) 22%,transparent),rgba(4,10,8,.42) 55%,rgba(4,10,8,.3));-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+ border:1px solid color-mix(in srgb,var(--c) 42%,transparent);box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 22px color-mix(in srgb,var(--c) 18%,transparent);
+ transform-origin:50% 100%;animation:ntin .55s cubic-bezier(.2,1.1,.3,1) both;transition:opacity .35s,transform .35s,filter .35s}
+.nt::before{content:"";position:absolute;inset:0 0 0 auto;width:3px;background:var(--c);box-shadow:0 0 12px var(--c)}
+.nt::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),linear-gradient(100deg,transparent 40%,color-mix(in srgb,var(--c) 30%,transparent) 50%,transparent 60%) no-repeat;background-size:auto,250% 100%;background-position:0 0,130% 0;animation:ntsw 1.2s .25s ease-out both;pointer-events:none}
+@keyframes ntin{0%{opacity:0;transform:translateY(18px) scale(.94);clip-path:inset(0 0 0 100% round 14px);filter:blur(4px)}60%{clip-path:inset(0 0 0 0 round 14px);filter:blur(0)}100%{opacity:1;transform:none;clip-path:inset(0 0 0 0 round 14px)}}
+@keyframes ntsw{to{background-position:0 0,-30% 0}}
+.nt.deck{position:absolute;left:0;right:0;bottom:0;z-index:0;opacity:calc(.7 - var(--dp)*.2);transform:translateY(calc(var(--dp)*-9px)) scale(calc(1 - var(--dp)*.05));transform-origin:50% 0;animation:none;pointer-events:none}
+.nt.deck>*{visibility:hidden}.nt:not(.deck){z-index:1}
+.nt-cd.mini{padding:6px 10px 8px;border-radius:999px}.nt-cd.mini .ntk,.nt-cd.mini small,.nt-cd.mini .ntx{display:none}.nt-cd.mini .ntb{flex-direction:row;align-items:center;gap:8px}.nt-cd.mini .ntb b{font-size:12.5px;flex:none}
+.nt-cd.mini .nti{width:24px;height:22px}.nt-cd.mini .tri{width:22px;height:20px}.nt-cd.mini .nti::after{display:none}
+.nt.out{animation:ntout .4s ease-in forwards}@keyframes ntout{to{opacity:0;transform:translateX(30px) scale(.96);filter:blur(3px)}}
+.nti{flex:none;width:34px;height:34px;display:grid;place-items:center;position:relative}
+.nti::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:1px solid var(--c);opacity:0;animation:ntpl 1.6s ease-out 3}@keyframes ntpl{0%{opacity:.8;transform:scale(.7)}100%{opacity:0;transform:scale(1.5)}}
+.ntb{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.3}
+.ntk{display:flex;align-items:center;gap:6px;font:700 9.5px "JetBrains Mono",monospace;letter-spacing:.12em;color:var(--c)}.ntk em{font-style:normal;color:#cfd8d3;opacity:.75;letter-spacing:.04em;font-family:inherit}
+.ntb b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ntb small{font-size:11.5px;color:#b9c7c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntb .rg{display:flex;gap:4px;flex-wrap:wrap}.ntb .rg i{font-style:normal;font-size:11.5px;font-weight:800;color:#1a1300;background:var(--c);padding:0 7px;border-radius:999px}
+.ntp{position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--c);transform-origin:100% 50%;animation:ntpr var(--ttl) linear forwards;opacity:.75}@keyframes ntpr{to{transform:scaleX(0)}}
+.ntx{all:unset;flex:none;cursor:pointer;width:22px;height:22px;display:grid;place-items:center;border-radius:6px;color:#cfd8d3;background:rgba(255,255,255,.07);font-size:10px;align-self:flex-start}
+.nt-cd{--c:#f5c518}.nt-cd .ntp{display:none}.nt-cd .hz{position:absolute;left:0;right:0;bottom:0;height:3px;background:repeating-linear-gradient(-45deg,#111 0 7px,#f5c518 7px 14px);background-size:19.8px 3px;animation:cdst 1s linear infinite;opacity:.9}
+.nt-cd .tri{width:30px;height:27px;animation:cdtr 1s ease-in-out infinite}.nt-clr{--c:#22d07a}.nt-clr .tri{animation:none}.nt-sat{--c:#38bdf8}.nt-coal{--c:#e9c46a}
+.nt-coal .nti{width:42px;height:42px}.nt-coal .crw{width:42px;height:42px;border-radius:11px}.nt-coal .ntb small{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.nt-coal .ntb b{font-size:13px;color:#fff1b8}
+.nt-al .nti svg,.nt-sat .nti svg{width:26px;height:26px}
+.nt.demo{outline:1px dashed color-mix(in srgb,var(--c) 60%,transparent);outline-offset:-4px}
 .cdb{position:absolute;z-index:7;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:7px 12px 7px 10px;color:#1a1300;background:#f5c518;box-shadow:0 6px 24px rgba(0,0,0,.55);overflow:hidden;cursor:pointer;animation:cdin .45s cubic-bezier(.2,1.2,.3,1)}
 @keyframes cdin{from{transform:translateY(-100%)}}
 .cdb::before{content:"";position:absolute;inset:auto 0 0;height:5px;background:repeating-linear-gradient(-45deg,#111 0 9px,#f5c518 9px 18px);background-size:25.5px 5px;animation:cdst 1s linear infinite}
@@ -446,8 +473,7 @@ header h1{letter-spacing:0}
  </defs><g id="vp"></g></svg>
  <div class="sweep"></div>
  <div class="hud tl mono" id="hudc">LAT --.---- LON --.----</div>
- <div class="trk" id="trk" aria-live="polite"></div>
- <div class="cdb" id="cdb" role="alert" hidden></div>
+ <div class="nst" id="nst" aria-live="polite"></div>
  <div class="hud br mono"><span id="hudz">ZOOM x1.00 · GRID 1°</span><br><span id="hudt">TRACKING --</span></div>
  <canvas id="globe" aria-label="الكرة الأرضية"></canvas><div class="gt" id="gt">RQBAN · GLOBAL VIEW</div><div class="gui" id="gui"><p>اسحب لتدوير الكرة · المس اليمن للدخول</p><button class="gbtn" id="gin">ادخل إلى اليمن</button></div>
  <div class="zoom"><button class="btn" id="zin" aria-label="تكبير">+</button><button class="btn" id="zout" aria-label="تصغير">−</button><button class="btn" id="zr" aria-label="إعادة الضبط">⌂</button><button class="btn" id="gbt" aria-label="وضع الكرة الأرضية"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 7h14M5 17h14"/></svg></button></div>
@@ -457,7 +483,7 @@ header h1{letter-spacing:0}
  <div class="chx" id="chx"><span id="chxl"></span></div><div class="chy" id="chy"><span id="chyl"></span></div>
  <div class="dimm" id="dimm"></div><div class="dial" id="dial"></div>
  <button class="dialb" id="dialb" aria-expanded="false" aria-label="الطبقات"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg></button>
- <div class="toast" id="toast" role="alert"><b>ALERT</b><div><span id="tt"></span><small id="ts"></small></div></div>
+
 </div>
 <aside id="aside">
  <div class="grab" id="grab"><i></i><div><span>DATA // <b style="font:600 12px &quot;IBM Plex Sans Arabic&quot;,system-ui,sans-serif">لوحة البيانات</b></span><span id="gclk"></span></div></div>
@@ -475,7 +501,6 @@ header h1{letter-spacing:0}
  </details>
 </aside>
 </div>
-<div class="ctt" id="ctt" role="status" aria-live="polite"></div>
 <div class="tvp" id="tvp" hidden><span class="tvtab" id="tvtab"><span class="tvsig"><i></i><i></i><i></i></span>LIVE<em id="tvbn"></em></span><div class="tvf" id="tvf"><iframe id="tvif" title="البث المباشر" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><div class="tvst" id="tvst"></div><div class="tvosd" id="tvosd"></div><div class="tvtap" id="tvtap"></div><div class="tvbar" id="tvbar"><span class="tvgrip" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span><b id="tvn"></b><span class="tvsp"></span><button class="tvbt" id="tvsz" aria-label="تغيير الحجم"></button><button class="tvbt" id="tvmin" aria-label="تصغير"></button><button class="tvbt" id="tvx" aria-label="إغلاق"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="tvrm" id="tvrm"><div class="tvch" id="tvch"></div><a class="tvo" id="tvo" target="_blank" rel="noopener noreferrer" aria-label="فتح في يوتيوب"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></a><span class="tvrs" id="tvrs" aria-label="اسحب لتغيير الحجم"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 15v6h6M3 21l7-7M21 9V3h-6M21 3l-7 7"/></svg></span></div><button class="tvun" id="tvun" hidden><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>تشغيل الصوت</button></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
@@ -782,10 +807,7 @@ function drawOrb(){const g=$('orb');if(!g)return;if(!lay.sats||hist>=0||!SJ){g.i
  g.innerHTML=ORB.map((o,i)=>{const q=o.pos;if(!q)return '';const c=OT[o.type]?.c||'#7dd3fc';if(re||!o.tp){o.tp=trackPath(o,-900,0);o.tf=trackPath(o,0,1500)}
   const vis=q.lon>28&&q.lon<68&&q.lat>-6&&q.lat<36;const [x,y]=P(q.lon,q.lat);
   return `<g class="${o.on?'on':''}" data-sat="${i}">${o.tp?`<path class="trk2" d="${o.tp}" stroke="${c}" stroke-opacity=".55"/>`:''}${o.tf?`<path class="trk2" d="${o.tf}" stroke="${c}" stroke-opacity=".45" stroke-dasharray="2 5"/>`:''}${vis?`<path class="vis" d="${visRing(q)}" fill="${c}" fill-opacity="${o.on?.06:.02}" stroke="${c}" stroke-opacity=".35"/><path d="${visRing(q,55)}" fill="${c}" fill-opacity="${o.on?.22:.1}" stroke="${c}" stroke-opacity=".8" stroke-width="1" vector-effect="non-scaling-stroke"/><g class="si" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1.9/k).toFixed(3)})"><path d="${SATI}" fill="${c}"/><circle r="5" fill="none" stroke="${c}" stroke-opacity=".6"/></g><text class="sl" x="${(x+11/k).toFixed(1)}" y="${(y+3/k).toFixed(1)}" font-size="${(9/k).toFixed(2)}" fill="${c}">${esc(o.name)} · ${Math.round(q.h)}km</text>`:''}</g>`}).join('')}
-function satAlert(o,approach){const to=$('toast');to.classList.add('sat');$('toast').querySelector('b').textContent=approach?'INBOUND':'SAT OVERHEAD';
- decrypt($('tt'),approach?`قمر صناعي يقترب من أجواء اليمن: ${o.name}`:`قمر صناعي فوق اليمن الآن: ${o.name}`,800);
- $('ts').textContent=`${OT[o.type]?.n||''} · ارتفاع ${Math.round(o.pos?.h||0)} كم${o.real?'':' · محاكاة للعرض'}`;
- to.classList.add('on');clearTimeout(satAlert.t);satAlert.t=setTimeout(()=>{to.classList.remove('on');setTimeout(()=>{to.classList.remove('sat');to.querySelector('b').textContent='ALERT'},500)},5000);
+function satAlert(o,approach){notify({kind:'sat',key:'sat',ttl:5000,icon:IC_SAT,tag:approach?'INBOUND':'SAT OVERHEAD',decrypt:approach?`قمر صناعي يقترب من أجواء اليمن: ${o.name}`:`قمر صناعي فوق اليمن الآن: ${o.name}`,sub:esc(`${OT[o.type]?.n||''} · ارتفاع ${Math.round(o.pos?.h||0)} كم${o.real?'':' · محاكاة للعرض'}`)})
  SFX.sat();try{navigator.vibrate&&navigator.vibrate(approach?[40]:[40,60,40,60,120])}catch(_){}}
 function satList(){const el=$('satl');if(!el)return;const now=Date.now();el.innerHTML=ORB.map((o,i)=>{const s=o.next?Math.max(0,Math.round((o.next-now)/1e3)):null;const cd=o.on?'<span class="cdn ov">فوق اليمن</span>':s!==null?`<span class="cdn">T-${String(Math.floor(s/3600)).padStart(2,'0')}:${String(Math.floor(s/60)%60).padStart(2,'0')}:${String(s%60).padStart(2,'0')}</span>`:'<span class="cdn" style="color:var(--dim)">لا مرور 24س</span>';return `<div class="sitem" data-sat="${i}"><i style="background:${OT[o.type]?.c}"></i><b>${esc(o.name)}</b>${cd}<small>${esc(OT[o.type]?.n||'')} · ميل ${o.inc.toFixed(1)}° · ${o.pos?Math.round(o.pos.h)+' كم':''}${o.real?' · حقيقي':''}</small></div>`}).join('')||'<p style="color:var(--dim);font-size:13px">لا توجد أقمار</p>'}
 function satTick(){if(!SJ)return;const now=new Date();ORB.forEach(o=>{o.pos=geo(o,now);const inn=overYE(o.pos);
@@ -907,8 +929,9 @@ $('tvch').addEventListener('click',e=>{const b=e.target.closest('[data-tch]');if
  [bar,rs,tap,$('tvtab')].forEach(n=>{n.addEventListener('pointermove',mv);n.addEventListener('pointerup',up);n.addEventListener('pointercancel',up)});
  addEventListener('resize',()=>{if(!el.hidden)tvPlace()})}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-tv]');if(a){e.preventDefault();tvOpen(+a.dataset.tv,1)}},true);
-let cttT=0;function coalToast(x){const el=$('ctt');el.innerHTML=`<div class="ctc"><button class="ctx" aria-label="إغلاق">✕</button><div class="ctg"><span class="crx"><span class="crw big">${CREST(1)}</span></span><div class="ctb"><span class="ctk"><span style="width:6px;height:6px;border-radius:50%;background:#04130b;animation:ctbl 1s infinite"></span>${x.demo?'DEMO · عيّنة':'بيان جديد'}</span><span class="cth"><b>${esc(COAL.n)}</b></span><em class="cts">${x.demo?'إشعار تجريبي':'عبر '+COAL.s}</em></div></div><p>${esc(ctTxt(x.text))}</p><span class="ctm"><span class="mono">${x.demo?'عيّنة لشكل الإشعار':esc(fmtT(x.created_at))}</span>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">المصدر ↗</a>`:''}</span></div>`;
- el.classList.add('on');if(SND&&SFX.coal)SFX.coal();navigator.vibrate&&navigator.vibrate([60,40,60]);clearTimeout(cttT);cttT=setTimeout(()=>el.classList.remove('on'),11000);el.querySelector('.ctx').onclick=()=>el.classList.remove('on');el.querySelector('p').onclick=()=>{const b=document.querySelector('[data-tab=coal]');if(b)b.click();try{sheet('half')}catch(e){}el.classList.remove('on')}}
+function coalToast(x){notify({kind:'coal',key:'coal',ttl:12000,cls:x.demo?'demo':'',icon:`<span class="crw">${CREST(1)}</span>`,tag:`${x.demo?'DEMO · عيّنة':'بيان جديد'} <em>${x.demo?'':'عبر '+COAL.s+' · '+esc(fmtT(x.created_at))}</em>`,title:esc(COAL.n),sub:esc(ctTxt(x.text)),
+ onclick:()=>{if(x.url&&!x.demo)window.open(x.url,'_blank','noopener');else{const b=document.querySelector('[data-tab=coal]');if(b)b.click();try{sheet('half')}catch(e){}}}});
+ if(SND&&SFX.coal)SFX.coal();try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}}
 const coalSeen=()=>{try{return localStorage.getItem('rq_coal2')||''}catch(e){return ''}},coalMark=id=>{try{localStorage.setItem('rq_coal2',id)}catch(e){}};
 async function coalPoll(first){try{if(!EMBED)throw 0;const r=await fetch(COAL.src+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const L=(j.items||[]).filter(x=>x&&x.id&&x.text&&x.created_at);if(!L.length)throw 0;
  CTDEMO=false;CT=L;const seen=coalSeen(),top=L[0].created_at;if(seen&&top>seen){L.filter(x=>x.created_at>seen).slice(0,3).reverse().forEach((x,i)=>setTimeout(()=>coalToast(x),i*12000))}if(!seen||top>seen)coalMark(top);if(tab==='coal')side()}catch(e){if(first&&CTDEMO){CT=[{id:'demo',demo:1,text:'هذا نص تجريبي لعرض شكل إشعار بيانات التحالف داخل المنصة، وليس بياناً حقيقياً. في نسخة الموقع تظهر البيانات الفعلية فور نشرها في واس.'}]}}}
@@ -1050,13 +1073,13 @@ const cdSeen=()=>{try{return localStorage.getItem('rq_cd')||''}catch(e){return '
 function cdActive(){const now=Date.now(),st={};[...CD.items].sort((a,b)=>a.created_at<b.created_at?-1:1).forEach(x=>(x.regions||[]).forEach(r=>{st[r]=x}));return Object.entries(st).filter(([r,x])=>x.type==='warn'&&now-new Date(x.created_at)<90*6e4).map(([r,x])=>({r,x}))}
 const TRI='<svg class="tri" viewBox="0 0 34 31" aria-hidden="true"><path d="M17 2.5c1 0 1.9.5 2.4 1.4l12.4 21.6c1.1 1.9-.3 4.2-2.4 4.2H4.6c-2.1 0-3.5-2.3-2.4-4.2L14.6 3.9c.5-.9 1.4-1.4 2.4-1.4z" fill="#111"/><path d="M17 6.8 28.6 27H5.4z" fill="#f5c518"/><rect x="15.4" y="12" width="3.2" height="8.6" rx="1.6" fill="#111"/><circle cx="17" cy="23.6" r="1.9" fill="#111"/></svg>';
 const CHK='<svg class="tri" viewBox="0 0 34 31" aria-hidden="true"><circle cx="17" cy="15.5" r="13.5" fill="#063d20"/><path d="m10.5 16 4.5 4.5 8.5-9" fill="none" stroke="#1fbf6a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-let cdT=0,cdF=0;function cdBanner(x,sound){cdF=Date.now();const b=$('cdb'),clr=x.type==='clear',rg=(x.regions||[]).slice(0,6),rk=rg.filter(r=>SAR[r]);
- b.className='cdb'+(clr?' clr':'')+(x.demo?' demo':'');b.hidden=false;mw.classList.add('cdon');
- b.innerHTML=`${clr?CHK:TRI}<div class="cdt"><b>${clr?'زوال الخطر':'إنذار مبكر'} <em>${x.demo?'DEMO · عيّنة':'الدفاع المدني'}</em></b>${rg.length?`<span class="rg">${rg.map(r=>`<i>${esc(r)}</i>`).join('')}</span>`:''}<span>${esc(x.demo?'عيّنة لشكل التنبيه — ليست إنذاراً حقيقياً':String(x.text||'').replace(/#(\S+)/g,(m,w)=>w.replace(/_/g,' ')).replace(/^تم إطلاق إنذار من /,''))}${x.demo?'':' · '+esc(fmtT(x.created_at))}</span></div><button class="cdx" aria-label="إغلاق">✕</button>`;
- b.querySelector('.cdx').onclick=ev=>{ev.stopPropagation();b.hidden=true;mw.classList.remove('cdon')};
- b.onclick=()=>{if(x.url)window.open(x.url,'_blank','noopener')};
+let cdT=0,cdF=0;function cdBanner(x,sound){cdF=Date.now();const clr=x.type==='clear',rg=(x.regions||[]).slice(0,6),rk=rg.filter(r=>SAR[r]);
+ notify({kind:clr?'cd nt-clr':'cd',key:'cd',sticky:!clr,ttl:clr?60000:0,cls:x.demo?'demo':'',icon:clr?CHK:TRI,
+  tag:`${clr?'ALL CLEAR':'EARLY WARNING'} <em>${x.demo?'DEMO · عيّنة':'الدفاع المدني'+(x.created_at?' · '+esc(fmtT(x.created_at)):'')}</em>`,
+  title:clr?'زوال الخطر':'إنذار مبكر',sub2:clr?'':'اتجه لأقرب مكان آمن',chips:rg.length?`<span class="rg">${rg.map(r=>`<i>${esc(r)}</i>`).join('')}</span>`:'',
+  sub:x.demo?'عيّنة لشكل التنبيه — ليست إنذاراً حقيقياً':clr?'':'اتجه لأقرب مكان آمن واتبع تعليمات الدفاع المدني',closeOnClick:false,onclick:()=>{if(x.url)window.open(x.url,'_blank','noopener')}});
  if(sound&&SND){(clr?SFX.cdc:SFX.cdw)();try{navigator.vibrate&&navigator.vibrate(clr?[80]:[200,100,200,100,200])}catch(_){}}
- clearTimeout(cdT);cdT=setTimeout(()=>{if(!cdActive().length||clr){b.hidden=true;mw.classList.remove('cdon')}},clr?120000:x.demo?14000:90*6e4);
+ clearTimeout(cdT);if(!clr)cdT=setTimeout(()=>{if(!cdActive().length)ntClose('cd')},x.demo?14000:90*6e4);
  if(!clr&&rk.length&&lay.track&&Date.now()-uiT>20000&&!sel&&selT===null){const ps=rk.map(r=>P(...SAR[r])),mx=ps.reduce((s,p)=>s+p[0],0)/ps.length,my=ps.reduce((s,p)=>s+p[1],0)/ps.length;setTimeout(()=>flyTo(mx,my,Math.max(base*1.4,Math.min(view.k,base*2.2))),400)}
  draw()}
 function cdLayer(){const A=(CD.demo?[{r:'جازان'},{r:'نجران'}]:cdActive()).filter(a=>SAR[a.r]);if(!A.length)return '';const k=Math.sqrt(view.k),fs=12/view.k*1.0;
@@ -1067,12 +1090,34 @@ async function cdPoll(first){try{if(!EMBED)throw 0;const r=await fetch(CD.src+'?
  else if(first){const A=cdActive();if(A.length)cdBanner(A[A.length-1].x,false)}
  draw()}catch(e){let s=0;try{s=sessionStorage.getItem('rq_cdd');sessionStorage.setItem('rq_cdd','1')}catch(_){}if(first&&!s){setTimeout(()=>{CD.demo=true;cdBanner({demo:1,type:'warn',regions:['جازان','نجران']},true);setTimeout(()=>{CD.demo=false;draw()},14000)},34000)}}}
 function cdStart(){cdPoll(1);if(EMBED)setInterval(()=>cdPoll(0),30000)}
+// ---- unified notification stack
+const NQ={m:new Map()};
+const IC_AL='<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="none" stroke="#ff4d4d" stroke-width="1.5" stroke-dasharray="3 2.4"/><circle cx="13" cy="13" r="5.5" fill="none" stroke="#ff4d4d" stroke-width="1.5"/><circle cx="13" cy="13" r="2" fill="#ff8080"/><path d="M13 0v5M13 21v5M0 13h5M21 13h5" stroke="#ff4d4d" stroke-width="1.5"/></svg>';
+const IC_SAT='<svg viewBox="0 0 26 26"><rect x="10" y="10" width="6" height="6" rx="1" fill="#7dd3fc" transform="rotate(45 13 13)"/><path d="M4 9l5-5 3 3-5 5zM14 19l5-5 3 3-5 5z" fill="#38bdf8"/><path d="M5 21c2 0 3-1 3-3" stroke="#7dd3fc" fill="none" stroke-width="1.4"/></svg>';
+function nstPos(){const el=$('nst');if(!el)return;const mob=matchMedia('(max-width:820px)').matches;el.style.bottom=Math.max(12,mw.clientHeight-viewH()+(mob?168:24))+'px'}
+addEventListener('resize',nstPos);
+function notify(o){const el=$('nst');if(!el)return null;nstPos();
+ const old=o.key&&NQ.m.get(o.key);if(old){clearTimeout(old._t);old.remove();NQ.m.delete(o.key)}
+ const d=document.createElement('div');d.className='nt nt-'+o.kind+(o.cls?' '+o.cls:'');d.setAttribute('role','status');
+ const ttl=o.ttl||5000;d.style.setProperty('--ttl',ttl+'ms');
+ d.innerHTML=`<span class="nti">${o.icon||''}</span><div class="ntb">${o.tag?`<span class="ntk">${o.tag}</span>`:''}<b>${o.title||''}</b>${o.sub?`<small>${o.sub}</small>`:''}${o.chips||''}</div>${o.sticky?'':''}<button class="ntx" aria-label="إغلاق">✕</button>${o.sticky?'<i class="hz"></i>':'<i class="ntp"></i>'}`;
+ el.appendChild(d);if(o.key)NQ.m.set(o.key,d);d._key=o.key;
+ const close=()=>{if(d._gone)return;d._gone=1;clearTimeout(d._t);if(d._key&&NQ.m.get(d._key)===d)NQ.m.delete(d._key);d.classList.add('out');setTimeout(()=>{d.remove();ntDepth()},400)};d._close=close;
+ d.querySelector('.ntx').onclick=ev=>{ev.stopPropagation();close()};d.onclick=()=>{o.onclick&&o.onclick();if(o.closeOnClick!==false)close()};
+ if(!o.sticky)d._t=setTimeout(close,ttl);
+ const L=[...el.children].filter(x=>!x._gone);if(L.length>4){const v=L.find(x=>!x.classList.contains('nt-cd'));v&&v._close()}
+ ntDepth();if(o.decrypt){const b=d.querySelector('.ntb b');decrypt(b,o.decrypt,800)}return d}
+function ntDepth(){const el=$('nst'),L=[...el.children].filter(x=>!x._gone),cd=L.filter(x=>x.classList.contains('nt-cd')),O=L.filter(x=>!x.classList.contains('nt-cd'));
+ cd.forEach(x=>{if(el.firstElementChild!==x)el.prepend(x);x.classList.toggle('mini',O.length>0)});
+ const top=O[O.length-1];O.forEach((x,i)=>{const dp=O.length-1-i;x.classList.toggle('deck',dp>0);x.classList.remove('old');x.style.setProperty('--dp',dp);if(dp>0&&top){x.style.height=top.offsetHeight+'px'}else x.style.height=''})}
+function ntClose(key){const d=NQ.m.get(key);d&&d._close()}
 let tq=0;function alertSim(){
- const E=data.events;if(!E.length||document.hidden)return;if($('toast').classList.contains('sat'))return;const e=E[tq++%E.length],fx=$('fx');if(!fx)return;
- decrypt($('tt'),e.title,900);SFX.alert();try{navigator.vibrate&&navigator.vibrate([70,50,70])}catch(_){}const gi=GEO.ye.findIndex(f=>inside(e,f)),gn=gi>=0?GEO.ye[gi].n:null;$('ts').textContent=`${TYP[e.t]?.n||''} · ${e.place||''}${gn?' · '+(AR[gn]||gn):''} · محاكاة للعرض`;
- if(lay.track&&Date.now()-cdF>15000&&!$('boot')&&!cv.classList.contains('on')&&Date.now()-uiT>20000&&!sel&&selT===null&&!flyA){const g=(gn&&GS[gn])||{a:10000},[mx,my]=P(e.lon,e.lat);flyTo(mx,my,base*(g.a>30000?1.7:g.a>8000?2.3:3.1));
-  const tk=$('trk');tk.innerHTML=`<i>AUTO-TRACK</i>إنذار في <b>${esc(gn?(AR[gn]||gn):(e.place||'البحر'))}</b>`;tk.style.top=Math.max(120,viewH()-58)+'px';tk.classList.add('on');clearTimeout(tk._t);tk._t=setTimeout(()=>tk.classList.remove('on'),4200);
-  if(gi>=0)setTimeout(()=>{const el=document.querySelector(`.gov[data-g="${gi}"]`);if(el){el.classList.remove('hl');void el.getBBox;el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),3300)}},1650)}const to=$('toast');to.classList.add('on');setTimeout(()=>to.classList.remove('on'),4200);
+ const E=data.events;if(!E.length||document.hidden)return;const e=E[tq++%E.length],fx=$('fx');if(!fx)return;
+ SFX.alert();try{navigator.vibrate&&navigator.vibrate([70,50,70])}catch(_){}const gi=GEO.ye.findIndex(f=>inside(e,f)),gn=gi>=0?GEO.ye[gi].n:null,place=gn?(AR[gn]||gn):(e.place||'البحر');
+ const trk=lay.track&&Date.now()-cdF>15000&&!$('boot')&&!cv.classList.contains('on')&&Date.now()-uiT>20000&&!sel&&selT===null&&!flyA;
+ notify({kind:'al',key:'al',ttl:4800,icon:IC_AL,tag:`ALERT${trk?' · AUTO-TRACK':''} <em>${esc(place)}</em>`,decrypt:e.title,sub:esc(`${TYP[e.t]?.n||''} · ${e.place||''} · محاكاة للعرض`),onclick:()=>{const i=evs().indexOf(e);if(i>=0)showEv(i,1)}});
+ if(trk){const g=(gn&&GS[gn])||{a:10000},[mx,my]=P(e.lon,e.lat);flyTo(mx,my,base*(g.a>30000?1.7:g.a>8000?2.3:3.1));
+  if(gi>=0)setTimeout(()=>{const el=document.querySelector(`.gov[data-g="${gi}"]`);if(el){el.classList.remove('hl');void el.getBBox;el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),3300)}},1650)}
  const [x,y]=P(e.lon,e.lat),c=TYP[e.t]?.c||'#fff',R1=60/Math.sqrt(view.k);
  fx.insertAdjacentHTML('beforeend',`<g>${[0,.35,.7].map(d=>`<circle class="sh" cx="${x}" cy="${y}" r="0" stroke="${c}"><animate attributeName="r" from="0" to="${R1}" dur="1.8s" begin="${d}s" fill="freeze"/><animate attributeName="opacity" from="1" to="0" dur="1.8s" begin="${d}s" fill="freeze"/></circle>`).join('')}<circle cx="${x}" cy="${y}" r="${4/Math.sqrt(view.k)}" fill="${c}"><animate attributeName="opacity" values="1;.2;1" dur=".4s" repeatCount="6"/></circle></g>`);
  const gEl=fx.lastElementChild;setTimeout(()=>gEl.remove(),3000);
