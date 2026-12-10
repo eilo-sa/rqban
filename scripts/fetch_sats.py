@@ -13,7 +13,7 @@ except Exception:
 Q = [("NAME", "WORLDVIEW", "opt", 3), ("NAME", "PLEIADES", "opt", 2), ("NAME", "SENTINEL-2", "opt", 2),
      ("NAME", "LANDSAT 9", "opt", 1), ("NAME", "LANDSAT 8", "opt", 1), ("NAME", "SENTINEL-1", "sar", 2),
      ("NAME", "TERRASAR", "sar", 1), ("NAME", "ICEYE", "sar", 3), ("NAME", "CAPELLA", "sar", 2),
-     ("NAME", "SAR-LUPE", "sig", 2), ("NAME", "SARAH", "sig", 1),
+     ("NAME", "SAR-LUPE", "sig", 2),
      ("NAME", "YAOGAN", "sig", 3), ("NAME", "KONDOR", "sig", 1)]
 def get(kind, val):
     for k in range(3):

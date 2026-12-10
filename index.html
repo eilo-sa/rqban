@@ -773,7 +773,7 @@ function side(){
   <div class="mod"><h3>الإنترنت <span class="tag">عيّنة</span></h3><div style="display:flex;align-items:baseline;gap:10px"><span class="big">${NET.now}%</span><span style="color:var(--dim);font-size:12px">من المستوى الطبيعي · آخر 24 ساعة</span></div><svg class="spk" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none"><polyline points="0,${Hh} ${pts} ${W},${Hh}" fill="rgba(61,255,154,.12)" stroke="none"/><polyline points="${pts}" fill="none" stroke="#3dff9a" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>${NET.isp.map(i=>`<div class="bar"><span>${esc(i[0])}</span><i><b style="width:${i[1]}%"></b></i><span class="mono">${i[1]}%</span></div>`).join('')}<div class="srcn">المصدر عند الربط: IODA · Cloudflare Radar · NetBlocks</div></div>
   <div class="mod"><h3>تشويش GPS <span class="tag">عيّنة</span></h3><div class="kv"><span>مرتفع</span><b style="color:#ef4444">${jl[2]} خلايا</b><span>متوسط</span><b style="color:#fb923c">${jl[1]} خلايا</b><span>منخفض</span><b style="color:#facc15">${jl[0]} خلايا</b></div><div class="srcn">يتركّز عادةً حول باب المندب والساحل الغربي · المصدر عند الربط: GPSJam (يومي)</div></div>
   <div class="mod"><h3>الرصد الحراري <span class="tag">عيّنة</span></h3><div class="kv"><span>نقاط آخر 24 ساعة</span><b>${FIRES.length}</b><span>أعلى تركّز</span><b>مأرب · شبوة</b></div><div class="srcn">ليست كل نقطة ضربة: تشمل حرق الغاز والحرائق الزراعية · المصدر عند الربط: NASA FIRMS</div></div>
-  <div class="mod"><h3>رصد الأقمار الصناعية <span class="tag ${ORB.some(o=>o.real)?'rl':''}">${ORB.some(o=>o.real)?'حقيقي · SGP4':'عيّنة · SGP4'}</span></h3><div id="satl"></div>
+  <div class="mod"><h3>رصد الأقمار الصناعية <span class="tag ${ORB.some(o=>o.real)?'rl':''}">${SATLIVE?'حقيقي · CelesTrak':ORB.some(o=>o.real)?'حقيقي · SGP4':'عيّنة · SGP4'}</span></h3><div id="satl"></div>
   <details style="padding:8px 0 0"><summary>إضافة أقمار حقيقية (TLE)</summary><p style="font-size:12px;color:var(--dim);margin:6px 0">انسخ بيانات المدار بصيغة TLE (ثلاثة أسطر لكل قمر) من CelesTrak والصقها هنا. الحساب يتم لحظياً في المتصفح.</p><textarea id="tlein" spellcheck="false" placeholder="NAME&#10;1 ....&#10;2 ...."></textarea><div class="act"><button class="chip" id="tleadd">إضافة</button><button class="chip" id="tleclr">حذف المُضاف</button></div><div id="tleerr" style="font-size:12px;color:#ff6b6b"></div></details>
   <div class="srcn">تنبيه تلقائي عند مرور أي قمر فوق اليمن · المرجع: CelesTrak</div></div></div>
   <div class="mod"><h3>الكابلات البحرية <span class="tag">تقريبي</span></h3><p style="margin:0;font-size:13px">باب المندب ممر لعدد كبير من كابلات الإنترنت بين أوروبا وآسيا وأفريقيا. أي ضرر فيها يؤثر على الاتصالات في المنطقة كلها.</p><div class="srcn">المسارات ونقاط الإنزال تقريبية · المرجع: TeleGeography</div></div>`;
@@ -818,7 +818,7 @@ function showTr(T,fly){gpHide();
 }
 // ---- satellite tracking (SGP4)
 const SJ=window.satellite,RE=6371;
-const OT={opt:{n:"استطلاع بصري",c:"#38bdf8"},sar:{n:"رادار SAR",c:"#a78bfa"},sig:{n:"استخبارات إشارات",c:"#f472b6"},ew:{n:"إنذار وتتبّع",c:"#fbbf24"},usr:{n:"مُدخل",c:"#34d399"}};
+const OT={opt:{n:"تصوير بصري",c:"#38bdf8"},sar:{n:"رادار SAR",c:"#a78bfa"},sig:{n:"عسكري / استخبارات",c:"#f472b6"},ew:{n:"إنذار وتتبّع",c:"#fbbf24"},usr:{n:"مُدخل",c:"#34d399"}};
 let ORB=[];
 function chk(l){let s=0;for(const c of l.slice(0,68)){if(c>='0'&&c<='9')s+=+c;else if(c==='-')s+=1}return l.slice(0,68)+(s%10)}
 function mkTLE(cat,inc,raan,ma,mm,ep){const y=ep.getUTCFullYear(),doy=(ep-Date.UTC(y,0,1))/864e5+1,f=(v,w,d)=>v.toFixed(d).padStart(w);
@@ -851,8 +851,14 @@ function showSat(i){gpHide();const o=ORB[i];if(!o)return;sel=null;selT=null;SFX.
  $('info').innerHTML=`<h2>${esc(o.name)}<span class="mono">${o.real?'LIVE':'DEMO'}</span></h2><div class="kv" style="display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px"><span>النوع</span><span>${esc(OT[o.type]?.n||'')}</span><span>الارتفاع</span><span class="mono">${Math.round(q.h||0)} km</span><span>السرعة</span><span class="mono">${(q.v||0).toFixed(2)} km/s</span><span>الميل · الدورة</span><span class="mono">${o.inc.toFixed(1)}° · ${per} min</span><span>الموقع</span><span class="mono">${(q.lat||0).toFixed(2)}N ${(q.lon||0).toFixed(2)}E</span><span>الحالة</span><span>${o.on?'<b style="color:#ff6b6b">فوق اليمن الآن</b>':o.next?'المرور القادم '+new Date(o.next).toLocaleTimeString('ar-SA-u-nu-latn',{hour:'2-digit',minute:'2-digit'}):'لا مرور خلال 24 ساعة'}</span></div>`;
  if(q.lon){const r=mw.getBoundingClientRect(),[x,y]=P(q.lon,q.lat);view.x=r.width/2-x*view.k;view.y=r.height/2-y*view.k;apply();draw()}}
 function loadUserTLE(txt){const L=txt.split(/\r?\n/).map(s=>s.trimEnd()).filter(Boolean),out=[];for(let i=0;i<L.length;i++){if(L[i].startsWith('1 ')&&L[i+1]?.startsWith('2 ')){const nm=(i>0&&!L[i-1].startsWith('2 ')?L[i-1]:'SAT '+L[i].slice(2,7)).replace(/^0 /,'').trim().slice(0,24);const s=mkSat(nm,L[i],L[i+1],'usr',true);if(s)out.push(s);i++}}return out}
+let SATLIVE=false,SATUPD='';
+async function satLoad(){if(!EMBED||!SJ)return;try{const r=await fetch('sats.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+ const L=(j.sats||[]).map(s=>{const o=mkSat(s.name,s.l1,s.l2,s.type,true);if(o)o.feed=1;return o}).filter(Boolean);if(L.length<3)throw 0;
+ const user=ORB.filter(o=>o.real&&!o.feed&&o.type==='usr');ORB=user.concat(L);SATLIVE=true;SATUPD=j.updated||'';
+ const t0=performance.now();let i=0;const step=()=>{const e=performance.now()+12;while(i<ORB.length&&performance.now()<e)predict(ORB[i++]);if(i<ORB.length)setTimeout(step,0);else{satList();drawOrb()}};step()}catch(e){}}
 if(SJ){seedDemo();try{const sv=localStorage.getItem('rq-tle');if(sv){ORB=loadUserTLE(sv).concat(ORB);predictAll()}}catch(_){}
- setInterval(satTick,1000);setInterval(()=>{satList();if(ORB.filter(o=>!o.real).every(o=>!o.next&&!o.on))seedDemo()},1000)}
+ satLoad();setInterval(satLoad,6*3600e3);
+ setInterval(satTick,1000);setInterval(()=>{satList();if(!SATLIVE&&ORB.filter(o=>!o.real).every(o=>!o.next&&!o.on))seedDemo()},1000)}
 // pan / zoom
 const view={x:0,y:0,k:1};
 let V0={x:0,y:0,k:1},lvT=0,lvOn=false;
