@@ -28,12 +28,12 @@ def pct(fr, step, v, until):
     pts = [(fr + i * step, x) for i, x in enumerate(v) if x is not None]
     if len(pts) < 20: return None, None
     pts = pts[:-1]  # newest bucket is often still being filled
-    recent = [x for t, x in pts if t >= until - 7200][-3:]
+    recent = [x for t, x in pts if t >= until - 3 * 3600][-max(3, round(3600 / step)):]  # ~last hour
     hist = [x for t, x in pts if t < until - 7200]
     if not recent or not hist: return None, None
     base = statistics.median(hist)
     if not base: return None, None
-    p = round(100 * statistics.median(recent) / base)
+    p = round(100 * statistics.mean(recent) / base)
     return (min(100, p) if p > 0 else None), base
 now = int(time.time()); frm = now - 7 * 86400
 try:
