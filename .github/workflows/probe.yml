@@ -1,0 +1,8 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/probe_tg.py AlArabiya_Brk AlArabiya alarabiya_ar AlHadath alhadath_brk Alhadath_Breaking AJABreaking ajanews AJArabic aljazeera aljazeeranet AJMubasher skynewsarabia SkyNewsArabia_B asharqnews Asharq_Brk aawsat_News spagov SPAregions spa_ar sabanew sabanewsnet okaz_online alriyadh almasdaronline almashhadalyemeni UKMTO aljazeera_breaking alekhbariyatv
