@@ -1,0 +1,63 @@
+{
+ "channel": "SaudiDCD",
+ "items": [
+  {
+   "id": "16537",
+   "created_at": "2026-12-08T22:20:57Z",
+   "type": "warn",
+   "regions": [
+    "المنطقة الشرقية"
+   ],
+   "text": "تم إطلاق إنذار من المنصة الوطنية للإنذار المبكر في حالات الطوارئ في المنطقة الشرقية للتحذير من خطر، اتبع الآتي: A warning has been issued by the National Early Warning Platform in Eastern Province to alert of a potential",
+   "url": "https://t.me/SaudiDCD/16537"
+  },
+  {
+   "id": "16536",
+   "created_at": "2026-12-08T22:16:11Z",
+   "type": "warn",
+   "regions": [
+    "الرياض"
+   ],
+   "text": "تم إطلاق إنذار من المنصة الوطنية للإنذار المبكر في حالات الطوارئ في مدينة الرياض للتحذير من خطر، اتبع الآتي: A warning has been issued by the National Early Warning Platform in Riyadh City to alert of a potential danger.",
+   "url": "https://t.me/SaudiDCD/16536"
+  },
+  {
+   "id": "16534",
+   "created_at": "2026-12-08T16:34:19Z",
+   "type": "warn",
+   "regions": [
+    "جازان"
+   ],
+   "text": "تم إطلاق إنذار من المنصة الوطنية للإنذار المبكر في حالات الطوارئ في منطقة جازان للتحذير من خطر، اتبع الآتي: A warning has been issued by the National Early Warning Platform in Jazan Province to alert of a potential dange",
+   "url": "https://t.me/SaudiDCD/16534"
+  },
+  {
+   "id": "16532",
+   "created_at": "2026-12-07T20:30:33Z",
+   "type": "warn",
+   "regions": [
+    "الرياض"
+   ],
+   "text": "تم إطلاق إنذار من المنصة الوطنية للإنذار المبكر في حالات الطوارئ في منطقة الرياض للتحذير من خطر، اتبع الآتي: A warning has been issued by the National Early Warning Platform in Riyadh Province to alert of a potential dan",
+   "url": "https://t.me/SaudiDCD/16532"
+  },
+  {
+   "id": "16526",
+   "created_at": "2026-12-05T06:56:17Z",
+   "type": "warn",
+   "regions": [],
+   "text": "تم إطلاق إنذار من المنصة الوطنية للإنذار المبكر في حالات الطوارئ في محافظة فرسان للتحذير من خطر، اتبع الآتي: A warning has been issued by the National Early Warning Platform in Farasan Governorate to alert of a potential",
+   "url": "https://t.me/SaudiDCD/16526"
+  },
+  {
+   "id": "16524",
+   "created_at": "2026-12-04T22:11:30Z",
+   "type": "warn",
+   "regions": [
+    "الرياض"
+   ],
+   "text": "تم إطلاق إنذار من المنصة الوطنية للإنذار المبكر في حالات الطوارئ في منطقة الرياض للتحذير من خطر، اتبع الآتي: A warning has been issued by the National Early Warning Platform in Riyadh Province to alert of a potential dan",
+   "url": "https://t.me/SaudiDCD/16524"
+  }
+ ]
+}
