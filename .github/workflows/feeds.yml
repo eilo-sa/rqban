@@ -1,0 +1,38 @@
+name: feeds
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: feeds
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      CIVIL_CHANNEL: ${{ vars.CIVIL_CHANNEL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Poll feeds (~4.5 min, civil defense every 20s)
+        run: |
+          git config user.name "rqban-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          push() {
+            if [ -n "$(git status --porcelain)" ]; then
+              git add -A
+              git commit -qm "feeds: update"
+              for i in 1 2 3; do git pull -q --rebase origin main && git push -q && break; sleep 3; done
+            fi
+          }
+          python3 scripts/fetch_news.py || true
+          push
+          end=$((SECONDS+270))
+          while [ $SECONDS -lt $end ]; do
+            python3 scripts/fetch_civil.py || true
+            push
+            [ -z "$CIVIL_CHANNEL" ] && break
+            sleep 20
+          done
