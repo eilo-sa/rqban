@@ -28,6 +28,7 @@ jobs:
             fi
           }
           python3 scripts/fetch_news.py || true
+          python3 scripts/fetch_sats.py || true
           push
           end=$((SECONDS+270))
           while [ $SECONDS -lt $end ]; do
