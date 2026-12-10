@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Real aircraft over Yemen / Red Sea / Gulf of Aden from adsb.lol (free community ADS-B, no key).
-Coverage over Yemen is thin, so this keeps only what is really received; zero is a valid answer.
-Writes flights.json."""
-import json, sys, time, urllib.request
+"""Real aircraft over Yemen / Red Sea / Gulf of Aden. Writes flights.json.
+With secret FR24_API_KEY: Flightradar24 API (paid, covers the region), within a monthly credit
+budget (FR24_MONTHLY_CREDITS, default 333000; FR24_MIN_EVERY minutes, default 10).
+Without it: adsb.lol (free community ADS-B, but no receivers in this region)."""
+import json, os, sys, time, urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timezone
 OUT = "flights.json"
 BOX = (10.0, 20.5, 38.0, 56.0)  # lat min/max, lon min/max (map area)
@@ -11,6 +12,40 @@ CARGO = ("FDX", "UPS", "GTI", "CLX", "BOX", "ABW", "CKS", "SQC", "QTR9", "ETH8",
 def get(u):
     r = urllib.request.Request(u, headers={"User-Agent": "rqban-feed/1.0"})
     return json.load(urllib.request.urlopen(r, timeout=25))
+def fr24():
+    from budget import allow, spend
+    key = os.environ["FR24_API_KEY"].strip()
+    ok, info = allow("fr24", int(os.environ.get("FR24_MONTHLY_CREDITS") or 333000), float(os.environ.get("FR24_MIN_EVERY") or 10), 400)
+    print("fr24:", info)
+    if not ok and os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch": sys.exit(0)
+    H = {"Accept": "application/json", "Accept-Version": "v1", "Authorization": "Bearer " + key, "User-Agent": "rqban-feed/1.0"}
+    bounds = f"{BOX[1]},{BOX[0]},{BOX[2]},{BOX[3]}"  # north,south,west,east
+    def call(path, **q):
+        u = "https://fr24api.flightradar24.com/api/live/flight-positions/" + path + "?" + urllib.parse.urlencode({"bounds": bounds, **q})
+        r = urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30)
+        return json.load(r).get("data") or []
+    try:
+        full = call("full")
+    except urllib.error.HTTPError as e:
+        print("fr24 error", e.code, e.read()[:300]); sys.exit(0)
+    try: mil = {a["fr24_id"] for a in call("light", categories="M")}
+    except Exception as e: mil = set(); print("mil query failed", e)
+    spend("fr24", len(full) * 8 + len(mil) * 6)
+    ac = []
+    for a in full:
+        cs = (a.get("callsign") or "").strip(); fl = (a.get("flight") or "").strip(); op = a.get("operating_as") or a.get("painted_as") or ""
+        alt = int(a.get("alt") or 0)
+        k = "mil" if a["fr24_id"] in mil else "cargo" if cs.startswith(CARGO) or op.startswith(CARGO) or (a.get("type") or "").endswith("F") else "civ"
+        o, d = a.get("orig_iata") or a.get("orig_icao") or "", a.get("dest_iata") or a.get("dest_icao") or ""
+        ac.append({"id": fl or cs or a.get("reg") or a["fr24_id"], "cs": cs, "hex": (a.get("hex") or a["fr24_id"]).lower(), "r": a.get("reg") or "",
+                   "t": a.get("type") or "", "k": k, "op": op, "from": o, "to": d, "lat": round(a["lat"], 4), "lon": round(a["lon"], 4),
+                   "alt": alt, "kt": int(a.get("gspeed") or 0), "trk": int(a.get("track") or 0), "gnd": alt <= 0, "sq": a.get("squawk") or ""})
+    return ac
+if os.environ.get("FR24_API_KEY", "").strip():
+    ac = fr24(); ac.sort(key=lambda x: (x["k"] != "mil", x["id"]))
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    json.dump({"updated": now, "source": "Flightradar24", "n": len(ac), "ac": ac}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("saved", len(ac), "mil", sum(x["k"] == "mil" for x in ac)); sys.exit(0)
 def inside(a):
     return a.get("lat") is not None and BOX[0] <= a["lat"] <= BOX[1] and BOX[2] <= a["lon"] <= BOX[3]
 seen, ok = {}, 0
