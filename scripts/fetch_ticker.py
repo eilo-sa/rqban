@@ -8,7 +8,9 @@ OUT = "news.json"
 QS = ['(اليمن OR الحوثي OR الحوثيين OR صنعاء OR عدن OR مأرب OR الحديدة OR تعز) when:1d',
       '("البحر الأحمر" OR "باب المندب" OR "خليج عدن") when:1d']
 URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|اعتراض|قتلى|مقتل|سفينة")
-SKIP = re.compile(r"مباراة|الدوري|كرة القدم|منتخب|طقس|أسعار الصرف|سعر الصرف|الذهب|برج|وظائف")
+KEY = re.compile(r"اليمن|يمني|الحوثي|حوثي|صنعاء|عدن|مأرب|الحديدة|تعز|باب المندب|خليج عدن|البحر الأحمر|التحالف|الشرعية|ذمار|صعدة|المكلا|حضرموت|شبوة|الضالع|لحج|أبين|إب |الجوف|البيضاء|حجة|المهرة|سقطرى|المخا|الساحل الغربي|مجلس القيادة")
+SRC = {"新华网": "شينخوا", "sabanew.net": "سبأ", "alyaum": "اليوم", "Masrawy": "مصراوي"}
+SKIP = re.compile(r"محافظة البحر الأحمر|الغردقة|تموين|مؤتمر البحر الأحمر|مهرجان البحر الأحمر|مباراة|الدوري|كرة القدم|منتخب|طقس|أسعار الصرف|سعر الصرف|الذهب|برج|وظائف")
 def rss(q):
     u = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, "hl": "ar", "gl": "SA", "ceid": "SA:ar"})
     req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)"})
@@ -24,7 +26,9 @@ for q in QS:
         src = (it.findtext("source") or "").strip()
         if src and title.endswith(" - " + src): title = title[: -len(src) - 3].strip()
         elif " - " in title and not src: title, src = title.rsplit(" - ", 1)
-        if not title or SKIP.search(title): continue
+        if src.startswith("http"): src = urllib.parse.urlparse(src).netloc.replace("www.", "")
+        src = SRC.get(src, src)
+        if not title or len(title) < 25 or SKIP.search(title) or not KEY.search(title + " "): continue
         try: t = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc)
         except Exception: continue
         if now - t > timedelta(hours=24): continue
