@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T04:40:06Z",
+ "updated": "2026-12-11T04:45:49Z",
  "items": [
   {
    "id": "dba342a54d98",
@@ -173,15 +173,6 @@
    "u": 0
   },
   {
-   "id": "fb4c28a87848",
-   "t": "2026-12-10T22:04:46Z",
-   "s": "الساحل الغربي",
-   "h": "القوات اليمنية تضغط لتطهير بقايا الجيوب الحوثية في باب المندب",
-   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFA3UEVkbURSY1FFalR0Q21qQ0dWcUxQdEhWMEhSM0xuUEQ2YldQTXpuNEZHcHhQSV9WX1JZcVZDMVZaWlczNlBoTzhuRE53eFE?oc=5",
-   "tr": 3,
-   "u": 0
-  },
-  {
    "id": "992a606f66de",
    "t": "2026-12-10T22:04:00Z",
    "s": "اليوم",
@@ -216,15 +207,6 @@
    "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTE14YXRWRlc2VkFKbnhBb0lFaFhyNXQwaTJYYTd4Njh3YUFZX1hfSUJpMWJsWnVZZHpFb2lsN3B3TFpjTlNLUTJhdmkzVlR5M3VfcUo0MEtR0gFUQVVfeXFMTzg1a09iM1BjVFNwelc5WjhzQzRnWm9RYTNnQ0JVU3pHcEFlNUl3TnZhbEUzX2F5dTRzbGNxOE5aSkRNSE1kWnFWV0JMNlZvOGZrMmNy?oc=5",
    "tr": 2,
    "u": 1
-  },
-  {
-   "id": "dfc37f6bf1b7",
-   "t": "2026-12-10T21:37:11Z",
-   "s": "الساحل الغربي",
-   "h": "معارك تعز و«باب المندب» تكبح هجمات الحوثيين للتوغل شرقاً",
-   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBiU3NXOVhZWVdnZ3NOYjBOZEhNeEU5ODg4VVFkUmtXdVpndWQtS2Q2UUJUcFhCRTZzVTk5enEzS3VxbXNjQ3BTa1NDUWw3a0E?oc=5",
-   "tr": 3,
-   "u": 0
   },
   {
    "id": "e0c5322741db",
@@ -270,6 +252,24 @@
    "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE52bUFGMmVzVk1XS1A3UGZnUXFadWhkWHBPRi1ZeUJzcXhmdjhucGU4czdVcGlIN1VWZXVmQlBuZ1FSdGZJMkZnczZObHNxQmc?oc=5",
    "tr": 3,
    "u": 0
+  },
+  {
+   "id": "0402e94d9db7",
+   "t": "2026-12-10T20:17:28Z",
+   "s": "الإخبارية",
+   "h": "مصادر: مليشيا الحوثي تنقل أسلحتها إلى مناطق نائية في ماوية بتعز وتستخدم منازل المواطنين لتخزينها",
+   "url": "https://news.google.com/rss/articles/CBMiS0FVX3lxTFBJTjlXdG9NRmc2b2dHdXlJbDRYNkNnQ3JtRGl2ZGtJbWNSejVaM3dlcjVERXhESTg3bWc0Z3owVVBXRDdTeHRZeXNWRQ?oc=5",
+   "tr": 2,
+   "u": 0
+  },
+  {
+   "id": "8a6544ee3ff1",
+   "t": "2026-12-10T20:16:52Z",
+   "s": "الشرق الأوسط",
+   "h": "إصابات مدنية باعتداء حوثي استهدف محطة غاز في السعودية",
+   "url": "https://news.google.com/rss/articles/CBMixwRBVV95cUxPQ1hNNmt0aFJxZ2VfdFJqeDk4clZnOWZOXzV2cUwxekszMXM0TGFVUWpJNW1KMFBHMGhSUnZrRHRMakV5amVGRGtKSGdKbWZ1N0xEUlRXaFRBSk9EOWtQT0lSVDZMeTF2YVg3TFhkbHhwWVlPcXc4WlZqNmc5bFVvNFp5cWdGa2h2R3pVdnU3dUw5Ry1iUzFXa0J2MTNReHc0NXUzNHlNSVBvSmpWWmVsbUVCR05EdHdHdGpreUZWRDRRVy1mRnhacHAwVnFvMXFOMXVzdXpMWTY1SzQxRlJSUjZUb2h1Q2U5Tmt0blNiWUhWYy1iQW9wMWxlOVplWmIxclMwWVpVazZWdnMyZGQ1S2VCbTJPRXVWSjlNN3V1NC0yb29JUktXRHNPY2VUa19iTF9qX2VlS0h5bzk5ankxSXdpckdyejV3ZThlVmhhQm9kVGlUUy0wVEhGc1BncGVBLVZYMENfcVdVQVI4alFoeWdfRzhpYWZXSzI5amV5TWVqSm1uS3BEc0lDRTVJNk1zMXNZMFhIWHdaWENxVlRUbndQYkJHUjlUUmE0NmdaUVMwZUZZeDB4a0lBR2xYdlF1TVJNY3pyZUpKeG1ZVFhKT1pPTnQ5UzZ6SS1tNTJUWGttZzBQYnUyenJpMmU0dEhJaDdfQ0paZ054T2p6QmFlTTZCYTBUVXFwRzRvMExiMndZMzFySi12U09Gc0VvR21nS0NOekpWSUdTNENYbkRqOFNxNWFObmhMZDk5Q0FsemVhcWpvUW9j?oc=5",
+   "tr": 2,
+   "u": 1
   }
  ]
 }
