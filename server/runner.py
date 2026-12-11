@@ -34,10 +34,20 @@ SCRIPT_FEED = {
 BLANK_WHEN_OFF = {"breaking": "breaking.json", "news": "news.json", "events": "events.json"}
 
 lock = threading.Lock()
-CONTROL = {"paused": False, "feeds": {}}
+CONTROL = {"paused": False, "feeds": {}, "poll": POLL}
+GIT_SHA = ""
+FEEDS = sorted(set(SCRIPT_FEED.values()))  # every feed key, for the status panel
 
 def log(*a):
     print(time.strftime("%H:%M:%S"), *a, flush=True)
+
+def git_sha():
+    try:
+        r = subprocess.run(["git", "-C", SRC, "rev-parse", "--short", "HEAD"],
+                           capture_output=True, text=True, timeout=20)
+        return r.stdout.strip()
+    except Exception:
+        return ""
 
 def publish(name):
     src = os.path.join(WORK, name)
@@ -107,10 +117,42 @@ def sync_site():
 def apply_control():
     c = read_json(os.path.join(SRC, "server", "control.json"))
     if isinstance(c, dict):
-        global CONTROL; CONTROL = {"paused": bool(c.get("paused")), "feeds": dict(c.get("feeds", {}))}
+        feeds = {k: v for k, v in dict(c.get("feeds", {})).items() if isinstance(v, bool)}
+        try: poll = max(30, min(600, int(c.get("poll_seconds", POLL))))
+        except Exception: poll = POLL
+        global CONTROL; CONTROL = {"paused": bool(c.get("paused")), "feeds": feeds, "poll": poll}
     # enforce blanking for any news-family feed that is currently off
     for feed, fname in BLANK_WHEN_OFF.items():
         if not enabled(feed): blank(fname)
+
+def write_status():
+    """Publish status.json: a live, at-a-glance view of every feed and the budget."""
+    feeds = {}
+    for feed in FEEDS:
+        fn = feed + ".json"; p = os.path.join(WORK, fn)
+        d = read_json(p, {}) or {}
+        items = d.get("items")
+        feeds[feed] = {
+            "on": enabled(feed),
+            "items": len(items) if isinstance(items, list) else None,
+            "cleared": bool(d.get("cleared")),
+            "updated": d.get("updated"),
+            "age_min": int((time.time() - os.path.getmtime(p)) / 60) if os.path.isfile(p) else None,
+        }
+    usage = read_json(os.path.join(WORK, "usage.json"), {}) or {}
+    paid = {k: {"used": v.get("used"), "calls": v.get("calls"), "month": v.get("month")}
+            for k, v in usage.items() if isinstance(v, dict)}
+    st = {
+        "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "paused": CONTROL.get("paused", False),
+        "poll": CONTROL.get("poll", POLL),
+        "version": GIT_SHA,
+        "feeds": feeds,
+        "paid": paid,
+    }
+    p = os.path.join(WORK, "status.json")
+    json.dump(st, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    publish("status.json")
 
 def apply_ops():
     """One-shot operations from server/ops.json, run once per new seq."""
@@ -127,20 +169,24 @@ def apply_ops():
         log("ops restart"); os._exit(0)
 
 def updater():
+    global GIT_SHA
     me = digest([os.path.abspath(__file__)])
     while True:
-        time.sleep(POLL)
+        time.sleep(max(30, min(600, CONTROL.get("poll", POLL))))
         r = subprocess.run(["git", "-C", SRC, "pull", "-q", "--ff-only"], capture_output=True, text=True, timeout=120)
-        if r.returncode: log("git pull failed:", r.stderr.strip()[:200]); continue
-        sync_site(); apply_control(); apply_ops()
+        if r.returncode: log("git pull failed:", r.stderr.strip()[:200]); write_status(); continue
+        GIT_SHA = git_sha()
+        sync_site(); apply_control(); apply_ops(); write_status()
         if digest([os.path.abspath(__file__)]) != me:
             log("runner updated, restarting"); os._exit(0)
 
 if __name__ == "__main__":
     os.makedirs(WWW, exist_ok=True); os.chdir(WORK)
+    GIT_SHA = git_sha()
     apply_control(); apply_ops(); sync_site()
     for f in mtimes(): publish(os.path.basename(f))
-    log("runner started; paused=%s feeds=%s" % (CONTROL.get("paused"), CONTROL.get("feeds")))
+    write_status()
+    log("runner started; paused=%s poll=%s feeds=%s" % (CONTROL.get("paused"), CONTROL.get("poll"), CONTROL.get("feeds")))
     for n, items in LANES.items():
         threading.Thread(target=lane, args=(n, items), daemon=True, name=n).start()
     updater()

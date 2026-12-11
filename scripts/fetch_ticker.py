@@ -9,11 +9,12 @@ QS = ['(اليمن OR الحوثي OR الحوثيين OR صنعاء OR عدن O
       '("البحر الأحمر" OR "باب المندب" OR "خليج عدن") when:1d']
 URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|اعتراض|قتلى|مقتل|سفينة|يستهدف|تستهدف|ضربات|معارك|مواجهات|تصعيد|استهدف|اعتداء|إصابات|إصابة|ضربة|ضربات|مواجهات|تصعيد")
 KEY = re.compile(r"(?<![\w])(?:و|ف)?(?:ب|ل|لل)?(?:(?:ال)?يمن\w*|(?:ال)?حوثي\w*|صنعاء|عدن|مأرب|الحديدة|تعز|باب المندب|خليج عدن|البحر الأحمر|تحالف دعم الشرعية|الشرعية|ذمار|صعدة|المكلا|حضرموت|شبوة|الضالع|لحج|أبين|إب|البيضاء|حجة|المهرة|سقطرى|المخا|الساحل الغربي|مجلس القيادة|العليمي|الصراري|صبر|الجوف اليمني)(?![\w])")
-# Whitelist: (pattern on outlet name/domain, display name, tier). Anything else is dropped.
-# tier 1 official, 2 major Saudi/Gulf/Arab, 3 pro-government Yemeni, 4 international wires
-WL = [
+# Editorial policy. Baseline lives here in code and is ALWAYS active; server/control.json
+# (news_policy) can REPLACE the whitelist and ADD to the safety filters, never weaken them.
+# tier 1 official, 2 major Saudi/Gulf/Arab, 3 pro-government Yemeni.
+DEFAULT_WL = [
     (r"واس|spa\.gov\.sa|وكالة الأنباء السعودية", "واس", 1),
-    (r"sabanew", "سبأ (الشرعية)", 1),  # legitimate government Saba (Aden, sabanew.net) ONLY — bare "سبأ" is ambiguous with Houthi Saba, so it is not matched
+    (r"sabanew", "سبأ (الشرعية)", 1),  # legitimate government Saba (Aden, sabanew.net) ONLY — bare "سبأ" is ambiguous with Houthi Saba
     (r"ukmto", "UKMTO", 1), (r"centcom|القيادة المركزية", "CENTCOM", 1),
     (r"العربية|alarabiya", "العربية", 2), (r"الحدث|alhadath", "الحدث", 2),
     (r"الشرق الأوسط|aawsat", "الشرق الأوسط", 2), (r"^الشرق$|asharq\b|asharqbusiness|الشرق للأخبار|Asharq News", "الشرق", 2),
@@ -25,20 +26,59 @@ WL = [
     (r"المصدر أونلاين|almasdaronline", "المصدر أونلاين", 3), (r"المشهد اليمني|almashhad", "المشهد اليمني", 3),
     (r"الساحل الغربي|alsahil", "الساحل الغربي", 3), (r"الأيام|alayyam", "الأيام عدن", 3), (r"عدن الغد|adengad", "عدن الغد", 3),
 ]
-WL = [(re.compile(a, re.I), b, c) for a, b, c in WL]
+SKIP = re.compile(r"محافظة البحر الأحمر|«البحر الأحمر»|الجونة|التعريفة|فندق|الغردقة|تموين|مؤتمر البحر الأحمر|مهرجان البحر الأحمر|مباراة|الدوري|كرة القدم|منتخب|طقس|أسعار الصرف|سعر الصرف|الذهب|برج|وظائف")
+# Houthi / hostile outlets: rejected outright, never ingested (no "neutralising").
+BASE_HOUSRC = (r"26 ?سبتمبر|٢٦ ?سبتمبر|26sep|المسيرة|almasirah|saba\.ye|الثورة نت|althawrah|الساحات|yemen\.ye|"
+               r"أنصار ?الله|ansarollah|ansarallah|يمن ?برس|yemen ?press|صعدة ?نيوز|المسيرة ?نت")
+# Hostile / Houthi framing in the TEXT -> drop the item whatever the source (second safety net).
+BASE_BAN = (r"العدو\s*(?:ال)?(?:سعودي|أمريكي|امريكي|إسرائيلي|اسرائيلي|صهيوني|بريطاني|إماراتي|اماراتي)|"
+            r"(?:ال)?عدوان\s*(?:ال)?(?:سعودي|أمريكي|امريكي|إماراتي|اماراتي|غاشم)|تحالف\s*العدوان|"
+            r"قوى\s*العدوان|دول\s*العدوان|العدوان\s*الغاشم|العدو\s*الصهيوني|الكيان\s*الصهيوني|"
+            r"(?:ال)?مرتزقة|(?:ال)?غاشمة?|(?:ال)?همجية?|أنصار\s*الله|صنعاء\s*الحرة")
+
+def _news_policy():
+    """Read news_policy from server/control.json. Never raises."""
+    import os
+    p = os.environ.get("RQ_CONTROL") or os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "server", "control.json")
+    try:
+        return (json.load(open(p, encoding="utf-8")).get("news_policy") or {})
+    except Exception:
+        return {}
+
+def _compile_many(base, extra):
+    """OR-join base regex with any valid extra regex strings; drop broken ones."""
+    parts = [base]
+    if isinstance(extra, list):
+        for x in extra:
+            if isinstance(x, str) and x.strip():
+                try:
+                    re.compile(x); parts.append(x)
+                except re.error:
+                    pass
+    return re.compile("|".join(parts), re.I)
+
+def _build_wl(pol):
+    rows = []
+    ts = pol.get("trusted_sources")
+    if isinstance(ts, list) and ts:
+        for e in ts:
+            try: rows.append((e["match"], e["label"], int(e.get("tier", 2))))
+            except Exception: pass
+    out = []
+    for a, b, c in (rows or DEFAULT_WL):
+        try: out.append((re.compile(a, re.I), b, c))
+        except re.error: pass
+    return out or [(re.compile(a, re.I), b, c) for a, b, c in DEFAULT_WL]
+
+_POL = _news_policy()
+WL = _build_wl(_POL)
+HOUSRC = _compile_many(BASE_HOUSRC, _POL.get("reject_sources_extra"))
+BAN = _compile_many(BASE_BAN, _POL.get("ban_phrases_extra"))
 def outlet(src):
     for rx, name, tier in WL:
         if rx.search(src): return name, tier
     return None, 0
-SKIP = re.compile(r"محافظة البحر الأحمر|«البحر الأحمر»|الجونة|التعريفة|فندق|الغردقة|تموين|مؤتمر البحر الأحمر|مهرجان البحر الأحمر|مباراة|الدوري|كرة القدم|منتخب|طقس|أسعار الصرف|سعر الصرف|الذهب|برج|وظائف")
-# Houthi / hostile outlets: rejected outright, never ingested (no "neutralising").
-HOUSRC = re.compile(r"26 ?سبتمبر|٢٦ ?سبتمبر|26sep|المسيرة|almasirah|saba\.ye|الثورة نت|althawrah|الساحات|yemen\.ye|"
-                    r"أنصار ?الله|ansarollah|ansarallah|يمن ?برس|yemen ?press|صعدة ?نيوز|المسيرة ?نت", re.I)
-# Hostile / Houthi framing in the TEXT -> drop the item whatever the source (second safety net).
-BAN = re.compile(r"العدو\s*(?:ال)?(?:سعودي|أمريكي|امريكي|إسرائيلي|اسرائيلي|صهيوني|بريطاني|إماراتي|اماراتي)|"
-                 r"(?:ال)?عدوان\s*(?:ال)?(?:سعودي|أمريكي|امريكي|إماراتي|اماراتي|غاشم)|تحالف\s*العدوان|"
-                 r"قوى\s*العدوان|دول\s*العدوان|العدوان\s*الغاشم|العدو\s*الصهيوني|الكيان\s*الصهيوني|"
-                 r"(?:ال)?مرتزقة|(?:ال)?غاشمة?|(?:ال)?همجية?|أنصار\s*الله|صنعاء\s*الحرة")
 def rss(q):
     u = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, "hl": "ar", "gl": "SA", "ceid": "SA:ar"})
     req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)"})
