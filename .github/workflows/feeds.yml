@@ -3,8 +3,14 @@ on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+    inputs:
+      chain:
+        description: "Started by the previous run (keeps updates continuous)"
+        type: boolean
+        default: false
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: feeds
   cancel-in-progress: false
@@ -13,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
+      FEEDS_FORCE: ${{ github.event_name == 'workflow_dispatch' && !inputs.chain && '1' || '' }}
       CIVIL_CHANNEL: ${{ vars.CIVIL_CHANNEL || 'SaudiDCD' }}
       FIRMS_KEY: ${{ secrets.FIRMS_KEY }}
       AISSTREAM_KEY: ${{ secrets.AISSTREAM_KEY }}
@@ -45,8 +52,8 @@ jobs:
           python3 scripts/fetch_net.py || true
           python3 scripts/fetch_events.py || true
           python3 scripts/fetch_ukmto.py || true
-          if [ ! -f transits.json ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ $(( 10#$(date +%M) )) -lt 10 ]; then python3 scripts/fetch_transits.py || true; python3 scripts/fetch_gibs.py || true; fi
-          if [ ! -f fires.json ] || [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ $(( 10#$(date +%M) % 15 )) -lt 5 ]; then python3 scripts/fetch_fires.py || true; fi
+          if [ ! -f transits.json ] || [ "$FEEDS_FORCE" = 1 ] || [ $(( 10#$(date +%M) )) -lt 10 ]; then python3 scripts/fetch_transits.py || true; python3 scripts/fetch_gibs.py || true; fi
+          if [ ! -f fires.json ] || [ "$FEEDS_FORCE" = 1 ] || [ $(( 10#$(date +%M) % 15 )) -lt 5 ]; then python3 scripts/fetch_fires.py || true; fi
           push
           if [ -n "$AISSTREAM_KEY" ]; then (pip install -q websockets && python3 scripts/fetch_ships.py) & fi
           end=$((SECONDS+270)); n=0
@@ -58,3 +65,8 @@ jobs:
           done
           wait
           push
+      - name: Start the next run (GitHub delays 5-minute schedules by up to 1-2 hours; the schedule stays as a fallback)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run feeds.yml --ref main -f chain=true || echo "chain dispatch failed; schedule will restart it"

@@ -12,7 +12,7 @@ KEY = os.environ.get("MST_API_KEY", "").strip()
 if not KEY: sys.exit(0)
 ok, info = allow("mst", int(os.environ.get("MST_MONTHLY_CREDITS") or 2000), float(os.environ.get("MST_MIN_EVERY") or 30), 150)
 print("mst:", info)
-if not ok and os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch": sys.exit(0)
+if not ok and os.environ.get("FEEDS_FORCE") != "1": sys.exit(0)
 ZONE = {"minlat": 11.0, "maxlat": 20.0, "minlon": 41.0, "maxlon": 54.5}
 RESP = os.environ.get("MST_RESPONSE") or "simple"
 u = "https://api.myshiptracking.com/api/v2/vessel/zone?" + urllib.parse.urlencode({**ZONE, "response": RESP, "minutesBack": 120})

@@ -18,7 +18,7 @@ def fr24():
     share = float(os.environ.get("FR24_AIRPORTS_SHARE") or 0.2)
     ok, info = allow("fr24", int(int(os.environ.get("FR24_MONTHLY_CREDITS") or 30000) * (1 - share)), float(os.environ.get("FR24_MIN_EVERY") or 10), 400)
     print("fr24:", info)
-    if not ok and os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch": sys.exit(0)
+    if not ok and os.environ.get("FEEDS_FORCE") != "1": sys.exit(0)
     H = {"Accept": "application/json", "Accept-Version": "v1", "Authorization": "Bearer " + key, "User-Agent": "rqban-feed/1.0"}
     bounds = f"{BOX[1]},{BOX[0]},{BOX[2]},{BOX[3]}"  # north,south,west,east
     used = [0]

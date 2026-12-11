@@ -38,7 +38,7 @@ def main():
     monthly = int(int(os.environ.get("FR24_MONTHLY_CREDITS") or 30000) * float(os.environ.get("FR24_AIRPORTS_SHARE") or 0.2))
     ok, info = allow("fr24ap", monthly, float(os.environ.get("FR24_AP_MIN_EVERY") or 60), 30)
     print("airports:", info)
-    if not ok and os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch": return
+    if not ok and os.environ.get("FEEDS_FORCE") != "1": return
     H = {"Accept": "application/json", "Accept-Version": "v1", "Authorization": "Bearer " + key, "User-Agent": "rqban-feed/1.0"}
     used = [0]
     def call(path, **q):
