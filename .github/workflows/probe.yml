@@ -1,0 +1,9 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for d in rqban.com rqban.net rqban.org rqban.app rqban.io rqban.live rqban.news rqban.info rqban.tv rqban.watch rqban.media rqban.co rqban.me rqban.online rqban.site rqbaan.com raqban.com raqaban.com alraqban.com rqbanmap.com rqban-map.com rqbanops.com rqbanlive.com getrqban.com rqb.app rqban.ai rqban.xyz rqban.world rqban.global rqban.zone rqban.network rqban.center rqban.one; do
+            c=$(curl -s -L -o /dev/null -w "%{http_code}" --max-time 15 "https://rdap.org/domain/$d"); echo "$d $c"; sleep 1; done
