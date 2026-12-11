@@ -1285,7 +1285,7 @@ function decrypt(el,txt,ms=650){if(RM||!el){if(el)el.textContent=txt;return}cons
  let pinOK=false;try{localStorage.removeItem('rq-acc')}catch(_){}
  const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
  const proceed=()=>{if(go)return;go=true;unlock();SND=true;try{sIco()}catch(_){}const g=$('gate');if(!ready){bt.classList.add('ready');g.classList.add('on')}g.classList.add('ok');bt.classList.add('flash');setTimeout(()=>SFX.granted(),40);try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(_){}
-  decrypt($('gst'),'ACCESS GRANTED',500);$('gsub').innerHTML='تم التحقق · <b>جارِ فتح غرفة العمليات</b>';setTimeout(()=>{done();coalStart();cdStart();showArm()},1100)};
+  decrypt($('gst'),'ACCESS GRANTED',500);$('gsub').innerHTML='تم التحقق · <b>جارِ فتح غرفة العمليات</b>';setTimeout(()=>{done();coalStart();cdStart();showArm();showPre()},1100)};
  const tryPin=async()=>{if(go)return;if(pinOK){proceed();return}const pi=$('gpin');const v=pi?(pi.value||'').trim():'';if(!v){if(pi)pi.focus();return}if(await sha(v)===HASH){pinOK=true;const er=$('gperr');if(er)er.textContent='';proceed()}else{const er=$('gperr');if(er)er.textContent='رمز غير صحيح — حاول مرة أخرى';if(pi){pi.value='';pi.classList.add('bad');setTimeout(()=>pi.classList.remove('bad'),520);pi.focus()}try{navigator.vibrate&&navigator.vibrate(90)}catch(_){}}};
  const enter=()=>{if(go)return;if(!ready){bt.classList.add('ready');$('gate').classList.add('on');ready=true}if(pinOK){proceed();return}const pi=$('gpin');if(pi)pi.focus()};
  bt.onclick=enter;bt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')enter()});
@@ -1602,6 +1602,13 @@ function showSfx(kind){try{unlock();if(!AC||!MG)return;const t=AC.currentTime,o=
  else if(kind==='jet'&&JETBUF){const n=AC.createBufferSource(),gn=AC.createGain();n.buffer=JETBUF;gn.gain.value=1.4;n.connect(gn).connect(MG);n.start(t)}
  else if(kind==='jet'){const n=AC.createBufferSource(),f=AC.createBiquadFilter();n.buffer=bs;n.loop=true;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(250,t);f.frequency.exponentialRampToValueAtTime(2600,t+.9);f.frequency.exponentialRampToValueAtTime(180,t+2);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.55,t+.9);g.gain.exponentialRampToValueAtTime(.001,t+2.1);n.connect(f).connect(g).connect(MG);n.start(t);n.stop(t+2.2)}
  else if(kind==='lock'){o.type='sawtooth';o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(900,t+.18);g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(MG);o.start(t);o.stop(t+.4)}}catch(_){}}
+const MUS_BEAT=.65;
+function showPre(){if(!EMBED||SHOW.mp)return;SHOW.mp=(async()=>{try{unlock();if(!AC)return;const r=await fetch('show/music.mp3');if(!r.ok)return;SHOW.mb=await AC.decodeAudioData(await r.arrayBuffer())}catch(_){}})()}
+function showMusic(on){try{if(on){if(!SHOW.mb||!AC||!MG)return false;const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.8,t+.35);const n=AC.createBufferSource();n.buffer=SHOW.mb;n.connect(g).connect(MG);n.start(t);SHOW.ms={n,g};return true}
+ else if(SHOW.ms){const{n,g}=SHOW.ms,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(.0001,t+1.4);setTimeout(()=>{try{n.stop()}catch(_){}},1500);SHOW.ms=null}}catch(_){}return false}
+function showAlarm(at){try{unlock();if(!AC||!MG)return;const t=AC.currentTime+at;for(let k=0;k<5;k++){const t0=t+k*MUS_BEAT;for(let h=0;h<2;h++){const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),ts=t0+h*MUS_BEAT/2;o.type='sawtooth';f.type='lowpass';f.frequency.value=2200;o.frequency.setValueAtTime(h?640:900,ts);o.frequency.exponentialRampToValueAtTime(h?560:780,ts+.3);g.gain.setValueAtTime(.0001,ts);g.gain.exponentialRampToValueAtTime(.2,ts+.02);g.gain.setValueAtTime(.2,ts+.24);g.gain.exponentialRampToValueAtTime(.0001,ts+.31);o.connect(f).connect(g).connect(MG);o.start(ts);o.stop(ts+.33)}}
+ const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(40,t+.6);g.gain.setValueAtTime(.7,t);g.gain.exponentialRampToValueAtTime(.001,t+.7);o.connect(g).connect(MG);o.start(t);o.stop(t+.8)}catch(_){}}
+function showBoom(){try{unlock();if(!AC||!MG)return;const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.setValueAtTime(95,t);o.frequency.exponentialRampToValueAtTime(28,t+.9);g.gain.setValueAtTime(.95,t);g.gain.exponentialRampToValueAtTime(.001,t+1.1);o.connect(g).connect(MG);o.start(t);o.stop(t+1.2)}catch(_){}}
 function showDrone(on){try{if(on){unlock();if(!AC||!MG||SHOW.dr)return;const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.22,t+2);g.connect(MG);const os=[55,82.4,110.5].map((f,i)=>{const o=AC.createOscillator();o.type=i?'triangle':'sawtooth';o.frequency.value=f;o.connect(g);o.start(t);return o});SHOW.dr={g,os}}
  else if(SHOW.dr){const{g,os}=SHOW.dr,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.exponentialRampToValueAtTime(.001,t+1);setTimeout(()=>os.forEach(o=>{try{o.stop()}catch(_){}}),1100);SHOW.dr=null}}catch(_){}}
 function showCss(){if(document.getElementById('shcss'))return;const s=document.createElement('style');s.id='shcss';s.textContent=`
@@ -1621,6 +1628,13 @@ function showCss(){if(document.getElementById('shcss'))return;const s=document.c
 #shw .jet img{width:100%;display:block;transform:rotate(-2deg)}
 #shw .smk{position:absolute;inset:0;width:100%;height:100%}
 @keyframes shj{0%{opacity:1;transform:translateX(125vw) scale(.6)}100%{opacity:1;transform:translateX(-95vw) scale(1.25)}}
+#shw .fx{position:absolute;inset:0;opacity:0;pointer-events:none}
+#shw .fx.r{background:radial-gradient(ellipse at center,rgba(255,30,30,.1),rgba(255,0,40,.55));animation:shfr .5s ease-out}
+#shw .fx.w{background:#fff;animation:shfw .55s ease-out}
+@keyframes shfr{0%{opacity:1}100%{opacity:0}}@keyframes shfw{0%{opacity:.95}100%{opacity:0}}
+#shw .wv{position:absolute;left:50%;top:50%;width:40px;height:40px;margin:-20px;border:3px solid rgba(255,255,255,.9);border-radius:50%;opacity:0}
+#shw .wv.go{animation:shw 1s ease-out}
+@keyframes shw{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(40)}}
 #shw .vig{position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(0,0,0,.75);opacity:0;transition:opacity .6s}
 #shw.tour .vig{opacity:1}
 #shw .ret{position:absolute;left:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border:2px solid #ff3b3b;border-radius:50%;opacity:0;box-shadow:0 0 16px #f00,inset 0 0 12px rgba(255,0,0,.4)}
@@ -1654,15 +1668,20 @@ function showCard(it,i,n){const real=!!it.video;return `<div class="ch"><span>TA
 function showFake(cv){const c=cv.getContext('2d'),w=cv.width,h=cv.height;let t=0,id;const f=()=>{t++;const im=c.createImageData(w,h),d=im.data;for(let i=0;i<d.length;i+=4){const v=20+Math.random()*50|0;d[i]=v*.3;d[i+1]=v;d[i+2]=v*.5;d[i+3]=255}c.putImageData(im,0,0);c.strokeStyle='#3dff9a';c.lineWidth=2;c.strokeRect(w/2-40+Math.sin(t/9)*8,h/2-26,80,52);c.fillStyle='#3dff9a';c.font='14px monospace';c.fillText('NO FEED · DEMO',10,20);id=requestAnimationFrame(f)};f();return()=>cancelAnimationFrame(id)}
 async function showRun(){if(SHOW.on||SHOW.done)return;SHOW.done=true;try{sessionStorage.setItem('rq_show','1')}catch(_){}
  await showLoad();showCss();SHOW.on=true;const sl=ms=>new Promise(r=>setTimeout(r,ms));let skip=false;
- const R=document.createElement('div');R.id='shw';R.innerHTML='<div class="bk"></div><div class="rg"></div><div class="sl"></div><div class="vig"></div><div class="ret"></div><div class="msg"></div><div class="cd"></div><div class="card"></div><button class="skip">تخطي ›</button><div class="ctr"></div>';document.body.appendChild(R);
+ const R=document.createElement('div');R.id='shw';R.innerHTML='<div class="bk"></div><div class="rg"></div><div class="sl"></div><div class="fx"></div><div class="wv"></div><div class="vig"></div><div class="ret"></div><div class="msg"></div><div class="cd"></div><div class="card"></div><button class="skip">تخطي ›</button><div class="ctr"></div>';document.body.appendChild(R);
  const q=s=>R.querySelector(s),sv={x:view.x,y:view.y,k:view.k},Hh0=viewH(),wasMuted=typeof tvMuted!=='undefined'?tvMuted:null;let stopFake=null,vcur=null;
  const end=async()=>{skip=true;};q('.skip').onclick=end;
  try{if(typeof tvMu==='function'&&wasMuted===false)tvMu(true)}catch(_){}
  const bars=[];const mk=()=>{for(const b of bars)b.remove();bars.length=0;for(let i=0;i<7;i++){const b=document.createElement('div');b.className='bar';b.style.top=Math.random()*100+'%';b.style.height=(2+Math.random()*9)+'vh';b.style.transform='translateX('+((Math.random()-.5)*40)+'vw)';R.insertBefore(b,q('.sl'));bars.push(b)}};
  document.body.classList.add('shk');showSfx('glitch');const g0=Date.now();while(Date.now()-g0<1100&&!skip){mk();q('.rg').style.opacity=Math.random()>.4?1:.3;if(Date.now()-g0>650)R.classList.add('dark');await sl(70)}
  document.body.classList.remove('shk');for(const b of bars)b.remove();R.classList.add('dark');q('.rg').style.opacity=0;
- const M=q('.msg');if(!skip){M.innerHTML='<b></b><i>SIGNAL INTERCEPT // OPERATION REPLAY</i>';const tx='بدء العدّ التنازلي لعرض استهدافات قوات التحالف لمواقع الميليشيا الحوثية';decrypt(M.firstChild,tx,1400);showDrone(1);showSfx('beep');await sl(3300)}
- M.innerHTML='';for(const n of [3,2,1]){if(skip)break;const c=q('.cd');c.textContent=n;c.classList.remove('p');void c.offsetWidth;c.classList.add('p');showSfx('beep');await sl(950)}
+ const M=q('.msg'),fx=q('.fx'),flash=c=>{fx.className='fx';void fx.offsetWidth;fx.className='fx '+c};
+ const hasMus=!skip&&(SHOW.mp?await Promise.race([SHOW.mp,sl(2500)]).then(()=>!!SHOW.mb):false);
+ const tM=performance.now(),at=ms=>sl(Math.max(0,tM+ms-performance.now()));
+ if(!skip){const mu=hasMus&&showMusic(1);if(!mu)showDrone(1);showAlarm(.09);for(let k=0;k<5;k++)setTimeout(()=>{if(!skip)flash('r')},90+k*650);
+  M.innerHTML='<b></b><i>SIGNAL INTERCEPT // OPERATION REPLAY</i>';const tx='بدء العدّ التنازلي لعرض استهدافات قوات التحالف لمواقع الميليشيا الحوثية';decrypt(M.firstChild,tx,1400);await at(3340)}
+ M.innerHTML='';for(const n of [3,2,1]){if(skip)break;const c=q('.cd');c.textContent=n;c.classList.remove('p');void c.offsetWidth;c.classList.add('p');showSfx('beep');flash('r');await at(3340+(4-n)*1300)}
+ if(!skip){showBoom();flash('w');const w=q('.wv');w.classList.remove('go');void w.offsetWidth;w.classList.add('go');document.body.classList.add('shk');setTimeout(()=>document.body.classList.remove('shk'),380)}
  if(!skip){showSfx('jet');const cv=document.createElement('canvas');cv.className='smk';cv.width=innerWidth;cv.height=innerHeight;R.insertBefore(cv,q('.vig'));const cx=cv.getContext('2d'),PF=[],JS=[];
   for(let i=0;i<3;i++){const j=document.createElement('div');j.className='jet';j.innerHTML=`<img src="${JETIMG}" alt="">`;j.style.top=SHOW_JT.top[i]+'%';j.style.width=SHOW_JT.w[i];j.style.animation=`shj ${SHOW_JT.dur[i]}s linear ${SHOW_JT.delay[i]}s forwards`;R.appendChild(j);JS.push(j)}
   const t0=performance.now();let last=t0;const loop=now=>{const dt=Math.min(.05,(now-last)/1e3);last=now;cx.clearRect(0,0,cv.width,cv.height);
@@ -1679,12 +1698,12 @@ async function showRun(){if(SHOW.on||SHOW.done)return;SHOW.done=true;try{session
   const v=cd.querySelector('video');stopFake=null;if(v){v.play().catch(()=>{});dur=Math.min(14000,Math.max(5000,(it.dur||8)*1000))}else stopFake=showFake(cd.querySelector('canvas'));
   const t0=Date.now();while(Date.now()-t0<dur&&!skip){pg.style.width=((Date.now()-t0)/dur*100)+'%';await sl(100)}
   if(stopFake){stopFake();stopFake=null}if(v)v.pause()}
- R.classList.remove('tour');q('.card').classList.remove('on');q('.ret').classList.remove('on');showDrone(0);
+ R.classList.remove('tour');q('.card').classList.remove('on');q('.ret').classList.remove('on');showDrone(0);showMusic(0);
  document.body.classList.add('shk');showSfx('glitch');R.classList.add('dark');await sl(450);document.body.classList.remove('shk');
  try{const r=mw.getBoundingClientRect(),W=r.width;flyTo((W/2-sv.x)/sv.k,(Hh0/2-sv.y)/sv.k,sv.k,900,1)}catch(_){}
  R.classList.remove('dark');await sl(500);try{if(typeof tvMu==='function'&&wasMuted===false)tvMu(false)}catch(_){}R.remove();SHOW.on=false}
 function showArm(){let s=null;try{s=sessionStorage.getItem('rq_show')}catch(_){}const f=/[?&#]show=1/.test(location.href);if(s&&!f)return;const ms=f?3000:35000+Math.random()*120000;setTimeout(()=>{if(!document.hidden)showRun();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)showRun()},{once:true})},ms)}
-window.rqShow=showRun;
+window.rqShow=showRun;window.rqShowPre=showPre;
 
 }
 </script>

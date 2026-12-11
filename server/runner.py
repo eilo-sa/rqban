@@ -114,6 +114,16 @@ def sync_site():
         p = os.path.join(SRC, f)
         if os.path.isfile(p):
             tmp = os.path.join(WWW, "." + f + ".tmp"); shutil.copyfile(p, tmp); os.replace(tmp, os.path.join(WWW, f))
+    sd = os.path.join(SRC, "show")  # show assets (music, clips, show.json): copied only when changed
+    if os.path.isdir(sd):
+        os.makedirs(os.path.join(WWW, "show"), exist_ok=True)
+        for f in os.listdir(sd):
+            p = os.path.join(sd, f); d = os.path.join(WWW, "show", f)
+            if not os.path.isfile(p) or not f.lower().endswith((".mp3", ".m4a", ".mp4", ".webm", ".webp", ".jpg", ".json")) or f.startswith("."): continue
+            try:
+                if os.path.isfile(d) and os.path.getsize(d) == os.path.getsize(p) and os.path.getmtime(d) >= os.path.getmtime(p): continue
+                tmp = os.path.join(WWW, "show", "." + f + ".tmp"); shutil.copyfile(p, tmp); os.replace(tmp, d)
+            except OSError: pass
 
 def apply_control():
     c = read_json(os.path.join(SRC, "server", "control.json"))
