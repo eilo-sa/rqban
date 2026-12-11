@@ -308,6 +308,15 @@ textarea{width:100%;height:150px;background:#010302;border:1px solid var(--line)
 .gsub{font-size:12.5px;color:#7fae98;text-align:center;line-height:1.7}.gsub b{color:var(--ui);font-weight:500}
 .gate.ok .gbt2{box-shadow:0 0 0 2px var(--ui),0 0 90px rgba(61,255,154,.7),inset 0 0 50px rgba(61,255,154,.5)}.gate.ok .gbt2::before{animation-duration:.6s}
 .gate.ok .gst{color:#eafff3;text-shadow:0 0 12px var(--ui)}
+.gpw{display:flex;flex-direction:column;align-items:center;gap:7px}
+.gpw label{font-size:12.5px;color:#7fae98}
+#gpin{width:210px;max-width:72vw;text-align:center;letter-spacing:7px;font:600 20px "JetBrains Mono",monospace;color:#eafff3;background:#010302;border:1px solid rgba(61,255,154,.4);border-radius:10px;padding:11px 12px;outline:none;direction:ltr}
+#gpin::placeholder{letter-spacing:3px;color:#2f5f49;font-size:15px}
+#gpin:focus{border-color:var(--ui);box-shadow:0 0 0 1px var(--ui),0 0 18px rgba(61,255,154,.25)}
+#gpin.bad{border-color:#ff4d6a;box-shadow:0 0 0 1px #ff4d6a,0 0 18px rgba(255,60,90,.3);animation:shk .46s}
+@keyframes shk{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(4px)}}
+.gperr{min-height:15px;font-size:12px;color:#ff6b6b}
+.gate.ok .gpw{opacity:.4;pointer-events:none}
 #boot.flash::before{content:"";position:absolute;inset:0;z-index:2;background:rgba(61,255,154,.16);animation:bfl .5s ease-out forwards;pointer-events:none}@keyframes bfl{to{opacity:0}}
 /* glitch transition */
 .gxo{position:absolute;inset:0;z-index:5;pointer-events:none;display:none}
@@ -535,7 +544,7 @@ svg.lgf .lgon{animation:lgglow .9s ease-in-out 3 alternate}@keyframes lgglow{to{
 </style>
 </head>
 <body>
-<div id="boot" role="status" aria-label="جاري التحميل"><canvas id="brain"></canvas><div class="bc"><img id="blogo" alt="رقبان"><div class="term"><div class="th"><i></i><i></i><i></i><span>rqban@ops: ~/theater/ye</span><em id="bpid">pid 4127</em></div><div class="bl" id="bl"></div></div><div class="bpw"><div class="bpt"><span id="bpl">initializing</span><b id="bpp">0%</b></div><div class="bp"><div id="bp"></div></div></div><div class="bs"></div><div class="gate" id="gate"><div class="gst" id="gst">SYSTEM READY</div><button class="gbt2" id="gbt2" aria-label="ادخل إلى المنصة"><span class="gi"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><span>ادخل</span><small>ENTER</small></span></button><div class="gsub" id="gsub">المنصة جاهزة · <b>اضغط للدخول</b><br>سيتم تفعيل الصوت والتنبيهات</div></div></div></div>
+<div id="boot" role="status" aria-label="جاري التحميل"><canvas id="brain"></canvas><div class="bc"><img id="blogo" alt="رقبان"><div class="term"><div class="th"><i></i><i></i><i></i><span>rqban@ops: ~/theater/ye</span><em id="bpid">pid 4127</em></div><div class="bl" id="bl"></div></div><div class="bpw"><div class="bpt"><span id="bpl">initializing</span><b id="bpp">0%</b></div><div class="bp"><div id="bp"></div></div></div><div class="bs"></div><div class="gate" id="gate"><div class="gst" id="gst">SYSTEM READY</div><div class="gpw" id="gpw"><label for="gpin">أدخل الرمز السري للدخول</label><input id="gpin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="● ● ● ● ●" aria-label="الرمز السري"><div class="gperr" id="gperr" role="alert"></div></div><button class="gbt2" id="gbt2" aria-label="تحقق من الرمز وادخل"><span class="gi"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><span>دخول</span><small>ENTER</small></span></button><div class="gsub" id="gsub">منصة خاصة · <b>أدخل الرمز ثم اضغط دخول</b></div></div></div></div>
 <div id="app">
 <div class="osint">RQBAN <span>// رقبان //</span> TACTICAL INTELLIGENCE DISPLAY <span class="x">// YEMEN THEATER</span></div>
 <header>
@@ -1227,9 +1236,16 @@ function decrypt(el,txt,ms=650){if(RM||!el){if(el)el.textContent=txt;return}cons
 {const bt=$('boot');$('blogo').src=document.querySelector('header .logo').src;
  let i=0,ready=false,go=false;const done=()=>{if(bt.classList.contains('out'))return;bt.classList.add('out');setTimeout(()=>bt.remove(),900);setTimeout(globeIntro,0)};
  const showGate=()=>{ready=true;$('gate').classList.add('on');$('bp').style.width='100%';setTimeout(()=>$('gbt2').focus({preventScroll:true}),100)};
- const enter=()=>{if(go)return;go=true;unlock();SND=true;try{sIco()}catch(_){}const g=$('gate');if(!ready){add('c','override: boot sequence skipped by operator');bt.classList.add('ready');g.classList.add('on')}g.classList.add('ok');bt.classList.add('flash');setTimeout(()=>SFX.granted(),40);try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(_){}
+ const HASH='86be9aea253bb2e37bb965031ce8b18f870ebdf05f071cee6a8f54c9f789a859';
+ let pinOK=false;try{if(localStorage.getItem('rq-acc')===HASH)pinOK=true}catch(_){}
+ if(pinOK){const w=$('gpw');if(w)w.style.display='none';const s=$('gsub');if(s)s.innerHTML='منصة خاصة · <b>اضغط للدخول</b>'}
+ const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+ const proceed=()=>{if(go)return;go=true;unlock();SND=true;try{sIco()}catch(_){}const g=$('gate');if(!ready){bt.classList.add('ready');g.classList.add('on')}g.classList.add('ok');bt.classList.add('flash');setTimeout(()=>SFX.granted(),40);try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(_){}
   decrypt($('gst'),'ACCESS GRANTED',500);$('gsub').innerHTML='تم التحقق · <b>جارِ فتح غرفة العمليات</b>';setTimeout(()=>{done();coalStart();cdStart()},1100)};
+ const tryPin=async()=>{if(go)return;if(pinOK){proceed();return}const pi=$('gpin');const v=pi?(pi.value||'').trim():'';if(!v){if(pi)pi.focus();return}if(await sha(v)===HASH){pinOK=true;try{localStorage.setItem('rq-acc',HASH)}catch(_){}const er=$('gperr');if(er)er.textContent='';proceed()}else{const er=$('gperr');if(er)er.textContent='رمز غير صحيح — حاول مرة أخرى';if(pi){pi.value='';pi.classList.add('bad');setTimeout(()=>pi.classList.remove('bad'),520);pi.focus()}try{navigator.vibrate&&navigator.vibrate(90)}catch(_){}}};
+ const enter=()=>{if(go)return;if(!ready){bt.classList.add('ready');$('gate').classList.add('on');ready=true}if(pinOK){proceed();return}const pi=$('gpin');if(pi)pi.focus()};
  bt.onclick=enter;bt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')enter()});
+ {const gb=$('gbt2');if(gb)gb.addEventListener('click',e=>{e.stopPropagation();tryPin()});const pi=$('gpin');if(pi){pi.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();tryPin()}});pi.addEventListener('click',e=>e.stopPropagation());pi.addEventListener('input',()=>{const er=$('gperr');if(er)er.textContent=''})}}
  const H=()=>Array.from({length:8},()=>((Math.random()*256)|0).toString(16).padStart(2,'0')).join(' ');
  const nf=CTRL.hou.c.length+CTRL.gov.c.length,pts=JSON.stringify(CTRL.hou.c).split('],[').length+JSON.stringify(CTRL.gov.c).split('],[').length;
  const SQ=[
