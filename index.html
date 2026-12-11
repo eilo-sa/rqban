@@ -1617,7 +1617,7 @@ function showBoom(){try{unlock();if(!AC||!MG)return;const t=AC.currentTime,o=AC.
 function showDrone(on){try{if(on){unlock();if(!AC||!MG||SHOW.dr)return;const t=AC.currentTime,g=AC.createGain();g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.22,t+2);g.connect(MG);const os=[55,82.4,110.5].map((f,i)=>{const o=AC.createOscillator();o.type=i?'triangle':'sawtooth';o.frequency.value=f;o.connect(g);o.start(t);return o});SHOW.dr={g,os}}
  else if(SHOW.dr){const{g,os}=SHOW.dr,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.exponentialRampToValueAtTime(.001,t+1);setTimeout(()=>os.forEach(o=>{try{o.stop()}catch(_){}}),1100);SHOW.dr=null}}catch(_){}}
 function showCss(){if(document.getElementById('shcss'))return;const s=document.createElement('style');s.id='shcss';s.textContent=`
-#shw{position:fixed;inset:0;z-index:9000;pointer-events:none;font-family:inherit;direction:rtl;color:#e8fff0}
+#shw{position:fixed;inset:0;z-index:9000;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:default;-webkit-touch-callout:none;font-family:inherit;direction:rtl;color:#e8fff0}
 #shw .bk{position:absolute;inset:0;background:rgba(0,12,8,.4);opacity:0;transition:opacity .35s}
 #shw .gn{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;opacity:0;mix-blend-mode:screen}
 #shw .gt{position:absolute;font:900 clamp(26px,9vw,64px)/1 ui-monospace,monospace;color:#ff2b2b;text-shadow:3px 0 #0ff,-3px 0 #f0f;white-space:nowrap;letter-spacing:.06em;mix-blend-mode:screen}
@@ -1691,6 +1691,13 @@ const SHOW_JT={dur:[.9,.95,.95],delay:[1.51,1.7,1.85],top:[34,50,64],w:['min(86v
 function showCard(it,i,n){const real=!!it.video;return `<div class="ch"><span>TARGET ${String(i+1).padStart(2,'0')}/${String(n).padStart(2,'0')}</span><em>● REC</em></div><div class="vf">${real?`<video muted playsinline preload="auto" src="${esc(it.video)}"></video>`:'<canvas width="320" height="180"></canvas>'}<div class="hud"><b class="tc">T+00:00</b><b class="cr">${it.lat.toFixed(2)}°N · ${it.lon.toFixed(2)}°E</b></div><div class="pg"></div></div><div class="ct">${esc(it.title?it.title+' · ':'')}${esc(it.place)}<small>${it.date?esc(it.date)+' · ':''}المصدر: ${esc(it.src||'التحالف')}${real?'':' · مقطع تجريبي'}</small></div>`}
 function showFake(cv){const c=cv.getContext('2d'),w=cv.width,h=cv.height;let t=0,id;const f=()=>{t++;const im=c.createImageData(w,h),d=im.data;for(let i=0;i<d.length;i+=4){const v=20+Math.random()*50|0;d[i]=v*.3;d[i+1]=v;d[i+2]=v*.5;d[i+3]=255}c.putImageData(im,0,0);c.strokeStyle='#3dff9a';c.lineWidth=2;c.strokeRect(w/2-40+Math.sin(t/9)*8,h/2-26,80,52);c.fillStyle='#3dff9a';c.font='14px monospace';c.fillText('NO FEED · DEMO',10,20);id=requestAnimationFrame(f)};f();return()=>cancelAnimationFrame(id)}
 function showDark(R,on){R.classList.toggle('dark',on);document.body.classList.toggle('shb',on)}
+const SHA={wl:null,v:null,k:null};
+async function showAwake(on){try{if(on){if('wakeLock' in navigator&&!SHA.wl&&document.visibilityState==='visible'){try{SHA.wl=await navigator.wakeLock.request('screen');SHA.wl.addEventListener('release',()=>{SHA.wl=null})}catch(_){}}
+ if(!SHA.v&&typeof NSVID!=='undefined'){const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('aria-hidden','true');v.muted=true;v.loop=true;v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1';v.src=NSVID;document.body.appendChild(v);SHA.v=v}
+ if(SHA.v){const r=SHA.v.play();if(r&&r.catch)r.catch(()=>{})}}
+ else{if(SHA.wl){try{await SHA.wl.release()}catch(_){}SHA.wl=null}if(SHA.v){try{SHA.v.pause()}catch(_){}SHA.v.remove();SHA.v=null}}}catch(_){}}
+function showLock(on,skipFn){if(on&&!SHA.k){const st=e=>{if(!SHOW.on)return;if(e.type==='keydown'&&e.key==='Escape'){skipFn();}e.preventDefault();e.stopImmediatePropagation()},ev=['keydown','keyup','wheel','touchmove','gesturestart','gesturechange','contextmenu','dblclick'],o={capture:true,passive:false};ev.forEach(t=>window.addEventListener(t,st,o));SHA.k=()=>ev.forEach(t=>window.removeEventListener(t,st,o));document.addEventListener('visibilitychange',SHA.vc=()=>{if(SHOW.on&&document.visibilityState==='visible')showAwake(1)})}
+ else if(!on&&SHA.k){SHA.k();SHA.k=null;if(SHA.vc){document.removeEventListener('visibilitychange',SHA.vc);SHA.vc=null}}}
 function showNoise(cv){const c=cv.getContext('2d'),w=cv.width=120,h=cv.height=68,im=c.createImageData(w,h),d=im.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}c.putImageData(im,0,0)}
 async function showGlitch(R,q,isSkip){const sl=ms=>new Promise(r=>setTimeout(r,ms)),gn=document.createElement('canvas');gn.className='gn';R.insertBefore(gn,q('.sl'));const fl=document.getElementById('shdm'),tb=document.getElementById('shdt'),TT=['SIGNAL LOST','UNAUTHORIZED','ERR 0x7F3A','ACCESS BREACH','TRACE ▒▓░','انقطاع الإشارة','اختراق','0xDEAD'],CL=['#ff1744','#00e5ff','#fff','#ff1744','#7dffb0'],bars=[];
  showSfx('scare');document.body.classList.add('shk');const g0=Date.now();let n=0;
@@ -1703,10 +1710,10 @@ async function showGlitch(R,q,isSkip){const sl=ms=>new Promise(r=>setTimeout(r,m
   if(e>1000)showDark(R,1);await sl(52)}
  document.body.classList.remove('shk','shinv');gn.remove();for(const b of bars)b.remove()}
 async function showRun(){if(SHOW.on||SHOW.done)return;SHOW.done=true;try{sessionStorage.setItem('rq_show','1')}catch(_){}
- await showLoad();showCss();SHOW.on=true;const sl=ms=>new Promise(r=>setTimeout(r,ms));let skip=false;
+ await showLoad();showCss();SHOW.on=true;showAwake(1);const sw=ms=>new Promise(r=>setTimeout(r,ms)),sl=ms=>new Promise(r=>{const t0=Date.now(),iv=setInterval(()=>{if(skip||Date.now()-t0>=ms){clearInterval(iv);r()}},40)});let skip=false;
  const R=document.createElement('div');R.id='shw';R.innerHTML='<div class="bk"></div><div class="rg"></div><div class="sl"></div><div class="fx"></div><div class="wv"></div><div class="vig"></div><div class="pr"></div><div class="pr b"></div><div class="ret"></div><div class="seg"></div><div class="msg"></div><div class="cd"></div><div class="card"></div><button class="skip">تخطي ›</button><div class="ctr"></div>';document.body.appendChild(R);
  const q=s=>R.querySelector(s),sv={x:view.x,y:view.y,k:view.k},Hh0=viewH(),wasMuted=typeof tvMuted!=='undefined'?tvMuted:null;let stopFake=null,vcur=null;
- const end=async()=>{skip=true;};q('.skip').onclick=end;
+ const end=async()=>{skip=true;};q('.skip').onclick=end;showLock(1,end);
  try{if(typeof tvMu==='function'&&wasMuted===false)tvMu(true)}catch(_){}
  const bars=[];const mk=()=>{for(const b of bars)b.remove();bars.length=0;for(let i=0;i<7;i++){const b=document.createElement('div');b.className='bar';b.style.top=Math.random()*100+'%';b.style.height=(2+Math.random()*9)+'vh';b.style.transform='translateX('+((Math.random()-.5)*40)+'vw)';R.insertBefore(b,q('.sl'));bars.push(b)}};
  await showGlitch(R,q,()=>skip);for(const b of bars)b.remove();showDark(R,1);q('.rg').style.opacity=0;
@@ -1741,9 +1748,9 @@ async function showRun(){if(SHOW.on||SHOW.done)return;SHOW.done=true;try{session
   segs[i].style.width='100%';if(stopFake){stopFake();stopFake=null}if(v)v.pause();
   if(i<L.length-1&&!skip){q('.card').classList.remove('on');document.body.classList.add('shk');showSfx('glitch');flash('r');await sl(260);document.body.classList.remove('shk')}}
  R.classList.remove('tour');q('.card').classList.remove('on');q('.ret').classList.remove('on');showDrone(0);showMusic(0);
- document.body.classList.add('shk');showSfx('glitch');showDark(R,1);await sl(450);document.body.classList.remove('shk');
+ document.body.classList.add('shk');showSfx('glitch');showDark(R,1);await sw(450);document.body.classList.remove('shk');
  try{const r=mw.getBoundingClientRect(),W=r.width;flyTo((W/2-sv.x)/sv.k,(Hh0/2-sv.y)/sv.k,sv.k,900,1)}catch(_){}
- showDark(R,0);await sl(500);try{if(typeof tvMu==='function'&&wasMuted===false)tvMu(false)}catch(_){}R.remove();document.body.classList.remove('shb','shk','shk2','shinv');SHOW.on=false}
+ showDark(R,0);await sw(500);try{if(typeof tvMu==='function'&&wasMuted===false)tvMu(false)}catch(_){}showAwake(0);showLock(0);R.remove();document.body.classList.remove('shb','shk','shk2','shinv');SHOW.on=false}
 function showArm(){let s=null;try{s=sessionStorage.getItem('rq_show')}catch(_){}const f=/[?&#]show=1/.test(location.href);if(s&&!f)return;const ms=f?3000:35000+Math.random()*120000;setTimeout(()=>{if(!document.hidden)showRun();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)showRun()},{once:true})},ms)}
 window.rqShow=showRun;window.rqShowPre=showPre;
 
