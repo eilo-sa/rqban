@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T03:03:45Z",
+ "updated": "2026-12-11T03:09:39Z",
  "items": [
   {
    "id": "bb9acc1b7586",
@@ -146,6 +146,15 @@
    "u": 0
   },
   {
+   "id": "fb4c28a87848",
+   "t": "2026-12-10T22:04:46Z",
+   "s": "الساحل الغربي",
+   "h": "القوات اليمنية تضغط لتطهير بقايا الجيوب الحوثية في باب المندب",
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFA3UEVkbURSY1FFalR0Q21qQ0dWcUxQdEhWMEhSM0xuUEQ2YldQTXpuNEZHcHhQSV9WX1JZcVZDMVZaWlczNlBoTzhuRE53eFE?oc=5",
+   "tr": 3,
+   "u": 0
+  },
+  {
    "id": "992a606f66de",
    "t": "2026-12-10T22:04:00Z",
    "s": "اليوم",
@@ -201,10 +210,10 @@
   },
   {
    "id": "03ace9a34a36",
-   "t": "2026-12-10T21:05:35Z",
+   "t": "2026-12-10T21:03:18Z",
    "s": "الرياض",
    "h": "المملكة تضخ مياه صالحة للشرب في تعز وعدن ولحج",
-   "url": "https://news.google.com/rss/articles/CBMiRkFVX3lxTFBpSW16TmIwekE0SGFOMjBjeGt6VGQwMkV3WGZ0TmVwaElnYkJPaDBxQ3BlSnhuSFdDeTdwSG03UzhrcU90SVE?oc=5",
+   "url": "https://news.google.com/rss/articles/CBMiR0FVX3lxTE1PU0doMnFBT0xjRllJSmVweHdqc0Y1ZDlnNF9INGRBUllXZ0dOU04zNnpqVm45cHFrM0Iwa3VFbFNlNEdmTHZj?oc=5",
    "tr": 2,
    "u": 0
   },
@@ -259,15 +268,6 @@
    "s": "سبأ",
    "h": "السفير السنيني يبحث مع وزير ياباني تعزيز العلاقات الثنائية ومستجدات الأوضاع في اليمن",
    "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5XY2NPNmZ1dUN3cVIzQUc0TEs2MjFxYlFhSEpSNzdvMDltU00zdk0wdFZmOFVnMThMcUVTbGlZV0g3R3hqS1V3NWNwUmhoTUJK?oc=5",
-   "tr": 1,
-   "u": 0
-  },
-  {
-   "id": "34f6f7545e3e",
-   "t": "2026-12-10T19:20:04Z",
-   "s": "سبأ",
-   "h": "اختتام ورشة تحليلية في عدن لمراجعة مؤشرات انعدام الأمن الغذائي الحاد في اليمن",
-   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE9nbHMzam5YQjd2aW5HUTVkTi1oTnlOYWV1TmYxX240UUR2X0ZRcERRdFRmYUc5Q2J6b0V6MFVsNlFNVUhPWm8xOGZUMTh5Uldt?oc=5",
    "tr": 1,
    "u": 0
   }
