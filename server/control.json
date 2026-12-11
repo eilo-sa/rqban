@@ -14,7 +14,7 @@
     "civil": true,
     "flights": true,
     "airports": true,
-    "ships": false,
+    "ships": true,
     "ukmto": true,
     "net": true,
     "fires": true,
