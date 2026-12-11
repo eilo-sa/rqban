@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T02:36:24Z",
+ "updated": "2026-12-11T02:41:58Z",
  "items": [
   {
    "id": "bb9acc1b7586",
@@ -20,6 +20,15 @@
    "u": 0
   },
   {
+   "id": "ac1d9b1ccfc0",
+   "t": "2026-12-10T23:22:05Z",
+   "s": "الشرق الأوسط",
+   "h": "«تقييم الحوادث»: التحالف لم يستهدف مزارعين ومنزلين ووحدة صحية في اليمن",
+   "url": "https://news.google.com/rss/articles/CBMiqgVBVV95cUxPb3JWMzJOZ3BEU0J6U1IyX1htYXpqS2RWcWNaR2wwUEcteWlENEY1ejRSem5Dd3hUNjhrb3BobzczQU1HXzhybWJUR1BubXN0YlpYZWIyRVlRNEtkdVdYYS1yR19BS0l3Rm03blEzR0hDcnZ2SXdYSmFqWS05UGNXNXNvdWROU3FyTjl4S25VNjgxZlpXenJFNVBRUU8xd0lvSGU4V29kMF9vSnJyWGJCLVZWdndCcXRFN2l6RVJyZTFBT2VSS3FUZWVTTjVBaXpOM1EwUEt3d1JSZUctRk1Zc29Zai1WanhZdHhVaEFlVEhJMXFrVUJNTXFNZW11bUJ2V3loNFQ4bkRPZ3BOemdMRzZtZ0RMWGlfMkVjbEdFUmkwVXdMUmNINUtfZHluRXN3VkRzMnVvN1VDLTFfNk1CdXJzSFVuMzREbTdlOGpEWWVya29iZ2lLN04tQ0x1ZHJyVWdmakJJa2NjZFdWREo2dmE1RWRlcmJ1WllIcGZ2RWpuNWgybjRwcW5CZlMzRUlOckFad0ktQmJaR09MMmg0VkVSRG1ROWJjLWpQSGZva0hMMThhdzlzLWViSG9QVmdKd0dnTkh0dFNqN1dZdWNXSWFXc05Mc19ld1JJNURCVXRiSXRVRVU1TzFfSDUxemtjNlc3VFVkdFEzNFoxSTRRMWpOTWhFbHFhWEVQaWZQX2lIVXhxV3ItTXdRNi1yUGtFdlUwcEt6dHd1Q2tzVTlyaG1heGl0VkgyRlJMOUp2UlE5cG9nbGVzMVpDQXVKRVFBUlNhLV81SHdLLTlvSlphNWFqVGJtYy1WMEhPQl9pcU90UTVzN0NvMXNHQTBFLWwxakpCelZCRWNZcWljSWtPUENiYk1Ta1FzZ0ltZTB4WHRGM1hHRzFKaXFB?oc=5",
+   "tr": 2,
+   "u": 1
+  },
+  {
    "id": "e2b930d13996",
    "t": "2026-12-10T23:17:21Z",
    "s": "سبأ",
@@ -27,6 +36,15 @@
    "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE8yMXN4bGEyZF9NS191aEgtcTFjNnNpMzZpVlI0R1ktZVVQMnB5X1Qtdk5RQ3l6XzBRZ2dxSmEwcDBJcjhpM182aFZOdnBLcS1f?oc=5",
    "tr": 1,
    "u": 0
+  },
+  {
+   "id": "bc8f8d62ed76",
+   "t": "2026-12-10T23:17:19Z",
+   "s": "سبأ",
+   "h": "التحالف: مزاعم ميليشيا الحوثي الإرهابية باستهداف التحالف لمرافق تعليمية بجامعة صنعاء عارية عن الصحة",
+   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE5UX0l5ZGkweDNlUUVma1Q2VVRkZVVyYlpoYWJpT0pkaGdYSUJFWGtPb1AyeVVhSjNiaVQxdE1ZOFFMTmIxX3NGSUN2Sks0OUVX?oc=5",
+   "tr": 1,
+   "u": 1
   },
   {
    "id": "6b113a36aed3",
@@ -155,15 +173,6 @@
    "u": 1
   },
   {
-   "id": "dfc37f6bf1b7",
-   "t": "2026-12-10T21:37:11Z",
-   "s": "الساحل الغربي",
-   "h": "معارك تعز و«باب المندب» تكبح هجمات الحوثيين للتوغل شرقاً",
-   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTFBiU3NXOVhZWVdnZ3NOYjBOZEhNeEU5ODg4VVFkUmtXdVpndWQtS2Q2UUJUcFhCRTZzVTk5enEzS3VxbXNjQ3BTa1NDUWw3a0E?oc=5",
-   "tr": 3,
-   "u": 0
-  },
-  {
    "id": "e0c5322741db",
    "t": "2026-12-10T21:33:20Z",
    "s": "الإخبارية",
@@ -259,15 +268,6 @@
    "s": "اليوم",
    "h": "فيديو.. القوات اليمنية تكبد الحوثيين 43 قتيلًا و56 جريحًا في تعز",
    "url": "https://news.google.com/rss/articles/CBMitwRBVV95cUxONFBZZXhodjZpMVBnN2pLOWhlUVJJYXF5c2I0R0JWRmVMbVJEaEE2TDdnMTNWUjJfelJWUkpOUjBFUnItUUNBZEJKSEVNY3VBZm8wT3ZKN3BzZlhSaVJhS0d5bHd6TW9IcVd1OWRoQjZlLXlsMnRxUHNHeEdQb3ZIUWthOTZhV3FPaFRzSmEwTWlJUWVMVEZpR1ppTnBUWlhyVjN0cHIySWlrMkI0aWVib3plS2FMcUU0cjhKNzI3c1AxU2Y3MlgzRjVoOUEtTWZjWUdkSFdUd2NJQzBaNTNqaDc5dDVldmp5NUl1bGxvUlpqdXZYd1p1Mjh4d3NWTk5yTzN1eS1KRVZMRUd6MW8tZTBxNWhPUWpIY3dsbnN2blJkMHpqc182eE5tUFRVWWZud3M2TnVyNHJtMkl6d1ltaVIwVHhPb0ZIRGNCbEdETHFfY2xEOXJGS3R0azdEUTVjRkFnSVM0TTdISGlSdy1Lb2QwNmRKRDZWU2kwd29wNmhfNC1iTm5vSUR2TmZLUmJFMHZ2QUpoc2RWX1RNMjVSdzlGX2E2cGRhZGZ0blBsSlZPRFBNWG91MDRvbm4yZ196QUgyRllGYjJsekp3V0hMWDIxVDM0eTFNeW5JZEVycG9hQzhaS21BRkNsVmEyVFNRX1pVc2E1V0hrOHQzd253UTBHVzN4N2N3T0N6ZXlSdW9FQ0lfVVhna2Q3enlkeGdXbVpZdDBsUDBoSm1YdmdudzVwZWUwUmfSAVNBVV95cUxNRG1WUTNpZnZpZEFjbDZiUnR6MW1yX1FTVkNxNGtUcTYtSTVnbDlJZHFqVTFwVHFtU1BiTXUzcTM0UVBHVGhhRmlreUZTX1ZBbkFtdw?oc=5",
-   "tr": 2,
-   "u": 0
-  },
-  {
-   "id": "a884d2d4bdaf",
-   "t": "2026-12-10T18:51:00Z",
-   "s": "اليوم",
-   "h": "فيديو.. تقرير حقوقي يوثق 389 انتهاكًا حوثيًا بحق القطاع الصحي في تعز",
-   "url": "https://news.google.com/rss/articles/CBMi1wRBVV95cUxPVWxzNmFMVGtYb1BWd2Rfb2J0SGo4NTYzMFU3aDRUa25ueWo0UE96V1dFN05uQUlUU2hVZ2VQY0xVcVUzUDJDQzM5dDM4Y3I1VFkyU2RJbkN4ZlRmdHoxLWVaQXhXazNQeU9JVWdmZTJPdE40Z2RXdy1VOGhwRDhUZ2pwZExONmdHQzRTaVNQS0Q3ZVpTZFZjT2Zmd2ZNMmdCUVZrdEpPM1lDalF5c2VjdzR0N19pdTByMWxzc3RKNXZjb0dDc0JqRVBsM1EwNXNtNlp4TDhMT2JhZC0yWjFxZURLdlBRZmx5aVJXc2o3Z01aOXVWTHIxR0VWQW9QNEYzbURxS1lNYzRvTzgtcFJVTGVhSWhXUnNGZWxSSlRFc21qV2VBNGhVQnJLUFZ2cHctemxPeVNUZXlmR3pLUzlVS2dCVzlzZGppRDdncjBFdUNnbElsemRCOHhYdVpoWnAyVkZNY3lwNEswWmRaQ1ZsUWpadHNxRzVyTFE2SEZ2SnJvTnNHblJmZ0RERnFBaTlYUWhGcnJsaEp1cGRuaS1yWTVnOHl1LUxGQ3NKMEhxOUtKR0JDS2piekQxbFA4RU9sTjVCc1owbmxzUVpFQk9qN2FFaGlSTE9DNUg0TU9YMkVpdUhTYkpsSGpoOXVSQ3QwVnVzX3RIQThFOV9jc3BaQnN1bWNVZ2loNElQbzAwc3V5SkxWV2lEc1YwRzV2Y2U2ODJkazdYZFAxei0yNVRIZTVlR2dVRnBNd1o3Z290NlpTMWgtOGNfdkwyYnhYVVhTMkdaYW9xY9IBU0FVX3lxTE5MQUM5OVM0WGU1S2pDNnA0WkNaQ3lmS1loSFdYQjgzczJPV3RzQjFxZGpRdm9mb3RiQnJFNm1mb0U3S2JWQmVVTEszeTZsSnlRQVln?oc=5",
    "tr": 2,
    "u": 0
   }
