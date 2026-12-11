@@ -44,11 +44,14 @@ def fr24():
         ac.append({"id": fl or cs or a.get("reg") or a["fr24_id"], "cs": cs, "hex": (a.get("hex") or a["fr24_id"]).lower(), "r": a.get("reg") or "",
                    "t": a.get("type") or "", "k": k, "op": op, "from": o, "to": d, "lat": round(a["lat"], 4), "lon": round(a["lon"], 4),
                    "alt": alt, "kt": int(a.get("gspeed") or 0), "trk": int(a.get("track") or 0), "gnd": alt <= 0, "sq": a.get("squawk") or ""})
-    return ac
+    dbg = {"bounds": bounds, "raw": len(full), "credits": used[0], "mil_q": len(mil), "sample": [[round(a.get("lat") or 0, 1), round(a.get("lon") or 0, 1)] for a in full[:5]]}
+    inbox = [x for x in ac if BOX[0] <= x["lat"] <= BOX[1] and BOX[2] <= x["lon"] <= BOX[3]]
+    dbg["outside_box"] = len(ac) - len(inbox)
+    return inbox, dbg
 if os.environ.get("FR24_API_KEY", "").strip():
-    ac = fr24(); ac.sort(key=lambda x: (x["k"] != "mil", x["id"]))
+    ac, dbg = fr24(); ac.sort(key=lambda x: (x["k"] != "mil", x["id"]))
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    json.dump({"updated": now, "source": "Flightradar24", "n": len(ac), "ac": ac}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump({"updated": now, "source": "Flightradar24", "n": len(ac), "dbg": dbg, "ac": ac}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("saved", len(ac), "mil", sum(x["k"] == "mil" for x in ac)); sys.exit(0)
 def inside(a):
     return a.get("lat") is not None and BOX[0] <= a["lat"] <= BOX[1] and BOX[2] <= a["lon"] <= BOX[3]
