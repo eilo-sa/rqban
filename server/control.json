@@ -1,0 +1,20 @@
+{
+  "_comment": "Feed switches applied by the server within ~2 minutes. true=on, false=off. paused=true stops every feed.",
+  "paused": false,
+  "feeds": {
+    "breaking": false,
+    "news": false,
+    "events": false,
+    "coalition": true,
+    "civil": true,
+    "flights": true,
+    "airports": true,
+    "ships": true,
+    "ukmto": true,
+    "net": true,
+    "fires": true,
+    "sats": true,
+    "transits": true,
+    "gibs": true
+  }
+}
