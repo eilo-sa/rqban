@@ -6,7 +6,8 @@
 
   "feeds": {
     "_": "تشغيل/إيقاف كل مصدر. true=يعمل، false=موقوف. مصادر الأخبار الموقوفة (news/breaking/events) تُفرَّغ تلقائياً فلا يُعرض شيء قديم.",
-    "news": true,
+    "news": false,
+    "_news": "خانة جوجل نيوز القديمة — مُلغاة نهائياً. الأخبار الآن من قنوات تيليجرام المباشرة (breaking) فقط.",
     "breaking": true,
     "events": true,
     "coalition": true,
@@ -23,31 +24,19 @@
   },
 
   "news_policy": {
-    "_": "سياسة الأخبار. القاعدة: لا يُقبل إلا مصدر موجود في trusted_sources بالاسم (قائمة بيضاء). وأي عنوان فيه عبارة معادية يُرفض مهما كان مصدره. فلاتر الأمان الأساسية مدمجة في الكود دائماً؛ القوائم هنا تزيد عليها ولا تُضعفها.",
+    "_": "سياسة الأخبار. قائمة مصادر مُعرَّفة ومغلقة: فقط القنوات المذكورة في telegram_channels تُنشر منها الأخبار (آخر الأخبار + العاجل). أي مصدر آخر = ممنوع تلقائياً. وأي عنوان فيه عبارة معادية يُرفض مهما كان مصدره (فلاتر الأمان مدمجة في الكود دائماً).",
 
-    "trusted_sources": [
-      {"match": "واس|spa\\.gov\\.sa|وكالة الأنباء السعودية", "label": "واس", "tier": 1},
-      {"match": "sabanew", "label": "سبأ (الشرعية)", "tier": 1},
-      {"match": "ukmto", "label": "UKMTO", "tier": 1},
-      {"match": "centcom|القيادة المركزية", "label": "CENTCOM", "tier": 1},
-      {"match": "العربية|alarabiya", "label": "العربية", "tier": 2},
-      {"match": "الحدث|alhadath", "label": "الحدث", "tier": 2},
-      {"match": "الشرق الأوسط|aawsat", "label": "الشرق الأوسط", "tier": 2},
-      {"match": "^الشرق$|asharq\\b|asharqbusiness|الشرق للأخبار|Asharq News", "label": "الشرق", "tier": 2},
-      {"match": "سكاي نيوز|skynewsarabia", "label": "سكاي نيوز عربية", "tier": 2},
-      {"match": "عكاظ|okaz", "label": "عكاظ", "tier": 2},
-      {"match": "جريدة الرياض|alriyadh|^الرياض$", "label": "الرياض", "tier": 2},
-      {"match": "^اليوم$|alyaum|صحيفة اليوم", "label": "اليوم", "tier": 2},
-      {"match": "جريدة الجزيرة|al-jazirah|صحيفة الجزيرة", "label": "الجزيرة السعودية", "tier": 2},
-      {"match": "البلاد", "label": "البلاد", "tier": 2},
-      {"match": "الإخبارية|alekhbariya", "label": "الإخبارية", "tier": 2},
-      {"match": "الجزيرة نت|aljazeera|قناة الجزيرة|^الجزيرة$|الجزيرة مباشر", "label": "الجزيرة", "tier": 2},
-      {"match": "المصدر أونلاين|almasdaronline", "label": "المصدر أونلاين", "tier": 3},
-      {"match": "المشهد اليمني|almashhad", "label": "المشهد اليمني", "tier": 3},
-      {"match": "الساحل الغربي|alsahil", "label": "الساحل الغربي", "tier": 3},
-      {"match": "الأيام|alayyam", "label": "الأيام عدن", "tier": 3},
-      {"match": "عدن الغد|adengad", "label": "عدن الغد", "tier": 3}
+    "telegram_channels": [
+      {"ch": "alhadath_brk", "name": "الحدث", "tier": 2, "breaking_only": true},
+      {"ch": "AlHadath", "name": "الحدث", "tier": 2},
+      {"ch": "AlArabiya", "name": "العربية", "tier": 2},
+      {"ch": "ajanews", "name": "الجزيرة", "tier": 2},
+      {"ch": "asharqnews", "name": "الشرق", "tier": 2},
+      {"ch": "almasdaronline", "name": "المصدر أونلاين", "tier": 3}
     ],
+    "_telegram_channels": "قنوات تيليجرام الرسمية للجهات المعتمدة. ch=معرّف القناة، name=الاسم المعروض، tier=مستوى الثقة، breaking_only=القناة كلها عاجلة. لإضافة/حذف مصدر: عدّل هنا.",
+
+    "coalition_source": {"name": "واس — وكالة الأنباء السعودية", "rss": "https://www.spa.gov.sa"},
 
     "reject_sources_extra": [],
     "_reject_sources_extra": "مصادر إضافية تُرفض بالاسم (regex). الفلتر الأساسي يرفض المسيرة/سبأ صنعاء/أنصار الله...إلخ أصلاً.",

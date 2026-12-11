@@ -4,11 +4,10 @@
 import json, re, sys, hashlib, urllib.request
 from datetime import datetime, timezone, timedelta
 from fetch_civil import TG, iso
-from fetch_ticker import BAN
+from fetch_ticker import BAN, channels
 OUT = "breaking.json"
-# channel -> (display name, tier, whole channel is breaking-only)
-CH = {"alhadath_brk": ("الحدث", 2, True), "AlHadath": ("الحدث", 2, False), "AlArabiya": ("العربية", 2, False),
-      "ajanews": ("الجزيرة", 2, False), "asharqnews": ("الشرق", 2, False), "almasdaronline": ("المصدر أونلاين", 3, False)}
+# channel -> (display name, tier, whole channel is breaking-only). Defined in server/control.json.
+CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in channels()}
 KEY = re.compile(r"(?<![\w])(?:و|ف)?(?:ب|ل|لل)?(?:(?:ال)?يمن\w*|(?:ال)?حوثي\w*|صنعاء|عدن|مأرب|الحديدة|تعز|باب المندب|خليج عدن|البحر الأحمر|تحالف دعم الشرعية|الشرعية|ذمار|صعدة|المكلا|حضرموت|شبوة|الضالع|لحج|أبين|إب|البيضاء|حجة|المهرة|سقطرى|المخا|الساحل الغربي|مجلس القيادة|العليمي|الصراري|صبر|الجوف اليمني)(?![\w])")
 SKIP = re.compile(r"محافظة البحر الأحمر|الغردقة|مهرجان البحر الأحمر|مباراة|الدوري|منتخب|كرة القدم")
 URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|يستهدف|تستهدف|اعتراض|قتلى|مقتل|سفينة|معارك|مواجهات|استهدف|اعتداء|إصابات|إصابة|ضربة|ضربات|مواجهات|تصعيد")

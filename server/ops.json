@@ -1,8 +1,7 @@
 {
   "_comment": "One-shot operations. Bump seq to trigger once. clear=[feed names] empties those files; restart=true restarts the service.",
-  "seq": 2,
+  "seq": 3,
   "clear": [
-    "breaking",
     "news",
     "events"
   ],

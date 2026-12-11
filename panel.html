@@ -124,19 +124,12 @@ const HOME={ "واس":"https://www.spa.gov.sa","سبأ (الشرعية)":"https:
 
 const GROUPS=[
  {title:"الأخبار والأحداث", items:[
-   {key:"news", label:"آخر الأخبار", pub:"الشريط الإخباري + يغذّي الأحداث",
-    method:"Google News RSS (عربي/السعودية) + قائمة بيضاء بالأسماء", live:true},
-   {key:"breaking", label:"عاجل", pub:"التنبيهات العاجلة",
-    method:"معاينة قنوات تيليجرام العامة (t.me/s/)", sources:[
-     {name:"الحدث",url:"https://t.me/s/AlHadath",tag:"قناة"},
-     {name:"العربية",url:"https://t.me/s/AlArabiya",tag:"قناة"},
-     {name:"الجزيرة",url:"https://t.me/s/ajanews",tag:"قناة"},
-     {name:"الشرق",url:"https://t.me/s/asharqnews",tag:"قناة"},
-     {name:"المصدر أونلاين",url:"https://t.me/s/almasdaronline",tag:"قناة"}]},
+   {key:"breaking", label:"الأخبار (آخر الأخبار + العاجل)", pub:"الشريط الإخباري ويغذّي الأحداث على الخريطة",
+    method:"قنوات تيليجرام الموثوقة مباشرة — العاجل هو العناصر العاجلة من نفس المصدر", live:true},
    {key:"events", label:"الأحداث على الخريطة", pub:"نقاط الأحداث على الخريطة",
-    method:"مشتقّة ومحدَّدة جغرافياً من الأخبار والعاجل", sources:[{name:"مشتقّة من الأخبار + العاجل",tag:"داخلي"}]},
+    method:"مشتقّة ومحدَّدة جغرافياً من أخبار القنوات", sources:[{name:"مشتقّة من أخبار القنوات",tag:"داخلي"}]},
    {key:"coalition", label:"بيانات التحالف", pub:"تصريحات المتحدث باسم التحالف",
-    method:"RSS وكالة الأنباء السعودية", sources:[{name:"واس — وكالة الأنباء السعودية",url:"https://www.spa.gov.sa",tag:"رسمي"}]},
+    method:"RSS وكالة الأنباء السعودية (مباشر)", sources:[{name:"واس — وكالة الأنباء السعودية",url:"https://www.spa.gov.sa",tag:"رسمي"}]},
  ]},
  {title:"الطيران", items:[
    {key:"flights", label:"الرحلات الجوية", pub:"الطائرات على الخريطة", method:"API مباشر ضمن ميزانية شهرية", sources:[

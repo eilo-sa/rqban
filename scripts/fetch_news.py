@@ -8,9 +8,7 @@ from datetime import timezone
 from fetch_ticker import BAN  # hostile/Houthi framing filter, shared across feeds
 OUT = "coalition.json"
 KEY = re.compile(r"التحالف|المالكي|دعم الشرعية")
-GN = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
-    {"q": 'site:spa.gov.sa (التحالف OR "دعم الشرعية") when:7d', "hl": "ar", "gl": "SA", "ceid": "SA:ar"})
-SOURCES = ["https://www.spa.gov.sa/rss/ar", "https://www.spa.gov.sa/ar/rss", "https://www.spa.gov.sa/rss", GN]
+SOURCES = ["https://www.spa.gov.sa/rss/ar", "https://www.spa.gov.sa/ar/rss", "https://www.spa.gov.sa/rss"]
 def fetch(u):
     req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)"})
     with urllib.request.urlopen(req, timeout=25) as r:

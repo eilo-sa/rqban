@@ -6,11 +6,9 @@ Google News searches (same outlet whitelist and Houthi-outlet rules as the ticke
 import json, re, sys, hashlib
 from datetime import datetime, timezone, timedelta
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from fetch_ticker import collect, KEY, BAN
+from fetch_ticker import KEY, BAN
 
 OUT, KEEP_H = "events.json", 72
-QS = ['(اليمن OR الحوثي OR الحوثية OR الحوثيين) (غارة OR غارات OR قصف OR اشتباكات OR معارك OR مسيرة OR صاروخ OR هجوم OR استهداف) when:2d',
-      '(تعز OR مأرب OR الحديدة OR الضالع OR صعدة OR البيضاء OR لحج OR شبوة OR الجوف OR حجة OR "باب المندب" OR "البحر الأحمر") (قصف OR اشتباكات OR هجوم OR غارات OR سفينة OR مسيرة) when:2d']
 
 # Gazetteer: name pattern -> (display, lat, lon, level). level 2 = district/town/front, 1 = governorate/city, 0 = sea area
 G = [
@@ -93,8 +91,6 @@ def main():
     for f in ("news.json", "breaking.json"):
         try: src += json.load(open(f, encoding="utf-8")).get("items", [])
         except Exception as e: print("no", f, e)
-    try: src += collect(QS, hours=48)
-    except Exception as e: print("rss fail", e)
     try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
     except Exception: old = []
     old = [e for e in old if e.get("tr") != 5 and not BAN.search(e.get("title", ""))]  # purge any previously-ingested Houthi/hostile items

@@ -143,9 +143,12 @@ def write_status():
     paid = {k: {"used": v.get("used"), "calls": v.get("calls"), "month": v.get("month")}
             for k, v in usage.items() if isinstance(v, dict)}
     c = read_json(os.path.join(SRC, "server", "control.json"), {}) or {}
-    ts = ((c.get("news_policy") or {}).get("trusted_sources")) or []
-    news_sources = [{"name": e.get("label"), "tier": e.get("tier", 2)}
-                    for e in ts if isinstance(e, dict) and e.get("label")]
+    tc = ((c.get("news_policy") or {}).get("telegram_channels")) or []
+    seen_src, news_sources = set(), []
+    for e in tc:
+        nm = isinstance(e, dict) and e.get("name")
+        if nm and nm not in seen_src:
+            seen_src.add(nm); news_sources.append({"name": nm, "tier": e.get("tier", 2)})
     st = {
         "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "paused": CONTROL.get("paused", False),
