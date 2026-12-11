@@ -1,16 +1,16 @@
 {
  "fr24": {
   "month": "2026-12",
-  "used": 642,
-  "last": 1796955632,
+  "used": 803,
+  "last": 1796962100,
   "last_cost": 161,
-  "calls": 4
+  "calls": 5
  },
  "fr24ap": {
   "month": "2026-12",
-  "used": 87,
-  "last": 1796948279,
-  "last_cost": 87,
-  "calls": 1
+  "used": 92,
+  "last": 1796962106,
+  "last_cost": 5,
+  "calls": 2
  }
 }
