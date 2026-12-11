@@ -1,0 +1,14 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "== A"; dig +short rqban.app A; echo "== www"; dig +short www.rqban.app
+          echo "== https://rqban.app/"; curl -s -o /tmp/i.html -D - --max-time 20 https://rqban.app/ | tr -d '\r'; grep -o '<title>[^<]*' /tmp/i.html; wc -c /tmp/i.html
+          echo "== flights.json"; curl -s --max-time 20 https://rqban.app/flights.json | head -c 120; echo
+          echo "== airports.json"; curl -s -o /dev/null -w "%{http_code} %{size_download}\n" https://rqban.app/airports.json
+          echo "== www"; curl -s -o /dev/null -D - --max-time 20 https://www.rqban.app/ | tr -d '\r' | grep -i '^HTTP\|^location'
+          echo "== old"; curl -s -o /dev/null -D - --max-time 20 https://eilo-sa.github.io/rqban/ | tr -d '\r' | grep -i '^HTTP\|^location'
+          echo "== http"; curl -s -o /dev/null -D - --max-time 20 http://rqban.app/ | tr -d '\r' | grep -i '^HTTP\|^location'
