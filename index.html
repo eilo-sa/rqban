@@ -1735,15 +1735,19 @@ const HOLD={q:[],w:false};
 function holdWrapAll(){if(HOLD.w)return;HOLD.w=true;const w=fn=>function(...a){if(NQ.hold){HOLD.q.push({t:Date.now(),f:()=>fn.apply(this,a)});if(HOLD.q.length>12)HOLD.q.shift();return}return fn.apply(this,a)};try{alertSim=w(alertSim)}catch(_){}try{coalToast=w(coalToast)}catch(_){}try{cdBanner=w(cdBanner)}catch(_){}}
 function showHold(on){if(on){holdWrapAll();NQ.hold=1;try{NQ.held.push(...NQ.q.map(x=>(x._t=Date.now(),x)));NQ.q=[];if(NQ.cur)NQ.cur.close(1)}catch(_){}}
  else{NQ.hold=0;const items=[...NQ.held.map(o=>({t:o._t||0,f:()=>notify(o)})),...HOLD.q].sort((a,b)=>a.t-b.t);NQ.held=[];HOLD.q=[];items.forEach((it,i)=>setTimeout(()=>{try{it.f()}catch(_){}},1500+i*3200))}}
-async function showRun(){if(SHOW.on||SHOW.done)return;showHold(1);try{await showRun0()}catch(e){try{console.warn('show error',e)}catch(_){}}finally{try{const o=document.getElementById('shw');if(o)o.remove();document.body.classList.remove('shb','shk','shk2','shinv');showAwake(0);showLock(0);showMusic(0);showDrone(0)}catch(_){}SHOW.on=false;showHold(0)}}
+const ENV={tvWas:false,tvIv:0,snd:null,fs:false,on:false};
+async function showFS(on){try{if(on){if(document.fullscreenElement||document.webkitFullscreenElement)return;const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;const r=f.call(el,{navigationUI:'hide'});if(r&&r.then)await r;ENV.fs=true;await new Promise(r=>setTimeout(r,650))}
+ else if(ENV.fs){ENV.fs=false;if(document.fullscreenElement||document.webkitFullscreenElement){const x=document.exitFullscreen||document.webkitExitFullscreen,r=x&&x.call(document);if(r&&r.then)await r;await new Promise(r=>setTimeout(r,450))}}}catch(_){}}
+function showEnv(on){try{if(on){if(ENV.on)return;ENV.on=true;const tp=$('tvp'),open=tp&&!tp.hidden;ENV.tvWas=!!open&&!tvMuted;if(open){const q=()=>{tvCmd('mute');tvCmd('setVolume',[0])};q();ENV.tvIv=setInterval(q,1200);tp.style.visibility='hidden'}ENV.snd=SND;SND=false}
+ else{if(!ENV.on)return;ENV.on=false;clearInterval(ENV.tvIv);const tp=$('tvp');if(tp){tp.style.visibility='';if(ENV.tvWas&&!tp.hidden){tvCmd('unMute');tvCmd('setVolume',[100])}}ENV.tvWas=false;if(ENV.snd!==null){SND=ENV.snd;ENV.snd=null}}}catch(_){}}
+async function showRun(){if(SHOW.on||SHOW.done)return;showHold(1);try{const r=mw.getBoundingClientRect();SHOW.c0=[(r.width/2-view.x)/view.k,(viewH()/2-view.y)/view.k,view.k]}catch(_){SHOW.c0=null}showEnv(1);await showFS(1);try{await showRun0()}catch(e){try{console.warn('show error',e)}catch(_){}}finally{try{const o=document.getElementById('shw');if(o)o.remove();document.body.classList.remove('shb','shk','shk2','shinv');showAwake(0);showLock(0);showMusic(0);showDrone(0)}catch(_){}SHOW.on=false;await showFS(0);showEnv(0);showHold(0)}}
 async function showRun0(){const FAST=/[?&#]showfast/.test(location.href);if(SHOW.on||SHOW.done)return;SHOW.done=true;try{sessionStorage.setItem('rq_show','1')}catch(_){}
  await showLoad();showCss();SHOW.on=true;showAwake(1);const sw=ms=>new Promise(r=>setTimeout(r,ms)),sl=ms=>new Promise(r=>{const t0=Date.now(),iv=setInterval(()=>{if(skip||Date.now()-t0>=ms){clearInterval(iv);r()}},40)});let skip=false;
  const R=document.createElement('div');R.id='shw';R.innerHTML='<div class="bk"></div><div class="rg"></div><div class="sl"></div><div class="fx"></div><div class="wv"></div><div class="vig"></div><div class="zn"></div><div class="pr"></div><div class="pr b"></div><div class="ret"></div><div class="seg"></div><div class="msg"></div><div class="cd"></div><div class="card"></div><button class="skip">تخطي ›</button><div class="ctr"></div>';document.body.appendChild(R);
  let sheetPrev=null;try{if(mq.matches&&['full','half','mid'].includes(sst)){sheetPrev=sst;sheet('peek')}}catch(_){}
- const q=s=>R.querySelector(s),sv={x:view.x,y:view.y,k:view.k},Hh0=viewH(),wasMuted=typeof tvMuted!=='undefined'?tvMuted:null;let stopFake=null,vcur=null;
+ const q=s=>R.querySelector(s),sv={x:view.x,y:view.y,k:view.k},Hh0=viewH();let stopFake=null,vcur=null;
  const end=async()=>{skip=true;};q('.skip').onclick=end;showLock(1,end);
- try{if(typeof tvMu==='function'&&wasMuted===false)tvMu(true)}catch(_){}
- const bars=[];const mk=()=>{for(const b of bars)b.remove();bars.length=0;for(let i=0;i<7;i++){const b=document.createElement('div');b.className='bar';b.style.top=Math.random()*100+'%';b.style.height=(2+Math.random()*9)+'vh';b.style.transform='translateX('+((Math.random()-.5)*40)+'vw)';R.insertBefore(b,q('.sl'));bars.push(b)}};
+  const bars=[];const mk=()=>{for(const b of bars)b.remove();bars.length=0;for(let i=0;i<7;i++){const b=document.createElement('div');b.className='bar';b.style.top=Math.random()*100+'%';b.style.height=(2+Math.random()*9)+'vh';b.style.transform='translateX('+((Math.random()-.5)*40)+'vw)';R.insertBefore(b,q('.sl'));bars.push(b)}};
  if(!FAST)await showGlitch(R,q,()=>skip);for(const b of bars)b.remove();showDark(R,1);q('.rg').style.opacity=0;
  const M=q('.msg'),fx=q('.fx'),flash=c=>{fx.className='fx';void fx.offsetWidth;fx.className='fx '+c};
  const hasMus=!skip&&(SHOW.mp?await Promise.race([SHOW.mp,sl(2500)]).then(()=>!!SHOW.mb):false);
@@ -1780,9 +1784,9 @@ if(FAST){showDark(R,0);R.classList.add('tour')}
   if(i<L.length-1&&!skip){q('.card').classList.remove('on');q('.ret').classList.remove('on');R.querySelectorAll('.pr,.zn').forEach(e=>e.classList.remove('on'));showSfx(JETBUF?'jetmini':'jet');showPass(R,36+Math.random()*22,.45);await sl(300)}}
  R.classList.remove('tour');q('.card').classList.remove('on');q('.ret').classList.remove('on');R.querySelectorAll('.pr,.zn').forEach(e=>e.classList.remove('on'));showDrone(0);showMusic(0);
  document.body.classList.add('shk');showSfx('glitch');showDark(R,1);await sw(450);document.body.classList.remove('shk');
- try{if(sheetPrev)sheet(sheetPrev)}catch(_){}
- try{const r=mw.getBoundingClientRect(),W=r.width;flyTo((W/2-sv.x)/sv.k,(Hh0/2-sv.y)/sv.k,sv.k,900,1)}catch(_){}
- showDark(R,0);await sw(500);try{if(typeof tvMu==='function'&&wasMuted===false)tvMu(false)}catch(_){}showAwake(0);showLock(0);R.remove();document.body.classList.remove('shb','shk','shk2','shinv');SHOW.on=false}
+ await showFS(0);try{if(sheetPrev)sheet(sheetPrev)}catch(_){}
+ try{const c=SHOW.c0;if(c)flyTo(c[0],c[1],c[2],900,1)}catch(_){}
+ showDark(R,0);await sw(500);showAwake(0);showLock(0);R.remove();document.body.classList.remove('shb','shk','shk2','shinv');SHOW.on=false}
 function showArm(){let s=null;try{s=sessionStorage.getItem('rq_show')}catch(_){}const f=/[?&#]show=1/.test(location.href);if(s&&!f)return;const ms=f?3000:35000+Math.random()*120000;setTimeout(()=>{if(!document.hidden)showRun();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)showRun()},{once:true})},ms)}
 if(/showfast/.test(location.href))window.__nt=o=>notify(o);
 window.rqShow=showRun;window.rqShowPre=showPre;
