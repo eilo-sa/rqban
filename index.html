@@ -1450,9 +1450,9 @@ document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('i
 mw.addEventListener('contextmenu',e=>{if(e.target.closest('#map'))e.preventDefault()});
 mw.addEventListener('dblclick',e=>e.preventDefault());
 function hiUpd(){clearTimeout(hiT);hiT=setTimeout(hiDo,60)}
-function hiDo(){const g=$('hires');if(!g)return;g.setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`);const on=lay.hires&&view.k/base>=HI.K&&hist<0;svg.classList.toggle('hi',on);if(!on)return;
+function hiDo(){const g=$('hires');if(!g)return;g.setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`);let sh=0;try{sh=SHOW.on}catch(e){}const on=lay.hires&&!sh&&view.k/base>=HI.K&&hist<0;svg.classList.toggle('hi',on);if(!on)return;
  const r=mw.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),lon0=X0+(-view.x)/view.k/S,lon1=X0+(r.width-view.x)/view.k/S,latT=Y1-(-view.y)/view.k*LAT0/S,latB=Y1-(r.height-view.y)/view.k*LAT0/S;
- const z=Math.max(4,Math.min(14,Math.ceil(Math.log2(180*S*view.k*dpr/256)-.25))),sz=180/2**z,c0=Math.floor((lon0+180)/sz),c1=Math.floor((lon1+180)/sz),r0=Math.max(0,Math.floor((90-latT)/sz)),r1=Math.floor((90-latB)/sz);
+ const z=Math.max(4,Math.min(12,Math.ceil(Math.log2(180*S*view.k*dpr/256)-.25))),sz=180/2**z,c0=Math.floor((lon0+180)/sz),c1=Math.floor((lon1+180)/sz),r0=Math.max(0,Math.floor((90-latT)/sz)),r1=Math.floor((90-latB)/sz);
  if((c1-c0+1)*(r1-r0+1)>220)return;const want=new Set(),NS='http://www.w3.org/2000/svg';let pend=0;
  const sweep=()=>{for(const [k,el] of HI.tiles)if(!want.has(k)){el.remove();HI.tiles.delete(k)}};const reveal=()=>{if(HI.rv!==want)return;clearTimeout(HI.rt);for(const k of want){const el=HI.tiles.get(k);if(el)el.classList.add('ok')}setTimeout(sweep,380)};HI.rv=want;clearTimeout(HI.rt);HI.rt=setTimeout(reveal,7000);
  for(let rr=r0;rr<=r1;rr++)for(let cc=c0;cc<=c1;cc++){const key=z+'/'+rr+'/'+cc;want.add(key);if(HI.tiles.has(key)){g.appendChild(HI.tiles.get(key));continue}
