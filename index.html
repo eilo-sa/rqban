@@ -1615,8 +1615,11 @@ function showCss(){if(document.getElementById('shcss'))return;const s=document.c
 #shw .cd{position:absolute;inset:0;display:grid;place-items:center;font:900 min(46vw,320px)/1 ui-monospace,monospace;color:#fff;text-shadow:0 0 30px #f33,4px 0 #0ff,-4px 0 #f0f;opacity:0}
 #shw .cd.p{animation:shp .95s ease-out}
 @keyframes shp{0%{opacity:0;transform:scale(1.8)}15%{opacity:1}100%{opacity:.0;transform:scale(.7)}}
-#shw .jet{position:absolute;width:min(46vw,260px);filter:drop-shadow(0 0 10px #000);opacity:0}
-#shw .jet svg{width:100%;display:block;fill:#d6dde6}
+#shw .jet{position:absolute;width:min(62vw,360px);filter:drop-shadow(0 14px 12px rgba(0,0,0,.65));opacity:0;perspective:700px}
+#shw .jet svg{width:100%;display:block;transform:rotateX(18deg) rotateY(-14deg) rotate(-3deg);overflow:visible}
+#shw .jet .fl{animation:shf .07s steps(2) infinite;transform-origin:358px 62px}
+@keyframes shf{50%{transform:scaleX(1.25) scaleY(.85)}}
+
 #shw .jet.f{animation:shj var(--d,1.4s) cubic-bezier(.3,.1,.5,1) forwards}
 @keyframes shj{0%{opacity:1;transform:translateX(130vw) scale(.5)}100%{opacity:1;transform:translateX(-80vw) scale(1.5)}}
 #shw .vig{position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(0,0,0,.75);opacity:0;transition:opacity .6s}
@@ -1644,7 +1647,26 @@ function showCss(){if(document.getElementById('shcss'))return;const s=document.c
 body.shk>*:not(#shw){animation:shk .12s steps(2) infinite}
 @keyframes shk{0%{transform:translate(3px,-2px) skewX(1deg)}50%{transform:translate(-4px,2px) skewX(-1.5deg);filter:hue-rotate(40deg) saturate(2)}100%{transform:translate(2px,3px)}}
 `;document.head.appendChild(s)}
-const JETSVG='<svg viewBox="0 0 220 90"><path d="M214 45 150 36 118 6 104 6 122 38 70 40 40 18 28 18 44 44 28 48 44 52 28 72 40 72 70 50 122 52 104 84 118 84 150 54 214 45Z"/></svg>';
+const JETSVG=`<svg viewBox="0 0 420 130"><defs>
+<linearGradient id="jb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3e9f0"/><stop offset=".45" stop-color="#9aa6b4"/><stop offset="1" stop-color="#4b5563"/></linearGradient>
+<linearGradient id="jg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bfe9ff"/><stop offset=".5" stop-color="#3a7ca5"/><stop offset="1" stop-color="#10273a"/></linearGradient>
+<linearGradient id="jf" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#ffb347"/><stop offset=".7" stop-color="#ff5a1f" stop-opacity=".7"/><stop offset="1" stop-color="#3b6cff" stop-opacity="0"/></linearGradient>
+<linearGradient id="jt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><clipPath id="jfin"><path d="M292 54 L326 8 L352 8 L342 56Z"/></clipPath></defs>
+<rect x="424" y="58" width="1400" height="7" fill="url(#jt)" opacity=".7"/><g class="fl"><path d="M358 62 L430 55 L430 69Z" fill="url(#jf)"/><path d="M358 62 L400 58 L400 66Z" fill="#fff" opacity=".85"/></g>
+<path d="M316 66 L360 70 L352 80 L312 74Z" fill="#6b7686"/>
+<path d="M170 70 L262 70 L282 82 L196 82Z" fill="#7b8696"/>
+<rect x="150" y="84" width="74" height="9" rx="4.5" fill="#8a96a5"/>
+<path d="M12 66 C40 60 92 54 152 52 L300 50 L358 54 L358 72 L300 74 L150 78 C92 78 42 72 12 66Z" fill="url(#jb)"/>
+<path d="M108 74 L158 74 L158 88 L114 82Z" fill="#3a4350"/>
+<path d="M92 52 C104 34 140 32 170 51Z" fill="url(#jg)" stroke="#1f2a36" stroke-width="1.2"/>
+<path d="M292 54 L326 8 L352 8 L342 56Z" fill="#aeb8c4"/>
+<g clip-path="url(#jfin)"><g transform="translate(322 12) skewX(-30)"><rect x="-20" y="0" width="40" height="30" fill="#006c35"/><path d="M-13 9h26M-12 12.5h22" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 1.6"/><path d="M-13 21h26" stroke="#fff" stroke-width="1.6"/><path d="M11 18.2v5.6M-13 21h-1" stroke="#fff" stroke-width="1.6"/></g></g>
+<path d="M292 54 L326 8 L352 8 L342 56Z" fill="none" stroke="#6b7686" stroke-width="1"/>
+<rect x="356" y="55" width="12" height="16" rx="3" fill="#2b323c"/>
+<path d="M176 68 L262 68" stroke="#fff" stroke-opacity=".35" stroke-width="1.2"/>
+<path d="M26 65 L84 59M150 60 L290 58" stroke="#fff" stroke-opacity=".3" stroke-width="1.2"/>
+<path d="M214 72 h30 l6 5 h-40z" fill="#5a6573"/><path d="M188 80 l-26 3 26 2z" fill="#c9d3de"/>
+</svg>`;
 function showCard(it,i,n){const real=!!it.video;return `<div class="ch"><span>TARGET ${String(i+1).padStart(2,'0')}/${String(n).padStart(2,'0')}</span><em>● REC</em></div><div class="vf">${real?`<video muted playsinline preload="auto" src="${esc(it.video)}"></video>`:'<canvas width="320" height="180"></canvas>'}<div class="pg"></div></div><div class="ct">${esc(it.place)}<small>${esc(it.date||'')} · المصدر: ${esc(it.src||'التحالف')}${real?'':' · مقطع تجريبي'}</small></div>`}
 function showFake(cv){const c=cv.getContext('2d'),w=cv.width,h=cv.height;let t=0,id;const f=()=>{t++;const im=c.createImageData(w,h),d=im.data;for(let i=0;i<d.length;i+=4){const v=20+Math.random()*50|0;d[i]=v*.3;d[i+1]=v;d[i+2]=v*.5;d[i+3]=255}c.putImageData(im,0,0);c.strokeStyle='#3dff9a';c.lineWidth=2;c.strokeRect(w/2-40+Math.sin(t/9)*8,h/2-26,80,52);c.fillStyle='#3dff9a';c.font='14px monospace';c.fillText('NO FEED · DEMO',10,20);id=requestAnimationFrame(f)};f();return()=>cancelAnimationFrame(id)}
 async function showRun(){if(SHOW.on||SHOW.done)return;SHOW.done=true;try{sessionStorage.setItem('rq_show','1')}catch(_){}
@@ -1658,7 +1680,7 @@ async function showRun(){if(SHOW.on||SHOW.done)return;SHOW.done=true;try{session
  document.body.classList.remove('shk');for(const b of bars)b.remove();R.classList.add('dark');q('.rg').style.opacity=0;
  const M=q('.msg');if(!skip){M.innerHTML='<b></b><i>SIGNAL INTERCEPT // OPERATION REPLAY</i>';const tx='بدء العدّ التنازلي لعرض استهدافات قوات التحالف لمواقع الميليشيا الحوثية';decrypt(M.firstChild,tx,1400);showDrone(1);showSfx('beep');await sl(3300)}
  M.innerHTML='';for(const n of [3,2,1]){if(skip)break;const c=q('.cd');c.textContent=n;c.classList.remove('p');void c.offsetWidth;c.classList.add('p');showSfx('beep');await sl(950)}
- if(!skip){showSfx('jet');for(let i=0;i<3;i++){const j=document.createElement('div');j.className='jet';j.innerHTML=JETSVG;j.style.top=(18+i*22+Math.random()*8)+'%';j.style.setProperty('--d',(1.1+i*.18)+'s');j.style.animationDelay=(i*.22)+'s';j.classList.add('f');R.appendChild(j);setTimeout(()=>j.remove(),2400)}await sl(1500);R.classList.remove('dark');R.classList.add('tour')}
+ if(!skip){showSfx('jet');for(let i=0;i<3;i++){const j=document.createElement('div');j.className='jet';j.innerHTML=JETSVG;j.style.top=[24,40,56][i]+'%';j.style.width=['min(66vw,380px)','min(54vw,310px)','min(54vw,310px)'][i];j.style.setProperty('--d',(1.5+(i?.12:0))+'s');j.style.animationDelay=(i?.35+i*.08:0)+'s';j.classList.add('f');R.appendChild(j);setTimeout(()=>j.remove(),3400)}await sl(2300);R.classList.remove('dark');R.classList.add('tour')}
  const L=SHOW.items;for(let i=0;i<L.length&&!skip;i++){const it=L[i],[mx,my]=P(it.lon,it.lat);q('.ctr').textContent=`${i+1}/${L.length}`;
   q('.card').classList.remove('on');q('.ret').classList.remove('on');const kk=Math.min(kMax(),base*3.4),off=Math.min(90,viewH()*.2);flyTo(mx,my-off/kk,kk,1700,1);await sl(1750);if(skip)break;showSfx('lock');
   const r=mw.getBoundingClientRect(),cy=r.top+viewH()/2+Math.min(90,viewH()*.2);const rt=q('.ret');rt.style.top=cy+'px';rt.classList.add('on');
