@@ -11,7 +11,7 @@ jobs:
           python3 - <<'PY'
           import os,json,urllib.request,urllib.parse,time
           from datetime import datetime,timedelta,timezone
-          H={"Accept":"application/json","Accept-Version":"v1","Authorization":"Bearer "+os.environ["K"].strip()}
+          H={"Accept":"application/json","Accept-Version":"v1","Authorization":"Bearer "+os.environ["K"].strip(),"User-Agent":"rqban-feed/1.0"}
           B="https://fr24api.flightradar24.com/api/"
           def g(p,**q):
             u=B+p+("?"+urllib.parse.urlencode(q) if q else "")
