@@ -242,6 +242,7 @@ textarea{width:100%;height:150px;background:#010302;border:1px solid var(--line)
 .cable{fill:none;stroke:#e879f9;stroke-width:1.3;opacity:.7;vector-effect:non-scaling-stroke}
 .land{fill:#e879f9;stroke:#000;stroke-width:.5;vector-effect:non-scaling-stroke}
 .sat path{fill:#7dd3fc;stroke:#000;stroke-width:.4}.sat circle{fill:rgba(125,211,252,.07);stroke:#7dd3fc;stroke-opacity:.5;stroke-dasharray:3 3;stroke-width:1;vector-effect:non-scaling-stroke}
+.shwb{color:#ff5a5a!important;border-color:rgba(255,70,70,.45)!important;position:relative}.shwb svg{animation:shwp 2.4s ease-in-out infinite}@keyframes shwp{50%{transform:scale(1.18);filter:drop-shadow(0 0 5px #ff3b3b)}}.shwb:active{background:rgba(255,60,60,.18)}
 .sbtn{min-width:40px;min-height:40px;background:transparent;border:1px solid var(--line);color:var(--ui);cursor:pointer;display:grid;place-items:center}
 .sbtn[aria-pressed=false]{color:#4a6b5c}
 .sbtn.hint{border-color:var(--ui);box-shadow:0 0 0 0 rgba(61,255,154,.6);animation:hp 1.6s infinite}@keyframes hp{70%{box-shadow:0 0 0 10px rgba(61,255,154,0)}100%{box-shadow:0 0 0 0 rgba(61,255,154,0)}}
@@ -584,6 +585,7 @@ svg.lgf .lgon{animation:lgglow .9s ease-in-out 3 alternate}@keyframes lgglow{to{
  <span class="feeds"><span><i></i>ADS-B</span><span><i></i>AIS</span><span><i></i>NEWS</span><span style="color:#c9a227">DEMO</span></span>
  <span class="clock mono" id="clock"></span>
  <button class="sbtn dspb" id="dsp" aria-pressed="false" aria-label="وضع العرض: ملء الشاشة ومنع السكون" title="وضع العرض · ملء الشاشة ومنع انطفاء الشاشة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path class="dx1" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="dx2" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><i></i></button>
+ <button class="sbtn shwb" id="shwb" aria-label="إعادة عرض استهدافات قوات التحالف" title="إعادة عرض استهدافات قوات التحالف لمواقع الميليشيا الحوثية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/></svg><i></i></button>
  <button class="sbtn tvb" id="tvb" aria-label="البث المباشر"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg><i></i></button>
  <button class="sbtn" id="snd" aria-pressed="true" aria-label="الصوت"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sw1" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
 </header>
@@ -1741,7 +1743,7 @@ async function showFS(on){try{if(on){if(document.fullscreenElement||document.web
 function showEnv(on){try{if(on){if(ENV.on)return;ENV.on=true;const tp=$('tvp'),open=tp&&!tp.hidden;ENV.tvWas=!!open&&!tvMuted;if(open){const q=()=>{tvCmd('mute');tvCmd('setVolume',[0])};q();ENV.tvIv=setInterval(q,1200);tp.style.visibility='hidden'}ENV.snd=SND;SND=false}
  else{if(!ENV.on)return;ENV.on=false;clearInterval(ENV.tvIv);const tp=$('tvp');if(tp){tp.style.visibility='';if(ENV.tvWas&&!tp.hidden){tvCmd('unMute');tvCmd('setVolume',[100])}}ENV.tvWas=false;if(ENV.snd!==null){SND=ENV.snd;ENV.snd=null}}}catch(_){}}
 async function showRun(){if(SHOW.on||SHOW.done)return;showHold(1);try{const r=mw.getBoundingClientRect();SHOW.c0=[(r.width/2-view.x)/view.k,(viewH()/2-view.y)/view.k,view.k]}catch(_){SHOW.c0=null}showEnv(1);await showFS(1);try{await showRun0()}catch(e){try{console.warn('show error',e)}catch(_){}}finally{try{const o=document.getElementById('shw');if(o)o.remove();document.body.classList.remove('shb','shk','shk2','shinv');showAwake(0);showLock(0);showMusic(0);showDrone(0)}catch(_){}SHOW.on=false;await showFS(0);showEnv(0);showHold(0)}}
-async function showRun0(){const FAST=/[?&#]showfast/.test(location.href);if(SHOW.on||SHOW.done)return;SHOW.done=true;try{sessionStorage.setItem('rq_show','1')}catch(_){}
+async function showRun0(){const FAST=/[?&#]showfast/.test(location.href);if(SHOW.on||SHOW.done)return;SHOW.done=true;try{localStorage.setItem('rq_show_t',''+Date.now())}catch(_){}
  await showLoad();showCss();SHOW.on=true;showAwake(1);const sw=ms=>new Promise(r=>setTimeout(r,ms)),sl=ms=>new Promise(r=>{const t0=Date.now(),iv=setInterval(()=>{if(skip||Date.now()-t0>=ms){clearInterval(iv);r()}},40)});let skip=false;
  const R=document.createElement('div');R.id='shw';R.innerHTML='<div class="bk"></div><div class="rg"></div><div class="sl"></div><div class="fx"></div><div class="wv"></div><div class="vig"></div><div class="zn"></div><div class="pr"></div><div class="pr b"></div><div class="ret"></div><div class="seg"></div><div class="msg"></div><div class="cd"></div><div class="card"></div><button class="skip">تخطي ›</button><div class="ctr"></div>';document.body.appendChild(R);
  let sheetPrev=null;try{if(mq.matches&&['full','half','mid'].includes(sst)){sheetPrev=sst;sheet('peek')}}catch(_){}
@@ -1787,9 +1789,9 @@ if(FAST){showDark(R,0);R.classList.add('tour')}
  await showFS(0);try{if(sheetPrev)sheet(sheetPrev)}catch(_){}
  try{const c=SHOW.c0;if(c)flyTo(c[0],c[1],c[2],900,1)}catch(_){}
  showDark(R,0);await sw(500);showAwake(0);showLock(0);R.remove();document.body.classList.remove('shb','shk','shk2','shinv');SHOW.on=false}
-function showArm(){let s=null;try{s=sessionStorage.getItem('rq_show')}catch(_){}const f=/[?&#]show=1/.test(location.href);if(s&&!f)return;const ms=f?3000:35000+Math.random()*120000;setTimeout(()=>{if(!document.hidden)showRun();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)showRun()},{once:true})},ms)}
+function showArm(){let s=null;try{const t=+localStorage.getItem('rq_show_t')||0;if(Date.now()-t<6*36e5)s=1}catch(_){}const f=/[?&#]show=1/.test(location.href);if(s&&!f)return;const ms=f?3000:35000+Math.random()*120000;setTimeout(()=>{if(!document.hidden)showRun();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)showRun()},{once:true})},ms)}
 if(/showfast/.test(location.href))window.__nt=o=>notify(o);
-window.rqShow=showRun;window.rqShowPre=showPre;
+window.rqShow=showRun;{const b=document.getElementById('shwb');if(b)b.addEventListener('click',()=>{if(SHOW.on)return;SHOW.done=false;showRun()})}window.rqShowPre=showPre;
 
 }
 </script>
