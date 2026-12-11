@@ -1,7 +1,23 @@
 {
- "updated": "2026-12-11T02:20:58Z",
+ "updated": "2026-12-11T02:53:15Z",
  "keep_h": 72,
  "items": [
+  {
+   "id": "76a5d81876",
+   "t": "2026-12-11T02:12:53Z",
+   "type": "clash",
+   "lat": 13.5257,
+   "lon": 44.075,
+   "place": "تعز",
+   "prec": 1,
+   "title": "في تعز .. مقتل امرأة وإصابة 19 مدنياً بينهم أطفال في قصف حوثي استهدف أحياءً سكنية وقرى المحافظة",
+   "src": "الإخبارية",
+   "tr": 2,
+   "srcs": [
+    "الإخبارية"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE5vY2lUU1VpdTJVV3AwYko3aE5RLURFZ182YXVTRV9OR2tQZlBEZ2V1UGNaVHJFNFBQNnhockdqVzVaTklxWkFRbm51OUZCOVB1aE9n?oc=5"
+  },
   {
    "id": "ad768a50ce",
    "t": "2026-12-11T01:10:31Z",
