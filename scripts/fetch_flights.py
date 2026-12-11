@@ -34,7 +34,15 @@ def fr24():
     time.sleep(7)
     try: mil = {a["fr24_id"] for a in call("light", categories="M")}
     except Exception as e: mil = set(); print("mil query failed", e)
-    spend("fr24", used[0] or (len(full) * 8 + 1)); print("fr24 credits", used[0])
+    inb = lambda a: BOX[0] <= (a.get("lat") or 0) <= BOX[1] and BOX[2] <= (a.get("lon") or 0) <= BOX[3]
+    raw = len(full); sample = [[round(a.get("lat") or 0, 1), round(a.get("lon") or 0, 1)] for a in full[:5]]
+    full = [a for a in full if inb(a)]
+    lt = []
+    if not full:  # 'full' gave nothing usable for the box: fall back to the cheaper 'light' positions
+        time.sleep(7)
+        try: lt = [a for a in call("light") if inb(a)]
+        except Exception as e: print("light query failed", e)
+    spend("fr24", used[0] or (len(full) * 8 + len(lt) * 2 + 1)); print("fr24 credits", used[0])
     ac = []
     for a in full:
         cs = (a.get("callsign") or "").strip(); fl = (a.get("flight") or "").strip(); op = a.get("operating_as") or a.get("painted_as") or ""
@@ -44,10 +52,14 @@ def fr24():
         ac.append({"id": fl or cs or a.get("reg") or a["fr24_id"], "cs": cs, "hex": (a.get("hex") or a["fr24_id"]).lower(), "r": a.get("reg") or "",
                    "t": a.get("type") or "", "k": k, "op": op, "from": o, "to": d, "lat": round(a["lat"], 4), "lon": round(a["lon"], 4),
                    "alt": alt, "kt": int(a.get("gspeed") or 0), "trk": int(a.get("track") or 0), "gnd": alt <= 0, "sq": a.get("squawk") or ""})
-    dbg = {"bounds": bounds, "raw": len(full), "credits": used[0], "mil_q": len(mil), "sample": [[round(a.get("lat") or 0, 1), round(a.get("lon") or 0, 1)] for a in full[:5]]}
-    inbox = [x for x in ac if BOX[0] <= x["lat"] <= BOX[1] and BOX[2] <= x["lon"] <= BOX[3]]
-    dbg["outside_box"] = len(ac) - len(inbox)
-    return inbox, dbg
+    for a in lt:
+        cs = (a.get("callsign") or "").strip(); alt = int(a.get("alt") or 0)
+        k = "mil" if a["fr24_id"] in mil else "cargo" if cs.startswith(CARGO) else "civ"
+        ac.append({"id": cs or (a.get("hex") or a["fr24_id"]).lower(), "cs": cs, "hex": (a.get("hex") or a["fr24_id"]).lower(), "r": "", "t": "", "k": k, "op": "",
+                   "from": "", "to": "", "lat": round(a["lat"], 4), "lon": round(a["lon"], 4), "alt": alt, "kt": int(a.get("gspeed") or 0),
+                   "trk": int(a.get("track") or 0), "gnd": alt <= 0, "sq": a.get("squawk") or ""})
+    dbg = {"bounds": bounds, "full_raw": raw, "full_in_box": len(full), "light_in_box": len(lt), "mil_q": len(mil), "credits": used[0], "sample": sample}
+    return ac, dbg
 if os.environ.get("FR24_API_KEY", "").strip():
     ac, dbg = fr24(); ac.sort(key=lambda x: (x["k"] != "mil", x["id"]))
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
