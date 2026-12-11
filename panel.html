@@ -4,169 +4,218 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>رقبان · لوحة الحالة</title>
+<title>رقبان · لوحة المصادر</title>
 <style>
   :root{
     --bg:#060b09; --panel:#0b1512; --panel2:#0e1a16; --line:#17241f;
-    --ink:#dfeee7; --mut:#7f9389; --dim:#5a6a62;
+    --ink:#dfeee7; --mut:#7f9389; --dim:#56655d;
     --on:#36d399; --off:#4a5750; --warn:#f2c14e; --bad:#ef6a5a; --acc:#39e0a6;
     --mono:"SFMono-Regular",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
     --ar:"SF Arabic","Noto Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ar)}
-  body{padding:env(safe-area-inset-top) 12px 40px;max-width:760px;margin:0 auto;
-       background-image:radial-gradient(1200px 500px at 50% -10%,#0d2019 0,transparent 60%)}
   a{color:inherit;text-decoration:none}
-  .top{display:flex;align-items:center;gap:10px;padding:16px 2px 12px;position:sticky;top:0;
-       background:linear-gradient(var(--bg) 70%,transparent);z-index:5}
+  /* ---- lock ---- */
+  #lock{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+        background:radial-gradient(900px 500px at 50% 30%,#0d2019 0,var(--bg) 60%);padding:24px}
+  #lock .mk{font-size:30px;font-weight:800;letter-spacing:1px}
+  #lock .mk b{color:var(--acc)}
+  #lock .en{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:5px;margin-top:-6px}
+  #lock .box{display:flex;flex-direction:column;gap:10px;width:100%;max-width:300px;margin-top:8px}
+  #lock input{background:var(--panel);border:1px solid var(--line);border-radius:11px;color:var(--ink);
+              padding:14px 16px;font-size:16px;font-family:var(--ar);text-align:center;outline:none;transition:.15s}
+  #lock input:focus{border-color:#2a4d3e}
+  #lock button{background:var(--acc);color:#04120c;border:0;border-radius:11px;padding:13px;font-size:15px;font-weight:800;font-family:var(--ar);cursor:pointer}
+  #lock .er{color:var(--bad);font-size:12.5px;height:16px;font-family:var(--mono)}
+  .shake{animation:sh .35s}
+  @keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+  /* ---- app ---- */
+  #app{display:none;max-width:780px;margin:0 auto;padding:env(safe-area-inset-top) 12px 44px;
+       background-image:radial-gradient(1200px 500px at 50% -10%,#0d2019 0,transparent 60%)}
+  .top{display:flex;align-items:center;gap:10px;padding:16px 2px 10px;position:sticky;top:0;z-index:5;
+       background:linear-gradient(var(--bg) 72%,transparent)}
   .brand{font-weight:800;font-size:19px;letter-spacing:.5px}
-  .brand b{color:var(--acc)}
-  .brand .en{font-family:var(--mono);font-size:11px;color:var(--dim);letter-spacing:3px;display:block;margin-top:1px}
+  .brand b{color:var(--acc)} .brand .en{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:3px;display:block;margin-top:1px}
   .spacer{flex:1}
-  .pill{font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);
-        display:flex;align-items:center;gap:6px;background:var(--panel)}
-  .dot{width:8px;height:8px;border-radius:50%;background:var(--off);box-shadow:0 0 0 0 transparent}
-  .dot.live{background:var(--on);animation:pulse 2s infinite}
-  .dot.paused{background:var(--warn)}
+  .pill{font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);display:flex;align-items:center;gap:6px;background:var(--panel)}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--off);flex:none}
+  .dot.live{background:var(--on);animation:pulse 2s infinite}.dot.paused{background:var(--warn)}
   @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(54,211,153,.5)}70%{box-shadow:0 0 0 7px transparent}100%{box-shadow:0 0 0 0 transparent}}
-  .meta{font-family:var(--mono);font-size:10.5px;color:var(--dim);padding:0 2px 14px;display:flex;gap:14px;flex-wrap:wrap}
-  h2{font-size:13px;color:var(--mut);font-weight:700;margin:22px 2px 10px;letter-spacing:.3px;
-     display:flex;align-items:center;gap:8px}
-  h2::before{content:"";width:4px;height:14px;background:var(--acc);border-radius:2px;opacity:.8}
-  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-  @media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:11px 12px;position:relative;overflow:hidden}
-  .card .nm{font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px}
-  .card .sub{font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:7px;display:flex;justify-content:space-between}
-  .card .cnt{font-family:var(--mono);font-size:22px;font-weight:700;margin-top:4px;line-height:1}
-  .card.off{opacity:.5}
-  .card.stale .age{color:var(--warn)}
-  .tabs{display:flex;gap:6px;margin:0 2px 10px}
-  .tab{flex:1;text-align:center;font-size:13px;font-weight:700;padding:9px;border-radius:10px;
-       background:var(--panel);border:1px solid var(--line);color:var(--mut);cursor:pointer;transition:.15s}
-  .tab.sel{background:var(--panel2);color:var(--acc);border-color:#214034}
-  .tab .b{font-family:var(--mono);font-size:10px;color:var(--dim);margin-inline-start:5px}
-  .feed{display:flex;flex-direction:column;gap:7px}
-  .row{background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 12px;
-       display:flex;gap:10px;align-items:flex-start}
-  .row .src{flex:none;font-size:10.5px;font-family:var(--mono);color:var(--acc);background:#0c1a15;
-            border:1px solid #1b3329;border-radius:6px;padding:3px 7px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
-  .row .bd{flex:1;min-width:0}
-  .row .h{font-size:13.5px;line-height:1.5}
-  .row .tm{font-family:var(--mono);font-size:10px;color:var(--dim);margin-top:5px}
-  .row.urg{border-color:#53372a}.row.urg .src{color:var(--warn);background:#1a130a;border-color:#3a2a14}
-  .bar{height:9px;border-radius:999px;background:#0c1a15;border:1px solid var(--line);overflow:hidden}
+  .meta{font-family:var(--mono);font-size:10.5px;color:var(--dim);padding:0 2px 6px;display:flex;gap:14px;flex-wrap:wrap}
+  h2{font-size:12.5px;color:var(--mut);font-weight:700;margin:22px 2px 10px;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+  h2::before{content:"";width:4px;height:13px;background:var(--acc);border-radius:2px;opacity:.85}
+  .cat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:10px}
+  .chd{display:flex;align-items:center;gap:9px}
+  .chd .nm{font-size:15px;font-weight:700}
+  .chd .cnt{margin-inline-start:auto;font-family:var(--mono);font-size:11px;color:var(--mut);display:flex;gap:9px;align-items:center}
+  .chd .age.stale{color:var(--warn)}
+  .off-b{font-family:var(--mono);font-size:10px;color:var(--off);border:1px solid #223029;border-radius:6px;padding:1px 6px}
+  .ln{margin-top:9px;font-size:11.5px;color:var(--dim);font-family:var(--mono);display:flex;gap:6px}
+  .ln b{color:var(--mut);font-weight:400;flex:none}
+  .ln span{color:var(--mut)}
+  .srcs{margin-top:11px;display:flex;flex-direction:column;gap:7px}
+  .src{display:flex;align-items:center;gap:9px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .src .sn{font-size:13.5px;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .src .tag{font-family:var(--mono);font-size:9.5px;color:var(--acc);background:#0c1a15;border:1px solid #1b3329;border-radius:5px;padding:2px 6px;flex:none}
+  .src .tag.t1{color:#ffd98a;background:#1a1409;border-color:#3a2c12}
+  .src .go{flex:none;color:var(--dim);font-size:13px;font-family:var(--mono)}
+  .src a.go:hover{color:var(--acc)}
+  .bud{display:flex;flex-direction:column;gap:8px}
+  .bar{height:8px;border-radius:999px;background:#0c1a15;border:1px solid var(--line);overflow:hidden;margin-top:7px}
   .bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--on),var(--acc))}
-  .bud{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:13px}
-  .bud .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--mut);margin-bottom:9px}
-  .empty{color:var(--dim);font-size:13px;text-align:center;padding:22px;font-family:var(--mono)}
-  .foot{text-align:center;color:var(--dim);font-family:var(--mono);font-size:10px;margin-top:26px}
+  .budc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+  .budc .lab{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--mut)}
+  .foot{text-align:center;color:var(--dim);font-family:var(--mono);font-size:10px;margin-top:26px;line-height:1.7}
 </style>
 </head>
 <body>
-  <div class="top">
-    <div class="brand">رقبان<b>.</b><span class="en">RQBAN · OPS</span></div>
-    <div class="spacer"></div>
-    <div class="pill"><span class="dot" id="sdot"></span><span id="sstate">—</span></div>
+  <div id="lock">
+    <div class="mk">رقبان<b>.</b></div>
+    <div class="en">RQBAN · OPS</div>
+    <div class="box">
+      <input id="pw" type="password" inputmode="text" autocomplete="off" placeholder="كلمة المرور" enterkeyhint="go">
+      <button id="go">دخول</button>
+      <div class="er" id="er"></div>
+    </div>
   </div>
-  <div class="meta">
-    <span>آخر تحديث: <span id="mupd">—</span></span>
-    <span>النسخة: <span id="mver">—</span></span>
-    <span id="mrefresh"></span>
+
+  <div id="app">
+    <div class="top">
+      <div class="brand">رقبان<b>.</b><span class="en">RQBAN · OPS</span></div>
+      <div class="spacer"></div>
+      <div class="pill"><span class="dot" id="sdot"></span><span id="sstate">—</span></div>
+    </div>
+    <div class="meta">
+      <span>آخر تحديث: <span id="mupd">—</span></span>
+      <span>النسخة: <span id="mver">—</span></span>
+      <span id="mref"></span>
+    </div>
+    <div id="body"></div>
+    <div class="foot">لوحة قراءة فقط · تتحدّث كل 60 ثانية<br>لتعديل أي مصدر: بلّغ Claude والتغيير يُطبَّق خلال دقيقتين</div>
   </div>
-
-  <h2>الأخبار</h2>
-  <div class="tabs">
-    <div class="tab sel" data-f="news">آخر الأخبار<span class="b" id="cnews"></span></div>
-    <div class="tab" data-f="breaking">عاجل<span class="b" id="cbreaking"></span></div>
-    <div class="tab" data-f="events">الأحداث<span class="b" id="cevents"></span></div>
-  </div>
-  <div class="feed" id="feed"></div>
-
-  <h2>المصادر</h2>
-  <div class="grid" id="cards"></div>
-
-  <h2>الميزانية</h2>
-  <div id="budget"></div>
-
-  <div class="foot">تُحدَّث تلقائياً كل 60 ثانية · لوحة قراءة فقط</div>
 
 <script>
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const LABELS={news:"آخر الأخبار",breaking:"عاجل",events:"الأحداث على الخريطة",coalition:"بيانات التحالف",
-  civil:"الطيران المدني",flights:"الرحلات (FR24)",airports:"المطارات",ships:"السفن",ukmto:"UKMTO بحري",
-  net:"الإنترنت",fires:"الحرارة/الحرائق",sats:"الأقمار",transits:"العبور",gibs:"صور الأقمار"};
-const ORDER=["news","breaking","events","coalition","civil","flights","airports","ukmto","ships","net","fires","sats","transits","gibs"];
-let TAB="news";
+const $=s=>document.querySelector(s);
+const HASH="60f2d8203129c63a2deb3161104b6f49fb5926b3845ec688f50b4f01d50f9afd";
 
-function ago(iso){
-  if(!iso) return "—";
-  const s=(Date.now()-new Date(iso).getTime())/1000;
-  if(s<0||!isFinite(s)) return "—";
-  if(s<60) return "الآن";
-  if(s<3600) return "منذ "+Math.floor(s/60)+" د";
-  if(s<86400) return "منذ "+Math.floor(s/3600)+" س";
-  return "منذ "+Math.floor(s/86400)+" يوم";
+/* ---------- password gate (client-side) ---------- */
+async function sha(s){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s));
+  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");}
+async function submit(){
+  const v=$("#pw").value.trim();
+  if(v && await sha(v)===HASH){ try{sessionStorage.rq_ok="1";}catch(e){} unlock(); }
+  else{ $("#er").textContent="كلمة المرور غير صحيحة"; $("#lock .box").classList.remove("shake");
+        void $("#lock").offsetWidth; $("#lock .box").classList.add("shake"); $("#pw").select(); }
 }
-function agoMin(m){
-  if(m==null) return "—";
-  if(m<1) return "الآن"; if(m<60) return "منذ "+m+" د";
-  if(m<1440) return "منذ "+Math.floor(m/60)+" س"; return "منذ "+Math.floor(m/1440)+" يوم";
-}
-async function gj(u){ const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"}); if(!r.ok) throw 0; return r.json(); }
+$("#go").onclick=submit;
+$("#pw").addEventListener("keydown",e=>{ if(e.key==="Enter") submit(); });
+function unlock(){ $("#lock").style.display="none"; $("#app").style.display="block"; tick(); if(!unlock.iv) unlock.iv=setInterval(tick,60000); }
+try{ if(sessionStorage.rq_ok==="1") unlock(); else $("#pw").focus(); }catch(e){ $("#pw").focus(); }
 
-async function loadStatus(){
-  let s; try{ s=await gj("/status.json"); }catch(e){ return; }
-  const paused=s.paused;
-  $("#sdot").className="dot "+(paused?"paused":"live");
-  $("#sstate").textContent=paused?"متوقّف":"مباشر";
-  $("#mupd").textContent=ago(s.updated);
-  $("#mver").textContent=s.version||"—";
-  // cards
-  const f=s.feeds||{}, cards=ORDER.filter(k=>f[k]).map(k=>{
-    const d=f[k], off=!d.on, stale=d.age_min!=null&&d.age_min>180&&d.on;
-    const cnt=d.items==null?"•":d.items;
-    return `<div class="card ${off?'off':''} ${stale?'stale':''}">
-      <div class="nm"><span class="dot ${d.on?'live':''}"></span>${LABELS[k]||k}</div>
-      <div class="cnt">${off?'<span style="color:var(--off);font-size:14px">موقوف</span>':cnt}</div>
-      <div class="sub"><span>${d.cleared?'مُفرَّغ':''}</span><span class="age">${agoMin(d.age_min)}</span></div>
-    </div>`;
+/* ---------- sources catalog (edit here to change sources) ---------- */
+const HOME={ "واس":"https://www.spa.gov.sa","سبأ (الشرعية)":"https://www.sabanew.net","UKMTO":"https://www.ukmto.org",
+ "CENTCOM":"https://www.centcom.mil","العربية":"https://www.alarabiya.net","الحدث":"https://www.alarabiya.net/alhadath",
+ "الشرق الأوسط":"https://aawsat.com","الشرق":"https://asharq.com","سكاي نيوز عربية":"https://www.skynewsarabia.com",
+ "عكاظ":"https://www.okaz.com.sa","الرياض":"https://www.alriyadh.com","اليوم":"https://www.alyaum.com",
+ "الجزيرة السعودية":"https://www.al-jazirah.com","البلاد":"https://albiladdaily.com","الإخبارية":"https://www.alekhbariya.net",
+ "الجزيرة":"https://www.aljazeera.net","المصدر أونلاين":"https://almasdaronline.com","المشهد اليمني":"https://www.almashhadalyemeni.com",
+ "الساحل الغربي":"https://t.me/s/alsahil_news","الأيام عدن":"https://www.alayyam.info","عدن الغد":"https://adengad.net" };
+
+const GROUPS=[
+ {title:"الأخبار والأحداث", items:[
+   {key:"news", label:"آخر الأخبار", pub:"الشريط الإخباري + يغذّي الأحداث",
+    method:"Google News RSS (عربي/السعودية) + قائمة بيضاء بالأسماء", live:true},
+   {key:"breaking", label:"عاجل", pub:"التنبيهات العاجلة",
+    method:"معاينة قنوات تيليجرام العامة (t.me/s/)", sources:[
+     {name:"الحدث",url:"https://t.me/s/AlHadath",tag:"قناة"},
+     {name:"العربية",url:"https://t.me/s/AlArabiya",tag:"قناة"},
+     {name:"الجزيرة",url:"https://t.me/s/ajanews",tag:"قناة"},
+     {name:"الشرق",url:"https://t.me/s/asharqnews",tag:"قناة"},
+     {name:"المصدر أونلاين",url:"https://t.me/s/almasdaronline",tag:"قناة"}]},
+   {key:"events", label:"الأحداث على الخريطة", pub:"نقاط الأحداث على الخريطة",
+    method:"مشتقّة ومحدَّدة جغرافياً من الأخبار والعاجل", sources:[{name:"مشتقّة من الأخبار + العاجل",tag:"داخلي"}]},
+   {key:"coalition", label:"بيانات التحالف", pub:"تصريحات المتحدث باسم التحالف",
+    method:"RSS وكالة الأنباء السعودية", sources:[{name:"واس — وكالة الأنباء السعودية",url:"https://www.spa.gov.sa",tag:"رسمي"}]},
+ ]},
+ {title:"الطيران", items:[
+   {key:"flights", label:"الرحلات الجوية", pub:"الطائرات على الخريطة", method:"API مباشر ضمن ميزانية شهرية", sources:[
+     {name:"Flightradar24",url:"https://www.flightradar24.com",tag:"مدفوع"},
+     {name:"ADSB.lol",url:"https://adsb.lol",tag:"احتياطي مجاني"}]},
+   {key:"airports", label:"المطارات", pub:"الوصول/المغادرة بمطارات اليمن", method:"FR24 flight-summary (يومي)", sources:[
+     {name:"Flightradar24",url:"https://www.flightradar24.com",tag:"مدفوع"}]},
+ ]},
+ {title:"الملاحة البحرية", items:[
+   {key:"ships", label:"السفن", pub:"السفن قرب اليمن", method:"نظام AIS أرضي", sources:[
+     {name:"MyShipTracking",url:"https://www.myshiptracking.com",tag:"مدفوع"}]},
+   {key:"ukmto", label:"حوادث بحرية (UKMTO)", pub:"الحوادث البحرية بالبحر الأحمر وخليج عدن", method:"بيانات UKMTO عبر البحرية الملكية البريطانية", sources:[
+     {name:"UKMTO",url:"https://www.ukmto.org",tag:"رسمي"}]},
+ ]},
+ {title:"البنية التحتية والبيئة", items:[
+   {key:"net", label:"الإنترنت", pub:"حالة اتصال الإنترنت باليمن", method:"بيانات IODA (بدون مفتاح)", sources:[
+     {name:"IODA — Georgia Tech",url:"https://ioda.inetintel.cc.gatech.edu/country/YE",tag:"مجاني"}]},
+   {key:"fires", label:"الحرارة / الحرائق", pub:"النقاط الحرارية والحرائق", method:"FIRMS (VIIRS / MODIS)", sources:[
+     {name:"NASA FIRMS",url:"https://firms.modaps.eosdis.nasa.gov",tag:"بمفتاح مجاني"}]},
+   {key:"sats", label:"الأقمار الصناعية", pub:"مسارات أقمار الرصد والرادار", method:"عناصر مدارية TLE", sources:[
+     {name:"CelesTrak (NORAD)",url:"https://celestrak.org",tag:"مجاني"}]},
+   {key:"transits", label:"نقاط الاختناق البحرية", pub:"عبور السفن (باب المندب / السويس / هرمز)", method:"IMF PortWatch (ArcGIS)", sources:[
+     {name:"IMF PortWatch",url:"https://portwatch.imf.org",tag:"مجاني"}]},
+   {key:"gibs", label:"صور الأقمار", pub:"طبقة صور الأرض اليومية", method:"NASA GIBS (WMS)", sources:[
+     {name:"NASA GIBS / Worldview",url:"https://worldview.earthdata.nasa.gov",tag:"مجاني"}]},
+ ]},
+];
+
+/* ---------- render ---------- */
+const esc=s=>String(s==null?"":s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+function agoMin(m){ if(m==null)return"—"; if(m<1)return"الآن"; if(m<60)return"منذ "+m+" د"; if(m<1440)return"منذ "+Math.floor(m/60)+" س"; return"منذ "+Math.floor(m/1440)+" يوم"; }
+function ago(iso){ if(!iso)return"—"; const s=(Date.now()-new Date(iso).getTime())/1000; if(!isFinite(s)||s<0)return"—";
+  if(s<60)return"الآن"; if(s<3600)return"منذ "+Math.floor(s/60)+" د"; if(s<86400)return"منذ "+Math.floor(s/3600)+" س"; return"منذ "+Math.floor(s/86400)+" يوم"; }
+async function gj(u){ const r=await fetch(u+"?t="+Date.now(),{cache:"no-store"}); if(!r.ok)throw 0; return r.json(); }
+
+function srcRow(s){
+  const tag=s.tag?`<span class="tag ${s.tag==='رسمي'?'t1':''}">${esc(s.tag)}</span>`:"";
+  const go=s.url?`<a class="go" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">↗</a>`:`<span class="go">—</span>`;
+  return `<div class="src"><span class="sn">${esc(s.name)}</span>${tag}${go}</div>`;
+}
+function catBlock(it,st){
+  const f=(st.feeds||{})[it.key]||{}, on=f.on!==false, stale=f.age_min!=null&&f.age_min>180&&on;
+  const cnt=(f.items==null)?"":`<span>${f.items} عنصر</span>`;
+  let srcs;
+  if(it.live){ // news: live whitelist from status.json
+    const ns=(st.news_sources||[]);
+    srcs = ns.length ? ns.map(s=>srcRow({name:s.name,url:HOME[s.name],tag:"موثوق "+(s.tier||2)})).join("")
+                     : `<div class="src"><span class="sn" style="color:var(--dim)">تُحمَّل القائمة…</span></div>`;
+  } else {
+    srcs = (it.sources||[]).map(srcRow).join("");
+  }
+  return `<div class="cat">
+    <div class="chd"><span class="dot ${on?'live':''}"></span><span class="nm">${esc(it.label)}</span>
+      <span class="cnt">${on?cnt:'<span class="off-b">موقوف</span>'}<span class="age ${stale?'stale':''}">${agoMin(f.age_min)}</span></span></div>
+    <div class="ln"><b>ينشر:</b><span>${esc(it.pub)}</span></div>
+    <div class="ln"><b>الطريقة:</b><span>${esc(it.method)}</span></div>
+    <div class="srcs">${srcs}</div>
+  </div>`;
+}
+function budgetBlock(st){
+  const CAP={fr24:60000,fr24ap:60000,mst:2000}, p=st.paid||{};
+  const rows=Object.entries(p).map(([k,v])=>{ const cap=CAP[k], used=v.used||0, pct=cap?Math.min(100,used/cap*100):0;
+    return `<div class="budc"><div class="lab"><span>${k.toUpperCase()}</span><span>${(used).toLocaleString('en')}${cap?' / '+cap.toLocaleString('en'):''} · ${v.calls||0} طلب</span></div>${cap?`<div class="bar"><i style="width:${pct}%"></i></div>`:""}</div>`;
   }).join("");
-  $("#cards").innerHTML=cards;
-  // counts on tabs
-  ["news","breaking","events"].forEach(k=>{ const el=$("#c"+k); if(el&&f[k]) el.textContent=f[k].items??""; });
-  // budget
-  const paid=s.paid||{}, BUD={fr24:60000};
-  const b=Object.keys(paid).length? Object.entries(paid).map(([k,v])=>{
-    const cap=BUD[k.replace('ap','')]||null, used=v.used||0, pct=cap?Math.min(100,used/cap*100):0;
-    return `<div class="bud" style="margin-bottom:8px">
-      <div class="lab"><span>${k.toUpperCase()}</span><span>${used.toLocaleString('en')}${cap?' / '+cap.toLocaleString('en'):''} · ${v.calls||0} طلب</span></div>
-      ${cap?`<div class="bar"><i style="width:${pct}%"></i></div>`:''}</div>`;
-  }).join("") : `<div class="empty">لا استهلاك مسجّل</div>`;
-  $("#budget").innerHTML=b;
+  return rows || `<div class="budc"><div class="lab"><span>لا استهلاك مسجّل</span><span></span></div></div>`;
 }
 
-async function loadFeed(){
-  const box=$("#feed");
-  let d; try{ d=await gj("/"+TAB+".json"); }catch(e){ box.innerHTML='<div class="empty">تعذّر التحميل</div>'; return; }
-  const items=(d.items||[]);
-  if(!items.length){ box.innerHTML='<div class="empty">لا عناصر حالياً</div>'; return; }
-  box.innerHTML=items.slice(0,40).map(x=>{
-    const h=x.h||x.title||x.text||"";
-    const src=x.s||x.src||x.source||d.source||"";
-    const tm=x.t||x.created_at||x.time||x.updated||"";
-    const urg=x.u||x.urgent;
-    return `<a class="row ${urg?'urg':''}" ${x.url?`href="${x.url}" target="_blank" rel="noopener"`:''}>
-      ${src?`<span class="src">${src}</span>`:''}
-      <div class="bd"><div class="h">${h.replace(/</g,'&lt;')}</div><div class="tm">${ago(tm)}</div></div>
-    </a>`;
-  }).join("");
+async function tick(){
+  let st; try{ st=await gj("/status.json"); }catch(e){ return; }
+  $("#sdot").className="dot "+(st.paused?"paused":"live");
+  $("#sstate").textContent=st.paused?"متوقّف":"مباشر";
+  $("#mupd").textContent=ago(st.updated);
+  $("#mver").textContent=st.version||"—";
+  let html="";
+  for(const g of GROUPS){ html+=`<h2>${esc(g.title)}</h2>`+g.items.map(it=>catBlock(it,st)).join(""); }
+  html+=`<h2>الميزانية</h2><div class="bud">${budgetBlock(st)}</div>`;
+  $("#body").innerHTML=html;
+  $("#mref").textContent="◴ محدّث"; setTimeout(()=>$("#mref").textContent="",1400);
 }
-$$(".tab").forEach(t=>t.onclick=()=>{ $$(".tab").forEach(x=>x.classList.remove("sel")); t.classList.add("sel"); TAB=t.dataset.f; loadFeed(); });
-
-async function tick(){ await Promise.all([loadStatus(),loadFeed()]); $("#mrefresh").textContent="◴ محدّث"; setTimeout(()=>$("#mrefresh").textContent="",1500); }
-tick(); setInterval(tick,60000);
 </script>
 </body>
 </html>

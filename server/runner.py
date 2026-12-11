@@ -142,6 +142,10 @@ def write_status():
     usage = read_json(os.path.join(WORK, "usage.json"), {}) or {}
     paid = {k: {"used": v.get("used"), "calls": v.get("calls"), "month": v.get("month")}
             for k, v in usage.items() if isinstance(v, dict)}
+    c = read_json(os.path.join(SRC, "server", "control.json"), {}) or {}
+    ts = ((c.get("news_policy") or {}).get("trusted_sources")) or []
+    news_sources = [{"name": e.get("label"), "tier": e.get("tier", 2)}
+                    for e in ts if isinstance(e, dict) and e.get("label")]
     st = {
         "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "paused": CONTROL.get("paused", False),
@@ -149,6 +153,7 @@ def write_status():
         "version": GIT_SHA,
         "feeds": feeds,
         "paid": paid,
+        "news_sources": news_sources,
     }
     p = os.path.join(WORK, "status.json")
     json.dump(st, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
