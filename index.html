@@ -54,10 +54,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans
 .tkflash{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(270deg,transparent,rgba(255,40,40,.35) 45%,rgba(255,40,40,.0) 60%);transform:translateX(100%);will-change:transform}
 .tkflash.go{animation:tkf .9s ease-out}
 @keyframes tkf{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
-.tabs{display:flex;border-bottom:1px solid var(--line)}
-.tab{flex:1;min-height:44px;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--dim);cursor:pointer;font-size:13px;padding:0 4px}
+.tabs{display:flex;flex:none;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
+.tab{flex:1 0 auto;min-height:44px;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--dim);cursor:pointer;font-size:13px;padding:0 9px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px}
 .tab[aria-selected=true]{color:#eafff3;border-color:var(--ui)}
-.tab span{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ui);margin-inline-start:4px}
+.tab span{font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1;color:var(--ui);padding:2px 5px;border-radius:999px;background:rgba(61,255,154,.1);border:1px solid rgba(61,255,154,.25);min-width:18px;text-align:center}
 #pane{flex:none}
 #pane .sub{padding:10px 14px;border-bottom:1px solid var(--line)}
 .ur{display:inline-block;background:#d61f1f;color:#fff;font-size:11px;padding:0 6px;margin-inline-end:6px}
