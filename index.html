@@ -948,7 +948,12 @@ async function fltLoad(){if(!EMBED)return;try{const r=await fetch('flights.json?
  if(selT&&selT.f===1)selT=null;TR.splice(0,FLIGHTS.length,...nT);FLIGHTS.length=0;FLIGHTS.push(...L);TR.forEach((T,n)=>{if(T.f===1)T.i=n});
  FLTLIVE=true;FLTU=j.updated;buildTrf();side();apply()}catch(e){}}
 let SHIPLIVE=false,SHIPU='',TRN=null;
-async function trnLoad(){if(!EMBED)return;try{const r=await fetch('transits.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(typeof j.avg7!=='number')throw 0;TRN=j;side()}catch(e){}}
+async function trnLoad(){if(!EMBED)return;try{const r=await fetch('transits.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(typeof j.avg7!=='number')throw 0;TRN=j;side();trnToast()}catch(e){}}
+const IC_SHP='<svg viewBox="0 0 26 26" fill="none" stroke="#38bdf8" stroke-width="1.6"><path d="M3 16l2 5h16l2-5zM7 16V9h12v7M13 9V4"/></svg>';
+function trnToast(){const t=TRN;if(!t||!t.last_date)return;let seen='';try{seen=sessionStorage.getItem('rq_trn')}catch(_){}if(seen===t.last_date)return;try{sessionStorage.setItem('rq_trn',t.last_date)}catch(_){}
+ const d=new Date(t.last_date+'T00:00:00Z'),ds=d.toLocaleDateString('ar-SA-u-nu-latn',{day:'numeric',month:'long',timeZone:'UTC'});
+ const n=t.last_day,pc=Math.round(t.pct),lv=pc<50?'منخفضة':pc<80?'أقل من المعتاد':'طبيعية';
+ notify({kind:'sat',key:'trn',ttl:9000,icon:IC_SHP,tag:'باب المندب <em>عبور السفن</em>',title:`آخر قراءة (${ds}): ${n} سفينة · الحركة ${lv} (${pc}% من المعتاد)`,more:`المتوسط ${Math.round(t.avg7)} يومياً · المصدر IMF PortWatch · يتأخر عدة أيام`,onclick:()=>{const b=document.querySelector('[data-tab=ships]');b&&b.click()}})}
 setTimeout(()=>{trnLoad();setInterval(trnLoad,1800000)},1600);
 function mtHTML(){return `<div class="mod mtw"><h3>السفن الحية الآن</h3><p style="margin:0 0 10px;font-size:13px">تتبّع السفن لحظياً في باب المندب وجنوب البحر الأحمر عبر التطبيقات المتخصصة (يفتح التطبيق إن كان مثبتاً):</p><div class="mtb"><a class="chip" href="https://www.marinetraffic.com/en/ais/home/centerx:43.4/centery:13.6/zoom:7" target="_blank" rel="noopener">MarineTraffic ↗</a><a class="chip" href="https://www.vesselfinder.com/?zoom=7&lat=13.6&lon=43.4" target="_blank" rel="noopener">VesselFinder ↗</a></div><div class="srcn">السفن التي تطفئ أجهزة التتبع لأسباب أمنية لا تظهر في أي منهما</div></div>`}
 function trnHTML(){if(!TRN)return '<div class="mod"><h3>العبور في باب المندب <span class="tag">بانتظار الربط</span></h3><p style="margin:0;font-size:13px">عدد السفن العابرة يومياً من IMF PortWatch يظهر هنا على الموقع المنشور.</p></div>';
