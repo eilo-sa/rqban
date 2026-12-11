@@ -19,6 +19,7 @@ jobs:
       FR24_API_KEY: ${{ secrets.FR24_API_KEY }}
       FR24_MONTHLY_CREDITS: ${{ vars.FR24_MONTHLY_CREDITS }}
       FR24_MIN_EVERY: ${{ vars.FR24_MIN_EVERY }}
+      FR24_AIRPORTS_SHARE: ${{ vars.FR24_AIRPORTS_SHARE }}
       MST_API_KEY: ${{ secrets.MST_API_KEY }}
       MST_MONTHLY_CREDITS: ${{ vars.MST_MONTHLY_CREDITS }}
       MST_MIN_EVERY: ${{ vars.MST_MIN_EVERY }}
@@ -39,6 +40,7 @@ jobs:
           python3 scripts/fetch_sats.py || true
           python3 scripts/fetch_ticker.py || true
           python3 scripts/fetch_flights.py || true
+          sleep 6; python3 scripts/fetch_airports.py || true
           python3 scripts/fetch_mst.py || true
           python3 scripts/fetch_net.py || true
           python3 scripts/fetch_events.py || true

@@ -15,22 +15,26 @@ def get(u):
 def fr24():
     from budget import allow, spend
     key = os.environ["FR24_API_KEY"].strip()
-    ok, info = allow("fr24", int(os.environ.get("FR24_MONTHLY_CREDITS") or 30000), float(os.environ.get("FR24_MIN_EVERY") or 10), 400)
+    share = float(os.environ.get("FR24_AIRPORTS_SHARE") or 0.2)
+    ok, info = allow("fr24", int(int(os.environ.get("FR24_MONTHLY_CREDITS") or 30000) * (1 - share)), float(os.environ.get("FR24_MIN_EVERY") or 10), 400)
     print("fr24:", info)
     if not ok and os.environ.get("GITHUB_EVENT_NAME") != "workflow_dispatch": sys.exit(0)
     H = {"Accept": "application/json", "Accept-Version": "v1", "Authorization": "Bearer " + key, "User-Agent": "rqban-feed/1.0"}
     bounds = f"{BOX[1]},{BOX[0]},{BOX[2]},{BOX[3]}"  # north,south,west,east
+    used = [0]
     def call(path, **q):
         u = "https://fr24api.flightradar24.com/api/live/flight-positions/" + path + "?" + urllib.parse.urlencode({"bounds": bounds, **q})
         r = urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30)
+        used[0] += int(r.headers.get("x-fr24-credits-consumed") or 0)
         return json.load(r).get("data") or []
     try:
         full = call("full")
     except urllib.error.HTTPError as e:
         print("fr24 error", e.code, e.read()[:300]); sys.exit(0)
+    time.sleep(7)
     try: mil = {a["fr24_id"] for a in call("light", categories="M")}
     except Exception as e: mil = set(); print("mil query failed", e)
-    spend("fr24", len(full) * 8 + len(mil) * 6)
+    spend("fr24", used[0] or (len(full) * 8 + 1)); print("fr24 credits", used[0])
     ac = []
     for a in full:
         cs = (a.get("callsign") or "").strip(); fl = (a.get("flight") or "").strip(); op = a.get("operating_as") or a.get("painted_as") or ""
