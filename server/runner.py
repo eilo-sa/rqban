@@ -9,7 +9,7 @@ import os, sys, time, json, shutil, subprocess, threading, hashlib, glob
 SRC = os.environ.get("RQ_SRC", "/opt/rqban")
 WORK = os.environ.get("RQ_WORK", "/srv/rqban/work")
 WWW = os.environ.get("RQ_WWW", "/srv/rqban/www")
-SITE = ["index.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"]
+SITE = ["index.html", "panel.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"]
 PRIVATE = {"usage.json"}
 POLL = 120  # seconds between git pulls / control refreshes
 
