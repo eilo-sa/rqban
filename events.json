@@ -1,7 +1,23 @@
 {
- "updated": "2026-12-10T23:42:28Z",
+ "updated": "2026-12-11T00:19:16Z",
  "keep_h": 72,
  "items": [
+  {
+   "id": "c7d0e19c41",
+   "t": "2026-12-10T23:58:58Z",
+   "type": "air",
+   "lat": 13.4725,
+   "lon": 44.0437,
+   "place": "المسراخ · تعز",
+   "prec": 2,
+   "title": "طيران العدو السعودي يشن ثلاث غارات على مديرية المسراخ بمحافظة تعز",
+   "src": "سبأ",
+   "tr": 1,
+   "srcs": [
+    "سبأ"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiT0FVX3lxTE5mbEYzTVE4Q3NDcm1raVBUdzZhbGtaSUs5LTR1a0xwYkE5TDFxMGhkcjh4dm90dmF1WE9fdTFESXE2cWZncjNISkpKdkJlZ1U?oc=5"
+  },
   {
    "id": "1e5a881fdb",
    "t": "2026-12-10T22:49:01Z",
@@ -14,7 +30,9 @@
    "src": "الإخبارية",
    "tr": 2,
    "srcs": [
-    "الإخبارية"
+    "الإخبارية",
+    "المصدر أونلاين",
+    "الساحل الغربي"
    ],
    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1mZVByTlIwc05kOXlDUWgwd2NsZVAyVlUyZjc1VldCdWlRbTdpU3puVmJ2d3huMFQ5R1lfbkxkdjhISW1KOVZvZ3dkN2xtVjNaNHFN?oc=5"
   },
@@ -228,7 +246,8 @@
     "عكاظ",
     "الجزيرة",
     "الساحل الغربي",
-    "سبأ"
+    "سبأ",
+    "الإخبارية"
    ],
    "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTFB6UmdwaDRqbHVyVi1xMWdrM1FGT3lUaFRDcG5YSlJlNXBieUlZZ0lRTlVEM3cxRTNKWTBRdThxdTV2QWZzQVpMODk4U3ZIRk9G?oc=5"
   },
