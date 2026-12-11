@@ -428,7 +428,7 @@ textarea{width:100%;height:150px;background:#010302;border:1px solid var(--line)
 .ctx{all:unset;cursor:pointer;position:absolute;top:10px;left:10px;width:24px;height:24px;display:grid;place-items:center;border-radius:6px;color:#cfe3d8;background:rgba(255,255,255,.08);font-size:11px}
 .ctl{list-style:none;margin:0;padding:4px 12px 12px;display:grid;gap:9px}.ctw{padding:11px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(0,108,53,.14),rgba(2,8,6,.6));border:1px solid rgba(232,217,168,.22)}.ctw.demo{border-style:dashed}
 /* ghost HUD: the video fills the whole frame; controls are a top drawer that peeks in/out. The bottom of the video is never covered (ad skip / native volume stay free) */
-.tvtap{display:none!important}
+.tvtap{bottom:36%}/* touch layer covers the top of the video (drag / pinch); the bottom band stays free for YouTube's skip-ad / volume */
 .tvbar{height:42px;gap:6px;padding:0 6px 0 8px;transform:translateY(-100%);background:linear-gradient(180deg,rgba(0,0,0,.9),rgba(0,0,0,.66) 74%,rgba(0,0,0,0))}
 .tvp.ui .tvbar{transform:none}
 .tvbar b{display:none}.tvp.min .tvbar b{display:block}
@@ -437,7 +437,7 @@ textarea{width:100%;height:150px;background:#010302;border:1px solid var(--line)
 .tvbar .tvch{flex:1;min-width:0}
 .tvbar .tvch button{height:30px;min-width:50px;border-radius:8px}
 .tvbar .tvo,.tvbar .tvrs{width:30px;height:30px;border-radius:8px}
-.tvhot{all:unset;position:absolute;z-index:5;top:0;left:50%;transform:translateX(-50%);width:120px;height:22px;cursor:pointer;touch-action:manipulation}
+.tvhot{all:unset;position:absolute;z-index:5;top:0;left:50%;transform:translateX(-50%);width:64px;height:20px;cursor:pointer;touch-action:manipulation}
 .tvhot::after{content:"";position:absolute;left:50%;top:5px;width:34px;height:4px;margin-left:-17px;border-radius:3px;background:rgba(255,255,255,.6);box-shadow:0 0 8px rgba(61,255,154,.75);animation:tvhp 2.4s ease-in-out infinite}
 @keyframes tvhp{0%,100%{opacity:.4}50%{opacity:1}}
 .tvp.ui .tvhot,.tvp.min .tvhot{display:none}
@@ -1156,7 +1156,7 @@ var tvMuted=false;const IC_ON='<svg width="16" height="16" viewBox="0 0 24 24" f
 function tvMu(m){tvMuted=!!m;const b=$('tvmu');b.innerHTML=m?IC_OFF:IC_ON;b.setAttribute('aria-pressed',m?'true':'false');b.title=m?'تشغيل الصوت':'كتم الصوت'}
 $('tvmu').onclick=()=>{if(tvMuted){tvCmd('unMute');tvCmd('setVolume',[100]);tvCmd('playVideo');$('tvun').hidden=true;tvMu(false)}else{tvCmd('mute');tvMu(true)}};
 function tvClose(){$('tvp').hidden=true;$('tvif').src='about:blank';tvSave()}
-let tvUiT=0;function tvUi(on){const el=$('tvp');clearTimeout(tvUiT);el.classList.toggle('ui',!!on);if(on)tvUiT=setTimeout(()=>{if(matchMedia('(hover:hover)').matches&&$('tvbar').matches(':hover'))tvUi(1);else tvUi(0)},3500)}
+let tvUiT=0;function tvUi(on,ms){const el=$('tvp');clearTimeout(tvUiT);el.classList.toggle('ui',!!on);if(on)tvUiT=setTimeout(()=>{if(matchMedia('(hover:hover)').matches&&$('tvbar').matches(':hover'))tvUi(1);else tvUi(0)},ms||3500)}
 ['pointerdown','pointermove','wheel'].forEach(ev=>['tvbar','tvrm'].forEach(id=>$(id).addEventListener(ev,()=>{if($('tvp').classList.contains('ui'))tvUi(1)},{passive:true})));
 $('tvp').addEventListener('pointerleave',e=>{if(e.pointerType!=='mouse')return;clearTimeout(tvUiT);tvUiT=setTimeout(()=>tvUi(0),900)});
 $('tvx').onclick=tvClose;
@@ -1172,7 +1172,7 @@ $('tvch').addEventListener('click',e=>{const b=e.target.closest('[data-tch]');if
  bar.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const now=Date.now();if(now-lt<300){lt=0;$('tvsz').click();return}lt=now;st={m:'d',sx:e.clientX,sy:e.clientY,x:TVS.x,y:TVS.y};el.classList.add('drag');bar.setPointerCapture(e.pointerId);e.preventDefault()});
  rs.addEventListener('pointerdown',e=>{const r=el.getBoundingClientRect();st={m:'r',sx:e.clientX,sy:e.clientY,w:TVS.w,x0:TVS.x};el.classList.add('rs');rs.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation()});
  const mv=e=>{if(e.currentTarget===tap&&TP.has(e.pointerId))TP.set(e.pointerId,[e.clientX,e.clientY]);if(!st)return;if(st.m==='p'){if(TP.size<2)return;const [d,mx,my]=pd(),nw=Math.max(200,Math.min(st.w0*d/st.d0,innerWidth-16,900)),r=nw/st.w0;TVS.w=nw;TVS.x=mx-(st.mx-st.x0)*r;TVS.y=my-(st.my-st.y0)*r;tvPlace();return}if(st.m==='t'){if(!st.mv&&Math.hypot(e.clientX-st.sx,e.clientY-st.sy)>6){st.mv=1;el.classList.add('drag')}if(!st.mv)return;TVS.x=st.x+e.clientX-st.sx;TVS.y=st.y+e.clientY-st.sy}else if(st.m==='d'){TVS.x=st.x+e.clientX-st.sx;TVS.y=st.y+e.clientY-st.sy}else{const d=Math.max(st.sx-e.clientX,(e.clientY-st.sy)*16/9),nw=Math.max(200,Math.min(st.w+d,innerWidth-16,900));TVS.w=nw;TVS.x=st.x0+st.w-nw}tvPlace()};
- const up=e=>{if(e&&e.currentTarget===tap)TP.delete(e.pointerId);if(!st)return;if(st.m==='p'){st=null;el.classList.remove('rs');tvPlace(1);tvSave();return}const m=st.m,mvd=st.mv;st=null;if(m==='t'&&!mvd){tvUi(1);return}el.classList.remove('drag','rs');if(m==='d'||m==='t'){const vw=innerWidth,vh=innerHeight,w=el.offsetWidth,h=el.offsetHeight,M=28;if(TVS.x<M)TVS.x=8;if(vw-(TVS.x+w)<M)TVS.x=vw-w-8;if(TVS.y<M+22)TVS.y=30;if(vh-(TVS.y+h)<M)TVS.y=vh-h-8;tvPlace(1)}tvSave()};
+ const up=e=>{if(e&&e.currentTarget===tap)TP.delete(e.pointerId);if(!st)return;if(st.m==='p'){st=null;el.classList.remove('rs');tvPlace(1);tvSave();return}const m=st.m,mvd=st.mv;st=null;if(m==='t'&&!mvd){tvUi(1,6500);return}el.classList.remove('drag','rs');if(m==='d'||m==='t'){const vw=innerWidth,vh=innerHeight,w=el.offsetWidth,h=el.offsetHeight,M=28;if(TVS.x<M)TVS.x=8;if(vw-(TVS.x+w)<M)TVS.x=vw-w-8;if(TVS.y<M+22)TVS.y=30;if(vh-(TVS.y+h)<M)TVS.y=vh-h-8;tvPlace(1)}tvSave()};
  $('tvtab').addEventListener('pointerup',e=>{if(e.target.closest&&e.target.closest('button'))return;if(Math.hypot(e.clientX-(tab._dx||0),e.clientY-(tab._dy||0))<6)tvUi(!el.classList.contains('ui'))});
  $('tvhot').addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')tvUi(1)});$('tvhot').addEventListener('click',()=>tvUi(1));
  [bar,rs,tap,$('tvtab')].forEach(n=>{n.addEventListener('pointermove',mv);n.addEventListener('pointerup',up);n.addEventListener('pointercancel',up)});
