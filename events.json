@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-11T00:55:08Z",
+ "updated": "2026-12-11T02:20:51Z",
  "keep_h": 72,
  "items": [
   {
@@ -32,7 +32,8 @@
    "srcs": [
     "الإخبارية",
     "المصدر أونلاين",
-    "الساحل الغربي"
+    "الساحل الغربي",
+    "الشرق الأوسط"
    ],
    "url": "https://news.google.com/rss/articles/CBMiU0FVX3lxTE1mZVByTlIwc05kOXlDUWgwd2NsZVAyVlUyZjc1VldCdWlRbTdpU3puVmJ2d3huMFQ5R1lfbkxkdjhISW1KOVZvZ3dkN2xtVjNaNHFN?oc=5"
   },
@@ -397,6 +398,22 @@
     "المصدر أونلاين"
    ],
    "url": "https://news.google.com/rss/articles/CBMiVEFVX3lxTE9lTUNieDVodk8wd2M5czB3ZnFoWEptYTFuVHIyRlljalVnQ05zcGlaZVBpQnlKeldmNmpOZHhpdEhfV3FhcWRDUFZBV3Npd3plN3FpZA?oc=5"
+  },
+  {
+   "id": "5e631953dd",
+   "t": "2026-12-09T15:19:45Z",
+   "type": "drone",
+   "lat": 13.6358,
+   "lon": 44.0616,
+   "place": "تعز",
+   "prec": 1,
+   "title": "مقتل مدني وإصابة 7 آخرين بقصف وقنص وهجوم بمسيرة حوثية في تعز",
+   "src": "سبأ",
+   "tr": 1,
+   "srcs": [
+    "سبأ"
+   ],
+   "url": "https://news.google.com/rss/articles/CBMiUEFVX3lxTE4tVW5zdDMwaWFzcnNrbXh0a3FZOGNwRktMNDRDcTdSUTA3bmtlTlZfZGxKTkVla0dGdHVZbHMzSkxPY0xNTzRjVTA0QnFoLThY?oc=5"
   },
   {
    "id": "d9d1acce35",
