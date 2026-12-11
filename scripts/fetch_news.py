@@ -5,6 +5,7 @@ restricted to spa.gov.sa."""
 import json, re, sys, hashlib, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from email.utils import parsedate_to_datetime
 from datetime import timezone
+from fetch_ticker import BAN  # hostile/Houthi framing filter, shared across feeds
 OUT = "coalition.json"
 KEY = re.compile(r"التحالف|المالكي|دعم الشرعية")
 GN = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
@@ -29,7 +30,7 @@ for u in SOURCES:
         t = re.sub(r"\s+[-–|]\s*(واس|وكالة الأنباء السعودية|SPA)\s*$", "", t)
         t = re.sub(r"^\s*(عام|سياسي|محلي|دولي)\s*/\s*", "", t)
         link = (it.findtext("link") or "").strip()
-        if not t or not KEY.search(t): continue
+        if not t or not KEY.search(t) or BAN.search(t): continue
         got.append({"id": hashlib.sha1((link or t).encode()).hexdigest()[:16], "created_at": iso(it.findtext("pubDate") or ""),
                     "text": t, "url": link})
     print(u[:60], "->", len(got), "matching items")
@@ -42,6 +43,7 @@ for x in old:
     x["text"] = re.sub(r"^\s*(عام|سياسي|محلي|دولي)\s*/\s*", "", x["text"])
 seen, merged = set(), []
 for x in sorted(items + old, key=lambda x: x["created_at"]):
+    if BAN.search(x.get("text", "")): continue  # drop any hostile-framed item, old or new
     k = re.sub(r"\W", "", x["text"])
     if x["id"] in seen or k in seen: continue
     seen.update((x["id"], k)); merged.append(x)
