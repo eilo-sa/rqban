@@ -13,7 +13,7 @@ KEY = re.compile(r"(?<![\w])(?:و|ف)?(?:ب|ل|لل)?(?:(?:ال)?يمن\w*|(?:ا
 # tier 1 official, 2 major Saudi/Gulf/Arab, 3 pro-government Yemeni, 4 international wires
 WL = [
     (r"واس|spa\.gov\.sa|وكالة الأنباء السعودية", "واس", 1),
-    (r"sabanew|^سبأ$|سبأ نت|وكالة سبأ", "سبأ", 1),
+    (r"sabanew", "سبأ (الشرعية)", 1),  # legitimate government Saba (Aden, sabanew.net) ONLY — bare "سبأ" is ambiguous with Houthi Saba, so it is not matched
     (r"ukmto", "UKMTO", 1), (r"centcom|القيادة المركزية", "CENTCOM", 1),
     (r"العربية|alarabiya", "العربية", 2), (r"الحدث|alhadath", "الحدث", 2),
     (r"الشرق الأوسط|aawsat", "الشرق الأوسط", 2), (r"^الشرق$|asharq\b|asharqbusiness|الشرق للأخبار|Asharq News", "الشرق", 2),
@@ -24,7 +24,6 @@ WL = [
     (r"الجزيرة نت|aljazeera|قناة الجزيرة|^الجزيرة$|الجزيرة مباشر", "الجزيرة", 2),
     (r"المصدر أونلاين|almasdaronline", "المصدر أونلاين", 3), (r"المشهد اليمني|almashhad", "المشهد اليمني", 3),
     (r"الساحل الغربي|alsahil", "الساحل الغربي", 3), (r"الأيام|alayyam", "الأيام عدن", 3), (r"عدن الغد|adengad", "عدن الغد", 3),
-    (r"رويترز|reuters", "رويترز", 4), (r"فرانس ?24|فرانس برس|afp", "فرانس برس", 4), (r"أسوشيتد|associated press|apnews", "أسوشيتد برس", 4),
 ]
 WL = [(re.compile(a, re.I), b, c) for a, b, c in WL]
 def outlet(src):
@@ -32,27 +31,14 @@ def outlet(src):
         if rx.search(src): return name, tier
     return None, 0
 SKIP = re.compile(r"محافظة البحر الأحمر|«البحر الأحمر»|الجونة|التعريفة|فندق|الغردقة|تموين|مؤتمر البحر الأحمر|مهرجان البحر الأحمر|مباراة|الدوري|كرة القدم|منتخب|طقس|أسعار الصرف|سعر الصرف|الذهب|برج|وظائف")
-# Houthi-affiliated outlets: keep airstrike reports only, label them, neutralise loaded terms
-HOU = re.compile(r"26 ?سبتمبر|٢٦ ?سبتمبر|26sep|المسيرة|almasirah|saba\.ye|الثورة نت|althawrah|الساحات|yemen\.ye", re.I)
-HOU_LABEL = "الإعلام التابع لمليشيا الحوثي"
-STRIKE = re.compile(r"غارة|غارات|قصف|طيران|ضربة|ضربات")
-NAT = r"(?:\s+(?:و?ال)?(?:أمريكي|أمريكية|سعودي|سعودية|إسرائيلي|إسرائيلية|صهيوني|صهيونية|بريطاني|بريطانية|إماراتي|إماراتية)(?:[-–](?:ال)?\w+)*)*"
-NEUTRAL = [
-    (r"(طيران|غارات|غارة|قصف|ضربات|ضربة)\s+(?:لل|ال)?(?:عدوان|عدو)" + NAT, r"\1"),
-    (r"لل(?:عدو|كيان)\s+(?:ال)?صهيوني", "إسرائيلية"),
-    (r"(?:ال)?(?:عدو|كيان)\s+(?:ال)?صهيوني", "إسرائيل"),
-    (r"مرتزقة\s+(?:ال)?(?:عدوان|عدو)" + NAT + r"|(?:ال)?مرتزقة", "القوات الحكومية"),
-    (r"(?:ال)?عدوان" + NAT + r"\s+جديد", "قصف جديد"),
-    (r"(?:لل|ال)?(?:عدوان|عدو)(?!\w)" + NAT, ""),
-    (r"استشهاد", "مقتل"), (r"(?:ال)?شهداء", "قتلى"), (r"(?:ال)?شهيدين", "قتيلين"), (r"(?:ال)?شهيدة?(?!\w)", "قتيل"),
-    (r"(?:ال)?غاشمة?|(?:ال)?همجية?|(?:ال)?إجرامية?(?!\w)", ""),
-]
-def neutral(s):
-    for a, b in NEUTRAL: s = re.sub(a, b, s)
-    if s.startswith("طيران "): s = "ال" + s
-    s = re.sub(r"^(?:يشن|شن|يستهدف|استهدف)\s", lambda m: "الطيران " + m.group(0), s.strip(" :،-"))
-    s = re.sub(r"^جديد\s", "قصف جديد ", s)
-    return re.sub(r"\s{2,}", " ", s).strip(" :،-")
+# Houthi / hostile outlets: rejected outright, never ingested (no "neutralising").
+HOUSRC = re.compile(r"26 ?سبتمبر|٢٦ ?سبتمبر|26sep|المسيرة|almasirah|saba\.ye|الثورة نت|althawrah|الساحات|yemen\.ye|"
+                    r"أنصار ?الله|ansarollah|ansarallah|يمن ?برس|yemen ?press|صعدة ?نيوز|المسيرة ?نت", re.I)
+# Hostile / Houthi framing in the TEXT -> drop the item whatever the source (second safety net).
+BAN = re.compile(r"العدو\s*(?:ال)?(?:سعودي|أمريكي|امريكي|إسرائيلي|اسرائيلي|صهيوني|بريطاني|إماراتي|اماراتي)|"
+                 r"(?:ال)?عدوان\s*(?:ال)?(?:سعودي|أمريكي|امريكي|إماراتي|اماراتي|غاشم)|تحالف\s*العدوان|"
+                 r"قوى\s*العدوان|دول\s*العدوان|العدوان\s*الغاشم|العدو\s*الصهيوني|الكيان\s*الصهيوني|"
+                 r"(?:ال)?مرتزقة|(?:ال)?غاشمة?|(?:ال)?همجية?|أنصار\s*الله|صنعاء\s*الحرة")
 def rss(q):
     u = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": q, "hl": "ar", "gl": "SA", "ceid": "SA:ar"})
     req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)"})
@@ -71,12 +57,9 @@ def collect(qs, hours=24):
             elif " - " in title and not src: title, src = title.rsplit(" - ", 1)
             if src.startswith("http"): src = urllib.parse.urlparse(src).netloc.replace("www.", "")
             if not title or len(title) < 25 or SKIP.search(title) or not KEY.search(title + " "): continue
-            if HOU.search(src):
-                if not STRIKE.search(title): continue
-                title, src, tier = neutral(title), HOU_LABEL, 5
-            else:
-                src, tier = outlet(src)
-                if not src: continue
+            if HOUSRC.search(src) or BAN.search(title): continue  # reject Houthi/hostile source or framing outright
+            src, tier = outlet(src)
+            if not src: continue
             try: t = parsedate_to_datetime(it.findtext("pubDate")).astimezone(timezone.utc)
             except Exception: continue
             if now - t > timedelta(hours=hours): continue

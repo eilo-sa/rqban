@@ -4,6 +4,7 @@
 import json, re, sys, hashlib, urllib.request
 from datetime import datetime, timezone, timedelta
 from fetch_civil import TG, iso
+from fetch_ticker import BAN
 OUT = "breaking.json"
 # channel -> (display name, tier, whole channel is breaking-only)
 CH = {"alhadath_brk": ("الحدث", 2, True), "AlHadath": ("الحدث", 2, False), "AlArabiya": ("العربية", 2, False),
@@ -20,7 +21,7 @@ def clean(t):
 now = datetime.now(timezone.utc)
 try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
 except Exception: old = []
-by = {x["id"]: x for x in old if KEY.search(x["h"]) and not SKIP.search(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+by = {x["id"]: x for x in old if KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
 ok = 0
 for ch, (name, tier, brk) in CH.items():
@@ -33,7 +34,7 @@ for ch, (name, tier, brk) in CH.items():
         raw = m["text"].strip(); t = iso(m["time"])
         if not raw or not t or now - datetime.fromisoformat(t.replace("Z", "+00:00")) > timedelta(hours=24): continue
         h = clean(raw)
-        if len(h) < 20 or not KEY.search(h) or SKIP.search(h): continue
+        if len(h) < 20 or not KEY.search(h) or SKIP.search(h) or BAN.search(h): continue
         u = brk or h.startswith("عاجل") or bool(URG.search(h))
         h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)[:220]
         k = re.sub(r"\W", "", h)[:50]

@@ -6,7 +6,7 @@ Google News searches (same outlet whitelist and Houthi-outlet rules as the ticke
 import json, re, sys, hashlib
 from datetime import datetime, timezone, timedelta
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
-from fetch_ticker import collect, KEY, neutral
+from fetch_ticker import collect, KEY, BAN
 
 OUT, KEEP_H = "events.json", 72
 QS = ['(اليمن OR الحوثي OR الحوثية OR الحوثيين) (غارة OR غارات OR قصف OR اشتباكات OR معارك OR مسيرة OR صاروخ OR هجوم OR استهداف) when:2d',
@@ -97,14 +97,13 @@ def main():
     except Exception as e: print("rss fail", e)
     try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
     except Exception: old = []
-    for e in old:
-        if e.get("tr") == 5: e["title"] = neutral(e["title"])
+    old = [e for e in old if e.get("tr") != 5 and not BAN.search(e.get("title", ""))]  # purge any previously-ingested Houthi/hostile items
     old0 = [e["id"] for e in old]
     old = [e for e in old if kind(e["title"])]
     cand = []
     for it in src:
         h = re.sub(r"\s+", " ", it.get("h", "")).strip()
-        if not h or not KEY.search(h + " "): continue
+        if not h or not KEY.search(h + " ") or BAN.search(h): continue
         k = kind(h); p = place(h) if k else None
         if not k or not p: continue
         if p[3] == 0 and k not in ("sea", "drone", "air"): continue
