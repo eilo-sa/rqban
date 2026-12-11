@@ -1656,11 +1656,17 @@ function showCss(){if(document.getElementById('shcss'))return;const s=document.c
 #shw .pr{position:absolute;left:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border:1.5px solid rgba(255,70,70,.8);border-radius:50%;opacity:0}
 #shw .pr.on{animation:shpr 2.2s ease-out infinite}#shw .pr.on.b{animation-delay:1.1s}
 @keyframes shpr{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(4.5)}}
-#shw .zn{position:absolute;left:50%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(255,40,40,.5),rgba(255,40,40,.16) 45%,transparent 70%);mix-blend-mode:screen}
+#shw .zn{position:absolute;left:50%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;opacity:0;pointer-events:none;background:radial-gradient(circle,rgba(255,40,40,.35),rgba(255,40,40,.1) 45%,transparent 70%);mix-blend-mode:screen}
 #shw .zn:before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,90,90,.6),transparent 28%);animation:shsw 2.2s linear infinite}
 #shw .zn.on{animation:shzn .65s ease-in-out infinite alternate}
 @keyframes shzn{0%{opacity:.3;transform:scale(.9)}100%{opacity:1;transform:scale(1.1)}}
 @keyframes shsw{to{transform:rotate(360deg)}}
+#shw svg.rgn{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#shw .rp{animation:shrp .65s ease-in-out infinite alternate}
+@keyframes shrp{0%{fill:rgba(255,170,0,.08)}100%{fill:rgba(255,50,30,.5)}}
+#shw .rb{fill:none;stroke:#ff6a45;stroke-width:3;vector-effect:non-scaling-stroke;stroke-dasharray:10 7;animation:shrb .5s linear infinite}
+#shw .rg2{fill:none;stroke:rgba(255,60,40,.28);stroke-width:12;vector-effect:non-scaling-stroke;animation:shrg .65s ease-in-out infinite alternate}
+@keyframes shrb{to{stroke-dashoffset:-17}}@keyframes shrg{0%{opacity:.2}100%{opacity:1}}
 #shw .vig{position:absolute;inset:0;box-shadow:inset 0 0 160px rgba(0,0,0,.75);opacity:0;transition:opacity .6s}
 #shw.tour .vig{opacity:1}
 #shw .ret{position:absolute;left:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border:2px solid #ff3b3b;border-radius:50%;opacity:0;box-shadow:0 0 16px #f00,inset 0 0 12px rgba(255,0,0,.4)}
@@ -1709,6 +1715,8 @@ function showLock(on,skipFn){if(on&&!SHA.k){const st=e=>{if(!SHOW.on)return;if(e
 function showPass(R,top,delay){const j=document.createElement('div');j.className='jet';j.innerHTML=`<img src="${JETIMG}" alt="">`;j.style.top=top+'%';j.style.width='min(80vw,530px)';j.style.animation=`shj .9s linear ${delay}s forwards`;R.insertBefore(j,R.querySelector('.vig'));
  for(let k=0;k<6;k++){const sp=document.createElement('div');sp.className='sp';sp.style.top=(top-4+Math.random()*22)+'%';sp.style.width=(25+Math.random()*50)+'vw';sp.style.animationDelay=(delay+.1+Math.random()*.5)+'s';sp.style.animationDuration=(.3+Math.random()*.25)+'s';R.appendChild(sp);setTimeout(()=>sp.remove(),2600)}
  setTimeout(()=>j.remove(),(delay+1.2)*1000)}
+function showRegion(R,lon,lat){try{const gi=GEO.ye.findIndex(f=>inside({lon,lat},f));if(gi<0)return null;const d=path(GEO.ye[gi]),NS='http://www.w3.org/2000/svg',sv=document.createElementNS(NS,'svg');sv.setAttribute('class','rgn');sv.innerHTML=`<g><path class="rp" d="${d}"/><path class="rg2" d="${d}"/><path class="rb" d="${d}"/></g>`;R.insertBefore(sv,R.querySelector('.zn'));
+ const g=sv.firstChild,t0=performance.now();let on=true;const tick=now=>{if(!on||!sv.isConnected)return;const r=mw.getBoundingClientRect(),e=(now-t0)/1000,a=e<2.5?.6:1.4,jx=(Math.random()-.5)*a*2,jy=(Math.random()-.5)*a*2;g.setAttribute('transform',`translate(${r.left+view.x+jx} ${r.top+view.y+jy}) scale(${view.k})`);requestAnimationFrame(tick)};requestAnimationFrame(tick);return{stop(){on=false;sv.remove()}}}catch(_){return null}}
 function showNoise(cv){const c=cv.getContext('2d'),w=cv.width=120,h=cv.height=68,im=c.createImageData(w,h),d=im.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}c.putImageData(im,0,0)}
 async function showGlitch(R,q,isSkip){const sl=ms=>new Promise(r=>setTimeout(r,ms)),gn=document.createElement('canvas');gn.className='gn';R.insertBefore(gn,q('.sl'));const fl=document.getElementById('shdm'),tb=document.getElementById('shdt'),TT=['SIGNAL LOST','UNAUTHORIZED','ERR 0x7F3A','ACCESS BREACH','TRACE ▒▓░','انقطاع الإشارة','اختراق','0xDEAD'],CL=['#ff1744','#00e5ff','#fff','#ff1744','#7dffb0'],bars=[];
  showSfx('scare');document.body.classList.add('shk');const g0=Date.now();let n=0;
@@ -1723,6 +1731,7 @@ async function showGlitch(R,q,isSkip){const sl=ms=>new Promise(r=>setTimeout(r,m
 async function showRun(){if(SHOW.on||SHOW.done)return;SHOW.done=true;try{sessionStorage.setItem('rq_show','1')}catch(_){}
  await showLoad();showCss();SHOW.on=true;showAwake(1);const sw=ms=>new Promise(r=>setTimeout(r,ms)),sl=ms=>new Promise(r=>{const t0=Date.now(),iv=setInterval(()=>{if(skip||Date.now()-t0>=ms){clearInterval(iv);r()}},40)});let skip=false;
  const R=document.createElement('div');R.id='shw';R.innerHTML='<div class="bk"></div><div class="rg"></div><div class="sl"></div><div class="fx"></div><div class="wv"></div><div class="vig"></div><div class="zn"></div><div class="pr"></div><div class="pr b"></div><div class="ret"></div><div class="seg"></div><div class="msg"></div><div class="cd"></div><div class="card"></div><button class="skip">تخطي ›</button><div class="ctr"></div>';document.body.appendChild(R);
+ let sheetPrev=null;try{if(mq.matches&&['full','half','mid'].includes(sst)){sheetPrev=sst;sheet('peek')}}catch(_){}
  const q=s=>R.querySelector(s),sv={x:view.x,y:view.y,k:view.k},Hh0=viewH(),wasMuted=typeof tvMuted!=='undefined'?tvMuted:null;let stopFake=null,vcur=null;
  const end=async()=>{skip=true;};q('.skip').onclick=end;showLock(1,end);
  try{if(typeof tvMu==='function'&&wasMuted===false)tvMu(true)}catch(_){}
@@ -1749,17 +1758,18 @@ async function showRun(){if(SHOW.on||SHOW.done)return;SHOW.done=true;try{session
  const L=SHOW.items;q('.seg').innerHTML=L.map(()=>'<i><u></u></i>').join('');const segs=[...R.querySelectorAll('.seg u')];
  for(let i=0;i<L.length&&!skip;i++){const it=L[i],[mx,my]=P(it.lon,it.lat);q('.ctr').textContent=`${i+1}/${L.length}`;
   q('.card').classList.remove('on');q('.ret').classList.remove('on');R.querySelectorAll('.pr,.zn').forEach(e=>e.classList.remove('on'));
-  const kk=Math.min(kMax(),base*3.4),off=Math.min(110,viewH()*.22);flyTo(mx,my-off/kk,kk,1700,1);await sl(1750);if(skip)break;showSfx('lock');
+  const kk=Math.min(kMax(),base*3.4),off=Math.min(110,viewH()*.22);flyTo(mx,my-off/kk,kk,1700,1);await sl(1750);if(skip)break;showSfx('lock');const rg=showRegion(R,it.lon,it.lat);
   const r=mw.getBoundingClientRect(),cy=r.top+viewH()/2+off;const rt=q('.ret');rt.style.top=cy+'px';rt.classList.add('on');R.querySelectorAll('.pr,.zn').forEach(e=>{e.style.top=cy+'px';e.classList.add('on')});
   const cd=q('.card');cd.innerHTML=showCard(it,i,L.length);cd.classList.add('on');const pg=cd.querySelector('.pg'),tc=cd.querySelector('.tc');let dur=(it.dur||8)*1000+700;
   const v=cd.querySelector('video');stopFake=null;
   if(v){await Promise.race([new Promise(r=>v.addEventListener('loadedmetadata',r,{once:true})),sl(1500)]);if(v.duration>1)dur=v.duration*1000+400;v.play().catch(()=>{})}else{stopFake=showFake(cd.querySelector('canvas'));dur=7000}
   const kk2=Math.min(kMax(),kk*1.3);flyTo(mx,my-off/kk2,kk2,Math.max(4000,dur*.9),1);
-  const t0=Date.now();while(Date.now()-t0<dur&&!skip&&!(v&&v.ended)){const e=Date.now()-t0,u=Math.min(1,e/dur);pg.style.width=(u*100)+'%';segs[i].style.width=(u*100)+'%';const sec=e/1000|0;tc.textContent='T+'+String(sec/60|0).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');await sl(100)}
-  segs[i].style.width='100%';if(stopFake){stopFake();stopFake=null}if(v)v.pause();
+  const t0=Date.now();while(Date.now()-t0<dur&&!skip&&!(v&&v.ended)){const e=Date.now()-t0,u=Math.min(1,e/dur);pg.style.width=(u*100)+'%';segs[i].style.width=(u*100)+'%';const em=cd.querySelector('.ch em');if(em){const st=e<2500?'ARMED':'LOCKED';if(em.textContent!==st){em.textContent=st;em.style.color=e<2500?'#ffb020':'#ff4d4d'}}const sec=e/1000|0;tc.textContent='T+'+String(sec/60|0).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');await sl(100)}
+  if(rg)rg.stop();segs[i].style.width='100%';if(stopFake){stopFake();stopFake=null}if(v)v.pause();
   if(i<L.length-1&&!skip){q('.card').classList.remove('on');q('.ret').classList.remove('on');R.querySelectorAll('.pr,.zn').forEach(e=>e.classList.remove('on'));showSfx(JETBUF?'jetmini':'jet');showPass(R,36+Math.random()*22,.45);await sl(300)}}
  R.classList.remove('tour');q('.card').classList.remove('on');q('.ret').classList.remove('on');R.querySelectorAll('.pr,.zn').forEach(e=>e.classList.remove('on'));showDrone(0);showMusic(0);
  document.body.classList.add('shk');showSfx('glitch');showDark(R,1);await sw(450);document.body.classList.remove('shk');
+ try{if(sheetPrev)sheet(sheetPrev)}catch(_){}
  try{const r=mw.getBoundingClientRect(),W=r.width;flyTo((W/2-sv.x)/sv.k,(Hh0/2-sv.y)/sv.k,sv.k,900,1)}catch(_){}
  showDark(R,0);await sw(500);try{if(typeof tvMu==='function'&&wasMuted===false)tvMu(false)}catch(_){}showAwake(0);showLock(0);R.remove();document.body.classList.remove('shb','shk','shk2','shinv');SHOW.on=false}
 function showArm(){let s=null;try{s=sessionStorage.getItem('rq_show')}catch(_){}const f=/[?&#]show=1/.test(location.href);if(s&&!f)return;const ms=f?3000:35000+Math.random()*120000;setTimeout(()=>{if(!document.hidden)showRun();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)showRun()},{once:true})},ms)}
