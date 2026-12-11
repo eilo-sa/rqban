@@ -1,0 +1,35 @@
+name: probe
+on: workflow_dispatch
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe
+        env:
+          K: ${{ secrets.FR24_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os,json,urllib.request,urllib.parse,time
+          from datetime import datetime,timedelta,timezone
+          H={"Accept":"application/json","Accept-Version":"v1","Authorization":"Bearer "+os.environ["K"].strip()}
+          B="https://fr24api.flightradar24.com/api/"
+          def g(p,**q):
+            u=B+p+("?"+urllib.parse.urlencode(q) if q else "")
+            try:
+              r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=40);h=dict(r.headers);d=json.load(r)
+              print("OK",p,{k:v for k,v in h.items() if 'redit' in k or 'imit' in k});return d
+            except urllib.error.HTTPError as e: print("ERR",p,e.code,e.read()[:400]);return None
+          print(json.dumps(g("usage",period="24h"),indent=0)[:1500])
+          now=datetime.now(timezone.utc);f=(now-timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%S");t=now.strftime("%Y-%m-%dT%H:%M:%S")
+          d=g("flight-summary/full",flight_datetime_from=f,flight_datetime_to=t,airports="both:OYSN,OYAA,OYSY,OYRN,OYSQ,OYGD,OYMB,OYTZ,OYHD",limit=200)
+          L=(d or {}).get("data") or []
+          print("n",len(L))
+          if L: print(json.dumps(L[0],indent=0))
+          for x in L: print(x.get("flight"),x.get("callsign"),x.get("operating_as"),x.get("type"),x.get("orig_iata"),x.get("dest_iata"),x.get("dest_iata_actual"),x.get("datetime_takeoff"),x.get("datetime_landed"),x.get("flight_ended"))
+          if L:
+            tr=g("flight-tracks",flight_id=L[0]["fr24_id"])
+            print(json.dumps(tr)[:700])
+            if isinstance(tr,list) and tr: print("pts",len(tr[0].get("tracks",[])))
+          time.sleep(20)
+          print(json.dumps(g("usage",period="24h"),indent=0)[:1500])
+          PY
