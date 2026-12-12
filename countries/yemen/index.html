@@ -756,6 +756,10 @@ header .ttl .live{font-size:10.5px;gap:5px}
 .sbtn::after{bottom:-1px;left:-1px;border-bottom-width:2px;border-left-width:2px;border-bottom-left-radius:6px}
 .sbtn:hover{background:linear-gradient(160deg,rgba(61,255,154,.3),rgba(61,255,154,.08))}
 .sbtn:active{transform:scale(.94)}
+.brf{padding:4px 16px 24px}.brf h4{margin:14px 0 6px;color:var(--ui);font-size:13px}.bk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bk>div{background:rgba(61,255,154,.06);border:1px solid var(--line);border-radius:10px;padding:8px 10px}.bk b{display:block;font:700 26px "JetBrains Mono",monospace;color:#eafff3}.bk span,.bm{font-size:11.5px;color:#7fb99c}
+.br{display:flex;align-items:center;gap:8px;margin:5px 0}.bn{flex:1;font-size:13px}.bb{flex:2;height:8px;background:rgba(61,255,154,.1);border-radius:5px;overflow:hidden}.bb i{display:block;height:100%;border-radius:5px}.bi svg{display:block}
+.bu{color:#ff8a8a;font-style:normal;font-size:11px}.bd{color:#6ee7a1;font-style:normal;font-size:11px}.bz{color:#7fb99c;font-style:normal;font-size:11px}.bt{padding:8px 0;border-bottom:1px solid rgba(61,255,154,.1);font-size:13px}.bt .bm{display:block;margin-top:3px}.bx{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}
+
 .sbtn[aria-pressed=false]{--c:#4a6b5c;color:#4a6b5c}
 .sbtn.hint{box-shadow:inset 0 0 0 1px var(--c),0 0 0 0 rgba(61,255,154,.6)}
 .shwb{--c:#ff5a5a;background:linear-gradient(160deg,rgba(255,80,80,.2),rgba(255,80,80,.03))}
@@ -1150,10 +1154,11 @@ function side(){
  const BW=EVLIVE?6:7,bins=Array.from({length:EVLIVE?12:14},(_,i)=>E.filter(e=>e.t!=='hum'&&e.h>=i*BW&&e.h<(i+1)*BW).length).reverse(),mx=Math.max(1,...bins),ec24=t=>E24.filter(e=>e.t===t).length;
  if(!$('bal').dataset.ok){$('bal').dataset.ok=1;$('bal').innerHTML=balHTML();setTimeout(()=>$('bal').querySelectorAll('.bb i').forEach(i=>i.style.width=i.dataset.w+'%'),400)}
  $('thr').innerHTML=`<div class="row"><span>مؤشر التصعيد <em class="${EVLIVE?'rl':''} thb">${EVLIVE?'LIVE':'DEMO'}</em></span><b style="color:${LV[1]}">${LV[0]} <span class="mono">${lvl}/10</span></b></div><div class="seg">${Array.from({length:10},(_,i)=>`<i style="${i<lvl?`background:${LV[1]};box-shadow:0 0 6px ${LV[1]}`:''}"></i>`).join('')}</div>${EVLIVE?`<div class="thx">${['air','drone','sea','clash'].map(t=>`<span><i style="background:${TYP[t].c}"></i>${TYP[t].n} <b class="mono">${ec24(t)}</b></span>`).join('')}</div><div class="thf">آخر 24 ساعة · الغارة ×1.5 · المسيّرة والبحري ×2 · الاشتباك ×1 · حادث UKMTO عدائي ×2.5 · ادعاءات إعلام الحوثي ×0.5 · تعدد المصادر يرفع الوزن · انقطاع الإنترنت +1/+2</div>`:''}<div class="row" style="color:var(--dim);font-size:12px"><span>${EVLIVE?'النشاط خلال 3 أيام':'النشاط خلال 4 أيام'}</span><span class="mono">${BW}h/bar</span></div><div class="spark">${bins.map(b=>`<i style="height:${Math.max(4,b/mx*100)}%"></i>`).join('')}</div>`;
- const T={intel:['البيانات',''],events:['الأحداث',E.length],news:['الأخبار',NEWS.length],flights:['الطيران',FLIGHTS.length],ships:['الملاحة',SHIPS.length||UK.length||''],tv:['البث',''],coal:['التحالف',''],src:['المصادر','']};
+ const T={intel:['البيانات',''],events:['الأحداث',E.length],news:['الأخبار',NEWS.length],flights:['الطيران',FLIGHTS.length],ships:['الملاحة',SHIPS.length||UK.length||''],brief:['الموقف',''],tv:['البث',''],coal:['التحالف',''],src:['المصادر','']};
  $('tabs').innerHTML=Object.entries(T).map(([k,[n,c]])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${tab===k}">${n}${c!==''?`<span>${c}</span>`:''}</button>`).join('');
  let h='';
  if(tab==='events'){h=`<div class="sub"><div class="chips">${Object.entries(TYP).map(([k,t])=>`<button class="chip" data-t="${k}" aria-pressed="${on[k]}"><i style="background:${t.c}"></i>${t.n}</button>`).join('')}</div></div><ul id="feed">`+E.map((e,i)=>`<li data-e="${i}" tabindex="0"><i style="background:${TYP[e.t]?.c||'#fff'}"></i><span class="t">${esc(e.title)}</span><span class="m"><span>${esc(TYP[e.t]?.n||e.t)}</span><span>${esc(e.place||'')}</span>${e.src?`<span class="fs">${esc(e.src)}${e.srcs&&e.srcs.length>1?' +'+(e.srcs.length-1):''}</span>`:''}<span class="mono">${ago(+e.h||0)}</span></span></li>`).join('')+'</ul>'}
+ if(tab==='brief')h=briefHTML();
  if(tab==='coal')h=`<div class="gh">${CTDEMO?(EMBED?'جارِ جلب بيانات التحالف…':'عيّنة لشكل الإشعار — تظهر البيانات الحقيقية في نسخة الموقع'):'بيانات قوات التحالف كما نشرتها وكالة الأنباء السعودية (واس) · تُحدَّث كل 5 دقائق'}</div><ul class="ctl">`+CT.map(x=>`<li class="ctw${x.demo?' demo':''}"><span class="cth">${SHLD}<b>${esc(COAL.n)}</b><em>${x.demo?'DEMO':'عبر '+COAL.s}</em></span><p>${esc(ctTxt(x.text))}</p><span class="ctm"><span class="mono">${x.demo?'عيّنة':esc(fmtT(x.created_at))}</span>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">المصدر ↗</a>`:''}</span></li>`).join('')+'</ul>';
  if(tab==='tv')h=`<div class="gh">${EMBED?'اضغط على القناة لفتح البث في نافذة عائمة · اسحبها وغيّر حجمها كما تريد':'يفتح البث في صفحة القناة الرسمية خارج المنصة'}</div><div class="tvg">`+TV.map((c,i)=>`<a class="tvc" href="${c.u}" target="_blank" rel="noopener noreferrer"${EMBED&&c.id?` data-tv="${i}"`:''}><span class="tvh"><i></i><b>${esc(c.n)}</b><em class="mono">LIVE</em></span><span class="tvd">${esc(c.d)}</span><span class="tvw">شاهد البث المباشر<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></a>`).join('')+'</div>';
  if(tab==='news')h=`<div class="gh">${NEWSLIVE?'من مصادر معتمدة فقط · شارة «عاجل» لأخبار آخر 20 دقيقة فقط · العربية والحدث والجزيرة والشرق لحظياً · اضغط الخبر لفتح المصدر':'عناوين تجريبية — عند الربط يظهر اسم القناة أو الجهة ورابط الخبر الأصلي'}</div><ul id="feed" class="nwl">`+NEWS.map(n=>{const m=nwM(n);return `<li${n.url?` data-url="${esc(n.url)}"`:''}><i style="background:${isU(n)?'#d61f1f':'#3d6b58'}"></i><span class="t">${isU(n)?'<span class="ur">عاجل</span>':''}${esc(n.h)}</span><span class="m"><span class="src">${esc(n.s)}</span><span class="mono">${m<60?`قبل ${m} د`:ago(m/60)}</span></span></li>`}).join('')+'</ul>';
@@ -1175,8 +1180,45 @@ function side(){
  }
  if(tab==='src'){let g0='';h=SOURCES.map(s=>{let x='';if(s.g!==g0){g0=s.g;x=`<div class="gh">${s.g}</div>`}return x+`<div class="srcl"><h3>${esc(s.n)}<span class="st">لم يُربط بعد</span></h3><p>${esc(s.d)}</p></div>`}).join('')}
  $('pane').innerHTML=h;
+ if(tab==='brief')briefBind();
  tkSet();
 }
+
+/* ===== daily situation brief: built only from the events on the map (no AI), compared with the previous 24 h ===== */
+const GVN=e=>e.gov||(e.place||'').split('·').pop().trim()||'غير محدد';
+function briefData(){const all=data.events||[],cur=all.filter(e=>e.h<24),prev=all.filter(e=>e.h>=24&&e.h<48),cov=all.length?Math.max(...all.map(e=>e.h)):0,cmp=cov>=40;
+ const cnt=L=>{const c={};L.forEach(e=>{const k=evKind(e);c[k]=(c[k]||0)+1});return c},cc=cnt(cur),pc=cnt(prev),gv={};cur.forEach(e=>{const g=GVN(e);gv[g]=(gv[g]||0)+1});
+ const side={hou:0,gov:0};cur.forEach(e=>{if(e.side==='hou'||e.side==='gov')side[e.side]++});
+ const top=cur.filter(e=>e.t!=='hum').slice().sort((a,b)=>(b.srcs.length-a.srcs.length)||(a.h-b.h)).slice(0,3);
+ return{cur,prev,cc,pc,cmp,gv:Object.entries(gv).sort((a,b)=>b[1]-a[1]).slice(0,6),side,top,n:cur.length,np:prev.length}}
+function briefText(){const B=briefData(),d=new Date().toLocaleDateString('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ let t=`موقف اليمن — ${d}\nآخر 24 ساعة: ${B.n} حدث${B.cmp?` (قبلها: ${B.np})`:''}\n`;
+ Object.entries(B.cc).sort((a,b)=>b[1]-a[1]).forEach(([k,v])=>{t+=`• ${(EVK[k]||EVK.gen).n}: ${v}${B.cmp?` (${v-(B.pc[k]||0)>0?'+':''}${v-(B.pc[k]||0)})`:''}\n`});
+ if(B.gv.length)t+='\nأكثر المحافظات: '+B.gv.map(x=>x[0]+' '+x[1]).join('، ')+'\n';
+ return t+'\nالمصدر: خرائط رقبان · rqban.app · أحداث مستخرجة آلياً من مصادر موثوقة، وليست إحصاءً رسمياً.'}
+function briefHTML(){if(!EVLIVE)return'<div class="gh">يظهر الموقف حين تتصل المنصة بالبيانات الحية.</div>';
+ const B=briefData(),d=new Date().toLocaleDateString('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long'}),dl=(v,p)=>!B.cmp?'':(v-p>0?`<em class="bu">▲ ${v-p}</em>`:v-p<0?`<em class="bd">▼ ${p-v}</em>`:'<em class="bz">＝</em>');
+ const ks=Object.entries(B.cc).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...ks.map(x=>x[1])),gm=Math.max(1,...B.gv.map(x=>x[1]));
+ return `<div class="brf"><div class="gh">موقف اليمن · ${d}</div><div class="bk"><div><b>${B.n}</b><span>حدث خلال 24 ساعة</span></div><div><b>${B.cmp?B.np:'—'}</b><span>${B.cmp?'في الـ 24 ساعة قبلها':'المقارنة بعد توفر يومين من البيانات'}</span></div></div>
+ <h4>حسب النوع</h4>${ks.map(([k,v])=>`<div class="br"><span class="bi">${evBadge(k,22)}</span><span class="bn">${esc((EVK[k]||EVK.gen).n)}</span><span class="bb"><i style="width:${v/mx*100}%;background:${(EVK[k]||EVK.gen).c}"></i></span><b class="mono">${v}</b>${dl(v,B.pc[k]||0)}</div>`).join('')||'<p class="bm">لا أحداث في آخر 24 ساعة.</p>'}
+ ${B.gv.length?`<h4>أكثر المحافظات</h4>${B.gv.map(([g,v])=>`<div class="br"><span class="bn" style="flex:1.4">${esc(g)}</span><span class="bb"><i style="width:${v/gm*100}%;background:#3dff9a"></i></span><b class="mono">${v}</b></div>`).join('')}`:''}
+ ${(B.side.hou+B.side.gov)?`<h4>حسب جهة السيطرة</h4><div class="br"><span class="bn">مناطق الحوثي</span><b class="mono" style="color:#ef4444">${B.side.hou}</b><span class="bn">مناطق الشرعية</span><b class="mono" style="color:#22c55e">${B.side.gov}</b></div>`:''}
+ ${B.top.length?`<h4>أبرز الأحداث (الأكثر مصادر)</h4>${B.top.map(e=>`<div class="bt">${esc(e.title)}<span class="bm">${esc(e.place||'')} · ${e.srcs.length>1?e.srcs.length+' مصادر':'مصدر واحد'} · ${ago(e.h)}</span></div>`).join('')}`:''}
+ <div class="bx"><button class="chip" id="bcp">نسخ الملخص</button><button class="chip" id="bim">حفظ كصورة للمشاركة</button></div>
+ <p class="bm">أحداث مستخرجة آلياً من مصادر موثوقة وبعضها بموقع تقريبي، وهي ليست إحصاءً رسمياً.${B.cmp?'':' المقارنة مع الأمس غير متاحة بعد.'}</p></div>`}
+function briefBind(){const c=$('bcp'),i=$('bim');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(briefText());c.textContent='تم النسخ ✓'}catch(_){c.textContent='تعذّر النسخ'}setTimeout(()=>c.textContent='نسخ الملخص',1800)};if(i)i.onclick=briefImg}
+async function briefImg(){const B=briefData(),W=1080,Hh=1350,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const x=cv.getContext('2d');
+ const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#06130d');g.addColorStop(1,'#020604');x.fillStyle=g;x.fillRect(0,0,W,Hh);x.strokeStyle='rgba(61,255,154,.5)';x.lineWidth=3;x.strokeRect(24,24,W-48,Hh-48);
+ const F=s=>`${s}px "IBM Plex Sans Arabic",Tahoma,sans-serif`;x.direction='rtl';x.textAlign='right';
+ x.fillStyle='#3dff9a';x.font='700 30px "JetBrains Mono",monospace';x.textAlign='left';x.direction='ltr';x.fillText('RQBAN MAPS',70,95);x.direction='rtl';x.textAlign='right';
+ x.fillStyle='#eafff3';x.font='700 '+F(58);x.fillText('موقف اليمن',W-70,175);
+ const d=new Date().toLocaleDateString('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',weekday:'long',day:'numeric',month:'long',year:'numeric'});x.fillStyle='#7fb99c';x.font=F(30);x.fillText(d+' · آخر 24 ساعة',W-70,228);
+ x.fillStyle='#eafff3';x.font='700 '+F(110);x.fillText(String(B.n),W-70,370);x.fillStyle='#7fb99c';x.font=F(32);x.fillText('حدث'+(B.cmp?' (قبلها '+B.np+')':''),W-250,360);
+ const ks=Object.entries(B.cc).sort((a,b)=>b[1]-a[1]).slice(0,8),mx=Math.max(1,...ks.map(k=>k[1]));let y=450;
+ ks.forEach(([k,v])=>{const K=EVK[k]||EVK.gen;x.fillStyle=K.c;x.fillRect(W-100,y-30,30,30);x.fillStyle='#eafff3';x.font=F(34);x.fillText(K.n,W-120,y);x.fillStyle='rgba(61,255,154,.12)';x.fillRect(120,y-28,500,26);x.fillStyle=K.c;x.fillRect(120,y-28,500*v/mx,26);x.fillStyle='#eafff3';x.textAlign='left';x.direction='ltr';x.font='700 34px "JetBrains Mono",monospace';x.fillText(String(v)+(B.cmp&&(v-(B.pc[k]||0))?(v-(B.pc[k]||0)>0?'  ▲':'  ▼'):''),650,y);x.direction='rtl';x.textAlign='right';y+=62});
+ if(B.gv.length){y+=30;x.fillStyle='#3dff9a';x.font='700 '+F(32);x.fillText('أكثر المحافظات',W-70,y);y+=50;x.fillStyle='#eafff3';x.font=F(34);x.fillText(B.gv.slice(0,5).map(a=>a[0]+' '+a[1]).join('  ·  '),W-70,y)}
+ x.fillStyle='#7fb99c';x.font=F(26);x.fillText('rqban.app · أحداث مستخرجة آلياً من مصادر موثوقة وليست إحصاءً رسمياً',W-70,Hh-70);
+ cv.toBlob(async b=>{if(!b)return;const f=new File([b],'rqban-situation.png',{type:'image/png'});try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'موقف اليمن'});return}}catch(_){}const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='rqban-situation.png';a.click()},'image/png')}
 function render(){draw();side()}
 const LGS={
  zone:c=>`<rect x="5" y="4" width="30" height="16" rx="2" fill="${c}" fill-opacity=".55" stroke="rgba(255,255,255,.35)"/><path d="M5 9l9-5M5 15l15-11M8 20l20-16M16 20l19-11M26 20l9-5" stroke="rgba(0,0,0,.25)" stroke-width="1"/>`,
@@ -1884,7 +1926,7 @@ if(EMBED){verCheck();setInterval(verCheck,300000);setInterval(()=>{if(Date.now()
 function liveTick(){const el=$('live');if(!el||!EMBED)return;const age=(Date.now()-LASTOK)/1000,off=!navigator.onLine,stale=age>600;
  el.classList.toggle('stale',stale||off);$('livet').textContent=off?'OFFLINE':stale?'متأخر':'LIVE';
  $('lage').textContent=age<60?Math.round(age)+'s':Math.round(age/60)+'m';el.title=off?'لا يوجد اتصال بالإنترنت':'آخر تحديث للبيانات قبل '+(age<60?Math.round(age)+' ثانية':Math.round(age/60)+' دقيقة')}
-const evMap=x=>{const ts=Date.parse(x.t);return{id:x.id,t:x.type,lat:x.lat,lon:x.lon,title:x.title,place:x.place,src:x.src,srcs:x.srcs||[],prec:x.prec,approx:x.approx||0,tr:x.tr,ts,h:Math.max(0,(Date.now()-ts)/36e5)}};
+const evMap=x=>{const ts=Date.parse(x.t);return{id:x.id,t:x.type,lat:x.lat,lon:x.lon,title:x.title,place:x.place,src:x.src,srcs:x.srcs||[],gov:x.gov||'',side:x.side||'',prec:x.prec,approx:x.approx||0,tr:x.tr,ts,h:Math.max(0,(Date.now()-ts)/36e5)}};
 async function evLoad(){if(!EMBED)return;await kindsLoad();try{const r=await fetch('data/events.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();EVRAW=d.items||[];const L=EVRAW.map(evMap);
  const fresh=(EVSEEN?L.filter(e=>!EVSEEN.has(e.id)):L.slice(0,1)).filter(e=>e.h*60<=20);EVSEEN=new Set(L.map(e=>e.id));EVLIVE=true;data.events=L;
  const n=$('dnote');if(n)n.textContent='⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة. الأحداث مستخرجة آلياً من مصادر موثوقة ومواقعها تقريبية. المؤشرات المعلّمة DEMO عيّنات للعرض.';

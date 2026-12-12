@@ -726,6 +726,9 @@ def main():
                    "prec": lv, "role": role, "side": fside, "gv": GV, "title": c["h"][:220], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
         ax = uncertainty(c["h"], c["p"])
         if ax: ev[eid]["approx"] = ax
+    for e in ev.values():   # governorate of every event (the daily brief groups by it)
+        try: e["gov"] = gov_of(e["lat"], e["lon"]) or e.get("gov") or ""
+        except Exception: e.setdefault("gov", "")
     nm = consolidate(ev, merged)
     if nm: print("merged duplicate reports of the same incident:", nm)
     merged = {k: v for k, v in list(merged.items())[-400:]}
