@@ -638,6 +638,10 @@ def same_incident(a, b):
     d = km_between(a["lat"], a["lon"], b["lat"], b["lon"])
     if a["place"] != b["place"] and d > 50: return False
     sc = similarity(a["title"], b["title"])
+    # same number of strikes in the same area within a few hours = one incident reported with different precision (one gives the area, one the mountain)
+    STRK = re.compile(r"غارة|غارات|ضربة|ضربات|غارتين|غارتان|ضربتين|ضربتان")
+    if (_nums(a["title"]) & _nums(b["title"]) and STRK.search(a["title"]) and STRK.search(b["title"]) and dt <= 4
+            and d <= 30 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and sc >= .3): return True
     return sc >= .6 or (a["place"] == b["place"] and dt <= 3 and sc >= .45)
 def _geo_rank(e): return (0 if e.get("approx") else 1, e.get("prec", 0))
 def merge_incident(keep, drop):
