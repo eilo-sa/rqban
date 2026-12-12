@@ -5,7 +5,10 @@ Geometry is simplified (~400 m) so the whole country stays small. Road STATUS (o
 it is entered from the dashboard with a date and a source."""
 import json, os, re, sys, time, urllib.request, urllib.parse
 OUT = "roads.json"
-MIRRORS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+MIRRORS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+           "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
+STATUS = "roads_status.json"
+PART = "roads_part.tmp"  # bands already downloaded (not .json -> never published)
 BANDS = [(11.5, 13.4), (13.4, 15.0), (15.0, 16.8), (16.8, 19.2)]
 TIER = {"motorway": "t", "trunk": "t", "primary": "p"}
 AR = re.compile(r"[؀-ۿ]")
@@ -40,9 +43,15 @@ def main():
     if os.path.isfile(OUT) and time.time() - os.path.getmtime(OUT) < 90 * 86400:
         print("roads present; nothing to do"); return
     roads, seen, ok = [], set(), 0
+    part = {}
+    try: part = json.load(open(PART)) if time.time() - os.path.getmtime(PART) < 86400 else {}
+    except Exception: part = {}
     for s, n in BANDS:
-        j = fetch(query(s, n))
-        if not j: continue
+        k = "%s-%s" % (s, n)
+        j = part.get(k) or fetch(query(s, n))
+        if not j:
+            continue
+        part[k] = j; json.dump(part, open(PART, "w"))
         ok += 1
         for e in j.get("elements", []):
             if e.get("type") != "way" or e["id"] in seen: continue
@@ -53,8 +62,12 @@ def main():
             roads.append({"id": e["id"], "c": TIER.get(t.get("highway"), "p"), "n": nm[:50], "ref": (t.get("ref") or "")[:12], "p": [[x, y] for x, y in g]})
         time.sleep(4)
     if ok < len(BANDS) or len(roads) < 50:
+        json.dump({"ok": False, "bands": ok, "of": len(BANDS), "roads": len(roads), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, open(STATUS, "w"))
         print("incomplete (%d/%d bands, %d roads); keep previous file" % (ok, len(BANDS), len(roads))); return
     json.dump({"updated": time.strftime("%Y-%m-%d", time.gmtime()), "source": "OpenStreetMap", "roads": roads}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    json.dump({"ok": True, "roads": len(roads), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, open(STATUS, "w"))
+    try: os.remove(PART)
+    except Exception: pass
     print("saved", len(roads), "roads", os.path.getsize(OUT) // 1024, "KB")
 
 if __name__ == "__main__":
