@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>رقبان · لوحة التحكم</title>
+<style>
+:root{--bg:#020604;--p:#06130d;--p2:#0a1d14;--ln:rgba(61,255,154,.18);--ui:#3dff9a;--tx:#d7ffe8;--mu:#7fb99c;--rd:#ff4d6a;--yl:#ffd24a;--bl:#4db8ff}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.7 system-ui,Tahoma,"Segoe UI",sans-serif}
+body{min-height:100vh;background:radial-gradient(900px 500px at 80% -10%,#06251b,transparent),var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;padding:10px 14px;background:rgba(2,6,4,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+.logo{font:700 18px monospace;letter-spacing:4px;color:var(--ui);text-shadow:0 0 14px rgba(61,255,154,.45)}
+.sp{flex:1}.me{font-size:12px;color:var(--mu);direction:ltr}
+.btn{background:var(--p2);border:1px solid var(--ln);color:var(--tx);border-radius:9px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--ui)}.btn.pri{background:rgba(61,255,154,.14);border-color:var(--ui);color:#eafff3}
+.btn.dng{border-color:rgba(255,77,106,.5);color:#ffb4c0}.btn.dng:hover{background:rgba(255,77,106,.15);border-color:var(--rd)}
+.btn.sm{padding:3px 10px;font-size:13px}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--ln);scrollbar-width:none}
+nav button{white-space:nowrap;background:transparent;border:1px solid transparent;color:var(--mu);padding:7px 14px;border-radius:9px;cursor:pointer}
+nav button.on{color:#eafff3;border-color:var(--ui);background:rgba(61,255,154,.1)}
+main{max-width:1000px;margin:0 auto;padding:14px 14px 110px}
+.card{background:linear-gradient(180deg,var(--p),#040d09);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin:0 0 14px}
+.card h3{margin:0 0 10px;font-size:16px;color:var(--ui)}.card p.h{margin:0 0 10px;color:var(--mu);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.k{background:var(--p2);border:1px solid var(--ln);border-radius:11px;padding:10px 12px}.k b{display:block;font-size:20px;color:#eafff3}.k span{font-size:12px;color:var(--mu)}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid rgba(61,255,154,.08);text-align:right;vertical-align:middle}
+th{color:var(--mu);font-weight:500;font-size:12px}
+input[type=text],input[type=number],input[type=password],select,textarea{background:#010302;border:1px solid var(--ln);border-radius:8px;padding:7px 10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ui)}textarea{min-height:90px;direction:ltr;font-family:monospace;font-size:13px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.row>label{min-width:110px;color:var(--mu);font-size:13px}.row>.f{flex:1;min-width:160px}
+.sw{position:relative;display:inline-block;width:46px;height:26px;flex:none}.sw input{display:none}
+.sw i{position:absolute;inset:0;background:#10241b;border:1px solid var(--ln);border-radius:20px;cursor:pointer;transition:.2s}
+.sw i:after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#5c8a74;transition:.2s}
+.sw input:checked+i{background:rgba(61,255,154,.25);border-color:var(--ui)}.sw input:checked+i:after{right:23px;background:var(--ui)}
+.tag{display:inline-block;padding:1px 9px;border-radius:20px;font-size:12px;border:1px solid var(--ln);color:var(--mu)}
+.ok{color:var(--ui);border-color:rgba(61,255,154,.5)}.bad{color:#ffb4c0;border-color:rgba(255,77,106,.5)}.wr{color:var(--yl);border-color:rgba(255,210,74,.5)}
+.bar{position:fixed;bottom:0;right:0;left:0;z-index:30;display:none;gap:10px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(4,13,9,.96);border-top:1px solid var(--ui);backdrop-filter:blur(8px)}
+.bar.on{display:flex}.bar span{flex:1;color:var(--yl)}
+.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:50;background:#06251b;border:1px solid var(--ui);padding:9px 18px;border-radius:10px;display:none;max-width:90vw}
+.toast.er{background:#2a0a12;border-color:var(--rd)}.toast.on{display:block}
+#login{min-height:80vh;display:grid;place-items:center;text-align:center;padding:20px}#login .c{max-width:440px}
+pre{background:#010302;border:1px solid var(--ln);border-radius:10px;padding:10px;overflow:auto;max-height:260px;font-size:12px;direction:ltr;text-align:left;margin:0;white-space:pre-wrap}
+.maint{border-color:rgba(255,210,74,.6);background:linear-gradient(180deg,#1d1604,#0d0a02)}
+ol{padding-right:20px;color:var(--mu)}code{background:#010302;padding:1px 6px;border-radius:5px;direction:ltr;display:inline-block}
+@media(max-width:640px){th.h1,td.h1{display:none}}
+</style>
+</head>
+<body>
+<header><span class="logo">RQBAN</span><span style="color:var(--mu);font-size:13px">لوحة التحكم</span><span class="sp"></span><span class="me" id="me"></span><button class="btn sm" id="out" hidden>خروج</button></header>
+<div class="toast" id="toast"></div>
+
+<div id="login" hidden><div class="c">
+  <div class="logo" style="font-size:30px">RQBAN</div>
+  <h2>دخول المشرف</h2>
+  <p style="color:var(--mu)">الدخول بحساب جوجل المصرّح له فقط.</p>
+  <div id="gbtn" style="display:flex;justify-content:center;margin:18px 0"></div>
+  <p id="lerr" style="color:#ffb4c0"></p>
+  <div id="setup" class="card" hidden style="text-align:right">
+    <h3>الإعداد الأول</h3>
+    <ol>
+      <li>افتح <b>Google Cloud Console ← APIs &amp; Services ← Credentials</b> وأنشئ <b>OAuth client ID</b> من نوع <b>Web application</b>.</li>
+      <li>في <b>Authorized JavaScript origins</b> أضف: <code>https://rqban.app</code></li>
+      <li>انسخ الـ Client ID (ينتهي بـ <code>.apps.googleusercontent.com</code>).</li>
+      <li>على السيرفر نفّذ: <code>sudo bash /opt/rqban/server/admin_setup.sh</code> وأدخل بريدك والـ Client ID.</li>
+    </ol>
+  </div>
+</div></div>
+
+<div id="app" hidden>
+<nav id="nav"></nav>
+<main id="main"></main>
+</div>
+<div class="bar" id="bar"><span id="barmsg">لديك تغييرات غير محفوظة</span><button class="btn" id="discard">تراجع</button><button class="btn pri" id="save">حفظ وتطبيق</button></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(v===true)e.setAttribute(x,'');else if(v!==false&&v!=null)e.setAttribute(x,v)}for(const c of k.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e};
+const FN={breaking:'الأخبار العاجلة (تيليجرام)',news:'شريط الأخبار (تيليجرام)',events:'الأحداث',coalition:'التحالف (واس)',civil:'الدفاع المدني',flights:'الطيران (FR24)',airports:'المطارات',ships:'السفن',ukmto:'UKMTO',net:'اتصال الإنترنت',fires:'الحرائق (FIRMS)',sats:'الأقمار',transits:'العبور',gibs:'صور الأقمار'};
+const fname=k=>FN[k]||k;
+let S=null,M=null,dirty=new Set(),tab='home',poll=null;
+const api=async(p,body)=>{const o=body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-RQ-Admin':'1'},body:JSON.stringify(body)};const r=await fetch('/api/admin/'+p,o);let j={};try{j=await r.json()}catch(_){}if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.code=r.status;throw e}return j};
+const toast=(m,er)=>{const t=$('toast');t.textContent=m;t.className='toast on'+(er?' er':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='toast',er?5000:2600)};
+
+/* ---------- auth ---------- */
+async function boot(){
+  let cfg;try{cfg=await api('config')}catch(_){return showLogin('تعذّر الاتصال بالخادم')}
+  try{await load();show()}catch(e){if(e.code===401||e.code===403)showLogin('',cfg);else showLogin('تعذّر الاتصال بالخادم',cfg)}
+}
+function showLogin(msg,cfg){
+  $('app').hidden=true;$('login').hidden=false;$('out').hidden=true;$('me').textContent='';$('lerr').textContent=msg||'';
+  if(!cfg){api('config').then(c=>showLogin(msg,c)).catch(()=>{});return}
+  if(!cfg.configured){$('setup').hidden=false;$('gbtn').textContent='';return}
+  const init=()=>{google.accounts.id.initialize({client_id:cfg.client_id,callback:async r=>{try{await api('login',{credential:r.credential});await load();show()}catch(e){$('lerr').textContent=e.message}}});google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',text:'signin_with',shape:'pill'})};
+  if(window.google&&google.accounts)return init();
+  const s=el('script',{src:'https://accounts.google.com/gsi/client',async:true,defer:true,onload:init});document.head.append(s);
+}
+async function load(){S=await api('state');M=JSON.parse(JSON.stringify(S));dirty.clear()}
+function show(){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('me').textContent=S.me;nav();render();clearInterval(poll);poll=setInterval(async()=>{if(dirty.size||document.hidden)return;try{await load();render()}catch(e){if(e.code===401)boot()}},20000)}
+$('out').onclick=async()=>{try{await api('logout',{})}catch(_){}clearInterval(poll);showLogin('')};
+
+/* ---------- helpers ---------- */
+const sw=(on,fn)=>{const i=el('input',{type:'checkbox'});i.checked=!!on;i.onchange=()=>fn(i.checked);return el('label',{class:'sw'},i,el('i'))};
+const mark=s=>{dirty.add(s);$('bar').classList.add('on')};
+const ago=m=>m==null?'—':m<1?'الآن':m<60?m+' د':m<1440?Math.floor(m/60)+' س':Math.floor(m/1440)+' يوم';
+const up=s=>s<3600?Math.floor(s/60)+' د':s<86400?Math.floor(s/3600)+' س':Math.floor(s/86400)+' يوم';
+const card=(t,h,...k)=>el('div',{class:'card'},t?el('h3',{},t):null,h?el('p',{class:'h'},h):null,...k);
+const row=(l,f)=>el('div',{class:'row'},el('label',{},l),el('div',{class:'f'},f));
+const txt=(v,fn,ph,ty)=>{const i=el('input',{type:ty||'text',placeholder:ph||''});i.value=v||'';i.oninput=()=>fn(i.value);return i};
+async function act(action,arg,conf){if(conf&&!confirm(conf))return;try{const r=await api('action',{action,arg});toast(r.msg||'تم');if(action!=='restart'){await load();render()}else setTimeout(()=>location.reload(),9000)}catch(e){toast(e.message,1)}}
+
+/* ---------- save ---------- */
+$('save').onclick=async()=>{
+  const b={};
+  if(dirty.has('feeds')){b.feeds=M.effective_feeds;b.paused=M.paused;b.intervals=M.overrides.intervals||{}}
+  if(dirty.has('channels'))b.channels=M.channels;
+  if(dirty.has('filters')){b.ban_phrases_extra=M.ban_phrases_extra;b.reject_sources_extra=M.reject_sources_extra}
+  if(dirty.has('budget'))b.budget=M.budget;
+  if(dirty.has('maintenance'))b.maintenance=M.maintenance;
+  if(dirty.has('site'))b.site=Object.assign({},M.site,{pin_new:M.site.pin_new||''});
+  if(dirty.has('maintenance')&&M.maintenance.on&&!S.maintenance.on&&!confirm('تفعيل وضع الصيانة: سيرى كل الزوار صفحة الصيانة بدل المنصة. متأكد؟'))return;
+  try{await api('save',b);toast('تم الحفظ والتطبيق ✓');await load();$('bar').classList.remove('on');render()}catch(e){toast(e.message,1)}
+};
+$('discard').onclick=()=>{M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar').classList.remove('on');render()};
+
+/* ---------- tabs ---------- */
+const TABS=[['home','نظرة عامة'],['feeds','المصادر والجلب'],['news','الأخبار'],['site','الموقع والصيانة'],['budget','الميزانية'],['ops','العمليات والسجل']];
+function nav(){const n=$('nav');n.textContent='';for(const[k,l]of TABS)n.append(el('button',{class:k===tab?'on':'',onclick:()=>{tab=k;nav();render()}},l))}
+function render(){const m=$('main');m.textContent='';const f=({home,feeds,news,site:siteTab,budget,ops})[tab];m.append(...f())}
+
+function home(){
+  const mt=S.maintenance.on;const st=S.status||{};
+  const g=el('div',{class:'grid'},
+    el('div',{class:'k'},el('b',{},mt?'🛠 صيانة':'🟢 يعمل'),el('span',{},'حالة المنصة للزوار')),
+    el('div',{class:'k'},el('b',{},S.paused?'⏸ موقوف':'▶ يعمل'),el('span',{},'جلب البيانات')),
+    el('div',{class:'k'},el('b',{},S.version||'—'),el('span',{},'إصدار الكود')),
+    el('div',{class:'k'},el('b',{},up(S.uptime)),el('span',{},'مدة تشغيل الخدمة')));
+  const rows=S.feeds.map(k=>{const f=(st.feeds||{})[k]||{};const on=S.effective_feeds[k]!==false&&!S.paused;
+    return el('tr',{},el('td',{},fname(k)),el('td',{},el('span',{class:'tag '+(on?'ok':'bad')},on?'يعمل':'موقوف')),el('td',{class:'h1'},f.items==null?'—':f.items),el('td',{},ago(f.age_min)))});
+  return[
+    mt?card('⚠ وضع الصيانة مفعّل','الزوار يرون صفحة الصيانة الآن.',el('button',{class:'btn pri',onclick:()=>{M.maintenance.on=false;mark('maintenance');document.getElementById('save').click()}},'إعادة المنصة للعمل')):
+       card('تحكم سريع',null,el('div',{class:'row'},el('button',{class:'btn dng',onclick:()=>{M.maintenance={...M.maintenance,on:true};mark('maintenance');$('save').click()}},'🛠 تفعيل وضع الصيانة'),el('button',{class:'btn',onclick:()=>{M.paused=!M.paused;mark('feeds');$('save').click()}},S.paused?'▶ استئناف الجلب':'⏸ إيقاف الجلب'))),
+    card('الحالة',null,g),
+    card('المصادر',null,el('table',{},el('tr',{},el('th',{},'المصدر'),el('th',{},'الحالة'),el('th',{class:'h1'},'العناصر'),el('th',{},'آخر تحديث')),...rows))];
+}
+
+function feeds(){
+  const rows=S.feeds.map(k=>{const sc=Object.entries(S.scripts).filter(([,v])=>v.feed===k);
+    const iv=sc.map(([s,v])=>{const cur=(M.overrides.intervals||{})[s]??v.every;const i=txt(cur,x=>{M.overrides.intervals=M.overrides.intervals||{};const n=parseInt(x);if(n>0)M.overrides.intervals[s]=n;mark('feeds')},'','number');i.style.width='88px';return el('div',{style:'display:flex;gap:6px;align-items:center;margin:2px 0'},i,el('span',{style:'font-size:12px;color:var(--mu)'},'ث'),el('button',{class:'btn sm',title:s,onclick:()=>act('runnow',s)},'شغّل الآن'))});
+    return el('tr',{},el('td',{},fname(k)),el('td',{},sw(M.effective_feeds[k]!==false,v=>{M.effective_feeds[k]=v;mark('feeds')})),el('td',{},iv.length?iv:'—'),el('td',{},el('button',{class:'btn sm dng',onclick:()=>act('clear',k,'تفريغ بيانات «'+fname(k)+'» الآن؟')},'تفريغ')))});
+  return[card('إيقاف / تشغيل المصادر','المصدر الموقوف لا يُجلب، وبيانات الأخبار الموقوفة تُفرَّغ تلقائياً. الفاصل بالثواني (الطيران والمطارات يتحكم بهما أيضاً رصيد النقاط).',
+    el('table',{},el('tr',{},el('th',{},'المصدر'),el('th',{},'تشغيل'),el('th',{},'فاصل الجلب'),el('th',{},'')),...rows)),
+    card('الجلب العام',null,el('div',{class:'row'},el('label',{},'إيقاف كل الجلب'),sw(M.paused,v=>{M.paused=v;mark('feeds')}),el('span',{style:'color:var(--mu);font-size:13px'},'يوقف كل المصادر دفعة واحدة (الموقع يبقى يعمل بآخر البيانات).')))];
+}
+
+function news(){
+  const rows=M.channels.map((c,i)=>el('tr',{},
+    el('td',{},sw(c.enabled!==false,v=>{c.enabled=v;mark('channels')})),
+    el('td',{style:'direction:ltr;text-align:left'},'@'+c.ch),
+    el('td',{},txt(c.name,v=>{c.name=v;mark('channels')})),
+    el('td',{},(()=>{const s=el('select',{},...[1,2,3].map(n=>el('option',{value:n},n)));s.value=c.tier||2;s.onchange=()=>{c.tier=+s.value;mark('channels')};return s})()),
+    el('td',{},sw(c.breaking_only,v=>{c.breaking_only=v;mark('channels')})),
+    el('td',{},el('button',{class:'btn sm dng',onclick:()=>{if(confirm('حذف المصدر @'+c.ch+'؟')){M.channels.splice(i,1);mark('channels');render()}}},'حذف'))));
+  const nch=txt('',()=>{},'معرّف القناة بدون @ مثل AlArabiya'),nnm=txt('',()=>{},'الاسم المعروض');
+  return[card('مصادر الأخبار (قنوات تيليجرام)','هذه القائمة المغلقة هي المصدر الوحيد للأخبار. الفلاتر الأساسية ضد الصياغة المعادية تبقى فعّالة دائماً مهما أضفت.',
+    el('table',{},el('tr',{},el('th',{},'مفعّل'),el('th',{},'القناة'),el('th',{},'الاسم'),el('th',{},'الثقة'),el('th',{},'عاجل فقط'),el('th',{},'')),...rows)),
+    card('إضافة مصدر',null,row('القناة',nch),row('الاسم',nnm),el('button',{class:'btn pri',onclick:()=>{const ch=nch.value.trim().replace(/^@/,'');const nm=nnm.value.trim();if(!/^[A-Za-z0-9_]{4,64}$/.test(ch))return toast('معرّف القناة غير صالح',1);if(!nm)return toast('اكتب الاسم',1);if(M.channels.some(c=>c.ch.toLowerCase()===ch.toLowerCase()))return toast('موجود مسبقاً',1);M.channels.push({ch,name:nm,tier:2,breaking_only:false,enabled:true});mark('channels');render()}},'إضافة')),
+    card('فلاتر إضافية','تعبيرات نمطية (regex)، واحد في كل سطر. تُضاف فوق الفلاتر الثابتة ولا تُضعفها.',
+      row('عبارات تُرفض في العنوان',(()=>{const t=el('textarea');t.value=M.ban_phrases_extra.join('\n');t.oninput=()=>{M.ban_phrases_extra=t.value.split('\n').map(x=>x.trim()).filter(Boolean);mark('filters')};return t})()),
+      row('مصادر تُرفض بالاسم',(()=>{const t=el('textarea');t.value=M.reject_sources_extra.join('\n');t.oninput=()=>{M.reject_sources_extra=t.value.split('\n').map(x=>x.trim()).filter(Boolean);mark('filters')};return t})()),
+      S.ban_phrases_repo.length?el('p',{class:'h'},'من إعدادات المستودع: '+S.ban_phrases_repo.join(' ، ')):null)];
+}
+
+function siteTab(){
+  const m=M.maintenance,s=M.site;
+  return[
+    card('🛠 وضع الصيانة','عند التفعيل يرى كل الزوار صفحة صيانة بدل المنصة. لوحة التحكم تبقى متاحة لك.',
+      row('تفعيل',sw(m.on,v=>{m.on=v;mark('maintenance')})),
+      row('العنوان',txt(m.title,v=>{m.title=v;mark('maintenance')},'المنصة تحت الصيانة')),
+      row('الرسالة',txt(m.message,v=>{m.message=v;mark('maintenance')},'نعمل على تحسينات وسنعود قريباً.')),
+      row('العودة المتوقعة',txt(m.eta,v=>{m.eta=v;mark('maintenance')},'مثال: خلال ساعة'))),
+    card('🔐 بوابة الدخول (الرمز)','أطفئها لفتح المنصة للعامة.',
+      row('طلب الرمز',sw(s.pin_on,v=>{s.pin_on=v;mark('site')})),
+      row('رمز جديد',txt(s.pin_new||'',v=>{s.pin_new=v;mark('site')},s.pin_set?'اتركه فارغاً للإبقاء على الحالي':'الرمز الافتراضي الحالي مفعّل — اكتب رمزاً جديداً لتغييره','password'))),
+    card('🎬 العرض المفاجئ',null,row('تفعيل العرض',sw(s.show_on,v=>{s.show_on=v;mark('site')}))),
+    card('📢 شريط إعلان','يظهر أعلى المنصة لكل الزوار.',
+      row('تفعيل',sw(s.banner.on,v=>{s.banner.on=v;mark('site')})),
+      row('النص',txt(s.banner.text,v=>{s.banner.text=v;mark('site')},'نص الإعلان')),
+      row('النوع',(()=>{const x=el('select',{},el('option',{value:'info'},'معلومة'),el('option',{value:'warn'},'تنبيه'),el('option',{value:'alert'},'عاجل'));x.value=s.banner.level||'info';x.onchange=()=>{s.banner.level=x.value;mark('site')};return x})()))];
+}
+
+function budget(){
+  const paid=(S.status||{}).paid||{};
+  return[card('رصيد Flightradar24','الرصيد الشهري بالنقاط. النظام يوزّع الاستهلاك على أيام الشهر تلقائياً؛ كل استدعاء يخصم نقاطاً حسب عدد الطائرات.',
+    row('النقاط الشهرية',txt(M.budget.fr24_monthly_credits||'',v=>{M.budget.fr24_monthly_credits=parseInt(v)||0;mark('budget')},'مثال: 50000','number')),
+    ...Object.entries(paid).map(([k,v])=>el('div',{class:'k',style:'margin:6px 0'},el('b',{},(v.used??0)+' نقطة'),el('span',{},k+' · '+(v.calls??0)+' استدعاء · شهر '+(v.month||'—')))))];
+}
+
+function ops(){
+  const hist=el('select',{},el('option',{value:''},'— اختر نسخة سابقة —'),...S.history.map(h=>el('option',{value:h},h.replace('.json',''))));
+  return[
+    card('إجراءات',null,el('div',{class:'row'},
+      el('button',{class:'btn',onclick:()=>act('pull')},'⟳ سحب آخر تحديث من المستودع'),
+      el('button',{class:'btn dng',onclick:()=>act('restart','','إعادة تشغيل خدمة الجلب؟ تتوقف ثوانٍ ثم تعود.')},'↻ إعادة تشغيل الخدمة'),
+      el('button',{class:'btn dng',onclick:()=>act('reset','','إعادة كل إعدادات اللوحة للأصل؟')},'⟲ تصفير كل تغييرات اللوحة'))),
+    card('استعادة نسخة سابقة','كل حفظ يُنشئ نسخة احتياطية تلقائياً.',el('div',{class:'row'},hist,el('button',{class:'btn',onclick:()=>hist.value?act('restore',hist.value,'استعادة هذه النسخة؟'):toast('اختر نسخة',1)},'استعادة'))),
+    card('سجل عمليات المشرف',null,el('pre',{},S.audit.map(a=>a.t.replace('T',' ').replace('Z','')+'  '+a.a+'  '+a.d).join('\n')||'—')),
+    card('سجل الخدمة',null,el('pre',{},S.log.join('\n')||'—'))];
+}
+boot();
+</script>
+</body>
+</html>

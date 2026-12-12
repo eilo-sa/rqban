@@ -4,7 +4,6 @@
 }
 :8080 {
 	bind 127.0.0.1
-	root * /srv/rqban/www
 	encode zstd gzip
 	header {
 		-Server
@@ -12,11 +11,20 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Frame-Options SAMEORIGIN
 	}
-	@json path *.json
-	header @json Cache-Control "no-store"
-	@page path / /index.html
-	header @page Cache-Control "no-cache"
-	@hidden path /usage.json /.*
-	respond @hidden 404
-	file_server
+	# dashboard API (runner process, local only)
+	handle /api/admin/* {
+		reverse_proxy 127.0.0.1:8081
+	}
+	handle {
+		root * /srv/rqban/www
+		@json path *.json
+		header @json Cache-Control "no-store"
+		@page path / /index.html /admin.html
+		header @page Cache-Control "no-cache"
+		@hidden path /usage.json /.*
+		respond @hidden 404
+		@adm path /admin /admin/
+		rewrite @adm /admin.html
+		file_server
+	}
 }

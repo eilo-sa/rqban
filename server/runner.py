@@ -4,12 +4,16 @@ the results to the web root. Runs from /srv/rqban/work (JSON state lives there).
 Control is GitOps: server/control.json and server/ops.json live in the repo and are
 pulled every POLL seconds, so feeds can be toggled, data cleared and the service
 restarted by committing to the repo — no shell access to the box needed."""
-import os, sys, time, json, shutil, subprocess, threading, hashlib, glob
+import os, sys, time, json, shutil, subprocess, threading, hashlib, glob, collections
+try:
+    import admin  # dashboard API (server/admin.py); a failure here must never stop the feeds
+except Exception as _e:
+    admin = None; print("admin module unavailable:", _e, flush=True)
 
 SRC = os.environ.get("RQ_SRC", "/opt/rqban")
 WORK = os.environ.get("RQ_WORK", "/srv/rqban/work")
 WWW = os.environ.get("RQ_WWW", "/srv/rqban/www")
-SITE = ["index.html", "panel.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"]
+SITE = ["index.html", "panel.html", "admin.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"]
 PRIVATE = {"usage.json"}
 POLL = 120  # seconds between git pulls / control refreshes
 
@@ -35,11 +39,16 @@ SCRIPT_FEED = {
 BLANK_WHEN_OFF = {"breaking": "breaking.json", "news": "news.json", "events": "events.json"}
 
 lock = threading.Lock()
-CONTROL = {"paused": False, "feeds": {}, "poll": POLL}
+STARTED = time.time()
+LOGS = collections.deque(maxlen=400)
+CONTROL = {"paused": False, "feeds": {}, "poll": POLL, "intervals": {}}
+LANE_EV = {}      # lane name -> Event, set to wake the lane (run-now / interval change)
+RUNNOW = set()    # scripts to run immediately
 GIT_SHA = ""
 FEEDS = sorted(set(SCRIPT_FEED.values()))  # every feed key, for the status panel
 
 def log(*a):
+    LOGS.append(time.strftime("%H:%M:%S") + " " + " ".join(str(x) for x in a))
     print(time.strftime("%H:%M:%S"), *a, flush=True)
 
 def git_sha():
@@ -94,13 +103,14 @@ def run(script, timeout):
     return time.time() - t
 
 def lane(name, items):
-    nxt = {s: 0 for s, _, _ in items}
+    nxt = {s: 0 for s, _, _ in items}; ev = LANE_EV.setdefault(name, threading.Event())
     while True:
         now = time.time()
         for s, every, to in items:
+            if s in RUNNOW: RUNNOW.discard(s); nxt[s] = 0
             if now >= nxt[s]:
-                run(s, to); nxt[s] = time.time() + every
-        time.sleep(max(1, min(nxt.values()) - time.time()))
+                run(s, to); nxt[s] = time.time() + max(10, int(CONTROL.get("intervals", {}).get(s, every)))
+        ev.clear(); ev.wait(max(1, min(min(nxt.values()) - time.time(), 60)))
 
 def digest(paths):
     h = hashlib.sha1()
@@ -110,10 +120,20 @@ def digest(paths):
     return h.hexdigest()
 
 def sync_site():
+    maint = None
+    if admin:
+        try:
+            site = admin.site_public()
+            if site["maint"]["on"]: maint = site["maint"]
+            tmp = os.path.join(WWW, ".site.json.tmp"); json.dump(site, open(tmp, "w", encoding="utf-8"), ensure_ascii=False); os.replace(tmp, os.path.join(WWW, "site.json"))
+        except Exception as e: log("site.json failed:", e)
     for f in SITE:
         p = os.path.join(SRC, f)
         if os.path.isfile(p):
-            tmp = os.path.join(WWW, "." + f + ".tmp"); shutil.copyfile(p, tmp); os.replace(tmp, os.path.join(WWW, f))
+            tmp = os.path.join(WWW, "." + f + ".tmp")
+            if f == "index.html" and maint is not None: open(tmp, "w", encoding="utf-8").write(admin.maint_html(maint))
+            else: shutil.copyfile(p, tmp)
+            os.replace(tmp, os.path.join(WWW, f))
     sd = os.path.join(SRC, "show")  # show assets (music, clips, show.json): copied only when changed
     if os.path.isdir(sd):
         os.makedirs(os.path.join(WWW, "show"), exist_ok=True)
@@ -125,13 +145,26 @@ def sync_site():
                 tmp = os.path.join(WWW, "show", "." + f + ".tmp"); shutil.copyfile(p, tmp); os.replace(tmp, d)
             except OSError: pass
 
+def base_control():
+    return read_json(os.path.join(SRC, "server", "control.json"), {}) or {}
+
 def apply_control():
-    c = read_json(os.path.join(SRC, "server", "control.json"))
+    c = base_control()
+    if admin:
+        try:
+            c = admin.effective_control(c)
+            d = os.path.join(WORK, "admin"); os.makedirs(d, exist_ok=True)
+            tmp = os.path.join(d, "control_eff.json.tmp"); json.dump(c, open(tmp, "w", encoding="utf-8"), ensure_ascii=False); os.replace(tmp, os.path.join(d, "control_eff.json"))
+            os.environ["RQ_CONTROL"] = os.path.join(d, "control_eff.json")  # the fetch scripts read this
+            n = (c.get("budget") or {}).get("fr24_monthly_credits")
+            if n: os.environ["FR24_MONTHLY_CREDITS"] = str(int(n))
+        except Exception as e: log("admin overlay failed:", e)
     if isinstance(c, dict):
         feeds = {k: v for k, v in dict(c.get("feeds", {})).items() if isinstance(v, bool)}
         try: poll = max(30, min(600, int(c.get("poll_seconds", POLL))))
         except Exception: poll = POLL
-        global CONTROL; CONTROL = {"paused": bool(c.get("paused")), "feeds": feeds, "poll": poll}
+        global CONTROL; CONTROL = {"paused": bool(c.get("paused")), "feeds": feeds, "poll": poll, "intervals": c.get("_intervals") or {}}
+        for ev in LANE_EV.values(): ev.set()
     # enforce blanking for any news-family feed that is currently off
     for feed, fname in BLANK_WHEN_OFF.items():
         if not enabled(feed): blank(fname)
@@ -153,7 +186,7 @@ def write_status():
     usage = read_json(os.path.join(WORK, "usage.json"), {}) or {}
     paid = {k: {"used": v.get("used"), "calls": v.get("calls"), "month": v.get("month")}
             for k, v in usage.items() if isinstance(v, dict)}
-    c = read_json(os.path.join(SRC, "server", "control.json"), {}) or {}
+    c = read_json(os.environ.get("RQ_CONTROL") or os.path.join(SRC, "server", "control.json"), {}) or {}
     tc = ((c.get("news_policy") or {}).get("telegram_channels")) or []
     seen_src, news_sources = set(), []
     for e in tc:
@@ -187,21 +220,46 @@ def apply_ops():
     if o.get("restart"):
         log("ops restart"); os._exit(0)
 
+def do_pull():
+    global GIT_SHA
+    r = subprocess.run(["git", "-C", SRC, "pull", "-q", "--ff-only"], capture_output=True, text=True, timeout=120)
+    if r.returncode: log("git pull failed:", r.stderr.strip()[:200]); return "فشل السحب: " + r.stderr.strip()[:120]
+    GIT_SHA = git_sha()
+    sync_site(); apply_control(); apply_ops(); write_status()
+    return "تم السحب · الإصدار " + GIT_SHA
+
+def admin_apply():
+    apply_control(); sync_site(); write_status()
+
+def admin_clear(feed):
+    fn = {"news": "news.json", "breaking": "breaking.json", "events": "events.json"}.get(feed, feed + ".json")
+    if os.path.isfile(os.path.join(WORK, fn)): blank(fn)
+
+def admin_runnow(script):
+    RUNNOW.add(script)
+    for ev in LANE_EV.values(): ev.set()
+
 def updater():
     global GIT_SHA
     me = digest([os.path.abspath(__file__)])
     while True:
         time.sleep(max(30, min(600, CONTROL.get("poll", POLL))))
-        r = subprocess.run(["git", "-C", SRC, "pull", "-q", "--ff-only"], capture_output=True, text=True, timeout=120)
-        if r.returncode: log("git pull failed:", r.stderr.strip()[:200]); write_status(); continue
-        GIT_SHA = git_sha()
-        sync_site(); apply_control(); apply_ops(); write_status()
+        if do_pull().startswith("فشل"): write_status(); continue
         if digest([os.path.abspath(__file__)]) != me:
             log("runner updated, restarting"); os._exit(0)
 
 if __name__ == "__main__":
     os.makedirs(WWW, exist_ok=True); os.chdir(WORK)
     GIT_SHA = git_sha()
+    if admin:
+        try:
+            admin.start({"work": WORK, "started": STARTED, "feeds": lambda: FEEDS,
+                         "scripts": lambda: {s: {"lane": n, "every": e, "feed": SCRIPT_FEED.get(s)} for n, its in LANES.items() for s, e, _ in its},
+                         "base_control": base_control, "apply": admin_apply, "write_status": write_status,
+                         "version": lambda: GIT_SHA, "logs": lambda: LOGS, "restart": lambda: os._exit(0),
+                         "pull": do_pull, "runnow": admin_runnow, "clear": admin_clear})
+            log("admin API on 127.0.0.1:%s" % admin.PORT)
+        except Exception as e: log("admin API failed to start:", e)
     apply_control(); apply_ops(); sync_site()
     for f in mtimes(): publish(os.path.basename(f))
     write_status()
