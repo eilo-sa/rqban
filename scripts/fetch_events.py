@@ -72,9 +72,9 @@ TALK = re.compile(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 4  # geocoder version: bump to re-validate every stored event on the next run
+GV = 5  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
-HOU_RX = re.compile(r"(?<![\w])(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
+HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
 LAUNCH = re.compile(r"أطلق\w*|اطلق\w*|إطلاق|يطلق|تطلق|انطلق\w*|قصف\w*|شن\w*|قذائف|قذيفة|مدفعي\w*")
 ORIGIN_W = re.compile(r"(?<![\w])(?:انطلاقا|انطلاقاً|انطلاق|إطلاقا|إطلاقاً)?\s*(?:من|من مناطق|من داخل|من جبهة)\s*(?:(?:شمال|جنوب|شرق|غرب)\w*\s*)*(?:مدينة|محافظة|منطقة|مديرية|مناطق)?\s*$")
@@ -217,8 +217,66 @@ def uncertainty(text, p):
     """how sure is the position? None = a real place (district/facility) · km = the text only supports an area of about this radius.
     The map then draws the icon with an honest dashed uncertainty ring instead of a precise-looking pin."""
     n, la, lo, lv = p[:4]
+    if (n, round(la, 4), round(lo, 4)) in INFER: return INFER[(n, round(la, 4), round(lo, 4))]
     if lv >= 2 or lv == 0: return None
     return 40 if n in GOVN else 15
+
+_DEM = None
+def alt_at(lat, lon):
+    """ground height in metres from the same elevation grid the map draws (dem.bin: 700x350, 50 px/deg, lon 41-55, lat 19-12, 15 m steps)"""
+    global _DEM
+    if _DEM is None:
+        try: _DEM = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "dem.bin"), "rb").read()
+        except OSError: _DEM = b""
+    c, r = int((lon - 41) * 50), int((19 - lat) * 50)
+    if len(_DEM) != 245000 or c < 0 or r < 0 or c >= 700 or r >= 350: return None
+    return _DEM[r * 700 + c] * 15
+
+INFER = {}   # (name, lat, lon) -> km: positions that were INFERRED from the text's constraints (area + compass + side + terrain), not looked up
+MOUNT = re.compile(r"(?<![\w])(?:جبل|جبال|جبلي|عقبة|تلال|قمة|قمم|سلسلة)")
+_POOL = {}
+def refine_area(text, govs, dr, bg, side, mountain):
+    """Combine every constraint the text gives, exactly the way an analyst would:
+    1) inside the governorate(s) it names ('between A and B' = along their shared border)
+    2) on the side it implies ('Houthi sites' = inside Houthi-held ground, a government strike target is on government ground)
+    3) in the compass part it names ('north-east of Abyan')
+    4) a mountain/ridge = the highest ground (from the map's own elevation data) among what is left.
+    Returns (lat, lon, km_uncertainty) or None when the constraints leave nothing."""
+    gv = [g for g in govs if g in _GOV]
+    if not gv or not (dr or bg or mountain or side): return None
+    key = (tuple(sorted(gv)), side)
+    if key not in _POOL:
+        pts = []
+        for g in gv:
+            for la, lo in _gov_grid(g, .03): pts.append((la, lo, g))
+        if side:
+            mp = _C[side]; ok = []
+            for la, lo, g in pts:
+                if inside(lo, la, mp) or any(inside(lo + dx, la + dy, mp) for dx, dy in ((.05, 0), (-.05, 0), (0, .05), (0, -.05))): ok.append((la, lo, g))
+            pts = ok
+        _POOL[key] = pts
+    pool = list(_POOL[key])
+    if bg and len(gv) == 2:   # shared border: within ~13 km of the other governorate
+        A, B = gv
+        pool = [q for q in pool if any(inside(q[1] + dx, q[0] + dy, _GOV[B if q[2] == A else A]) for dx, dy in ((.12, 0), (-.12, 0), (0, .12), (0, -.12), (.09, .09), (-.09, -.09), (.09, -.09), (-.09, .09)))]
+    if dr and len(pool) > 3:   # the named half of the governorate (judged against the governorate's whole outline, not the leftover patch)
+        allp = [q for g in gv for q in _gov_grid(g, .04)]
+        n = (dr[0] ** 2 + dr[1] ** 2) ** .5
+        sc = sorted((dr[0] * q[0] + dr[1] * q[1]) / n for q in allp)
+        thr = sc[len(sc) // 2] if sc else -1e9
+        part = [q for q in pool if (dr[0] * q[0] + dr[1] * q[1]) / n >= thr]
+        if part: pool = part
+    if not pool: return None
+    if mountain:
+        hs = [(alt_at(q[0], q[1]) or 0, q) for q in pool]
+        hs.sort(key=lambda t: -t[0])
+        top = [q for a, q in hs[:max(1, len(hs) // 20)]]
+        la = sum(q[0] for q in top) / len(top); lo = sum(q[1] for q in top) / len(top)
+        best = max(top, key=lambda q: -((q[0] - la) ** 2 + (q[1] - lo) ** 2))   # the highest ground nearest the cluster of highest ground
+        return round(best[0], 4), round(best[1], 4), 12
+    la = sum(q[0] for q in pool) / len(pool); lo = sum(q[1] for q in pool) / len(pool)
+    best = min(pool, key=lambda q: (q[0] - la) ** 2 + (q[1] - lo) ** 2)
+    return round(best[0], 4), round(best[1], 4), 20
 
 def fit_gov(lat, lon, govs):
     """keep the point inside the governorate(s) the text names; move it to the nearest point inside if it is clearly outside"""
@@ -468,9 +526,15 @@ def locate(text, k):
             step = .09 if lv == 1 else .035
             dy, dx = dr; nrm = (dy * dy + dx * dx) ** .5
             la, lo = la + step * dy / nrm, lo + step * dx / nrm
+    ra = None; side0 = None
+    if lv == 1 and n in GOVN or (lv == 1 and bg):
+        side0 = act if use_org else None
+        if side0 is None and k == "air" and HOU_RX.search(text) and re.search(r"مواقع|معسكر|تجمعات|مخازن|أهداف|آليات|تعزيزات|تحشيدات|عناصر|مليشيات|ميليشيات|للجماعة|شبكات|مخازن", text): side0 = "hou"
+        ra = refine_area(text, set(govs) | set(bg or ()), dr, bool(bg), side0, bool(MOUNT.search(text)))
+        if ra: la, lo = ra[0], ra[1]
     if lv == 1 and FEAT.search(text):
         fm = feature_refine(text, govs)
-        if fm: n, la, lo, lv = fm[0], fm[1], fm[2], 2
+        if fm: n, la, lo, lv = fm[0], fm[1], fm[2], 2; ra = None
     lm = None
     if lv >= 1 and landmark_phrase(text):
         lm = google_refine(text, n, la, lo, lv, govs) or poi_refine(text, la, lo, lv, govs) or nominatim_refine(text, n, la, lo, lv, govs)
@@ -479,6 +543,9 @@ def locate(text, k):
     if lm: return (n, round(la, 5), round(lo, 5), 3, role, None, sorted(govs))
     if want is None and k == "air" and HOU_RX.search(text) and re.search(r"مواقع|معسكر|تجمعات|مخازن|أهداف|آليات|تعزيزات|تحشيدات|عناصر|مليشيات|ميليشيات|للجماعة", text): want = "hou"   # coalition strikes hit Houthi positions
     side = None
+    if ra:
+        INFER[(n, round(la, 4), round(lo, 4))] = ra[2]
+        return (n, round(la, 4), round(lo, 4), lv, role, side0, sorted(govs))
     if want and lv >= 1:
         sp = snap(la, lo, want, govs or None, .3 if lv == 1 else .1)
         if sp: la, lo = sp; side = want
@@ -509,7 +576,7 @@ def finalize(eid, p):
     """final map position of an event: the located point + a tiny stable spread so several events do not stack,
     kept on the right side of the front line and inside the governorate the text names"""
     n, la, lo, lv, role, side, govs = p
-    if lv >= 3: return round(la, 5), round(lo, 5)   # a named facility: its real position, no spreading
+    if lv >= 3 or (n, round(la, 4), round(lo, 4)) in INFER: return round(la, 5), round(lo, 5)   # a named facility / a position inferred from hard constraints: its real position, no spreading
     dx, dy = jitter(eid, lv); la2, lo2 = la + dy, lo + dx
     if side:
         sp = snap(la2, lo2, side, govs or None, .08)
