@@ -150,12 +150,69 @@ def actor(text):
     if g and (not h or g.start() < hs): return "gov"
     return None
 
+_NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
+def norm(x): return re.sub(r"[\u064B-\u065F\u0670]", "", x).translate(_NORM)
+STOP = set(norm(w) for w in "الجبل المدينة المحافظة المديرية الحوثي الحوثيين الجيش القوات الحكومة الشرعية السعودية الإمارات اليمن اليمني الوطني الطريق الشارع المركز الميناء الوادي الساحل الحدود الجبهة الجنوبية الشمالية الغربية الشرقية الوسطى العاصمة المنطقة القرية الحي المستشفى المدرسة الجامعة المطار البحر الأحمر العربي الرئاسي الانتقالي التحالف الأمم المتحدة".split())
+_GI = None
+def geo_index():
+    """OpenStreetMap place names (geo_ye.tsv, refreshed daily by fetch_gazetteer.py) indexed by normalised name"""
+    global _GI
+    if _GI is not None: return _GI
+    _GI = {}
+    for path in ("geo_ye.tsv", os.path.join(os.path.dirname(os.path.abspath(__file__)), "geo_ye.tsv")):
+        try:
+            for line in open(path, encoding="utf-8"):
+                f = line.rstrip("\n").split("\t")
+                if len(f) < 3: continue
+                key = re.sub(r"^ال", "", norm(f[0]).strip())
+                if len(key) < 4 or key in STOP or key.replace(" ", "") in STOP: continue
+                la, lo = float(f[1]), float(f[2]); g = gov_of(la, lo)
+                if g: _GI.setdefault(key, []).append((f[0], la, lo, g))
+            break
+        except OSError: continue
+    return _GI
+
+def geo_places(text, taken, ctx):
+    """small places named in the text (villages, valleys, peaks...) -> [(display, lat, lon, 2, start)]; a name that exists in several
+    places is only used when a governorate named in the text singles one out"""
+    gi = geo_index()
+    if not gi: return []
+    toks = [(norm(m.group()), m.start(), m.end()) for m in re.finditer(r"[\u0600-\u06FF]+", text)]
+    out, used = [], set()
+    for n in (3, 2, 1):
+        for i in range(len(toks) - n + 1):
+            if any(j in used for j in range(i, i + n)): continue
+            st, en = toks[i][1], toks[i + n - 1][2]
+            if any(st < te and en > ts for ts, te in taken): continue
+            ph = " ".join(t[0] for t in toks[i:i + n]); vars_ = [ph]
+            if ph[:1] in "وبلكف": vars_.append(ph[1:])
+            if ph[:2] in ("وب", "ول", "وك", "فب", "لل"): vars_.append(ph[2:])
+            hit = None
+            for v in vars_:
+                v = re.sub(r"^ال", "", v)
+                if v in gi: hit = gi[v]; break
+            if not hit: continue
+            c = [h for h in hit if h[3] in ctx] if ctx else hit
+            if not c: continue
+            if not ctx and max(abs(h[1] - c[0][1]) + abs(h[2] - c[0][2]) for h in c) > .25: continue   # ambiguous name, no context: do not guess
+            nm, la, lo, g = c[0]
+            out.append((nm + " · " + g, la, lo, 2, st)); used.update(range(i, i + n))
+            if len(out) >= 3: return out
+    return out
+
 def places(text):
     """every gazetteer mention with its role (origin / target / other), chained through 'and'"""
     found = {}
     for rx, n, la, lo, lv in G:
         for m in rx.finditer(text):
             if n not in found or m.start() < found[n][0]: found[n] = (m.start(), m.end(), la, lo, lv)
+    ctx = set()
+    for n, v in found.items():
+        if n in GOV_ALIAS: ctx.update(GOV_ALIAS[n])
+        elif v[4] == 1 and n in GOVN: ctx.add(n)
+    taken = [(v[0], v[1]) for n, v in found.items() if v[4] < 2 or not ctx or gov_of(v[2], v[3]) in ctx or gov_of(v[2], v[3]) is None]   # a curated place that contradicts the text's governorate does not block the gazetteer
+    for n, la, lo, lv, st in geo_places(text, taken, ctx):
+        if n not in found: found[n] = (st, st + len(n.split(" · ")[0]), la, lo, lv)
     L = sorted(((v[0], v[1], n, v[2], v[3], v[4]) for n, v in found.items()))
     out = []; prev = None
     for st, en, n, la, lo, lv in L:
