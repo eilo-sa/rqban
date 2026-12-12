@@ -49,7 +49,7 @@ for e in ev:
     seen_pos[k] = e.get("place")
     if fe:
         try:
-            kind = fe.kind(e["title"]); p = fe.locate(re.sub(r"\s+", " ", e["title"]), kind) if kind else None
+            kind = fe.kind(e["title"]); p = fe.resolve(re.sub(r"\s+", " ", e["title"]), kind)[0] if kind else None
         except Exception as ex:
             p = None; bad("med", "events", "geocoder error: %s" % str(ex)[:60], ref)
         if p:

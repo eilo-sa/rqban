@@ -483,13 +483,14 @@ def nominatim_refine(text, label, la, lo, lv, govs):
             if abs(pla - la) < (.15 if lv >= 2 else .3) and abs(plo - lo) < (.15 if lv >= 2 else .3) and (not govs or near_govs(pla, plo, [g for g in govs if g in _GOV], .03)) and name_ok(nm, ph): return nm, pla, plo
     return None
 
-def locate(text, k):
+def locate(text, k, force_tgt=False):
     """-> (name, lat, lon, level, role, side, govs): the most specific place the text supports, consistent with the governorate it names"""
     P = places(text)
     if not P: return None
     act = actor(text)
     org = [p for p in P if p[4] == "origin"]; tgt = [p for p in P if p[4] == "target"]
-    use_org = bool(org and (LAUNCH.search(text) or k in ("drone", "air")))
+    if force_tgt and not tgt: return None
+    use_org = bool(org and (LAUNCH.search(text) or k in ("drone", "air"))) and not force_tgt
     base = org if use_org else (tgt or P)
     # governorates the text itself names (for a launch: the launching side's governorates only)
     named = set()
@@ -552,6 +553,20 @@ def locate(text, k):
     if govs:
         la, lo = fit_gov(la, lo, [g for g in govs if g in _GOV])
     return (n, round(la, 4), round(lo, 4), lv, role, side, sorted(govs))
+
+def resolve(text, k):
+    """-> (position, launch_point or None, launch place names). When the text gives BOTH ends ('launched from Dhale and Bayda towards Aden',
+    'the missiles that targeted Aden were launched from north Dhale') the event sits at the TARGET and the launch point is returned
+    separately so the map can draw the trajectory; with only a launch place the event stays at the launch point."""
+    p = locate(text, k)
+    if not p: return None, None, None
+    if p[4] == "origin":
+        P = places(text)
+        if any(x[4] == "target" for x in P):
+            pt = locate(text, k, True)
+            if pt and pt[4] == "target" and km_between(p[1], p[2], pt[1], pt[2]) >= 8:
+                return pt, [round(p[2], 4), round(p[1], 4)], [x[0].split(" \u00b7 ")[0] for x in P if x[4] == "origin"][:3]
+    return p, None, None
 
 def place(text):
     best = None
@@ -652,6 +667,7 @@ def merge_incident(keep, drop):
         for k2 in ("lat", "lon", "place", "prec", "role", "side"): keep[k2] = drop[k2]
         if drop.get("approx"): keep["approx"] = drop["approx"]
         else: keep.pop("approx", None)
+    if drop.get("fl") and not keep.get("fl"): keep["fl"], keep["from"] = drop["fl"], drop.get("from")
     if drop["t"] < keep["t"]: keep["t"] = drop["t"]
 def consolidate(ev, merged):
     """merge duplicates in place; remembers which ids were absorbed so they are not re-added on the next run"""
@@ -679,8 +695,10 @@ def main():
     old = [e for e in old if kind(e["title"])]
     fixed = 0
     for e in old:   # continuous verification: every run re-checks every stored event against the current rules and the map
-        k = kind(e["title"]); p = locate(re.sub(r"\s+", " ", e["title"]), k) if k else None
+        k = kind(e["title"]); p, fl, frm = resolve(re.sub(r"\s+", " ", e["title"]), k) if k else (None, None, None)
         if not p: continue
+        if fl: e["fl"], e["from"] = fl, frm
+        else: e.pop("fl", None); e.pop("from", None)
         if e.get("type") != k: e["type"] = k   # reclassified (e.g. a new icon kind): the stored event follows, so it is never kept next to its re-ingested twin
         n, la, lo, lv, role, side, govs = p
         wrong = e["place"] != n or e.get("gv") != GV or not near_govs(e["lat"], e["lon"], [g for g in govs if g in _GOV]) or (side and side_at(e["lon"], e["lat"]) != side)
@@ -696,11 +714,11 @@ def main():
     for it in src:
         h = re.sub(r"\s+", " ", it.get("h", "")).strip()
         if not h or not KEY.search(h + " ") or BAN.search(h): continue
-        k = kind(h); p = locate(h, k) if k else None
+        k = kind(h); p, fl, frm = resolve(h, k) if k else (None, None, None)
         if not k or not p: continue
         if p[3] == 0 and k not in ("sea", "drone", "air"): continue
         if it.get("tr", 9) == 5 and k != "air": continue
-        cand.append({"t": it["t"], "k": k, "p": p, "h": h, "s": it.get("s", ""), "tr": it.get("tr", 9), "url": it.get("url", "")})
+        cand.append({"t": it["t"], "k": k, "p": p, "fl": fl, "from": frm, "h": h, "s": it.get("s", ""), "tr": it.get("tr", 9), "url": it.get("url", "")})
     cand.sort(key=lambda c: (c["t"], -c["tr"]))
     ev = {e["id"]: e for e in old if now - datetime.fromisoformat(e["t"].replace("Z", "+00:00")) < timedelta(hours=KEEP_H)}
     words = lambda s: set(w for w in re.findall(r"\w{3,}", s))
@@ -724,6 +742,7 @@ def main():
         nl, ng = finalize(eid, c["p"])
         ev[eid] = {"id": eid, "t": c["t"], "type": c["k"], "lat": nl, "lon": ng, "place": n,
                    "prec": lv, "role": role, "side": fside, "gv": GV, "title": c["h"][:220], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
+        if c.get("fl"): ev[eid]["fl"], ev[eid]["from"] = c["fl"], c["from"]
         ax = uncertainty(c["h"], c["p"])
         if ax: ev[eid]["approx"] = ax
     for e in ev.values():   # governorate of every event (the daily brief groups by it)
