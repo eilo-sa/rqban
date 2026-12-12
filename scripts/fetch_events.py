@@ -66,6 +66,97 @@ T = [
 NOT_DRONE = re.compile(r"مسيرة (?:حاشدة|جماهيرية|سلمية)|مسيرات (?:حاشدة|جماهيرية)|المسيرة القرآنية|قناة المسيرة")
 TALK = re.compile(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|ورشة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|تحذر|يحذر|تحذير|يرحب|ترحب|تقرير أممي|مزاعم|يزعم|تزعم|ينفي|تنفي|نفى|عارية|يفند|تفند|أكاذيب")
 
+
+# ---- Geographic accuracy -------------------------------------------------------------------
+# Who did what and from where. A launch "from X" is located AT X (not at the target), and the
+# launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
+# point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
+import os
+GV = 2  # geocoder version: bump to re-validate every stored event on the next run
+_C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
+HOU_RX = re.compile(r"(?<![\w])(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
+GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
+LAUNCH = re.compile(r"أطلق\w*|اطلق\w*|إطلاق|يطلق|تطلق|انطلق\w*|قصف\w*|شن\w*|قذائف|قذيفة|مدفعي\w*")
+ORIGIN_W = re.compile(r"(?<![\w])(?:انطلاقا|انطلاقاً|انطلاق|إطلاقا|إطلاقاً)?\s*(?:من|من مناطق|من داخل|من جبهة)\s*(?:مدينة|محافظة|منطقة|مديرية|مناطق)?\s*$")
+TARGET_W = re.compile(r"(?<![\w])(?:باتجاه|بإتجاه|بإتجاه|نحو|صوب|تجاه|على|ضد|استهداف\w*|تستهدف|يستهدف|استهدفت|استهدف|قصف\w*)\s*(?:مدينة|محافظة|منطقة|مديرية|مواقع في|مواقع|مناطق)?\s*$")
+SNAP_MAX = 0.5
+
+def _ring(x, y, r):
+    ins = False; j = len(r) - 1
+    for i in range(len(r)):
+        xi, yi = r[i]; xj, yj = r[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi + 1e-12) + xi: ins = not ins
+        j = i
+    return ins
+
+def inside(lon, lat, mp):
+    for poly in mp:
+        if _ring(lon, lat, poly[0]) and not any(_ring(lon, lat, h) for h in poly[1:]): return True
+    return False
+
+def side_at(lon, lat):
+    return "hou" if inside(lon, lat, _C["hou"]) else "gov" if inside(lon, lat, _C["gov"]) else None
+
+def snap(lat, lon, want):
+    """nearest point (<= SNAP_MAX deg) that lies safely inside `want` territory; None if there is none"""
+    mp = _C[want]; M = 0.025
+    ok = lambda x, y: all(inside(x + dx, y + dy, mp) for dx, dy in ((0, 0), (M, 0), (-M, 0), (0, M), (0, -M)))
+    if ok(lon, lat): return lat, lon
+    best = None; n = int(SNAP_MAX / 0.02)
+    for i in range(-n, n + 1):
+        for k in range(-n, n + 1):
+            d = (i * i + k * k) ** .5 * .02
+            if d > SNAP_MAX or (best and d >= best[0]): continue
+            y, x = lat + i * .02, lon + k * .02
+            if ok(x, y): best = (d, y, x)
+    return (round(best[1], 4), round(best[2], 4)) if best else None
+
+def actor(text):
+    """who performs the action: the Houthi or the government / coalition term that comes first (before the launch verb when there is one)"""
+    m = LAUNCH.search(text); cut = m.start() if m else len(text)
+    h, g = HOU_RX.search(text[:cut]), GOV_RX.search(text[:cut])
+    hs = h.start() + len(h.group()) - len(h.group().lstrip()) if h else 0
+    if h and (not g or hs < g.start()): return "hou"
+    if g and (not h or g.start() < hs): return "gov"
+    return None
+
+def places(text):
+    """every gazetteer mention with its role (origin / target / other), chained through 'and'"""
+    found = {}
+    for rx, n, la, lo, lv in G:
+        for m in rx.finditer(text):
+            if n not in found or m.start() < found[n][0]: found[n] = (m.start(), m.end(), la, lo, lv)
+    L = sorted(((v[0], v[1], n, v[2], v[3], v[4]) for n, v in found.items()))
+    out = []; prev = None
+    for st, en, n, la, lo, lv in L:
+        w = text[max(0, st - 26):st]
+        role = "origin" if ORIGIN_W.search(w) else "target" if TARGET_W.search(w) else None
+        if role is None and prev and prev[0] in ("origin", "target") and re.fullmatch(r"\s*[،,]?\s*(?:و)?\s*", text[prev[1]:st] + ("" if text[st:st + 1] != "و" else "")): role = prev[0]
+        if role is None and prev and prev[0] in ("origin", "target") and text[st:st + 1] == "و" and re.fullmatch(r"\s*[،,]?\s*", text[prev[1]:st]): role = prev[0]
+        out.append((n, la, lo, lv, role, st)); prev = (role, en)
+    return out
+
+def locate(text, k):
+    """-> (name, lat, lon, level, role, side) with side = territory the point was forced into (or None)"""
+    P = places(text)
+    if not P: return None
+    act = actor(text)
+    org = [p for p in P if p[4] == "origin"]; tgt = [p for p in P if p[4] == "target"]
+    use_org = bool(org and (LAUNCH.search(text) or k in ("drone", "air")))
+    if use_org: pool = org
+    elif tgt: pool = tgt
+    else: pool = P
+    pool = sorted(pool, key=lambda p: (-p[3], p[5]))
+    want = act if use_org else None
+    if want is None and k == "air" and HOU_RX.search(text) and re.search(r"مواقع|معسكر|تجمعات|مخازن|أهداف|آليات|تعزيزات|عناصر|مليشيات|ميليشيات|للجماعة", text): want = "hou"   # coalition strikes hit Houthi positions, so the point is on the Houthi side
+    if want:
+        for n, la, lo, lv, role, st in pool:
+            if lv == 0: continue
+            sp = snap(la, lo, want)
+            if sp: return (n, sp[0], sp[1], lv, role, want)
+    n, la, lo, lv, role, st = pool[0]
+    return (n, la, lo, lv, role, None)
+
 def place(text):
     best = None
     for rx, n, la, lo, lv in G:
@@ -96,11 +187,25 @@ def main():
     old = [e for e in old if e.get("tr") != 5 and not BAN.search(e.get("title", ""))]  # purge any previously-ingested Houthi/hostile items
     old0 = [e["id"] for e in old]
     old = [e for e in old if kind(e["title"])]
+    fixed = 0
+    for e in old:   # continuous verification: every run re-checks every stored event with the current rules
+        k = kind(e["title"]); p = locate(re.sub(r"\s+", " ", e["title"]), k) if k else None
+        if not p: continue
+        n, la, lo, lv, role, fside = p; dx, dy = jitter(e["id"], lv)
+        if fside:
+            sp = snap(la + dy, lo + dx, fside)
+            if sp: dy, dx = sp[0] - la, sp[1] - lo
+        nl, ng = round(la + dy, 4), round(lo + dx, 4)
+        bad = e["place"] != n or (fside and (side_at(e["lon"], e["lat"]) != fside))
+        if bad:
+            e.update(place=n, lat=nl, lon=ng, prec=lv, role=role, side=fside, gv=GV); fixed += 1
+        elif e.get("gv") != GV: e.update(role=role, side=fside, gv=GV)
+    if fixed: print("re-verified, corrected", fixed)
     cand = []
     for it in src:
         h = re.sub(r"\s+", " ", it.get("h", "")).strip()
         if not h or not KEY.search(h + " ") or BAN.search(h): continue
-        k = kind(h); p = place(h) if k else None
+        k = kind(h); p = locate(h, k) if k else None
         if not k or not p: continue
         if p[3] == 0 and k not in ("sea", "drone", "air"): continue
         if it.get("tr", 9) == 5 and k != "air": continue
@@ -111,7 +216,7 @@ def main():
     for c in cand:
         t = datetime.fromisoformat(c["t"].replace("Z", "+00:00"))
         if now - t > timedelta(hours=KEEP_H): continue
-        n, la, lo, lv = c["p"][:4]
+        n, la, lo, lv = c["p"][:4]; role, fside = c["p"][4:6]
         hit = None
         for e in ev.values():
             if e["type"] != c["k"] or e["place"] != n: continue
@@ -126,10 +231,13 @@ def main():
         eid = hashlib.sha1((c["k"] + n + c["h"][:50]).encode()).hexdigest()[:10]
         if eid in ev: continue
         dx, dy = jitter(eid, lv)
+        if fside:
+            sp = snap(la + dy, lo + dx, fside)
+            if sp: dy, dx = sp[0] - la, sp[1] - lo
         ev[eid] = {"id": eid, "t": c["t"], "type": c["k"], "lat": round(la + dy, 4), "lon": round(lo + dx, 4), "place": n,
-                   "prec": lv, "title": c["h"][:220], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
+                   "prec": lv, "role": role, "side": fside, "gv": GV, "title": c["h"][:220], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
     items = sorted(ev.values(), key=lambda e: e["t"], reverse=True)[:120]
-    if old0 == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
+    if not fixed and old0 == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
         print("no change", len(items)); return
     json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "items": items},
               open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
