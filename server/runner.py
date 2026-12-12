@@ -167,6 +167,9 @@ def sync_site():
             if f.endswith(".json") and not f.startswith(".") and f not in NOT_DATA and f not in PRIVATE and not os.path.isfile(os.path.join(dd, f)):
                 try: put_file(os.path.join(dd, f), open(os.path.join(WWW, f), "rb").read())
                 except OSError: pass
+    if admin:   # the dashboard owns the show (videos, order, schedule); the repo folder is only the first seed
+        try: admin.show_publish(WWW, ["show"] + [slug + "/show" for slug in COUNTRIES]); return
+        except Exception as e: log("show publish failed:", e)
     sd = os.path.join(SRC, "show")  # show assets (music, clips, show.json): copied only when changed
     for dest in ["show"] + [slug + "/show" for slug in COUNTRIES]:
       if os.path.isdir(sd):

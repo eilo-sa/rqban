@@ -10,7 +10,7 @@ All admin state lives OUTSIDE the repo, in WORK/admin/ (never published):
   audit.log        – every admin action
   secret           – HMAC key for session cookies
 """
-import os, re, json, time, hmac, hashlib, base64, secrets, threading, urllib.request, urllib.parse
+import shutil, os, re, json, time, hmac, hashlib, base64, secrets, threading, urllib.request, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 
 SESSION_TTL = 12 * 3600
@@ -222,6 +222,120 @@ def _extra_state(work):
     out["reviews"] = reps
     return out
 
+# ---------------------------------------------------------------- coalition show manager (videos + schedule), managed from the dashboard
+SHOW_MAX = 80 * 1024 * 1024
+VID = (".mp4", ".webm"); AUD = (".mp3", ".m4a")
+SHOW_DEF = {"enabled": True, "delay_min": 35, "delay_max": 155, "cooldown_h": 6, "mode": "all", "max_items": 0,
+            "music": True, "window_on": False, "from": "00:00", "to": "23:59", "tz": "Asia/Riyadh", "days": [0, 1, 2, 3, 4, 5, 6]}
+
+def sdir():
+    d = os.path.join(adir(), "show", "media"); os.makedirs(d, exist_ok=True); return os.path.dirname(d)
+
+def _mdir(): return os.path.join(sdir(), "media")
+
+def show_load():
+    """managed show (dashboard owns it). First call adopts the repo's show/ folder so nothing is lost."""
+    p = os.path.join(sdir(), "show.json"); d = _read(p, None)
+    if d is None:
+        src = os.path.join(os.environ.get("RQ_SRC", "/opt/rqban"), "show"); old = _read(os.path.join(src, "show.json"), {}) or {}
+        items = []
+        for i, it in enumerate(old.get("items") or []):
+            f = os.path.basename(str(it.get("video") or ""))
+            if f and os.path.isfile(os.path.join(src, f)):
+                shutil.copyfile(os.path.join(src, f), os.path.join(_mdir(), f))
+                items.append(dict(it, id="s%d" % i, enabled=True, video="show/" + f, **{"from": "", "until": ""}))
+        if os.path.isfile(os.path.join(src, "music.mp3")): shutil.copyfile(os.path.join(src, "music.mp3"), os.path.join(_mdir(), "music.mp3"))
+        d = {"settings": dict(SHOW_DEF), "items": items}
+    d["settings"] = dict(SHOW_DEF, **(d.get("settings") or {}))
+    return d
+
+def _num(v, lo, hi, dflt):
+    try: return max(lo, min(hi, float(v)))
+    except Exception: return dflt
+
+def show_validate(b):
+    st = b.get("settings") or {}; hm = lambda v, d: v if re.match(r"^([01]\d|2[0-3]):[0-5]\d$", str(v)) else d
+    S = {"enabled": bool(st.get("enabled", True)), "delay_min": int(_num(st.get("delay_min"), 0, 3600, 35)), "delay_max": int(_num(st.get("delay_max"), 0, 7200, 155)),
+         "cooldown_h": _num(st.get("cooldown_h"), 0, 720, 6), "mode": st.get("mode") if st.get("mode") in ("all", "random", "latest") else "all",
+         "max_items": int(_num(st.get("max_items"), 0, 50, 0)), "music": bool(st.get("music", True)), "window_on": bool(st.get("window_on")),
+         "from": hm(st.get("from"), "00:00"), "to": hm(st.get("to"), "23:59"), "tz": "Asia/Riyadh",
+         "days": sorted({int(x) for x in (st.get("days") or []) if str(x).isdigit() and 0 <= int(x) <= 6}) or list(range(7))}
+    if S["delay_max"] < S["delay_min"]: S["delay_max"] = S["delay_min"]
+    media = set(os.listdir(_mdir())); items = []
+    for i, it in enumerate((b.get("items") or [])[:60]):
+        f = os.path.basename(str(it.get("video") or "")); vf = f if f in media and f.lower().endswith(VID) else ""
+        if not vf: raise ValueError("ملف الفيديو غير موجود لأحد العناصر: " + _s(it.get("title"), 40))
+        la, lo = _num(it.get("lat"), -90, 90, None), _num(it.get("lon"), -180, 180, None)
+        if la is None or lo is None: raise ValueError("إحداثيات غير صحيحة: " + _s(it.get("place"), 40))
+        dt = lambda v: v if re.match(r"^\d{4}-\d{2}-\d{2}$", str(v or "")) else ""
+        items.append({"id": _s(it.get("id"), 20) or "i%d" % i, "enabled": bool(it.get("enabled", True)), "place": _s(it.get("place"), 60), "lat": la, "lon": lo,
+                      "date": _s(it.get("date"), 40), "src": _s(it.get("src"), 80), "title": _s(it.get("title"), 140), "video": "show/" + vf,
+                      "dur": round(_num(it.get("dur"), 0, 3600, 0), 1), "from": dt(it.get("from")), "until": dt(it.get("until"))})
+    return {"settings": S, "items": items}
+
+def show_publish(www, dests):
+    """copy the managed media + a public show.json to every country's show folder; remove files that were deleted in the dashboard"""
+    d = show_load(); keep = {os.path.basename(i["video"]) for i in d["items"]} | ({"music.mp3"} if os.path.isfile(os.path.join(_mdir(), "music.mp3")) else set())
+    pub = {"updated": time.strftime("%Y-%m-%d", time.gmtime()), "settings": d["settings"], "items": [i for i in d["items"] if i.get("enabled", True)]}
+    data = json.dumps(pub, ensure_ascii=False, indent=1).encode()
+    for dest in dests:
+        dd = os.path.join(www, dest); os.makedirs(dd, exist_ok=True)
+        for f in keep:
+            sp, dp = os.path.join(_mdir(), f), os.path.join(dd, f)
+            if os.path.isfile(sp) and not (os.path.isfile(dp) and os.path.getsize(dp) == os.path.getsize(sp)):
+                tmp = os.path.join(dd, "." + f + ".tmp"); shutil.copyfile(sp, tmp); os.replace(tmp, dp)
+        for f in os.listdir(dd):
+            if f.lower().endswith(VID + AUD) and f not in keep and not f.startswith("."):
+                try: os.remove(os.path.join(dd, f))
+                except OSError: pass
+        jp = os.path.join(dd, "show.json")
+        try: same = open(jp, "rb").read() == data
+        except OSError: same = False
+        if not same:
+            tmp = jp + ".tmp"; open(tmp, "wb").write(data); os.replace(tmp, jp)
+
+def show_save(body, who):
+    with _lock:
+        d = show_validate(body); p = os.path.join(sdir(), "show.json")
+        if os.path.isfile(p):
+            shutil.copyfile(p, os.path.join(sdir(), "show.prev.json"))
+        open(p + ".tmp", "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1)); os.replace(p + ".tmp", p)
+        used = {os.path.basename(i["video"]) for i in d["items"]}
+        for f in os.listdir(_mdir()):   # files no longer used by any item are deleted (music.mp3 is kept)
+            if f.lower().endswith(VID) and f not in used:
+                try: os.remove(os.path.join(_mdir(), f))
+                except OSError: pass
+    audit(who, "show_save", "%d items" % len(d["items"]))
+    _ctx["apply"]()
+
+def _magic_ok(head, ext):
+    if ext in (".mp4", ".m4a"): return head[4:8] == b"ftyp"
+    if ext == ".webm": return head[:4] == b"\x1a\x45\xdf\xa3"
+    if ext == ".mp3": return head[:3] == b"ID3" or (len(head) > 1 and head[0] == 0xFF and head[1] & 0xE0 == 0xE0)
+    return False
+
+def show_upload(handler, who, kind, orig):
+    n = int(handler.headers.get("Content-Length") or 0); ext = os.path.splitext(orig)[1].lower()
+    if kind == "music": ext_ok = ext in (".mp3",)
+    else: ext_ok = ext in VID
+    if not ext_ok: raise ValueError("نوع الملف غير مدعوم (الفيديو mp4 أو webm، والموسيقى mp3)")
+    if n <= 0 or n > SHOW_MAX: raise ValueError("حجم الملف غير مقبول (الحد 80 ميجابايت)")
+    name = "music.mp3" if kind == "music" else "v%d%s" % (int(time.time()), ext)
+    tmp = os.path.join(_mdir(), ".up.tmp"); left = n; first = b""
+    with open(tmp, "wb") as f:
+        while left > 0:
+            ch = handler.rfile.read(min(1 << 20, left))
+            if not ch: break
+            if not first: first = ch[:16]
+            f.write(ch); left -= len(ch)
+    if left > 0 or not _magic_ok(first, ext):
+        try: os.remove(tmp)
+        except OSError: pass
+        raise ValueError("الملف تالف أو ليس بالصيغة المعلنة")
+    os.replace(tmp, os.path.join(_mdir(), name)); audit(who, "show_upload", "%s %d KB" % (name, n // 1024))
+    if kind == "music": _ctx["apply"]()
+    return name
+
 def build_state():
     ov = load_overrides(); ctx = _ctx; ctx["write_status"]()
     st = _read(os.path.join(ctx["work"], "status.json"), {}) or {}
@@ -242,7 +356,7 @@ def build_state():
         "version": ctx["version"](), "uptime": int(time.time() - ctx["started"]), "now": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "audit": audit_tail(), "log": list(ctx["logs"]())[-120:],
         "history": sorted(os.listdir(os.path.join(adir(), "history")))[::-1][:30],
-        "extra": _extra_state(ctx["work"]),
+        "extra": _extra_state(ctx["work"]), "show": show_load(),
     }
 
 # ---------------------------------------------------------------- HTTP
@@ -282,9 +396,16 @@ class H(BaseHTTPRequestHandler):
     def do_POST(self):
         p = urllib.parse.urlparse(self.path).path
         if self.headers.get("X-RQ-Admin") != "1" or not self._same_origin(): return self._send(403, {"error": "csrf"})
+        if p == "/api/admin/upload":
+            s0 = self._session()
+            if not s0: return self._send(401, {"error": "login"})
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            try: return self._send(200, {"ok": True, "file": show_upload(self, s0["email"], (q.get("kind") or ["video"])[0], (q.get("name") or [""])[0])})
+            except ValueError as e: return self._send(400, {"error": str(e)})
+            except Exception as e: return self._send(500, {"error": "خطأ داخلي: " + type(e).__name__})
         try:
             n = int(self.headers.get("Content-Length") or 0)
-            if n > 200_000: return self._send(413, {"error": "big"})
+            if n > 400_000: return self._send(413, {"error": "big"})
             body = json.loads(self.rfile.read(n) or b"{}")
         except Exception: return self._send(400, {"error": "json"})
         if p == "/api/admin/login":
@@ -309,6 +430,7 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {"ok": True}, "rq_adm=; Path=/api/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict")
             if p == "/api/admin/save":
                 merge_save(body, who); return self._send(200, {"ok": True})
+            if p == "/api/admin/show": show_save(body, who); return self._send(200, {"ok": True})
             if p == "/api/admin/action": return self._send(200, _action(body, who))
         except ValueError as e: return self._send(400, {"error": str(e)})
         except Exception as e: return self._send(500, {"error": "خطأ داخلي: " + type(e).__name__})

@@ -44,11 +44,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ui)}text
 pre{background:#010302;border:1px solid var(--ln);border-radius:10px;padding:10px;overflow:auto;max-height:260px;font-size:12px;direction:ltr;text-align:left;margin:0;white-space:pre-wrap}
 .maint{border-color:rgba(255,210,74,.6);background:linear-gradient(180deg,#1d1604,#0d0a02)}
 ol{padding-right:20px;color:var(--mu)}code{background:#010302;padding:1px 6px;border-radius:5px;direction:ltr;display:inline-block}
-@media(max-width:640px){th.h1,td.h1{display:none}}
+.hp{display:none;margin:8px 0;padding:8px 12px;border-radius:9px;background:rgba(77,184,255,.08);border:1px dashed rgba(77,184,255,.45);color:#bfe6ff;font-size:13px}
+body.help .hp{display:block}
+nav{flex-wrap:wrap;overflow:visible}nav .grp{display:flex;gap:4px;align-items:center;padding:0 6px;border-inline-start:1px solid var(--ln)}nav .grp small{color:var(--mu);font-size:11px;margin-inline-end:4px}
+nav button i{font-style:normal;margin-inline-end:5px}
+.vcard{display:grid;grid-template-columns:200px 1fr;gap:12px}.vcard video{width:100%;border-radius:10px;background:#000;max-height:200px}
+.vcard.off{opacity:.55}.vcard .ord{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.prog{height:8px;background:#10241b;border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--ui);transition:width .2s}
+.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.lg .it{background:var(--p2);border:1px solid var(--ln);border-radius:11px;padding:10px 12px}.lg .it b{display:block;font-size:15px;color:#eafff3}.lg .it span{font-size:13px;color:var(--mu)}
+.dow{display:flex;gap:6px;flex-wrap:wrap}.dow label{border:1px solid var(--ln);border-radius:8px;padding:3px 10px;cursor:pointer;color:var(--mu);font-size:13px}.dow input{display:none}.dow input:checked+span{color:var(--ui)}
+@media(max-width:640px){nav .grp{flex-wrap:wrap;border:0;padding:0}nav .grp small{display:none}th.h1,td.h1{display:none}.vcard{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><span class="logo">RQBAN</span><span style="color:var(--mu);font-size:13px">لوحة التحكم</span><span class="sp"></span><span class="me" id="me"></span><button class="btn sm" id="out" hidden>خروج</button></header>
+<header><span class="logo">RQBAN</span><span style="color:var(--mu);font-size:13px">لوحة التحكم</span><span class="sp"></span><button class="btn sm" id="hlp" title="يظهر تحت كل قسم شرح مفصّل لما يفعله كل خيار وكل أيقونة">ⓘ وضع الشرح</button><span class="me" id="me"></span><button class="btn sm" id="out" hidden>خروج</button></header>
 <div class="toast" id="toast"></div>
 
 <div id="login" hidden><div class="c">
@@ -105,11 +114,21 @@ const sw=(on,fn)=>{const i=el('input',{type:'checkbox'});i.checked=!!on;i.onchan
 const mark=s=>{dirty.add(s);$('bar').classList.add('on')};
 const ago=m=>m==null?'—':m<1?'الآن':m<60?m+' د':m<1440?Math.floor(m/60)+' س':Math.floor(m/1440)+' يوم';
 const up=s=>s<3600?Math.floor(s/60)+' د':s<86400?Math.floor(s/3600)+' س':Math.floor(s/86400)+' يوم';
-const card=(t,h,...k)=>el('div',{class:'card'},t?el('h3',{},t):null,h?el('p',{class:'h'},h):null,...k);
+const TIPS={};const hp=t=>el('div',{class:'hp'},'ⓘ '+t);
+const card=(t,h,...k)=>el('div',{class:'card'},t?el('h3',{},t):null,h?el('p',{class:'h'},h):null,TIPS[t]?hp(TIPS[t]):null,...k);
 const row=(l,f)=>el('div',{class:'row'},el('label',{},l),el('div',{class:'f'},f));
 const txt=(v,fn,ph,ty)=>{const i=el('input',{type:ty||'text',placeholder:ph||''});i.value=v||'';i.oninput=()=>fn(i.value);return i};
 async function act(action,arg,conf){if(conf&&!confirm(conf))return;try{const r=await api('action',{action,arg});toast(r.msg||'تم');if(action!=='restart'){await load();render()}else setTimeout(()=>location.reload(),9000)}catch(e){toast(e.message,1)}}
 
+TIPS['الحالة']='🟢 يعمل = المنصة ظاهرة للزوار. ⏸ موقوف = الجلب متوقف لكن الموقع يعمل. «إصدار الكود» هو رقم آخر تحديث سحبه السيرفر من GitHub. «مدة التشغيل» منذ آخر إعادة تشغيل للخدمة.';
+TIPS['المصادر']='كل صف مصدر بيانات حي. «يعمل/موقوف» حسب مفتاح التشغيل. «العناصر» عدد ما في آخر تحديث. «آخر تحديث» عمر الملف: الأخضر المعتاد أقل من 30 دقيقة، وإن طال فقد تكون المصدر معطلاً أو لا جديد.';
+TIPS['تحكم سريع']='أزرار للطوارئ: تفعيل الصيانة يحجب المنصة عن الزوار فوراً ويعرض لهم صفحة الصيانة.';
+TIPS['إيقاف / تشغيل المصادر']='المفتاح يوقف الجلب لهذا المصدر. «الفاصل» عدد الثواني بين كل جلب (رقم أصغر = أحدث لكن أثقل). «تفريغ» يمسح بياناته المنشورة الآن.';
+TIPS['🛠 وضع الصيانة']='عند التفعيل يرى الزوار صفحة صيانة بعنوان ورسالة تكتبها أنت، وتبقى لوحة التحكم متاحة. «العودة المتوقعة» نص حر يظهر للزائر.';
+TIPS['🔐 بوابة الدخول (الرمز)']='الرمز مطلوب عند الدخول للمنصة من الصفحة الرئيسية. أطفئه لفتحها للعامة. الرمز مخزّن مشفّراً (SHA-256) ولا يُعرض.';
+TIPS['📢 شريط إعلان']='شريط يظهر أعلى المنصة لكل الزوار: «معلومة» (أزرق) و«تنبيه» (أصفر) و«عاجل» (أحمر).';
+TIPS['مصادر الأخبار (قنوات تيليجرام)']='قائمة مغلقة: لا خبر يدخل المنصة إلا من هذه القنوات. «الثقة» 1 الأعلى. «عاجل فقط» يستخدم القناة للعاجل ولا يضيفها للشريط.';
+TIPS['فلاتر إضافية']='عبارات (regex) تُرفض إن ظهرت في العنوان، فوق الفلاتر الثابتة ضد الصياغة المعادية. لا تُضعف الأساسية.';
 /* ---------- save ---------- */
 $('save').onclick=async()=>{
   const b={};
@@ -117,6 +136,7 @@ $('save').onclick=async()=>{
   if(dirty.has('channels'))b.channels=M.channels;
   if(dirty.has('filters')){b.ban_phrases_extra=M.ban_phrases_extra;b.reject_sources_extra=M.reject_sources_extra}
   if(dirty.has('budget'))b.budget=M.budget;
+  if(dirty.has('show')){try{await api('show',{settings:M.show.settings,items:M.show.items})}catch(e){return toast(e.message,1)}}
   if(dirty.has('maintenance'))b.maintenance=M.maintenance;
   if(dirty.has('site'))b.site=Object.assign({},M.site,{pin_new:M.site.pin_new||''});
   if(dirty.has('maintenance')&&M.maintenance.on&&!S.maintenance.on&&!confirm('تفعيل وضع الصيانة: سيرى كل الزوار صفحة الصيانة بدل المنصة. متأكد؟'))return;
@@ -125,9 +145,12 @@ $('save').onclick=async()=>{
 $('discard').onclick=()=>{M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar').classList.remove('on');render()};
 
 /* ---------- tabs ---------- */
-const TABS=[['home','نظرة عامة'],['acc','الدقة والتدقيق'],['evs','الأحداث والخريطة'],['civ','الإنذار المبكر'],['rev','مراجعات الذكاء'],['feeds','المصادر والجلب'],['news','الأخبار'],['site','الموقع والصيانة'],['budget','الميزانية'],['ops','العمليات والسجل']];
-function nav(){const n=$('nav');n.textContent='';for(const[k,l]of TABS)n.append(el('button',{class:k===tab?'on':'',onclick:()=>{tab=k;nav();render()}},l))}
-function render(){const m=$('main');m.textContent='';const f=({home,acc,evs,civ,rev,feeds,news,site:siteTab,budget,ops})[tab];m.append(...f())}
+const GRP=[['العمليات',[['home','نظرة عامة','🏠'],['acc','الدقة والتدقيق','🎯'],['evs','الأحداث والخريطة','📍'],['civ','الإنذار المبكر','🚨'],['rev','مراجعات الذكاء','🧠']]],
+ ['المحتوى',[['shw','العرض والفيديوهات','🎬'],['news','الأخبار والفلاتر','📰'],['feeds','المصادر والجلب','📡']]],
+ ['المنصة',[['site','الموقع والصيانة','🛠'],['budget','الميزانية','💳'],['ops','العمليات والسجل','📜'],['gd','دليل المنصة والأيقونات','📖']]]];
+const TABS=GRP.flatMap(g=>g[1]);
+function nav(){const n=$('nav');n.textContent='';for(const[g,L]of GRP){const d=el('div',{class:'grp'},el('small',{},g));for(const[k,l,ic]of L)d.append(el('button',{class:k===tab?'on':'',title:l,onclick:()=>{tab=k;nav();render();scrollTo(0,0)}},el('i',{},ic),l));n.append(d)}}
+function render(){const m=$('main');m.textContent='';const f=({home,acc,evs,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab];m.append(...f())}
 
 function home(){
   const mt=S.maintenance.on;const st=S.status||{};
@@ -258,6 +281,75 @@ function rev(){
   return out;
 }
 
+/* ---------- the coalition show: videos, order, schedule ---------- */
+const PREV={};   // filename -> object URL for videos uploaded in this session (not yet saved)
+const PLACES={'صنعاء':[15.35,44.21],'عدن':[12.79,45.02],'الحديدة':[14.80,42.95],'صعدة':[16.94,43.76],'ذمار':[14.54,44.40],'حجة':[15.69,43.60],'مأرب':[15.46,45.32],'تعز':[13.58,44.02],'إب':[13.97,44.18],'البيضاء':[14.00,45.57],'الجوف':[16.20,45.50],'عمران':[15.66,43.94],'شبوة':[14.53,47.01],'حضرموت':[15.93,48.79],'أبين':[13.57,46.05],'لحج':[13.06,44.88]};
+const DOW=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const nf=(v,fn,min,max,st)=>{const i=el('input',{type:'number',min,max,step:st||1});i.value=v;i.oninput=()=>fn(+i.value);return i};
+const vsrc=f=>PREV[f]||('/'+f);
+function upload(file,kind,onprog){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST','/api/admin/upload?kind='+kind+'&name='+encodeURIComponent(file.name));x.setRequestHeader('X-RQ-Admin','1');x.upload.onprogress=e=>e.lengthComputable&&onprog(e.loaded/e.total);x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}x.status===200?res(j.file):rej(new Error(j.error||'فشل الرفع'))};x.onerror=()=>rej(new Error('انقطع الاتصال'));x.send(file)})}
+function duration(file){return new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration||0);v.onerror=()=>r(0);v.src=URL.createObjectURL(file)})}
+function shw(){
+  const D=M.show,st=D.settings,L=D.items,live=(S.show.items||[]).length;
+  const set=card('⚙ إعدادات العرض وجدولته','متى يظهر العرض للزائر وكيف.',
+    hp('العرض مشهد سينمائي يظهر للزائر داخل صفحة اليمن: طائرات ثم مقاطع التحالف على الخريطة بموسيقى. هنا تتحكم في تشغيله ووقته وطريقة ترتيبه. ما تعدّله يُطبّق بعد «حفظ وتطبيق» ويصل الزوار فور تحديث الصفحة.'),
+    row('تشغيل العرض',sw(st.enabled,v=>{st.enabled=v;mark('show')})),
+    hp('إيقافه يخفي العرض نهائياً عن الجميع (مع بقاء مقاطعك محفوظة). يمكن للزائر تشغيله يدوياً بزر العرض ما لم تطفئ «العرض المفاجئ» من تبويب الموقع.'),
+    row('الظهور بعد الدخول (ثانية)',el('div',{class:'row',style:'margin:0'},el('label',{style:'min-width:30px'},'من'),nf(st.delay_min,v=>{st.delay_min=v;mark('show')},0,3600),el('label',{style:'min-width:30px'},'إلى'),nf(st.delay_max,v=>{st.delay_max=v;mark('show')},0,7200))),
+    hp('بعد دخول الزائر لصفحة اليمن ينتظر عدداً عشوائياً من الثواني بين الحدّين ثم يبدأ العرض. اجعلهما متساويين ليكون الوقت ثابتاً. الأصل: 35 إلى 155 ثانية.'),
+    row('الفاصل بين عرضين (ساعة)',nf(st.cooldown_h,v=>{st.cooldown_h=v;mark('show')},0,720,.5)),
+    hp('بعد مشاهدة الزائر للعرض لا يتكرر عليه إلا بعد هذه المدة (محفوظة في متصفحه). 0 = يتكرر في كل زيارة. الأصل 6 ساعات.'),
+    row('طريقة العرض',(()=>{const x=el('select',{},el('option',{value:'all'},'كل المقاطع بالترتيب'),el('option',{value:'random'},'ترتيب عشوائي كل مرة'),el('option',{value:'latest'},'أول مقطع فقط (الأحدث)'));x.value=st.mode;x.onchange=()=>{st.mode=x.value;mark('show')};return x})()),
+    hp('«بالترتيب» = كما رتبتها أدناه. «عشوائي» = يخلطها لكل زائر. «أول مقطع فقط» = يعرض مقطعاً واحداً هو الأول في القائمة، مناسب لإبراز آخر عملية.'),
+    row('أقصى عدد مقاطع',nf(st.max_items,v=>{st.max_items=v;mark('show')},0,50)),
+    hp('يحدّ عدد المقاطع في العرض الواحد حتى لو عندك أكثر. 0 = بلا حد.'),
+    row('الموسيقى',sw(st.music,v=>{st.music=v;mark('show')})),
+    hp('تشغيل أو إيقاف موسيقى العرض. يمكنك استبدال ملف الموسيقى من قسم الموسيقى أدناه.'),
+    row('نافذة زمنية يومية',sw(st.window_on,v=>{st.window_on=v;mark('show');render()})),
+    st.window_on?row('من الساعة / إلى',el('div',{class:'row',style:'margin:0'},txt(st.from,v=>{st.from=v;mark('show')},'00:00'),txt(st.to,v=>{st.to=v;mark('show')},'23:59'))):null,
+    hp('إن فعّلتها لا يبدأ العرض إلا داخل هذه الساعات بتوقيت الرياض (صيغة 24 ساعة مثل 18:00). تدعم النافذة المتجاوزة لمنتصف الليل مثل من 22:00 إلى 02:00.'),
+    row('أيام الظهور',el('div',{class:'dow'},...DOW.map((n,i)=>{const c=el('input',{type:'checkbox'});c.checked=st.days.includes(i);c.onchange=()=>{st.days=c.checked?[...new Set([...st.days,i])].sort():st.days.filter(x=>x!==i);mark('show')};return el('label',{},c,el('span',{},n))}))),
+    hp('الأيام التي يُسمح فيها بظهور العرض. إن أزلت كل الأيام يعود النظام لكل الأيام تلقائياً.'));
+  const fi=el('input',{type:'file',accept:'video/mp4,video/webm',style:'display:none'}),pg=el('div',{class:'prog',hidden:true},el('i')),msg=el('span',{class:'h',style:'color:var(--mu);font-size:13px'},'');
+  fi.onchange=async()=>{const f=fi.files[0];if(!f)return;pg.hidden=false;msg.textContent='جارٍ الرفع…';try{const d=await duration(f);const name=await upload(f,'video',p=>pg.firstChild.style.width=(p*100)+'%');PREV[name]=URL.createObjectURL(f);L.unshift({id:'n'+Date.now(),enabled:true,place:'',lat:15.35,lon:44.21,date:new Date().toLocaleDateString('ar',{day:'numeric',month:'long',year:'numeric'}),src:'القوات المشتركة للتحالف',title:'',video:'show/'+name,dur:Math.round(d*10)/10,from:'',until:''});mark('show');toast('تم رفع الفيديو ✓ — أكمل بياناته ثم اضغط حفظ وتطبيق');render()}catch(e){toast(e.message,1)}pg.hidden=true;fi.value=''};
+  const add=card('⬆ إضافة فيديو جديد','mp4 أو webm حتى 80 ميجابايت.',
+    hp('اختر ملف الفيديو من جهازك فيُرفع إلى السيرفر ويظهر في أول القائمة. بعد الرفع اكتب المكان والعنوان والتاريخ واختر الموقع على الخريطة، ثم «حفظ وتطبيق». ملف الفيديو لا يصل للزوار إلا بعد الحفظ.'),
+    el('div',{class:'row'},el('button',{class:'btn pri',onclick:()=>fi.click()},'⬆ اختيار فيديو'),msg),fi,pg);
+  const cards=L.map((it,i)=>{
+    const pl=el('select',{},el('option',{value:''},'— موقع جاهز —'),...Object.keys(PLACES).map(n=>el('option',{value:n},n)));pl.onchange=()=>{if(!pl.value)return;const c=PLACES[pl.value];it.lat=c[0];it.lon=c[1];if(!it.place)it.place=pl.value;mark('show');render()};
+    const v=el('video',{src:vsrc(it.video.replace(/^\//,'')),controls:true,preload:'metadata',muted:true,playsinline:true});
+    const mv=d=>()=>{const j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];mark('show');render()};
+    return el('div',{class:'card vcard'+(it.enabled?'':' off')},el('div',{},v,el('div',{style:'font-size:12px;color:var(--mu);margin-top:4px'},'⏱ '+(it.dur||'؟')+' ثانية · '+it.video.replace('show/','')),
+        el('div',{class:'ord'},el('button',{class:'btn sm',title:'قدّمه في الترتيب',onclick:mv(-1)},'▲ أعلى'),el('button',{class:'btn sm',title:'أخّره في الترتيب',onclick:mv(1)},'▼ أسفل'),el('button',{class:'btn sm dng',title:'يُحذف نهائياً من الخريطة ومن السيرفر عند الحفظ',onclick:()=>{if(confirm('حذف هذا الفيديو نهائياً؟ سيُحذف الملف من السيرفر عند «حفظ وتطبيق».')){L.splice(i,1);mark('show');render()}}},'🗑 حذف'))),
+      el('div',{},row('مفعّل',sw(it.enabled,x=>{it.enabled=x;mark('show');render()})),
+        row('العنوان',txt(it.title,x=>{it.title=x;mark('show')},'مثال: منصة إطلاق صواريخ باليستية')),
+        row('المكان',txt(it.place,x=>{it.place=x;mark('show')},'مثال: صعدة')),
+        row('الإحداثيات',el('div',{class:'row',style:'margin:0'},el('label',{style:'min-width:36px'},'خط العرض'),nf(it.lat,x=>{it.lat=x;mark('show')},-90,90,.01),el('label',{style:'min-width:36px'},'خط الطول'),nf(it.lon,x=>{it.lon=x;mark('show')},-180,180,.01),pl)),
+        row('التاريخ المعروض',txt(it.date,x=>{it.date=x;mark('show')},'مثال: 8 ديسمبر 2026')),
+        row('المصدر',txt(it.src,x=>{it.src=x;mark('show')},'القوات المشتركة للتحالف')),
+        row('يُعرض من / إلى',el('div',{class:'row',style:'margin:0'},txt(it.from,x=>{it.from=x;mark('show')},'2026-12-01','date'),txt(it.until,x=>{it.until=x;mark('show')},'2026-12-31','date'))),
+        hp('المفعّل: يدخل العرض. «العنوان/المكان/التاريخ/المصدر»: النصوص التي تظهر على الشاشة فوق المقطع. «الإحداثيات»: تحدد أين تطير الكاميرا على الخريطة (أو اختر مدينة جاهزة). «يُعرض من/إلى»: تاريخ بدء وانتهاء عرض هذا المقطع فقط (اتركهما فارغين ليكون دائماً). ▲▼ ترتيب المقطع في العرض. 🗑 الحذف النهائي بعد الحفظ.')))});
+  const mu=el('input',{type:'file',accept:'audio/mpeg',style:'display:none'});
+  mu.onchange=async()=>{const f=mu.files[0];if(!f)return;try{await upload(f,'music',()=>0);toast('تم استبدال الموسيقى ✓');await load();render()}catch(e){toast(e.message,1)}mu.value=''};
+  const music=card('🎵 موسيقى العرض','ملف mp3 واحد يُشغَّل مع العرض.',hp('يُستبدل الملف فور الرفع ويُطبَّق مباشرة. إن كان أطول من دقيقة تتكرر آخر مقاطعه تلقائياً.'),el('div',{class:'row'},el('audio',{src:'/show/music.mp3',controls:true,preload:'none'}),el('button',{class:'btn',onclick:()=>mu.click()},'⬆ استبدال الموسيقى')),mu);
+  const sum=card('📊 ملخص',null,el('div',{class:'grid'},el('div',{class:'k'},el('b',{},L.length),el('span',{},'مقطع في القائمة')),el('div',{class:'k'},el('b',{},L.filter(x=>x.enabled).length),el('span',{},'مفعّل')),el('div',{class:'k'},el('b',{},live),el('span',{},'منشور حالياً للزوار')),el('div',{class:'k'},el('b',{},Math.round(L.filter(x=>x.enabled).reduce((a,x)=>a+(x.dur||0),0))+' ث'),el('span',{},'مدة المقاطع المفعّلة'))));
+  return[sum,add,...cards,music,set];
+}
+
+/* ---------- guide: what everything in the platform means ---------- */
+function gd(){
+  const sec=(t,rows,note)=>card(t,note||null,el('div',{class:'lg'},...rows.map(([i,n,d])=>el('div',{class:'it'},el('b',{},i+' '+n),el('span',{},d)))));
+  return[
+   card('📖 كيف تقرأ هذه اللوحة',null,el('p',{class:'h'},'اضغط «ⓘ وضع الشرح» أعلى الصفحة لإظهار شرح تحت كل خيار. كل تغيير تضغط عليه يظهر شريط «حفظ وتطبيق» أسفل الشاشة؛ لا يصل الزوار شيء قبل الضغط. كل حفظ يُسجَّل في سجل العمليات وله نسخة احتياطية تُستعاد من تبويب العمليات.')),
+   sec('🗂 أقسام اللوحة',[['🏠','نظرة عامة','حالة المنصة والمصادر وأزرار الطوارئ.'],['🎯','الدقة والتدقيق','حكم وحدة التدقيق المستمر (كل دقيقة) ومشاكلها واتجاهها.'],['📍','الأحداث والخريطة','كل حدث على الخريطة بمكانه ودقته ومصادره.'],['🚨','الإنذار المبكر','رسائل الدفاع المدني وسرعة وصولها.'],['🧠','مراجعات الذكاء','تقارير المراجعة الدورية لدقة المواقع.'],['🎬','العرض والفيديوهات','مقاطع التحالف: رفع وحذف وترتيب وتعديل وجدولة.'],['📰','الأخبار والفلاتر','قنوات الأخبار المسموحة والفلاتر ضد الصياغة المعادية.'],['📡','المصادر والجلب','تشغيل/إيقاف كل مصدر بيانات وفاصل جلبه.'],['🛠','الموقع والصيانة','الصيانة، رمز الدخول، العرض المفاجئ، شريط الإعلان.'],['💳','الميزانية','حصة Flightradar24.'],['📜','العمليات والسجل','سحب التحديث، إعادة التشغيل، النسخ الاحتياطية، السجلات.']]),
+   sec('🗺 طبقات الخريطة (للزائر)',[['🏙','أضواء المدن ليلاً','صورة أضواء المدن في الليل.'],['🛰','صورة فضائية','صورة الأقمار بدل الخريطة الداكنة.'],['🟥','السيطرة','مناطق سيطرة الحوثيين (أحمر) والحكومة الشرعية (أخضر).'],['⛰','التضاريس','ظلال الجبال والارتفاعات.'],['💥','الأحداث','أيقونات الغارات والاشتباكات والمسيّرات من المصادر الموثوقة.'],['🌓','الليل والنهار','خط الظل الحالي على الأرض.'],['📶','تشويش GPS','مناطق التشويش المرصودة.'],['🔥','رصد حراري','حرائق وانفجارات من الأقمار (FIRMS).'],['🔌','كابلات بحرية','كابلات الإنترنت تحت البحر.'],['🛰','أقمار صناعية','مواقع الأقمار فوق المنطقة.'],['⭕','المسافات','حلقات مسافة من نقطة.'],['✈','الطيران','الطائرات الحية.'],['🚢','السفن','حركة السفن.'],['⚓','حوادث بحرية','بلاغات UKMTO.'],['🛬','المطارات','مطارات المنطقة.'],['🔍','صورة عالية الدقة','تظهر عند التقريب الشديد.'],['🏘','المدن','أسماء المدن.'],['🛳','ممر الملاحة','ممر باب المندب.']],'تفعيلها وإخفاؤها يتم من زر «الطبقات» في المنصة نفسها.'),
+   sec('💥 أيقونات الأحداث على الخريطة',[['⭕','حلقة متقطعة ≈ كم','الموقع تقريبي على مستوى منطقة، ونصف القطر هو هامش الخطأ بالكيلومتر. لا تقرأ الأيقونة كنقطة دقيقة.'],['📍','أيقونة بلا حلقة','موقع محدد بدقة (اسم مكان معروف على الخريطة).'],['✈','غارة جوية','قصف جوي (طيران التحالف).'],['🛩','مسيّرة','هجوم أو اعتراض مسيّرات.'],['⚔','اشتباك','اشتباكات بريّة.'],['🌊','حادث بحري','سفن وبحر.'],['🟥/🟩','جهة السيطرة','أحمر = منطقة حوثية، أخضر = شرعية.']]),
+   sec('🚨 الإنذار المبكر',[['⚠','إنذار','تنبيه رسمي من الدفاع المدني السعودي، يُعرض في لافتة مع صوت.'],['✅','زوال الخطر','انتهاء الحالة. يُعرض بعد الإنذار بترتيبه الزمني.'],['⏱','تأخر الوصول','الزمن من نشر الرسالة إلى وصولها للسيرفر. الأخضر أقل من دقيقة، الأحمر أكثر من 3 دقائق.']]),
+   sec('🎯 ألوان الدقة',[['🔴','عالية','خطأ مؤكد يجب إصلاحه (إحداثيات خارج المنطقة، نص معادٍ، وقت مستقبلي).'],['🟡','متوسطة','شك في الدقة: موقع خارج المحافظة، جهة سيطرة غير منطقية، أو تكرار.'],['⚪','منخفضة','ملاحظة: بيانات قديمة أو بانتظار إعادة التحقق.'],['✅','سليم','لا مشاكل عالية.'],['⚠','متوقف','لم يعمل الفحص منذ 10 دقائق. راجع سجل الخدمة.']]),
+   sec('🏷 حالات عامة',[['🟢','يعمل','الخدمة أو المصدر يعمل ومحدّث.'],['⏸','موقوف','أوقفته أنت يدوياً.'],['🛠','صيانة','الزوار يرون صفحة الصيانة.'],['≈','موقع تقريبي','انظر حلقة الأحداث.']])];
+}
+
+$('hlp').onclick=()=>{document.body.classList.toggle('help');$('hlp').classList.toggle('pri');try{localStorage.rq_help=document.body.classList.contains('help')?1:''}catch(_){}};try{if(localStorage.rq_help){document.body.classList.add('help');$('hlp').classList.add('pri')}}catch(_){}
 boot();
 </script>
 </body>
