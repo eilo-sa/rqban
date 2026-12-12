@@ -160,7 +160,7 @@ def geo_index():
     global _GI
     if _GI is not None: return _GI
     _GI = {}
-    for path in ("geo_ye.tsv", os.path.join(os.path.dirname(os.path.abspath(__file__)), "geo_ye.tsv")):
+    for path in ("geo_ye.tsv", "ov_ye.tsv"):   # OpenStreetMap names + Overture Maps facilities (both frozen, private)
         try:
             for line in open(path, encoding="utf-8"):
                 f = line.rstrip("\n").split("\t")
@@ -172,7 +172,6 @@ def geo_index():
                     continue
                 if len(key) < 4 or key in STOP or key.replace(" ", "") in STOP: continue
                 if g: _GI.setdefault(key, []).append((f[0], la, lo, g))
-            break
         except OSError: continue
     return _GI
 

@@ -22,7 +22,7 @@ LANES = {
     "civil":    [("fetch_civil.py", 10, 40)],
     "breaking": [("fetch_breaking.py", 30, 60)],
     "news":     [("fetch_news.py", 120, 90), ("fetch_ticker.py", 120, 60), ("fetch_events.py", 60, 90)],
-    "geo":      [("fetch_gazetteer.py", 21600, 900)],  # one-time frozen place-name gazetteer: re-checks until it is built, then does nothing
+    "geo":      [("fetch_gazetteer.py", 21600, 900), ("fetch_overture.py", 21600, 1800)],  # one-time frozen place-name gazetteer: re-checks until it is built, then does nothing
     "ais":      [("fetch_ais.py", 1200, 150)],  # listens ~75s per run, so it gets its own lane
     "paid":     [("fetch_flights.py", 60, 120), ("fetch_airports.py", 300, 180), ("fetch_mst.py", 300, 120)],
     "misc":     [("fetch_ukmto.py", 300, 60), ("fetch_net.py", 300, 60), ("fetch_fires.py", 900, 120),
@@ -35,7 +35,7 @@ SCRIPT_FEED = {
     "fetch_airports.py": "airports", "fetch_mst.py": "ships", "fetch_ais.py": "ships", "fetch_ukmto.py": "ukmto",
     "fetch_net.py": "net", "fetch_fires.py": "fires", "fetch_sats.py": "sats",
     "fetch_transits.py": "transits", "fetch_gibs.py": "gibs",
-    "fetch_gazetteer.py": "events",
+    "fetch_gazetteer.py": "events", "fetch_overture.py": "events",
 }
 # feeds whose output must be emptied while the feed is OFF, so nothing stale/unvetted is served
 BLANK_WHEN_OFF = {"breaking": "breaking.json", "news": "news.json", "events": "events.json"}
