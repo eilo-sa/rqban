@@ -14,7 +14,7 @@ SRC = os.environ.get("RQ_SRC", "/opt/rqban")
 WORK = os.environ.get("RQ_WORK", "/srv/rqban/work")
 WWW = os.environ.get("RQ_WWW", "/srv/rqban/www")
 SITE = ["index.html", "panel.html", "admin.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"]
-PRIVATE = {"usage.json"}
+PRIVATE = {"usage.json", "audit.json"}
 # Countries: each one is a fully separate page + data folder (WWW/<slug>/index.html, WWW/<slug>/data/*.json,
 # WWW/<slug>/show/). The root index.html is only the world landing page and holds no country data.
 # Feeds of a country are written to WWW/<slug>/data/; the legacy root copies are still written during the transition.
@@ -31,6 +31,7 @@ LANES = {
     "geo":      [("fetch_gazetteer.py", 21600, 900), ("fetch_overture.py", 21600, 1800)],  # one-time frozen place-name gazetteer: re-checks until it is built, then does nothing
     "ais":      [("fetch_ais.py", 1200, 150)],  # listens ~75s per run, so it gets its own lane
     "paid":     [("fetch_flights.py", 60, 120), ("fetch_airports.py", 300, 180), ("fetch_mst.py", 300, 120)],
+    "audit":    [("audit_map.py", 300, 120)],   # continuous accuracy audit of everything on the map (free, no AI)
     "misc":     [("fetch_ukmto.py", 300, 60), ("fetch_net.py", 300, 60), ("fetch_fires.py", 900, 120),
                  ("fetch_sats.py", 3600, 120), ("fetch_transits.py", 3600, 120), ("fetch_gibs.py", 3600, 120)],
 }
@@ -235,6 +236,8 @@ def write_status():
         "paid": paid,
         "news_sources": news_sources,
     }
+    au = read_json(os.path.join(WORK, "audit.json"), None)
+    if au: st["audit"] = {"updated": au.get("updated"), "ok": au.get("ok"), "counts": au.get("counts"), "checked": au.get("checked")}
     p = os.path.join(WORK, "status.json")
     json.dump(st, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     publish("status.json")

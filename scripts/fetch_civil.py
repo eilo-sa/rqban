@@ -86,7 +86,9 @@ if __name__ == "__main__":
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     by = {x["id"]: x for x in old}
     for x in new:   # seen_at = when this server first saw the message (diagnoses delivery delay; created_at stays the official Telegram time)
-        x["seen_at"] = by.get(x["id"], {}).get("seen_at") or now
+        o = by.get(x["id"])
+        if o is None: x["seen_at"] = now            # genuinely new message
+        elif o.get("seen_at"): x["seen_at"] = o["seen_at"]
         by[x["id"]] = x
     items = sorted(by.values(), key=lambda x: int(x["id"]) if x["id"].isdigit() else 0, reverse=True)[:30]
     if items == old:

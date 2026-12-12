@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Continuous accuracy audit of everything the map shows. Runs on the server every few minutes (no AI, no cost),
+re-verifies the published data against the current rules and writes audit.json (private) + a one-line verdict
+that status.json carries. Checks:
+  events  - position inside the governorate the text names, right side of the front line, honest 'approx' flag,
+            not drifted from what the current geocoder would give, inside Yemen's region, not stale, no duplicate pins
+  civil   - delivery delay of early warnings (seen_at - created_at), future timestamps, ordering
+  feeds   - freshness of each live feed against its expected interval
+  points  - ships / flights / fires / satellites / UKMTO coordinates inside valid ranges
+  safety  - no hostile-framed text in anything shown
+Exit code is always 0 (an audit must never break the runner); problems are reported, not hidden."""
+import json, os, sys, re, time
+from datetime import datetime, timezone
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+OUT = "audit.json"
+now = time.time()
+issues = []
+def bad(sev, area, msg, ref=""):
+    issues.append({"sev": sev, "area": area, "msg": msg, "ref": ref})
+def load(f):
+    try: return json.load(open(f, encoding="utf-8"))
+    except Exception: return None
+def ts(s):
+    try: return datetime.fromisoformat(str(s).replace("Z", "+00:00")).timestamp()
+    except Exception: return None
+IN_REGION = lambda la, lo: 8 <= la <= 20 and 38 <= lo <= 57
+
+try:
+    import fetch_events as fe
+    from fetch_ticker import BAN
+    fe.nominatim_refine = fe.google_refine = lambda *a, **k: None   # the audit never spends quota or touches the network
+except Exception as e:
+    fe = None; BAN = None; bad("high", "audit", "could not load the geocoder: %s" % str(e)[:80])
+
+# ---- events
+ev = (load("events.json") or {}).get("items", [])
+seen_pos = {}
+for e in ev:
+    ref = e.get("id", "?")
+    la, lo = e.get("lat"), e.get("lon")
+    if not isinstance(la, (int, float)) or not isinstance(lo, (int, float)) or not IN_REGION(la, lo):
+        bad("high", "events", "coordinates outside Yemen's region", ref); continue
+    t = ts(e.get("t"))
+    if t is None or t > now + 300: bad("high", "events", "bad or future timestamp", ref)
+    elif now - t > 80 * 3600: bad("low", "events", "older than the 72h retention", ref)
+    if BAN and BAN.search(e.get("title", "")): bad("high", "safety", "hostile-framed text is shown", ref)
+    k = (round(la, 3), round(lo, 3))
+    if k in seen_pos and seen_pos[k] != e.get("place"): bad("low", "events", "two different places pinned at the same spot", ref)
+    seen_pos[k] = e.get("place")
+    if fe:
+        try:
+            kind = fe.kind(e["title"]); p = fe.locate(re.sub(r"\s+", " ", e["title"]), kind) if kind else None
+        except Exception as ex:
+            p = None; bad("med", "events", "geocoder error: %s" % str(ex)[:60], ref)
+        if p:
+            n, pla, plo, lv, role, side, govs = p
+            gv = [g for g in govs if g in fe._GOV]
+            if gv and not fe.near_govs(la, lo, gv): bad("high", "events", "pin is outside the governorate the text names (%s)" % "/".join(gv), ref)
+            if side and fe.side_at(lo, la) != side: bad("med", "events", "pin is on the wrong side of the front line (%s)" % side, ref)
+            nl, ng = fe.finalize(e["id"], p)
+            if abs(nl - la) > .06 or abs(ng - lo) > .06: bad("med", "events", "stored position differs from what the current geocoder gives (%.2f, %.2f)" % (nl, ng), ref)
+            if lv <= 1 and e.get("type") != "sea" and not e.get("approx") and fe.uncertainty(e["title"], p): bad("med", "events", "area-level position shown as a precise pin (missing approx ring)", ref)
+        if e.get("gv") != fe.GV: bad("low", "events", "geocoder version outdated, awaiting re-verification", ref)
+
+# ---- civil defence
+civ = (load("civil.json") or {}).get("items", [])
+delays = []
+for x in civ:
+    c, s = ts(x.get("created_at")), ts(x.get("seen_at"))
+    if c and c > now + 120: bad("high", "civil", "message time is in the future", x.get("id"))
+    if c and s and c <= s <= c + 6 * 3600: delays.append(s - c)   # older backfilled records have no real arrival time
+if delays and max(delays[:10]) > 180: bad("med", "civil", "an early-warning message reached the server %d s after it was posted" % max(delays[:10]))
+ids = [int(x["id"]) for x in civ if str(x.get("id", "")).isdigit()]
+if ids != sorted(ids, reverse=True): bad("low", "civil", "messages are not newest-first")
+
+# ---- feed freshness (age of file vs how often it should change). Only flagged when the feed is on.
+EXPECT = {"civil": 600, "events": 1800, "news": 3600, "breaking": 1800, "flights": 900, "net": 1800, "ukmto": 1800}
+ctl = load("../server/control.json") or {}
+for f, mx in EXPECT.items():
+    if not os.path.isfile(f + ".json"): continue
+    age = now - os.path.getmtime(f + ".json")
+    d = load(f + ".json") or {}
+    up = ts(d.get("updated")) if isinstance(d, dict) else None
+    age = min(age, now - up) if up else age
+    if age > mx * 4 and age > 1800: bad("low", "feeds", "%s.json has not changed for %d min (an unchanged feed is normal if nothing new happened)" % (f, age // 60))
+
+# ---- point feeds
+def pts(f, keys):
+    d = load(f + ".json") or {}
+    for k in keys:
+        if isinstance(d.get(k), list): return d[k]
+    return []
+for f, keys in (("flights", ("ac",)), ("fires", ("pts",)), ("ukmto", ("items",)), ("ships", ("items", "ships"))):
+    for i, p in enumerate(pts(f, keys)):
+        la = p.get("lat", p.get("la")) if isinstance(p, dict) else (p[0] if isinstance(p, (list, tuple)) and len(p) > 1 else None)
+        lo = p.get("lon", p.get("lo", p.get("lng"))) if isinstance(p, dict) else (p[1] if isinstance(p, (list, tuple)) and len(p) > 1 else None)
+        if la is None or lo is None: continue
+        if not isinstance(la, (int, float)) or not isinstance(lo, (int, float)) or not (-90 <= la <= 90 and -180 <= lo <= 180): bad("high", f, "invalid coordinates", str(i))
+
+sev = {"high": 0, "med": 0, "low": 0}
+for i in issues: sev[i["sev"]] += 1
+rep = {"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ok": sev["high"] == 0, "counts": sev, "checked": {"events": len(ev), "civil": len(civ)}, "issues": issues[:200]}
+json.dump(rep, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("audit:", "OK" if rep["ok"] else "PROBLEMS", sev, "events=%d" % len(ev))
