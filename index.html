@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="rq-build" content="20261212164305">
+<meta name="rq-build" content="20261212165059">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1046,7 +1046,7 @@ const SN=[];{let cur={};SNR.forEach(s=>{cur={...cur};for(const [f,list] of Objec
 const JAM=[];
 const FIRES=[[45.35,15.55],[45.7,15.4],[47.0,14.7],[48.6,15.9],[44.95,15.3],[43.0,14.9],[45.9,15.1],[49.3,14.6]];let FIRELIVE=false,FIREU='',FIRETOP='مأرب · شبوة';
 async function fireLoad(){if(!EMBED)return;try{const r=await fetch('fires.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j.pts))throw 0;
- FIRES.length=0;j.pts.forEach(p=>{if(GEO.ye.some(g=>inside({lon:p.lon,lat:p.lat},g)))FIRES.push([p.lon,p.lat,p.frp,p.t,p.sat])});FIRELIVE=true;FIREU=j.updated;
+ FIRES.length=0;j.pts.forEach(p=>{if(GEO.ye.some(g=>inside({lon:p.lon,lat:p.lat},g)))FIRES.push([p.lon,p.lat,p.frp,p.t,p.sat,p.sc,p.tk,p.cf,p.ob,p.dn])});FIRELIVE=true;FIREU=j.updated;
  const c={};FIRES.forEach(f=>{const g=GEO.ye.find(g=>inside({lon:f[0],lat:f[1]},g));if(g){const n=AR[g.n]||g.n;c[n]=(c[n]||0)+1}});
  FIRETOP=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>`${x[0]} (${x[1]})`).join(' · ')||'—';render()}catch(e){}}
 setTimeout(()=>{fireLoad();setInterval(fireLoad,600000)},1800);
@@ -1495,6 +1495,7 @@ function evpPos(){const el=$('evpop');if(!evpA||!el.classList.contains('on'))ret
  const c=el.firstElementChild;if(!c)return;const w=c.offsetWidth||290,m=8;let dx=0;if(sx-w/2<m)dx=m-(sx-w/2);if(sx+w/2>r.width-m)dx=(r.width-m)-(sx+w/2);c.style.marginLeft=dx+'px';c.style.maxHeight='';const flip=sy<c.offsetHeight+60&&(r.height-sy)>sy;{const av=(flip?r.height-sy:sy)-44;c.style.maxHeight=Math.max(170,Math.round(av))+'px';c.style.overflowY='auto'}c.classList.toggle('dn',flip);c.classList.toggle('up',!flip);c.style[flip?'top':'bottom']=flip?'30px':'30px';c.style[flip?'bottom':'top']='auto';
  const ar=c.style;ar.setProperty('--ax',(-dx)+'px')}
 
+const FCF={high:'عالية',nominal:'متوسطة',low:'منخفضة'};
 const FSAT={'VIIRS-NOAA20':'VIIRS · NOAA-20','VIIRS-NOAA21':'VIIRS · NOAA-21','VIIRS-SNPP':'VIIRS · Suomi NPP','MODIS':'MODIS · Terra/Aqua'};
 function fireImg(f){const d=GIBS.true.date,fd=f[3]?String(f[3]).slice(0,10):d,dt=fd<=d?fd:d,la=+f[1],lo=+f[0];
  return `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&LAYERS=${GIBS.true.layer}&CRS=EPSG:4326&BBOX=${(la-.09).toFixed(4)},${(lo-.135).toFixed(4)},${(la+.09).toFixed(4)},${(lo+.135).toFixed(4)}&WIDTH=420&HEIGHT=280&FORMAT=image/jpeg&TIME=${dt}`}
@@ -1509,9 +1510,9 @@ function fireRender(){const f=FP.f,box=document.querySelector('.fim');if(!box)re
  const z=FP.z,sz=180/2**z,fx=(lo+180)/sz,fy=(90-la)/sz,c0=Math.floor(fx-W/2/256),c1=Math.floor(fx+W/2/256),r0=Math.floor(fy-H/2/256),r1=Math.floor(fy+H/2/256);let n=0,bad=0;
  for(let r=r0;r<=r1;r++)for(let c=c0;c<=c1;c++){if(r<0)continue;n++;const im=new Image();im.alt='';im.draggable=false;im.style.cssText=`position:absolute;width:257px;height:257px;max-width:none;left:${(W/2+(c-fx)*256).toFixed(1)}px;top:${(H/2+(r-fy)*256).toFixed(1)}px`;
   im.onload=()=>box.classList.add('ok');im.onerror=()=>{if(++bad>=n)box.classList.add('bad')};im.src=HI.src+z+'/'+r+'/'+c+'.jpg';box.insertBefore(im,box.firstChild)}
- const mpp=sz/256*111320*Math.cos(la*Math.PI/180),px=Math.max(14,375/mpp),q=document.createElement('i');q.className='fsq';q.style.cssText=`width:${px.toFixed(1)}px;height:${px.toFixed(1)}px;margin:${(-px/2).toFixed(1)}px 0 0 ${(-px/2).toFixed(1)}px`;box.appendChild(q);
+ const mpp=sz/256*111320*Math.cos(la*Math.PI/180),pw=Math.max(10,(f[5]>0?f[5]*1000:375)/mpp),ph=Math.max(10,(f[6]>0?f[6]*1000:375)/mpp),q=document.createElement('i');q.className='fsq';q.style.cssText=`width:${pw.toFixed(1)}px;height:${ph.toFixed(1)}px;margin:${(-ph/2).toFixed(1)}px 0 0 ${(-pw/2).toFixed(1)}px`;box.appendChild(q);
  const sc=document.querySelector('.fsc');if(sc)sc.textContent='≈ '+Math.round(W*mpp/100)/10+' كم';
- cap.innerHTML=`صورة <b>Sentinel-2</b> بدقة ≈10 م (فسيفساء خالية من الغيوم، <b>أرشيفية وليست صورة اليوم</b>) لرؤية طبيعة الأرض حول النقطة. المربع = حجم بكسل القمر الحراري (375 م). النقطة الحرارية حرارة مرتفعة وليست دليلاً على ضربة.`}
+ cap.innerHTML=`صورة <b>Sentinel-2</b> بدقة ≈10 م (فسيفساء خالية من الغيوم، <b>أرشيفية وليست صورة اليوم</b>) لرؤية طبيعة الأرض حول النقطة. المربع = بكسل القمر الحراري الفعلي عند هذا الموقع، والحرارة المرصودة داخله في مكان غير محدد بدقة. النقطة الحرارية حرارة مرتفعة وليست دليلاً على ضربة.`}
 function firePop(i){const f=FIRES[i];if(!f)return;gpHide();sel=null;selT=null;follow=false;try{SFX.click&&SFX.click()}catch(_){}evpHide();
  FP={f,mode:'h',z:13};
  const h=f[3]?(Date.now()-Date.parse(f[3]))/36e5:null,sat=f[4]?(FSAT[f[4]]||f[4]):null,g=GEO.ye.find(x=>inside({lon:f[0],lat:f[1]},x));
@@ -1519,7 +1520,7 @@ function firePop(i){const f=FIRES[i];if(!f)return;gpHide();sel=null;selT=null;fo
  evpOpen(`<div class="evh"><svg viewBox="0 0 24 24" style="width:34px;height:34px;color:#ff8a1f;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2 0-3 0-5z"/></svg><div><b>نقطة حرارية</b><small>${g?esc(AR[g.n]||g.n)+' · ':''}${h!=null?ago(h):'عيّنة للعرض'}</small></div><button data-evx aria-label="إغلاق">✕</button></div>
  <div class="ftb"><button data-ft="h">عالية الدقة</button><button data-ft="n">اليوم · NASA</button><span class="fsc"></span><button data-fzm="1" aria-label="تقريب">+</button><button data-fzm="-1" aria-label="تبعيد">−</button></div>
  <div class="fim"><i class="fxh"></i><span class="fno">تعذّر تحميل الصورة الآن</span><span class="fld">جارٍ تحميل الصورة…</span></div>
- <div class="fkv"><span>القمر</span><b>${esc(sat||'—')}</b><span>القدرة الحرارية</span><b class="mono">${esc(frp)}</b><span>الموقع</span><b class="mono">${(+f[1]).toFixed(3)}N ${(+f[0]).toFixed(3)}E</b></div>
+ <div class="fkv"><span>القمر</span><b>${esc(sat||'—')}</b><span>القدرة الحرارية</span><b class="mono">${esc(frp)}</b>${f[5]>0?`<span>دقة الموقع</span><b>داخل مربع ≈ ${Math.round(f[5]*1000)}×${Math.round(f[6]*1000)} م</b>`:''}${f[7]?`<span>الثقة</span><b>${esc(FCF[f[7]]||(/^\d+$/.test(f[7])?f[7]+'%':f[7]))}${f[9]==='N'?' · ليلاً':f[9]==='D'?' · نهاراً':''}</b>`:''}${f[8]>1?`<span>مرات الرصد</span><b>${f[8]} (قمر/مرور)</b>`:''}<span>الموقع</span><b class="mono">${(+f[1]).toFixed(3)}N ${(+f[0]).toFixed(3)}E</b></div>
  <p class="fnt"></p>
  <div class="evf"><span>المصدر: NASA FIRMS</span><button data-fz="${f[0]},${f[1]}">تكبير الخريطة</button></div>`,{lon:f[0],lat:f[1]},'#ff8a1f');requestAnimationFrame(fireRender)}
 function evpHide(){evpA=null;selE=-1;const el=$('evpop');if(el){el.classList.remove('on');el.innerHTML=''}document.querySelectorAll('.evi.on').forEach(n=>n.classList.remove('on'))}

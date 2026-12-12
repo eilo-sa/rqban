@@ -18,7 +18,7 @@ G = [
  (r"رأس عيسى|راس عيسى", "رأس عيسى", 15.15, 42.6, 2), (r"الصليف", "الصليف", 15.31, 42.68, 2), (r"كمران", "كمران", 15.35, 42.6, 2),
  (r"ميون|بريم", "ميون", 12.66, 43.42, 2), (r"ذوباب", "ذوباب", 12.95, 43.42, 2), (r"ميناء الحديدة", "ميناء الحديدة", 14.83, 42.93, 2),
  # Taiz fronts
- (r"الصراري", "الصراري · تعز", 13.43, 44.13, 2), (r"جبل صبر|صبر الموادم", "جبل صبر", 13.52, 44.03, 2), (r"الحوبان", "الحوبان · تعز", 13.59, 44.08, 2),
+ (r"الصراري", "الصراري · تعز", 13.43, 44.13, 2), (r"جبل صبر|صبر الموادم|صبر", "جبل صبر", 13.52, 44.03, 2), (r"الحوبان", "الحوبان · تعز", 13.59, 44.08, 2),
  (r"مقبنة", "مقبنة · تعز", 13.53, 43.73, 2), (r"الوازعية", "الوازعية · تعز", 13.36, 43.61, 2), (r"المخا", "المخا", 13.32, 43.25, 2),
  (r"ذباب", "ذباب", 12.95, 43.42, 2), (r"الكدحة", "الكدحة · تعز", 13.46, 43.85, 2), (r"حيفان", "حيفان · تعز", 13.22, 44.28, 2),
  (r"المسراخ", "المسراخ · تعز", 13.43, 44.0, 2), (r"جبل حبشي", "جبل حبشي · تعز", 13.57, 43.9, 2), (r"الضباب", "الضباب · تعز", 13.53, 43.95, 2),
@@ -72,12 +72,12 @@ TALK = re.compile(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 2  # geocoder version: bump to re-validate every stored event on the next run
+GV = 3  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
 LAUNCH = re.compile(r"أطلق\w*|اطلق\w*|إطلاق|يطلق|تطلق|انطلق\w*|قصف\w*|شن\w*|قذائف|قذيفة|مدفعي\w*")
-ORIGIN_W = re.compile(r"(?<![\w])(?:انطلاقا|انطلاقاً|انطلاق|إطلاقا|إطلاقاً)?\s*(?:من|من مناطق|من داخل|من جبهة)\s*(?:مدينة|محافظة|منطقة|مديرية|مناطق)?\s*$")
+ORIGIN_W = re.compile(r"(?<![\w])(?:انطلاقا|انطلاقاً|انطلاق|إطلاقا|إطلاقاً)?\s*(?:من|من مناطق|من داخل|من جبهة)\s*(?:(?:شمال|جنوب|شرق|غرب)\w*\s*)*(?:مدينة|محافظة|منطقة|مديرية|مناطق)?\s*$")
 TARGET_W = re.compile(r"(?<![\w])(?:باتجاه|بإتجاه|بإتجاه|نحو|صوب|تجاه|على|ضد|استهداف\w*|تستهدف|يستهدف|استهدفت|استهدف|قصف\w*)\s*(?:مدينة|محافظة|منطقة|مديرية|مواقع في|مواقع|مناطق)?\s*$")
 SNAP_MAX = 0.5
 
@@ -97,19 +97,49 @@ def inside(lon, lat, mp):
 def side_at(lon, lat):
     return "hou" if inside(lon, lat, _C["hou"]) else "gov" if inside(lon, lat, _C["gov"]) else None
 
-def snap(lat, lon, want):
-    """nearest point (<= SNAP_MAX deg) that lies safely inside `want` territory; None if there is none"""
-    mp = _C[want]; M = 0.025
-    ok = lambda x, y: all(inside(x + dx, y + dy, mp) for dx, dy in ((0, 0), (M, 0), (-M, 0), (0, M), (0, -M)))
+_GOV = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gov.json")))
+GOVN = set(_GOV)
+GOV_ALIAS = {"صنعاء": ("أمانة العاصمة", "صنعاء")}   # the name is used for both the capital and its governorate
+
+def gov_of(lat, lon):
+    for n, mp in _GOV.items():
+        if inside(lon, lat, mp): return n
+    return None
+
+def in_govs(lat, lon, govs):
+    return not govs or any(inside(lon, lat, _GOV[g]) for g in govs if g in _GOV)
+
+def snap(lat, lon, want, govs=None, rmax=SNAP_MAX):
+    """nearest point (<= rmax deg) that lies safely inside `want` territory (and inside the governorates named by the text); None if there is none"""
+    mp = _C[want]; M = 0.02
+    ok = lambda x, y: all(inside(x + dx, y + dy, mp) for dx, dy in ((0, 0), (M, 0), (-M, 0), (0, M), (0, -M))) and in_govs(y, x, govs)
     if ok(lon, lat): return lat, lon
-    best = None; n = int(SNAP_MAX / 0.02)
+    best = None; n = int(rmax / 0.02)
     for i in range(-n, n + 1):
         for k in range(-n, n + 1):
             d = (i * i + k * k) ** .5 * .02
-            if d > SNAP_MAX or (best and d >= best[0]): continue
+            if d > rmax or (best and d >= best[0]): continue
             y, x = lat + i * .02, lon + k * .02
             if ok(x, y): best = (d, y, x)
     return (round(best[1], 4), round(best[2], 4)) if best else None
+
+def near_govs(lat, lon, govs, tol=.07):
+    """inside, or within `tol` degrees (~8 km) of, one of the governorates: the simplified coastline must not push ports inland"""
+    return in_govs(lat, lon, govs) or any(in_govs(lat + dy, lon + dx, govs) for dy in (-tol, 0, tol) for dx in (-tol, 0, tol))
+
+def fit_gov(lat, lon, govs):
+    """keep the point inside the governorate(s) the text names; move it to the nearest point inside if it is clearly outside"""
+    if near_govs(lat, lon, govs): return lat, lon
+    best = None
+    for g in govs:
+        mp = _GOV.get(g)
+        if not mp: continue
+        for i in range(-30, 31):
+            for k in range(-30, 31):
+                y, x = lat + i * .02, lon + k * .02
+                d = (i * i + k * k) ** .5
+                if (not best or d < best[0]) and inside(x, y, mp) and inside(x + .02, y, mp) and inside(x - .02, y, mp) and inside(x, y + .02, mp) and inside(x, y - .02, mp): best = (d, y, x)
+    return (round(best[1], 4), round(best[2], 4)) if best else (lat, lon)
 
 def actor(text):
     """who performs the action: the Houthi or the government / coalition term that comes first (before the launch verb when there is one)"""
@@ -130,32 +160,71 @@ def places(text):
     out = []; prev = None
     for st, en, n, la, lo, lv in L:
         w = text[max(0, st - 26):st]
-        role = "origin" if ORIGIN_W.search(w) else "target" if TARGET_W.search(w) else None
+        role = "origin" if (ORIGIN_W.search(w) and LAUNCH.search(text[:st])) else "target" if TARGET_W.search(w) else None
         if role is None and prev and prev[0] in ("origin", "target") and re.fullmatch(r"\s*[،,]?\s*(?:و)?\s*", text[prev[1]:st] + ("" if text[st:st + 1] != "و" else "")): role = prev[0]
         if role is None and prev and prev[0] in ("origin", "target") and text[st:st + 1] == "و" and re.fullmatch(r"\s*[،,]?\s*", text[prev[1]:st]): role = prev[0]
         out.append((n, la, lo, lv, role, st)); prev = (role, en)
     return out
 
+DIRS = [("north", re.compile(r"شمال\w*|الشمالي\w*")), ("south", re.compile(r"جنوب\w*|الجنوبي\w*")), ("east", re.compile(r"شرق\w*|الشرقي\w*")), ("west", re.compile(r"غرب\w*|الغربي\w*"))]
+DIRV = {"north": (1, 0), "south": (-1, 0), "east": (0, 1), "west": (0, -1)}
+
+def direction(text, st):
+    """compass words just before the place ('غربي تعز', 'شرق وجنوب تعز', 'جنوب شرقي محافظة الجوف') -> (dlat, dlon) unit offset"""
+    w = text[max(0, st - 40):st]
+    m = re.search(r"((?:(?:و)?(?:شمال|جنوب|شرق|غرب)\w*\s*){1,3})(?:ال)?(?:مدينة|محافظة|مديرية|منطقة|جبهة)?\s*$", w + " ")
+    if not m: return None
+    dy = dx = 0
+    for nm, rx in DIRS:
+        if rx.search(m.group(1)): dy += DIRV[nm][0]; dx += DIRV[nm][1]
+    return (dy, dx) if dy or dx else None
+
 def locate(text, k):
-    """-> (name, lat, lon, level, role, side) with side = territory the point was forced into (or None)"""
+    """-> (name, lat, lon, level, role, side, govs): the most specific place the text supports, consistent with the governorate it names"""
     P = places(text)
     if not P: return None
     act = actor(text)
     org = [p for p in P if p[4] == "origin"]; tgt = [p for p in P if p[4] == "target"]
     use_org = bool(org and (LAUNCH.search(text) or k in ("drone", "air")))
-    if use_org: pool = org
-    elif tgt: pool = tgt
-    else: pool = P
+    base = org if use_org else (tgt or P)
+    # governorates the text itself names (for a launch: the launching side's governorates only)
+    named = set()
+    for n, la, lo, lv, role, st in (org if use_org else P):
+        if n in GOV_ALIAS: named.update(GOV_ALIAS[n])
+        elif lv == 1 and n in GOVN: named.add(n)
+        else:
+            g = gov_of(la, lo)
+            if g and lv == 2 and re.search(r"\u00b7 " + re.escape(g) + "$", n): named.add(g)
+    govs = set(named)
+    # a specific place is only valid if it lies in a governorate the text names (e.g. 'الكسارة' in Marib is wrong when the text says 'غربي تعز')
+    def ok_place(p):
+        n, la, lo, lv, role, st = p
+        if lv != 2 or not govs: return True
+        g = gov_of(la, lo)
+        return g is None or g in govs
+    ctxg = set()
+    for n, la, lo, lv, role, st in P:
+        if n in GOV_ALIAS: ctxg.update(GOV_ALIAS[n])
+        elif lv == 1 and n in GOVN: ctxg.add(n)
+    if not use_org: govs = ctxg or govs
+    pool = [p for p in base if ok_place(p)] or [p for p in P if ok_place(p)] or base
     pool = sorted(pool, key=lambda p: (-p[3], p[5]))
-    want = act if use_org else None
-    if want is None and k == "air" and HOU_RX.search(text) and re.search(r"مواقع|معسكر|تجمعات|مخازن|أهداف|آليات|تعزيزات|عناصر|مليشيات|ميليشيات|للجماعة", text): want = "hou"   # coalition strikes hit Houthi positions, so the point is on the Houthi side
-    if want:
-        for n, la, lo, lv, role, st in pool:
-            if lv == 0: continue
-            sp = snap(la, lo, want)
-            if sp: return (n, sp[0], sp[1], lv, role, want)
     n, la, lo, lv, role, st = pool[0]
-    return (n, la, lo, lv, role, None)
+    # compass offset: '3 غارات غربي تعز' is west of Taiz, not on top of it
+    dr = direction(text, st)
+    if dr and lv >= 1:
+        step = .09 if lv == 1 else .035
+        dy, dx = dr; nrm = (dy * dy + dx * dx) ** .5
+        la, lo = la + step * dy / nrm, lo + step * dx / nrm
+    want = act if use_org else None
+    if want is None and k == "air" and HOU_RX.search(text) and re.search(r"مواقع|معسكر|تجمعات|مخازن|أهداف|آليات|تعزيزات|تحشيدات|عناصر|مليشيات|ميليشيات|للجماعة", text): want = "hou"   # coalition strikes hit Houthi positions
+    side = None
+    if want and lv >= 1:
+        sp = snap(la, lo, want, govs or None, .3 if lv == 1 else .1)
+        if sp: la, lo = sp; side = want
+    if govs:
+        la, lo = fit_gov(la, lo, [g for g in govs if g in _GOV])
+    return (n, round(la, 4), round(lo, 4), lv, role, side, sorted(govs))
 
 def place(text):
     best = None
@@ -173,8 +242,19 @@ def kind(text):
     return None
 
 def jitter(seed, lv):
-    h = hashlib.sha1(seed.encode()).digest(); r = (0.015, 0.09, 0.05)[min(lv, 2)] if lv else 0.25
+    h = hashlib.sha1(seed.encode()).digest(); r = (0.012, 0.03, 0.02)[min(lv, 2)] if lv else 0.25
     return (h[0] / 255 - .5) * 2 * r, (h[1] / 255 - .5) * 2 * r
+
+def finalize(eid, p):
+    """final map position of an event: the located point + a tiny stable spread so several events do not stack,
+    kept on the right side of the front line and inside the governorate the text names"""
+    n, la, lo, lv, role, side, govs = p
+    dx, dy = jitter(eid, lv); la2, lo2 = la + dy, lo + dx
+    if side:
+        sp = snap(la2, lo2, side, govs or None, .08)
+        la2, lo2 = sp if sp else (la, lo)
+    if govs: la2, lo2 = fit_gov(la2, lo2, [g for g in govs if g in _GOV])
+    return round(la2, 4), round(lo2, 4)
 
 def main():
     now = datetime.now(timezone.utc)
@@ -188,18 +268,15 @@ def main():
     old0 = [e["id"] for e in old]
     old = [e for e in old if kind(e["title"])]
     fixed = 0
-    for e in old:   # continuous verification: every run re-checks every stored event with the current rules
+    for e in old:   # continuous verification: every run re-checks every stored event against the current rules and the map
         k = kind(e["title"]); p = locate(re.sub(r"\s+", " ", e["title"]), k) if k else None
         if not p: continue
-        n, la, lo, lv, role, fside = p; dx, dy = jitter(e["id"], lv)
-        if fside:
-            sp = snap(la + dy, lo + dx, fside)
-            if sp: dy, dx = sp[0] - la, sp[1] - lo
-        nl, ng = round(la + dy, 4), round(lo + dx, 4)
-        bad = e["place"] != n or (fside and (side_at(e["lon"], e["lat"]) != fside))
-        if bad:
-            e.update(place=n, lat=nl, lon=ng, prec=lv, role=role, side=fside, gv=GV); fixed += 1
-        elif e.get("gv") != GV: e.update(role=role, side=fside, gv=GV)
+        n, la, lo, lv, role, side, govs = p
+        wrong = e["place"] != n or e.get("gv") != GV or not near_govs(e["lat"], e["lon"], [g for g in govs if g in _GOV]) or (side and side_at(e["lon"], e["lat"]) != side)
+        if wrong:
+            nl, ng = finalize(e["id"], p)
+            if (nl, ng) != (e["lat"], e["lon"]) or e["place"] != n: fixed += 1
+            e.update(place=n, lat=nl, lon=ng, prec=lv, role=role, side=side, gv=GV)
     if fixed: print("re-verified, corrected", fixed)
     cand = []
     for it in src:
@@ -230,16 +307,13 @@ def main():
             continue
         eid = hashlib.sha1((c["k"] + n + c["h"][:50]).encode()).hexdigest()[:10]
         if eid in ev: continue
-        dx, dy = jitter(eid, lv)
-        if fside:
-            sp = snap(la + dy, lo + dx, fside)
-            if sp: dy, dx = sp[0] - la, sp[1] - lo
-        ev[eid] = {"id": eid, "t": c["t"], "type": c["k"], "lat": round(la + dy, 4), "lon": round(lo + dx, 4), "place": n,
+        nl, ng = finalize(eid, c["p"])
+        ev[eid] = {"id": eid, "t": c["t"], "type": c["k"], "lat": nl, "lon": ng, "place": n,
                    "prec": lv, "role": role, "side": fside, "gv": GV, "title": c["h"][:220], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
     items = sorted(ev.values(), key=lambda e: e["t"], reverse=True)[:120]
     if not fixed and old0 == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
         print("no change", len(items)); return
-    json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "items": items},
+    json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "checked": len(items), "corrected_last_run": fixed}, "items": items},
               open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     from collections import Counter
     print("saved", len(items), dict(Counter(e["type"] for e in items)))
