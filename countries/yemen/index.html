@@ -1177,7 +1177,7 @@ function side(){
   <div class="mod"><h3>تشويش GPS <span class="tag">لا توجد تغطية</span></h3><p style="margin:0;font-size:13px">لا توجد بيانات استقبال فوق اليمن والبحر الأحمر حالياً. مصدر التشويش المجاني (GPSJam) يعتمد على محطات استقبال الطائرات، وليس لها وجود تقريباً في المنطقة.</p><div class="srcn">سيُعرض هنا تحذيرات تشويش الملاحة الرسمية للسفن من UKMTO / JMIC عند ربطها</div></div>
   <div class="mod"><h3>الرصد الحراري ${FIRELIVE?'<span class="tag rl">حقيقي · NASA FIRMS</span>':'<span class="tag">عيّنة</span>'}</h3><div class="kv"><span>نقاط آخر 24 ساعة</span><b>${FIRES.length}</b><span>أعلى تركّز</span><b>${esc(FIRETOP)}</b></div><div class="srcn">ليست كل نقطة ضربة: تشمل حرق الغاز في حقول النفط والحرائق الزراعية · ${FIRELIVE?'أقمار VIIRS وMODIS · تحديث كل 15 دقيقة تقريباً':'المصدر عند الربط: NASA FIRMS'}</div></div>
   <div class="mod"><h3>رصد الأقمار الصناعية <span class="tag ${ORB.some(o=>o.real)?'rl':''}">${SATLIVE?'حقيقي · CelesTrak':ORB.some(o=>o.real)?'حقيقي · SGP4':'عيّنة · SGP4'}</span></h3><div id="satl"></div>
-  <details style="padding:8px 0 0"><summary>إضافة أقمار حقيقية (TLE)</summary><p style="font-size:12px;color:var(--dim);margin:6px 0">انسخ بيانات المدار بصيغة TLE (ثلاثة أسطر لكل قمر) من CelesTrak والصقها هنا. الحساب يتم لحظياً في المتصفح.</p><textarea id="tlein" spellcheck="false" placeholder="NAME&#10;1 ....&#10;2 ...."></textarea><div class="act"><button class="chip" id="tleadd">إضافة</button><button class="chip" id="tleclr">حذف المُضاف</button></div><div id="tleerr" style="font-size:12px;color:#ff6b6b"></div></details>
+
   <div class="srcn">تنبيه تلقائي عند مرور أي قمر فوق اليمن · المرجع: CelesTrak</div></div></div>
   <div class="mod"><h3>الكابلات البحرية <span class="tag">تقريبي</span></h3><p style="margin:0;font-size:13px">باب المندب ممر لعدد كبير من كابلات الإنترنت بين أوروبا وآسيا وأفريقيا. أي ضرر فيها يؤثر على الاتصالات في المنطقة كلها.</p><div class="srcn">المسارات ونقاط الإنزال تقريبية · المرجع: TeleGeography</div></div>`;
  }
@@ -1466,7 +1466,7 @@ async function satLoad(){if(!EMBED||!SJ)return;try{const r=await fetch('data/sat
  const L=(j.sats||[]).map(s=>{const o=mkSat(s.name,s.l1,s.l2,s.type,true);if(o)o.feed=1;return o}).filter(Boolean);if(L.length<3)throw 0;
  const user=ORB.filter(o=>o.real&&!o.feed&&o.type==='usr');ORB=user.concat(L);SATLIVE=true;SATUPD=j.updated||'';
  const t0=performance.now();let i=0;const step=()=>{const e=performance.now()+12;while(i<ORB.length&&performance.now()<e)predict(ORB[i++]);if(i<ORB.length)setTimeout(step,0);else{satList();drawOrb()}};step()}catch(e){}}
-if(SJ){seedDemo();try{const sv=localStorage.getItem('rq-tle');if(sv){ORB=loadUserTLE(sv).concat(ORB);predictAll()}}catch(_){}
+if(SJ){seedDemo();try{localStorage.removeItem('rq-tle')}catch(_){}
  satLoad();setInterval(satLoad,6*3600e3);
  setInterval(satTick,1000);setInterval(()=>{satList();if(!SATLIVE&&ORB.filter(o=>!o.real).every(o=>!o.next&&!o.on))seedDemo()},1000)}
 const view={x:0,y:0,k:1};
@@ -1656,8 +1656,6 @@ document.querySelector('aside').addEventListener('click',e=>{
  if(li&&li.dataset.url){window.open(li.dataset.url,'_blank','noopener');return}
  if(li)liGo(li);
  const si=e.target.closest('.sitem');if(si)showSat(+si.dataset.sat);const gv=e.target.closest('[data-gv]');if(gv)goGov(gv.dataset.gv);
- if(e.target.id==='tleadd'){const n=loadUserTLE($('tlein').value);if(!n.length){$('tleerr').textContent='لم يتم التعرف على بيانات TLE صالحة';return}ORB=n.concat(ORB.filter(o=>!o.real||!n.some(x=>x.name===o.name)));predictAll();try{localStorage.setItem('rq-tle',(localStorage.getItem('rq-tle')||'')+'\n'+$('tlein').value)}catch(_){}$('tleerr').textContent='';$('tleerr').style.color='var(--ui)';$('tleerr').textContent=`تمت إضافة ${n.length} قمر`;satList()}
- if(e.target.id==='tleclr'){ORB=ORB.filter(o=>!o.real);try{localStorage.removeItem('rq-tle')}catch(_){}satList()}
 });
 function liGo(li){const d=li.dataset;if(d.e)showEv(+d.e,true);else if(d.f)showTr(TR[+d.f],true);else if(d.s)showTr(TR[FLIGHTS.length+ +d.s],true)}
 $('pane').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('#feed li'))liGo(e.target)});
