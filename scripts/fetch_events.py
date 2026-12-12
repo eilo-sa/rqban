@@ -307,27 +307,30 @@ def google_refine(text, label, la, lo, lv, govs):
     return None
 
 def nominatim_refine(text, label, la, lo, lv, govs):
-    """OpenStreetMap's own free search (Nominatim, 1 request/second max, results kept for good in landmarks.cache): the facility named in
-    the text, accepted only inside the governorate the text names and near the already-located point"""
+    """OpenStreetMap's own free search (Nominatim, 1 request/second max, every answer kept for good in landmarks.cache): the facility named in
+    the text, accepted only inside the governorate the text names, near the already-located point, and only if its name matches the facility"""
     ph = landmark_phrase(text)
     if not ph: return None
-    q = ph + " " + label.split(" · ")[0] + " " + (sorted(govs)[0] if govs else "") + " اليمن"
-    C = _lm_cache(); key = "nom:" + q; hit = C["q"].get(key)
-    if hit is None:
-        if C.get("nn", 0) >= 60 and C.get("nday") == datetime.now(timezone.utc).strftime("%Y-%m-%d"): return None
-        try:
-            import urllib.request, urllib.parse
-            u = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": q, "format": "jsonv2", "countrycodes": "ye", "accept-language": "ar", "limit": 3})
-            time.sleep(1.1)
-            r = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "rqban-feed/1.0"}), timeout=20).read().decode())
-            hit = [[x.get("display_name", "").split("،")[0], float(x["lat"]), float(x["lon"])] for x in r]
-        except Exception as e:
-            print("nominatim fail", str(e)[:80]); return None
-        d = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        C["nn"] = (C.get("nn", 0) + 1) if C.get("nday") == d else 1; C["nday"] = d
-        C["q"][key] = hit; json.dump(C, open(LM_CACHE_F, "w", encoding="utf-8"), ensure_ascii=False)
-    for nm, pla, plo in hit:
-        if abs(pla - la) < (.15 if lv >= 2 else .3) and abs(plo - lo) < (.15 if lv >= 2 else .3) and (not govs or near_govs(pla, plo, [g for g in govs if g in _GOV], .03)) and name_ok(nm, ph): return nm, pla, plo
+    gv = sorted(govs)[0] if govs else ""; lab = label.split(" · ")[0]
+    words = ph.split()
+    qs = [ph + " " + lab + " " + gv, ph + " " + gv, " ".join(words[:2]) + " " + lab, " ".join(words[:2]) + " " + gv]
+    C = _lm_cache(); today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    for q in dict.fromkeys(x.strip() + " اليمن" for x in qs):
+        key = "nom2:" + q; hit = C["q"].get(key)
+        if hit is None:
+            if C.get("nday") == today and C.get("nn", 0) >= 80: return None
+            try:
+                import urllib.request, urllib.parse
+                u = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": q, "format": "jsonv2", "countrycodes": "ye", "accept-language": "ar", "limit": 4})
+                time.sleep(1.1)
+                r = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "rqban-feed/1.0"}), timeout=20).read().decode())
+                hit = [[re.split(r"[،,]", x.get("display_name", ""))[0].strip(), float(x["lat"]), float(x["lon"])] for x in r]
+            except Exception as e:
+                print("nominatim fail", str(e)[:80]); return None
+            C["nn"] = (C.get("nn", 0) + 1) if C.get("nday") == today else 1; C["nday"] = today
+            C["q"][key] = hit; json.dump(C, open(LM_CACHE_F, "w", encoding="utf-8"), ensure_ascii=False)
+        for nm, pla, plo in hit:
+            if abs(pla - la) < (.15 if lv >= 2 else .3) and abs(plo - lo) < (.15 if lv >= 2 else .3) and (not govs or near_govs(pla, plo, [g for g in govs if g in _GOV], .03)) and name_ok(nm, ph): return nm, pla, plo
     return None
 
 def locate(text, k):
