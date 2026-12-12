@@ -178,7 +178,41 @@ def between_govs(text):
         out.append(g)
     return tuple(out) if out[0] != out[1] else None
 
-FEAT = re.compile(r"(?<![\w])(?:جبل|جبال|وادي|عقبة|عزلة|قرية|منطقة|حي|سد|تلال)\s+(?:ال)?[\u0600-\u06FF]{3,}")
+FEAT = re.compile(r"(?<![\w])(?:جبل|جبال|وادي|عقبة|عزلة|قرية|منطقة|حي|سد|تلال)\s+(?:ال)?[ء-ي]{3,}(?:\s+(?:ال)?[ء-ي]{3,})?")
+def feat_name_ok(nm, ph):
+    """the map answer must carry the distinctive word of the feature asked for (not just 'jabal')"""
+    gen = set(norm(w) for w in "جبل جبال وادي عقبة عزلة قرية منطقة حي سد تلال محافظة مديرية".split())
+    a = set(norm(nm).split())
+    return any(len(w) >= 3 and w not in gen and w in a for w in norm(ph).split())
+
+def feature_refine(text, govs):
+    """A named feature the gazetteer does not know ('جبل عقبة ثرة', 'وادي X', 'عزلة Y') is looked up on OpenStreetMap (Nominatim; each answer kept for
+    good in landmarks.cache, capped per day). Accepted ONLY if it lies inside a governorate the text names and its name really shares the distinctive word."""
+    if not govs: return None
+    gv = [g for g in govs if g in _GOV]
+    if not gv: return None
+    phs = []
+    for m in FEAT.finditer(text):
+        w = m.group().split(); phs.append(" ".join(w)); phs.append(w[0] + " " + w[-1]); phs.append(" ".join(w[1:]) if len(w) > 2 else w[-1])
+    C = _lm_cache(); today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    for ph in dict.fromkeys(x for x in phs if len(x) > 4):
+        q = ph + " " + gv[0] + " اليمن"; key = "feat:" + q; hit = C["q"].get(key)
+        if hit is None:
+            if C.get("fday") == today and C.get("fn", 0) >= 60: return None
+            try:
+                import urllib.request, urllib.parse
+                u = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": q, "format": "jsonv2", "countrycodes": "ye", "accept-language": "ar", "limit": 5})
+                time.sleep(1.1)
+                r = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "rqban-feed/1.0"}), timeout=20).read().decode())
+                hit = [[re.split(r"[\u060c,]", x.get("display_name", ""))[0].strip(), float(x["lat"]), float(x["lon"])] for x in r]
+            except Exception as e:
+                print("nominatim fail", str(e)[:80]); return None
+            C["fn"] = (C.get("fn", 0) + 1) if C.get("fday") == today else 1; C["fday"] = today
+            C["q"][key] = hit; json.dump(C, open(LM_CACHE_F, "w", encoding="utf-8"), ensure_ascii=False)
+        for nm, pla, plo in hit:
+            if in_govs(pla, plo, gv) and feat_name_ok(nm, ph): return nm + " \u00b7 " + gv[0], pla, plo
+    return None
+
 def uncertainty(text, p):
     """how sure is the position? None = a real place (district/facility) · km = the text only supports an area of about this radius.
     The map then draws the icon with an honest dashed uncertainty ring instead of a precise-looking pin."""
@@ -434,6 +468,9 @@ def locate(text, k):
             step = .09 if lv == 1 else .035
             dy, dx = dr; nrm = (dy * dy + dx * dx) ** .5
             la, lo = la + step * dy / nrm, lo + step * dx / nrm
+    if lv == 1 and FEAT.search(text):
+        fm = feature_refine(text, govs)
+        if fm: n, la, lo, lv = fm[0], fm[1], fm[2], 2
     lm = None
     if lv >= 1 and landmark_phrase(text):
         lm = google_refine(text, n, la, lo, lv, govs) or poi_refine(text, la, lo, lv, govs) or nominatim_refine(text, n, la, lo, lv, govs)

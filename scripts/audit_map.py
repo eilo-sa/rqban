@@ -60,6 +60,7 @@ for e in ev:
             nl, ng = fe.finalize(e["id"], p)
             if abs(nl - la) > .06 or abs(ng - lo) > .06: bad("med", "events", "stored position differs from what the current geocoder gives (%.2f, %.2f)" % (nl, ng), ref)
             if lv <= 1 and e.get("type") != "sea" and not e.get("approx") and fe.uncertainty(e["title"], p): bad("med", "events", "area-level position shown as a precise pin (missing approx ring)", ref)
+        if e.get("approx") and fe.FEAT.search(e["title"]): bad("low", "unresolved", "named place not found on any map: " + fe.FEAT.search(e["title"]).group(), ref)
         if e.get("gv") != fe.GV: bad("low", "events", "geocoder version outdated, awaiting re-verification", ref)
 
 # ---- civil defence
