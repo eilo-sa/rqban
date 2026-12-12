@@ -681,6 +681,7 @@ def main():
     for e in old:   # continuous verification: every run re-checks every stored event against the current rules and the map
         k = kind(e["title"]); p = locate(re.sub(r"\s+", " ", e["title"]), k) if k else None
         if not p: continue
+        if e.get("type") != k: e["type"] = k   # reclassified (e.g. a new icon kind): the stored event follows, so it is never kept next to its re-ingested twin
         n, la, lo, lv, role, side, govs = p
         wrong = e["place"] != n or e.get("gv") != GV or not near_govs(e["lat"], e["lon"], [g for g in govs if g in _GOV]) or (side and side_at(e["lon"], e["lat"]) != side)
         if wrong:
