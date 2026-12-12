@@ -72,7 +72,7 @@ TALK = re.compile(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 3  # geocoder version: bump to re-validate every stored event on the next run
+GV = 4  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -126,6 +126,65 @@ def snap(lat, lon, want, govs=None, rmax=SNAP_MAX):
 def near_govs(lat, lon, govs, tol=.07):
     """inside, or within `tol` degrees (~8 km) of, one of the governorates: the simplified coastline must not push ports inland"""
     return in_govs(lat, lon, govs) or any(in_govs(lat + dy, lon + dx, govs) for dy in (-tol, 0, tol) for dx in (-tol, 0, tol))
+
+_GRID = {}
+def _gov_grid(g, step=.04):
+    """sample points safely inside a governorate polygon (cached)"""
+    k = (g, step)
+    if k in _GRID: return _GRID[k]
+    mp = _GOV[g]; xs = [x for poly in mp for x, y in poly[0]]; ys = [y for poly in mp for x, y in poly[0]]
+    pts = []; y = min(ys)
+    while y <= max(ys):
+        x = min(xs)
+        while x <= max(xs):
+            if inside(x, y, mp) and inside(x + .02, y, mp) and inside(x - .02, y, mp) and inside(x, y + .02, mp) and inside(x, y - .02, mp): pts.append((y, x))
+            x += step
+        y += step
+    _GRID[k] = pts; return pts
+
+def compass_in_gov(g, dy, dx):
+    """'north-eastern Abyan' = the north-eastern part of the governorate's real outline (not a few km from its centre)"""
+    n = (dy * dy + dx * dx) ** .5
+    sub = [(la, lo) for rx, nm, la, lo, lv in G if lv == 2 and nm.endswith(" \u00b7 " + g)]   # curated towns of this governorate are far more trustworthy than its simplified outline
+    if sub:
+        b = max(sub, key=lambda q: (dy * q[0] + dx * q[1]) / n)
+        return b
+    pts = _gov_grid(g)
+    if not pts: return None
+    sc = sorted(pts, key=lambda q: -(dy * q[0] + dx * q[1]) / n)[:max(3, len(pts) // 2)]
+    return round(sum(q[0] for q in sc) / len(sc), 4), round(sum(q[1] for q in sc) / len(sc), 4)
+
+_BRD = {}
+def border_point(a, b):
+    """'between Al-Bayda and Abyan' = the stretch of the border the two governorates share"""
+    k = tuple(sorted((a, b)))
+    if k in _BRD: return _BRD[k]
+    A, B = _GOV[a], _GOV[b]; hits = []
+    for la, lo in _gov_grid(a, .03):
+        if any(inside(lo + dx, la + dy, B) for dx, dy in ((.07, 0), (-.07, 0), (0, .07), (0, -.07), (.05, .05), (-.05, -.05), (.05, -.05), (-.05, .05))): hits.append((la, lo))
+    r = (round(sum(h[0] for h in hits) / len(hits), 4), round(sum(h[1] for h in hits) / len(hits), 4)) if hits else None
+    _BRD[k] = r; return r
+
+BETWEEN = re.compile(r"بين\s+(?:محافظة\s+|مدينة\s+)?(\S+?)\s+و(?:محافظة\s+|مدينة\s+)?([^\s،,.:]+)")
+def between_govs(text):
+    m = BETWEEN.search(text)
+    if not m: return None
+    out = []
+    for tok in (m.group(1), m.group(2)):
+        g = None
+        for rx, n, la, lo, lv in G:
+            if lv == 1 and n in GOVN and rx.search(tok): g = n; break
+        if not g: return None
+        out.append(g)
+    return tuple(out) if out[0] != out[1] else None
+
+FEAT = re.compile(r"(?<![\w])(?:جبل|جبال|وادي|عقبة|عزلة|قرية|منطقة|حي|سد|تلال)\s+(?:ال)?[\u0600-\u06FF]{3,}")
+def uncertainty(text, p):
+    """how sure is the position? None = a real place (district/facility) · km = the text only supports an area of about this radius.
+    The map then draws the icon with an honest dashed uncertainty ring instead of a precise-looking pin."""
+    n, la, lo, lv = p[:4]
+    if lv >= 2 or lv == 0: return None
+    return 40 if n in GOVN else 15
 
 def fit_gov(lat, lon, govs):
     """keep the point inside the governorate(s) the text names; move it to the nearest point inside if it is clearly outside"""
@@ -365,10 +424,16 @@ def locate(text, k):
     n, la, lo, lv, role, st = pool[0]
     # compass offset: '3 غارات غربي تعز' is west of Taiz, not on top of it
     dr = direction(text, st)
-    if dr and lv >= 1:
-        step = .09 if lv == 1 else .035
-        dy, dx = dr; nrm = (dy * dy + dx * dx) ** .5
-        la, lo = la + step * dy / nrm, lo + step * dx / nrm
+    bg = between_govs(text) if lv == 1 else None
+    bp = border_point(*bg) if bg and all(x in _GOV for x in bg) else None
+    if bp: la, lo = bp; govs = set(govs) | set(bg)
+    elif dr and lv >= 1:
+        cg = compass_in_gov(n, *dr) if (lv == 1 and n in _GOV) else None
+        if cg: la, lo = cg
+        else:
+            step = .09 if lv == 1 else .035
+            dy, dx = dr; nrm = (dy * dy + dx * dx) ** .5
+            la, lo = la + step * dy / nrm, lo + step * dx / nrm
     lm = None
     if lv >= 1 and landmark_phrase(text):
         lm = google_refine(text, n, la, lo, lv, govs) or poi_refine(text, la, lo, lv, govs) or nominatim_refine(text, n, la, lo, lv, govs)
@@ -436,6 +501,9 @@ def main():
             nl, ng = finalize(e["id"], p)
             if (nl, ng) != (e["lat"], e["lon"]) or e["place"] != n: fixed += 1
             e.update(place=n, lat=nl, lon=ng, prec=lv, role=role, side=side, gv=GV)
+        ax = uncertainty(e["title"], p)
+        if ax: e["approx"] = ax
+        else: e.pop("approx", None)
     if fixed: print("re-verified, corrected", fixed)
     cand = []
     for it in src:
@@ -469,6 +537,8 @@ def main():
         nl, ng = finalize(eid, c["p"])
         ev[eid] = {"id": eid, "t": c["t"], "type": c["k"], "lat": nl, "lon": ng, "place": n,
                    "prec": lv, "role": role, "side": fside, "gv": GV, "title": c["h"][:220], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
+        ax = uncertainty(c["h"], c["p"])
+        if ax: ev[eid]["approx"] = ax
     items = sorted(ev.values(), key=lambda e: e["t"], reverse=True)[:120]
     if not fixed and old0 == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
         print("no change", len(items)); return
