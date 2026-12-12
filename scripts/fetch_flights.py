@@ -18,6 +18,13 @@ def near(lat, lon):
     return False
 PTS = [(15.5, 45.5), (13.0, 44.0), (18.5, 41.0), (15.5, 50.0), (16.5, 53.5), (19.5, 44.5)]
 CARGO = ("FDX", "UPS", "GTI", "CLX", "BOX", "ABW", "CKS", "SQC", "QTR9", "ETH8", "SVA9", "MPH", "ICV", "CAO", "DHK", "DHX", "MSX")
+def _ts(a):
+    """epoch seconds of the aircraft's own last position report (so the map can extrapolate from the real time, not from our fetch time)"""
+    v = a.get("timestamp") or a.get("ts")
+    try:
+        if isinstance(v, (int, float)): return int(v)
+        return int(datetime.fromisoformat(str(v).replace("Z", "+00:00")).timestamp())
+    except Exception: return 0
 def get(u):
     r = urllib.request.Request(u, headers={"User-Agent": "rqban-feed/1.0"})
     return json.load(urllib.request.urlopen(r, timeout=25))
@@ -30,14 +37,14 @@ def fr24():
     if not ok and os.environ.get("FEEDS_FORCE") != "1": sys.exit(0)
     H = {"Accept": "application/json", "Accept-Version": "v1", "Authorization": "Bearer " + key, "User-Agent": "rqban-feed/1.0"}
     bounds = f"{BOX[1]},{BOX[0]},{BOX[2]},{BOX[3]}"  # north,south,west,east
-    used = [0]
+    used = [0]; lim_rej = [False]
     def call(path, **q):
         base = "https://fr24api.flightradar24.com/api/live/flight-positions/" + path + "?"
         try:  # ask for every aircraft in the area (the API default returns only the first 20)
             r = urllib.request.urlopen(urllib.request.Request(base + urllib.parse.urlencode({"bounds": bounds, "limit": 400, **q}), headers=H), timeout=30)
         except urllib.error.HTTPError as e:
             if e.code != 400: raise
-            print("limit param rejected, retrying without"); r = urllib.request.urlopen(urllib.request.Request(base + urllib.parse.urlencode({"bounds": bounds, **q}), headers=H), timeout=30)
+            print("limit param rejected, retrying without"); lim_rej[0] = True; r = urllib.request.urlopen(urllib.request.Request(base + urllib.parse.urlencode({"bounds": bounds, **q}), headers=H), timeout=30)
         used[0] += int(r.headers.get("x-fr24-credits-consumed") or 0)
         return json.load(r).get("data") or []
     try:
@@ -64,14 +71,14 @@ def fr24():
         o, d = a.get("orig_iata") or a.get("orig_icao") or "", a.get("dest_iata") or a.get("dest_icao") or ""
         ac.append({"id": fl or cs or a.get("reg") or a["fr24_id"], "cs": cs, "hex": (a.get("hex") or a["fr24_id"]).lower(), "r": a.get("reg") or "",
                    "t": a.get("type") or "", "k": k, "op": op, "from": o, "to": d, "lat": round(a["lat"], 4), "lon": round(a["lon"], 4),
-                   "alt": alt, "kt": int(a.get("gspeed") or 0), "trk": int(a.get("track") or 0), "gnd": alt <= 0, "sq": a.get("squawk") or ""})
+                   "alt": alt, "kt": int(a.get("gspeed") or 0), "trk": int(a.get("track") or 0), "gnd": alt <= 0, "sq": a.get("squawk") or "", "ts": _ts(a)})
     for a in lt:
         cs = (a.get("callsign") or "").strip(); alt = int(a.get("alt") or 0)
         k = "mil" if a["fr24_id"] in mil else "cargo" if cs.startswith(CARGO) else "civ"
         ac.append({"id": cs or (a.get("hex") or a["fr24_id"]).lower(), "cs": cs, "hex": (a.get("hex") or a["fr24_id"]).lower(), "r": "", "t": "", "k": k, "op": "",
                    "from": "", "to": "", "lat": round(a["lat"], 4), "lon": round(a["lon"], 4), "alt": alt, "kt": int(a.get("gspeed") or 0),
-                   "trk": int(a.get("track") or 0), "gnd": alt <= 0, "sq": a.get("squawk") or ""})
-    dbg = {"bounds": bounds, "full_raw": raw, "full_in_box": len(full), "light_in_box": len(lt), "mil_q": len(mil), "credits": used[0], "sample": sample, "maybe_default_limit": raw == 20}
+                   "trk": int(a.get("track") or 0), "gnd": alt <= 0, "sq": a.get("squawk") or "", "ts": _ts(a)})
+    dbg = {"bounds": bounds, "full_raw": raw, "full_in_box": len(full), "light_in_box": len(lt), "mil_q": len(mil), "credits": used[0], "sample": sample, "maybe_default_limit": raw == 20, "limit_rejected": lim_rej[0], "truncated": lim_rej[0] and raw >= 20, "with_ts": sum(1 for x in ac if x.get("ts")), "max_pos_age_s": max([int(time.time()) - x["ts"] for x in ac if x.get("ts")] or [0])}
     return ac, dbg
 if os.environ.get("FR24_API_KEY", "").strip():
     ac, dbg = fr24(); ac.sort(key=lambda x: (x["k"] != "mil", x["id"]))

@@ -256,6 +256,12 @@ function acc(){
   const sel=el('select',{},el('option',{value:''},'كل الأقسام'),...[...new Set(iss.map(i=>i.area))].map(x=>el('option',{value:x},AREA[x]||x)));
   const body=el('tbody');const draw=()=>{body.textContent='';iss.filter(i=>!sel.value||i.area===sel.value).forEach(i=>{const sv=SEV[i.sev]||['',''];body.append(el('tr',{},el('td',{},el('span',{class:'tag '+sv[1]},sv[0])),el('td',{},AREA[i.area]||i.area),el('td',{},i.msg),el('td',{class:'h1',style:'direction:ltr'},i.ref||'')))});if(!body.children.length)body.append(el('tr',{},el('td',{colspan:4,style:'color:var(--mu)'},'لا توجد مشاكل ✓')))};sel.onchange=draw;draw();
   return[card('حكم الدقة المستمر','وحدة التدقيق تفحص كل ما على الخريطة كل دقيقة بقواعد ثابتة (مجانية، بلا ذكاء اصطناعي).',g),
+    (()=>{const f=X().flights||{},d=f.dbg||{};return card('✈ الطيران — اكتمال القائمة وتزامن المواقع',null,hp('«القائمة ناقصة» تعني أن المزوّد أعاد 20 طائرة فقط (حدّه الافتراضي) فتظهر الطائرات وتختفي بين تحديث وآخر. «عمر أقدم موقع» هو عمر آخر تقرير لموقع طائرة، وعلى أساسه تُحرَّك الطائرة على الخريطة.'),el('div',{class:'grid'},
+      el('div',{class:'k'},el('b',{},f.n??'—'),el('span',{},'طائرة في النطاق')),el('div',{class:'k'},el('b',{},d.full_raw??'—'),el('span',{},'أعادها المزوّد (خام)')),
+      el('div',{class:'k'},el('b',{},d.truncated?'⚠ ناقصة':d.limit_rejected===false?'✅ كاملة':'—'),el('span',{},'اكتمال القائمة')),
+      el('div',{class:'k'},el('b',{},d.max_pos_age_s!=null?Math.round(d.max_pos_age_s/60)+' د':'—'),el('span',{},'عمر أقدم موقع')),
+      el('div',{class:'k'},el('b',{},d.with_ts!=null?d.with_ts+'/'+(f.n||0):'—'),el('span',{},'مواقع بطابع زمني')),
+      el('div',{class:'k'},el('b',{},f.updated?ago(Math.round((Date.now()-Date.parse(f.updated))/60000)):'—'),el('span',{},'آخر جلب'))))})(),
     card('الاتجاه خلال 24 ساعة','أحمر = عالية، أصفر = متوسطة/منخفضة.',spark(a.history)),
     card('المشاكل المرصودة',null,el('div',{class:'row'},sel),el('table',{},el('thead',{},el('tr',{},el('th',{},'الخطورة'),el('th',{},'القسم'),el('th',{},'التفصيل'),el('th',{class:'h1'},'المرجع'))),body))];
 }

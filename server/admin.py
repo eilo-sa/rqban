@@ -219,6 +219,8 @@ def _extra_state(work):
                 r = _read(os.path.join(rd, f), None)
                 if isinstance(r, dict): reps.append(dict(r, file=f))
     except Exception: pass
+    fl = _read(os.path.join(work, "flights.json"), {}) or {}
+    out["flights"] = {"updated": fl.get("updated"), "source": fl.get("source"), "n": fl.get("n"), "dbg": fl.get("dbg")}
     out["reviews"] = reps
     return out
 

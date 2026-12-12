@@ -106,6 +106,13 @@ for f, mx in EXPECT.items():
     age = min(age, now - up) if up else age
     if age > mx * 4 and age > 1800: bad("low", "feeds", "%s.json has not changed for %d min (an unchanged feed is normal if nothing new happened)" % (f, age // 60))
 
+# ---- flights: complete list and fresh positions (a truncated list makes aircraft appear / vanish between refreshes)
+_fl = load("flights.json") or {}
+_db = _fl.get("dbg") or {}
+if _db.get("truncated"): bad("med", "flights", "the provider returned only its default 20 aircraft (limit rejected): the list is incomplete, aircraft will flicker")
+if _db.get("max_pos_age_s", 0) > 600: bad("low", "flights", "oldest aircraft position is %d min old" % (_db["max_pos_age_s"] // 60))
+if _fl.get("ac") and _db and _db.get("with_ts", 1) == 0: bad("low", "flights", "aircraft positions carry no timestamp, so movement cannot be synchronised")
+
 # ---- point feeds
 def pts(f, keys):
     d = load(f + ".json") or {}
