@@ -15,6 +15,12 @@ WORK = os.environ.get("RQ_WORK", "/srv/rqban/work")
 WWW = os.environ.get("RQ_WWW", "/srv/rqban/www")
 SITE = ["index.html", "panel.html", "admin.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"]
 PRIVATE = {"usage.json"}
+# Countries: each one is a fully separate page + data folder (WWW/<slug>/index.html, WWW/<slug>/data/*.json,
+# WWW/<slug>/show/). The root index.html is only the world landing page and holds no country data.
+# Feeds of a country are written to WWW/<slug>/data/; the legacy root copies are still written during the transition.
+COUNTRIES = {"yemen": {"page": "countries/yemen/index.html"}}
+LEGACY_ROOT = True
+NOT_DATA = {"status.json", "site.json"}
 POLL = 120  # seconds between git pulls / control refreshes
 
 # Each lane runs its scripts one after another, so scripts that share usage.json never overlap.
@@ -66,7 +72,13 @@ def publish(name):
     if name in PRIVATE or not os.path.isfile(src): return
     tmp = os.path.join(WWW, "." + name + ".tmp")
     with lock:
-        shutil.copyfile(src, tmp); os.replace(tmp, os.path.join(WWW, name))
+        shutil.copyfile(src, tmp)
+        if name not in NOT_DATA:
+            for slug in COUNTRIES:   # yemen's feeds live in WORK; copy to its own data folder
+                dd = os.path.join(WWW, slug, "data"); os.makedirs(dd, exist_ok=True)
+                t2 = os.path.join(dd, "." + name + ".tmp"); shutil.copyfile(tmp, t2); os.replace(t2, os.path.join(dd, name))
+        if LEGACY_ROOT or name in NOT_DATA: os.replace(tmp, os.path.join(WWW, name))
+        else: os.remove(tmp)
 
 def read_json(path, default=None):
     try: return json.load(open(path, encoding="utf-8"))
@@ -144,15 +156,26 @@ def sync_site():
             if f == "index.html" and maint is not None: data = admin.maint_html(maint).encode("utf-8")
             else: data = open(p, "rb").read()
             put_file(os.path.join(WWW, f), data)
+    for slug, cfg in COUNTRIES.items():  # each country page is published into its own folder
+        p = os.path.join(SRC, cfg["page"])
+        if os.path.isfile(p):
+            os.makedirs(os.path.join(WWW, slug), exist_ok=True); put_file(os.path.join(WWW, slug, "index.html"), open(p, "rb").read())
+    for slug in COUNTRIES:  # backfill: any feed already published at the root but missing in the country's own data folder
+        dd = os.path.join(WWW, slug, "data"); os.makedirs(dd, exist_ok=True)
+        for f in os.listdir(WWW):
+            if f.endswith(".json") and not f.startswith(".") and f not in NOT_DATA and f not in PRIVATE and not os.path.isfile(os.path.join(dd, f)):
+                try: put_file(os.path.join(dd, f), open(os.path.join(WWW, f), "rb").read())
+                except OSError: pass
     sd = os.path.join(SRC, "show")  # show assets (music, clips, show.json): copied only when changed
-    if os.path.isdir(sd):
-        os.makedirs(os.path.join(WWW, "show"), exist_ok=True)
+    for dest in ["show"] + [slug + "/show" for slug in COUNTRIES]:
+      if os.path.isdir(sd):
+        os.makedirs(os.path.join(WWW, dest), exist_ok=True)
         for f in os.listdir(sd):
-            p = os.path.join(sd, f); d = os.path.join(WWW, "show", f)
+            p = os.path.join(sd, f); d = os.path.join(WWW, dest, f)
             if not os.path.isfile(p) or not f.lower().endswith((".mp3", ".m4a", ".mp4", ".webm", ".webp", ".jpg", ".json")) or f.startswith("."): continue
             try:
                 if os.path.isfile(d) and os.path.getsize(d) == os.path.getsize(p) and os.path.getmtime(d) >= os.path.getmtime(p): continue
-                tmp = os.path.join(WWW, "show", "." + f + ".tmp"); shutil.copyfile(p, tmp); os.replace(tmp, d)
+                tmp = os.path.join(WWW, dest, "." + f + ".tmp"); shutil.copyfile(p, tmp); os.replace(tmp, d)
             except OSError: pass
 
 def base_control():
