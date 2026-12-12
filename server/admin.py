@@ -202,6 +202,26 @@ def verify_google(credential):
     return admin
 
 # ---------------------------------------------------------------- state for the dashboard
+def _extra_state(work):
+    """read-only data for the accuracy / map / early-warning / AI-review tabs (everything comes from files the runner already keeps)"""
+    out = {}
+    au = _read(os.path.join(work, "audit.json"), None) or {}
+    out["accuracy"] = {k: au.get(k) for k in ("updated", "ok", "counts", "checked", "history", "issues")}
+    ev = _read(os.path.join(work, "events.json"), {}) or {}
+    out["events"] = [{k: e.get(k) for k in ("id", "t", "type", "place", "title", "lat", "lon", "approx", "side", "src", "srcs", "gv", "url")} for e in (ev.get("items") or [])[:120]]
+    out["events_meta"] = {"updated": ev.get("updated"), "geocoder": (ev.get("audit") or {}).get("geocoder"), "merged": len(ev.get("merged") or {})}
+    cv = _read(os.path.join(work, "civil.json"), {}) or {}
+    out["civil"] = (cv.get("items") or [])[:25]
+    rd = os.path.join(os.environ.get("RQ_SRC", "/opt/rqban"), "reports"); reps = []
+    try:
+        for f in sorted(os.listdir(rd))[::-1][:20]:
+            if f.endswith(".json"):
+                r = _read(os.path.join(rd, f), None)
+                if isinstance(r, dict): reps.append(dict(r, file=f))
+    except Exception: pass
+    out["reviews"] = reps
+    return out
+
 def build_state():
     ov = load_overrides(); ctx = _ctx; ctx["write_status"]()
     st = _read(os.path.join(ctx["work"], "status.json"), {}) or {}
@@ -222,6 +242,7 @@ def build_state():
         "version": ctx["version"](), "uptime": int(time.time() - ctx["started"]), "now": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "audit": audit_tail(), "log": list(ctx["logs"]())[-120:],
         "history": sorted(os.listdir(os.path.join(adir(), "history")))[::-1][:30],
+        "extra": _extra_state(ctx["work"]),
     }
 
 # ---------------------------------------------------------------- HTTP

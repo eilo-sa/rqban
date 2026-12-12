@@ -125,9 +125,9 @@ $('save').onclick=async()=>{
 $('discard').onclick=()=>{M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar').classList.remove('on');render()};
 
 /* ---------- tabs ---------- */
-const TABS=[['home','نظرة عامة'],['feeds','المصادر والجلب'],['news','الأخبار'],['site','الموقع والصيانة'],['budget','الميزانية'],['ops','العمليات والسجل']];
+const TABS=[['home','نظرة عامة'],['acc','الدقة والتدقيق'],['evs','الأحداث والخريطة'],['civ','الإنذار المبكر'],['rev','مراجعات الذكاء'],['feeds','المصادر والجلب'],['news','الأخبار'],['site','الموقع والصيانة'],['budget','الميزانية'],['ops','العمليات والسجل']];
 function nav(){const n=$('nav');n.textContent='';for(const[k,l]of TABS)n.append(el('button',{class:k===tab?'on':'',onclick:()=>{tab=k;nav();render()}},l))}
-function render(){const m=$('main');m.textContent='';const f=({home,feeds,news,site:siteTab,budget,ops})[tab];m.append(...f())}
+function render(){const m=$('main');m.textContent='';const f=({home,acc,evs,civ,rev,feeds,news,site:siteTab,budget,ops})[tab];m.append(...f())}
 
 function home(){
   const mt=S.maintenance.on;const st=S.status||{};
@@ -208,6 +208,56 @@ function ops(){
     card('سجل عمليات المشرف',null,el('pre',{},S.audit.map(a=>a.t.replace('T',' ').replace('Z','')+'  '+a.a+'  '+a.d).join('\n')||'—')),
     card('سجل الخدمة',null,el('pre',{},S.log.join('\n')||'—'))];
 }
+/* ---------- accuracy / map / early warning / AI reviews (read-only views of what the runner already keeps) ---------- */
+const X=()=>S.extra||{};
+const fdt=t=>t?String(t).replace('T',' ').replace('Z','').slice(0,16):'—';
+const SEV={high:['عالية','bad'],med:['متوسطة','wr'],low:['منخفضة','']};
+const AREA={events:'الأحداث',civil:'الإنذار المبكر',feeds:'المصادر',safety:'السلامة',dupes:'التكرار',unresolved:'أماكن غير معروفة',audit:'الوحدة'};
+function spark(h){
+  if(!h||h.length<2)return el('p',{class:'h'},'السجل يتجمع… (نقطة كل دقيقة)');
+  const W=600,H=60,mx=Math.max(1,...h.map(r=>r[1]*3+r[2]));const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.cssText='width:100%;height:60px;direction:ltr';
+  const pl=(i,c)=>{const q=h.map((r,x)=>(x/(h.length-1)*W).toFixed(1)+','+(H-4-(i(r)/mx)*(H-8)).toFixed(1)).join(' ');const e=document.createElementNS(ns,'polyline');e.setAttribute('points',q);e.setAttribute('fill','none');e.setAttribute('stroke',c);e.setAttribute('stroke-width','2');svg.append(e)};
+  pl(r=>r[2]+r[3]*.3,'#ffd24a');pl(r=>r[1]*3,'#ff4d6a');return svg;
+}
+function acc(){
+  const a=X().accuracy||{};const c=a.counts||{};const iss=a.issues||[];
+  const age=a.updated?Math.round((Date.now()-Date.parse(a.updated))/60000):null;
+  const stale=age==null||age>10;
+  const g=el('div',{class:'grid'},
+    el('div',{class:'k'},el('b',{},stale?'⚠ متوقف':a.ok?'✅ سليم':'❌ مشاكل'),el('span',{},'حكم التدقيق')),
+    el('div',{class:'k'},el('b',{},c.high??'—'),el('span',{},'عالية')),el('div',{class:'k'},el('b',{},c.med??'—'),el('span',{},'متوسطة')),el('div',{class:'k'},el('b',{},c.low??'—'),el('span',{},'منخفضة')),
+    el('div',{class:'k'},el('b',{},ago(age)),el('span',{},'آخر فحص (كل دقيقة)')),
+    el('div',{class:'k'},el('b',{},(a.checked||{}).events??'—'),el('span',{},'حدث مفحوص')));
+  const sel=el('select',{},el('option',{value:''},'كل الأقسام'),...[...new Set(iss.map(i=>i.area))].map(x=>el('option',{value:x},AREA[x]||x)));
+  const body=el('tbody');const draw=()=>{body.textContent='';iss.filter(i=>!sel.value||i.area===sel.value).forEach(i=>{const sv=SEV[i.sev]||['',''];body.append(el('tr',{},el('td',{},el('span',{class:'tag '+sv[1]},sv[0])),el('td',{},AREA[i.area]||i.area),el('td',{},i.msg),el('td',{class:'h1',style:'direction:ltr'},i.ref||'')))});if(!body.children.length)body.append(el('tr',{},el('td',{colspan:4,style:'color:var(--mu)'},'لا توجد مشاكل ✓')))};sel.onchange=draw;draw();
+  return[card('حكم الدقة المستمر','وحدة التدقيق تفحص كل ما على الخريطة كل دقيقة بقواعد ثابتة (مجانية، بلا ذكاء اصطناعي).',g),
+    card('الاتجاه خلال 24 ساعة','أحمر = عالية، أصفر = متوسطة/منخفضة.',spark(a.history)),
+    card('المشاكل المرصودة',null,el('div',{class:'row'},sel),el('table',{},el('thead',{},el('tr',{},el('th',{},'الخطورة'),el('th',{},'القسم'),el('th',{},'التفصيل'),el('th',{class:'h1'},'المرجع'))),body))];
+}
+function evs(){
+  const L=X().events||[],m=X().events_meta||{};
+  const TY={air:'غارة',drone:'مسيّرة',clash:'اشتباك',sea:'بحري',missile:'صاروخ'};
+  const rows=L.map(e=>el('tr',{},el('td',{},fdt(e.t)),el('td',{},TY[e.type]||e.type||'—'),el('td',{},e.place||'—',e.approx?el('span',{class:'tag wr',style:'margin-right:6px'},'≈'+e.approx+' كم'):null),el('td',{},e.side==='hou'?'حوثي':e.side==='gov'?'الشرعية':'—'),el('td',{class:'h1'},(e.srcs||[]).length||1),el('td',{style:'min-width:200px'},e.url?el('a',{href:e.url,target:'_blank',rel:'noopener',style:'color:var(--tx)'},e.title):e.title)));
+  return[card('الأحداث على الخريطة','',el('div',{class:'grid'},
+    el('div',{class:'k'},el('b',{},L.length),el('span',{},'حدث معروض')),el('div',{class:'k'},el('b',{},L.filter(e=>e.approx).length),el('span',{},'موقعه تقريبي')),
+    el('div',{class:'k'},el('b',{},m.merged??0),el('span',{},'تقرير مكرر تم دمجه')),el('div',{class:'k'},el('b',{},'v'+(m.geocoder??'—')),el('span',{},'إصدار محدد المواقع')))),
+    card(null,null,el('table',{},el('thead',{},el('tr',{},el('th',{},'الوقت'),el('th',{},'النوع'),el('th',{},'المكان'),el('th',{},'السيطرة'),el('th',{class:'h1'},'مصادر'),el('th',{},'الخبر'))),el('tbody',{},...rows)))];
+}
+function civ(){
+  const L=X().civil||[];
+  const rows=L.map(x=>{const c=Date.parse(x.created_at),s=Date.parse(x.seen_at);const d=c&&s&&s>=c&&s-c<6*3600e3?Math.round((s-c)/1000):null;
+    return el('tr',{},el('td',{},fdt(x.created_at)),el('td',{},x.type||x.kind||'—'),el('td',{},(x.regions||x.region||'')+''),el('td',{},d==null?'—':el('span',{class:'tag '+(d>180?'bad':d>60?'wr':'ok')},d+' ث')),el('td',{style:'min-width:200px'},x.text||x.title||''))});
+  return[card('الدفاع المدني — الإنذار المبكر وزوال الخطر','الزمن = من نشر الرسالة حتى وصولها للسيرفر (الهدف: أقل من دقيقة).',
+    el('table',{},el('thead',{},el('tr',{},el('th',{},'النشر'),el('th',{},'النوع'),el('th',{},'المناطق'),el('th',{},'تأخر الوصول'),el('th',{},'النص'))),el('tbody',{},...rows)))];
+}
+function rev(){
+  const L=X().reviews||[];
+  const out=L.length?L.map(r=>card((r.title||'مراجعة دقة المواقع')+' — '+fdt(r.at||r.updated),r.summary||null,
+    (r.findings||[]).length?el('table',{},el('thead',{},el('tr',{},el('th',{},'الحدث'),el('th',{},'سبب الشك'),el('th',{},'الأرجح'))),el('tbody',{},...r.findings.map(f=>el('tr',{},el('td',{},f.event||f.id||''),el('td',{},f.reason||''),el('td',{},f.likely||''))))):el('p',{style:'color:var(--ui)'},'✓ لا ملاحظات'))):[card('مراجعات الذكاء الاصطناعي','لا توجد مراجعات بعد. الجلسة المجدولة تكتب تقريرها هنا كل 6 ساعات (مواقع الأحداث فقط، لا تشكيك في الأخبار).')];
+  return out;
+}
+
 boot();
 </script>
 </body>
