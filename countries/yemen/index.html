@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="rq-build" content="20261212203025">
+<meta name="rq-build" content="20261212204817">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1650,6 +1650,7 @@ function tkNext(){if(!TKQ.length)return;clearTimeout(tkT);tkI=(tkI+1)%TKQ.length
 {const bk=$('brk');const open=()=>{const b=document.querySelector('[data-tab=news]');if(b)b.click();sheet('half')};bk.addEventListener('click',open);bk.addEventListener('keydown',e=>{if(e.key==='Enter')open()})}
 const SAR={'الرياض':[46.72,24.71],'جدة':[39.17,21.54],'مكة المكرمة':[39.83,21.42],'المدينة المنورة':[39.61,24.47],'الطائف':[40.42,21.27],'ينبع':[38.06,24.09],'العلا':[37.92,26.61],'تبوك':[36.57,28.38],'الدمام':[50.1,26.43],'الظهران':[50.15,26.29],'الجبيل':[49.66,27.01],'الأحساء':[49.59,25.38],'المنطقة الشرقية':[50.1,26.43],'القصيم':[43.97,26.33],'بريدة':[43.97,26.33],'حائل':[41.69,27.52],'الجوف':[40.21,29.97],'سكاكا':[40.21,29.97],'الحدود الشمالية':[41.04,30.98],'عرعر':[41.04,30.98],'عسير':[42.51,18.22],'أبها':[42.51,18.22],'خميس مشيط':[42.73,18.31],'بيشة':[42.6,19.98],'محايل عسير':[42.05,18.55],'ظهران الجنوب':[43.52,17.67],'جازان':[42.55,16.89],'صبيا':[42.62,17.15],'صامطة':[42.94,16.6],'أحد المسارحة':[42.95,16.71],'الحرث':[43.28,16.83],'نجران':[44.13,17.49],'شرورة':[47.11,17.48],'الباحة':[41.47,20.01],'الخرج':[47.33,24.15],'فرسان':[41.99,16.7],'القنفذة':[41.08,19.13],'الليث':[40.27,20.15],'العارضة':[43.07,17.05],'الدرب':[42.25,17.72],'رابغ':[39.03,22.8],'حفر الباطن':[45.97,28.43],'القريات':[37.34,31.33],'الوجه':[36.45,26.24],'أملج':[37.27,25.02],'ضباء':[35.69,27.35],'نيوم':[35.2,27.95]};
 const CD={src:'data/civil.json',ch:'',items:[],demo:false,shown:''};
+const cdSeenId=()=>{try{return +localStorage.getItem('rq_cdi')||0}catch(e){return 0}},cdMarkId=v=>{try{localStorage.setItem('rq_cdi',String(v))}catch(e){}};
 const cdSeen=()=>{try{return localStorage.getItem('rq_cd')||''}catch(e){return ''}},cdMark=v=>{try{localStorage.setItem('rq_cd',v)}catch(e){}};
 function cdActive(){const now=Date.now(),st={};[...CD.items].sort((a,b)=>a.created_at<b.created_at?-1:1).forEach(x=>(x.regions||[]).forEach(r=>{st[r]=x}));return Object.entries(st).filter(([r,x])=>x.type==='warn'&&now-new Date(x.created_at)<90*6e4).map(([r,x])=>({r,x}))}
 const TRI='<svg class="tri" viewBox="0 0 34 31" aria-hidden="true"><path d="M17 2.5c1 0 1.9.5 2.4 1.4l12.4 21.6c1.1 1.9-.3 4.2-2.4 4.2H4.6c-2.1 0-3.5-2.3-2.4-4.2L14.6 3.9c.5-.9 1.4-1.4 2.4-1.4z" fill="#111"/><path d="M17 6.8 28.6 27H5.4z" fill="#f5c518"/><rect x="15.4" y="12" width="3.2" height="8.6" rx="1.6" fill="#111"/><circle cx="17" cy="23.6" r="1.9" fill="#111"/></svg>';
@@ -1664,10 +1665,16 @@ let cdF=0;function cdBanner(x,sound){cdF=Date.now();const clr=x.type==='clear',r
 function cdLayer(){const A=(CD.flash&&Date.now()<CD.flash.until?CD.flash.r:[]).map(r=>({r,c:0})).concat(CD.cflash&&Date.now()<CD.cflash.until?CD.cflash.r.map(r=>({r,c:1})):[]);if(!A.length)return '';const k=SQ(view.k),fs=12/view.k*1.0;
  return '<g class="cdm">'+A.map(({r,c})=>{const [x,y]=P(...SAR[r]),R=26/k,G=c?' style="stroke:#3dff9a;fill:rgba(61,255,154,.14)"':'';if(c)return `<circle class="cz"${G} cx="${x}" cy="${y}" r="${R*1.15}"/><circle class="cr1" style="stroke:#3dff9a" cx="${x}" cy="${y}" r="${R*1.6}"/><g transform="translate(${x} ${y}) scale(${1/view.k})"><circle r="10" fill="#063d20" stroke="#3dff9a" stroke-width="2"/><path d="m-5 0.5 3.5 3.5 6.5-7" fill="none" stroke="#3dff9a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><text y="24" text-anchor="middle" font-size="12" stroke-width="3" direction="rtl" style="fill:#3dff9a">${esc(r)}</text></g>`;return `<circle class="cz" cx="${x}" cy="${y}" r="${R*1.15}"/><circle class="cr1" cx="${x}" cy="${y}" r="${R*1.6}"/><circle class="cr1 b" cx="${x}" cy="${y}" r="${R*1.6}"/><g transform="translate(${x} ${y}) scale(${1/view.k})"><path d="M0-11 10 6.5H-10z" fill="#f5c518" stroke="#111" stroke-width="2" stroke-linejoin="round"/><rect x="-1.2" y="-5" width="2.4" height="6" rx="1" fill="#111"/><circle cy="3.6" r="1.4" fill="#111"/><text y="22" text-anchor="middle" font-size="12" stroke-width="3" direction="rtl">${esc(r)}</text></g>`}).join('')+'</g>'}
 async function cdPoll(first){try{if(!EMBED)throw 0;const r=await fetch(CD.src+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const L=(j.items||[]).filter(x=>x&&x.id&&x.created_at&&(x.type==='warn'||x.type==='clear'));CD.ch=j.channel||'';CD.items=L;CD.demo=false;
- if(!L.length){draw();return}const top=L[0],seen=cdSeen();
- if(top.created_at>seen){cdMark(top.created_at);const fresh=Date.now()-new Date(top.created_at)<30*6e4;if(seen||fresh)cdBanner(top,!!seen||fresh)}
+ if(!L.length){draw();return}
+ const nid=x=>+x.id||0,sid=cdSeenId(),mx=Math.max(...L.map(nid)),now=Date.now(),AGE=10*6e4;
+ const un=L.filter(x=>nid(x)>sid).sort((a,b)=>nid(a)-nid(b));
+ if(un.length){cdMarkId(mx);
+  /* only real, current alerts ring: anything older than 10 min is history (shown on the map state), never a fresh siren/all-clear */
+  const live=un.filter(x=>now-new Date(x.created_at)<=AGE),G=[];
+  live.forEach(x=>{const g=G[G.length-1];if(g&&g.type===x.type)g.items.push(x);else G.push({type:x.type,items:[x]})});
+  G.forEach((g,i)=>setTimeout(()=>{const last=g.items[g.items.length-1],rg=[...new Set(g.items.flatMap(x=>x.regions||[]))];cdBanner(Object.assign({},last,{regions:rg,text:g.items.length>1?'':last.text}),true)},i*7000))}
  draw()}catch(e){let s=0;try{s=sessionStorage.getItem('rq_cdd');sessionStorage.setItem('rq_cdd','1')}catch(_){}if(first&&!s){setTimeout(()=>{CD.demo=true;cdBanner({demo:1,type:'warn',regions:['جازان','نجران']},true);setTimeout(()=>{CD.demo=false;draw()},14000)},34000)}}}
-function cdStart(){cdPoll(1);if(EMBED)setInterval(()=>cdPoll(0),30000)}
+function cdStart(){cdPoll(1);if(EMBED){setInterval(()=>cdPoll(0),10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)cdPoll(0)})}}
 const NQ={q:[],cur:null,hold:0,held:[]};
 const alTxt=h=>{const d=document.createElement('div');d.innerHTML=h||'';return (d.textContent||'').replace(/\s+/g,' ').trim()};
 const ALH=(()=>{try{const a=JSON.parse(localStorage.getItem('rq_alh')||'[]');return Array.isArray(a)?a.slice(-30):[]}catch(_){return[]}})();let ALU=0;

@@ -73,7 +73,8 @@ def parse(html):
 if __name__ == "__main__":
     if not CH:
         print("CIVIL_CHANNEL not set; skipping."); sys.exit(0)
-    req = urllib.request.Request("https://t.me/s/" + CH, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)", "Accept-Language": "ar"})
+    import time
+    req = urllib.request.Request("https://t.me/s/" + CH + "?_=" + str(int(time.time())), headers={"User-Agent": "Mozilla/5.0 (rqban-feed)", "Accept-Language": "ar", "Cache-Control": "no-cache", "Pragma": "no-cache"})
     try:
         html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "replace")
     except Exception as e:
@@ -81,7 +82,12 @@ if __name__ == "__main__":
     new = parse(html)
     try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
     except Exception: old = []
-    by = {x["id"]: x for x in old}; by.update({x["id"]: x for x in new})
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    by = {x["id"]: x for x in old}
+    for x in new:   # seen_at = when this server first saw the message (diagnoses delivery delay; created_at stays the official Telegram time)
+        x["seen_at"] = by.get(x["id"], {}).get("seen_at") or now
+        by[x["id"]] = x
     items = sorted(by.values(), key=lambda x: int(x["id"]) if x["id"].isdigit() else 0, reverse=True)[:30]
     if items == old:
         print("no change"); sys.exit(0)
