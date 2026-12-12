@@ -281,6 +281,7 @@ function gGlitch(){if(RM){gHide();return}gGl=true;AMB.stop();setTimeout(()=>disp
 function gHide(){cv.classList.add('fade');$('gui').classList.remove('on');$('gt').classList.remove('on');setTimeout(()=>{cv.classList.remove('on','fade');gAnim=0;mapEntered()},900)}
 const ease=x=>x<.5?4*x*x*x:1-(-2*x+2)**3/2;
 function gFly(dur){
+ if(RSEL<0)return;RFLY=true;clearTimeout(RTM);
  const r0=[...gRot],s0=gScale||Math.min(gw,gA)*.42,r1=[-REG[RSEL].lo,-REG[RSEL].la,0],s1=Math.min(gw,gA)*3.6;let t0=null;
  let dl=((r1[0]-r0[0])%360+540)%360-180;$('gui').classList.remove('on');
  gAnim=ts=>{if(t0===null)t0=ts;const u=Math.min(1,(ts-t0)/dur),a=ease(Math.min(1,u/.6)),b=ease(Math.max(0,(u-.35)/.65));
@@ -304,7 +305,7 @@ REG.forEach(r=>{const cn=document.createElement('canvas');cn.width=PXW;cn.height
 let RSEL=0;
 function rgSel(i,tone_){RSEL=i;const r=REG[i];document.querySelectorAll('#rgd .rgc').forEach((b,j)=>b.classList.toggle('sel',j===i));
  $('rgp').innerHTML=r.on?`<b>${r.n}</b> · غرفة العمليات متاحة. اضغط الدخول أو المس الدولة على الكرة`:`<b style="color:#c8d8d0">${r.n}</b> · قيد التجهيز، ستتوفر قريباً`;
- $('gin').classList.toggle('off',!r.on);if(tone_!==false){try{SFX.ping&&SFX.ping()}catch(_){}}gTurn(r.lo,r.la,r.mul)}
+ $('gin').classList.toggle('off',!r.on);if(tone_!==false){try{SFX.ping&&SFX.ping()}catch(_){}}gTurn(r.lo,r.la,r.mul);rgTimer()}
 function rgBuild(){const d=$('rgd');if(d.children.length)return;d.innerHTML=REG.map((r,i)=>`<button class="rgc${r.on?' act':''}" data-i="${i}" data-k="${r.k}" aria-label="${r.n}"><span class="fl">${RFL[r.k]}</span><b>${r.n}</b><i>${r.c}</i><em>${r.on?'متاح':'قريباً'}</em></button>`).join('');
  d.addEventListener('click',e=>{const b=e.target.closest('.rgc');if(b)rgSel(+b.dataset.i)})}
 function gTurn(lo,la,mul){const r0=[...gRot],s0=gScale||Math.min(gw,gA)*.42,s1=Math.min(gw,gA)*.42*mul,dl=((-lo-r0[0])%360+540)%360-180,dp=-(la-7)-r0[1];let t0=null;gV=[0,0];gAuto=false;
@@ -336,12 +337,18 @@ const AMB={on:false,g:null,T:[],
   this.p=setInterval(()=>{try{g.gain.setTargetAtTime(SND?.85:0,AC.currentTime,.25)}catch(_){}},500)},
  stop(){if(!this.on)return;this.on=false;this.T.forEach(clearTimeout);this.T=[];clearInterval(this.p);const g=this.g;this.g=null;if(!g)return;try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setValueAtTime(g.gain.value,AC.currentTime);g.gain.linearRampToValueAtTime(0,AC.currentTime+1.2)}catch(_){}}};
 
-function globeIntro(){if(!G||RM){document.getElementById('gui').classList.add('on');return}gRot=[-43,-22,0];gScale=0;gAuto=false;gShow(true);rgBuild();pxApply();rgSel(0,false);try{SFX.whoosh()}catch(_){}AMB.start()}
-$('gin').onclick=()=>{if(!REG[RSEL].on)return;gFly(2600);SFX.whoosh()};
+
+let RFLY=false,RTM=0;
+function rgTimer(){clearTimeout(RTM);if(RSEL>=0)RTM=setTimeout(gOut,10000)}
+function rgNone(){RSEL=-1;document.querySelectorAll('#rgd .rgc').forEach(b=>b.classList.remove('sel'));$('rgp').innerHTML='اختر دولة من الأسفل أو المس علمها على الكرة';$('gin').classList.add('off')}
+function gOut(){if(RSEL<0||RFLY||gGl)return;if(gDrag){rgTimer();return}rgNone();const s0=gScale||Math.min(gw,gA)*.42,s1=Math.min(gw,gA)*.42,p0=gRot[1],p1=-12;let t0=null;gV=[0,0];
+ gAnim=ts=>{if(t0===null)t0=ts;const u=Math.min(1,(ts-t0)/1300),a=ease(u);gScale=s0+(s1-s0)*a;gRot[1]=p0+(p1-p0)*a;if(u>=1){gAnim=0;gScale=0;gAuto=true}}}
+function globeIntro(){if(!G||RM){document.getElementById('gui').classList.add('on');return}gRot=[-43,-12,0];gScale=0;gAuto=true;gShow(true);rgBuild();pxApply();rgNone();gAuto=true;try{SFX.whoosh()}catch(_){}AMB.start()}
+$('gin').onclick=()=>{if(RSEL<0||!REG[RSEL].on)return;gFly(2600);SFX.whoosh()};
 let gMv=0,gT0=0;
-cv.addEventListener('pointerdown',e=>{e.stopPropagation();if(gAnim)return;gDrag=[e.clientX,e.clientY];gMv=0;gV=[0,0];gT0=performance.now();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointerdown',e=>{e.stopPropagation();if(gAnim)return;rgTimer();gDrag=[e.clientX,e.clientY];gMv=0;gV=[0,0];gT0=performance.now();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
 cv.addEventListener('pointermove',e=>{if(!gDrag)return;e.stopPropagation();const s=90/((gScale||Math.min(gw,gA)*.42)),dx=(e.clientX-gDrag[0])*s,dy=-(e.clientY-gDrag[1])*s;gMv+=Math.abs(e.clientX-gDrag[0])+Math.abs(e.clientY-gDrag[1]);gRot[0]+=dx;gRot[1]=Math.max(-80,Math.min(80,gRot[1]+dy));gV=[dx,dy];gDrag=[e.clientX,e.clientY]});
-const gUp=e=>{if(!gDrag)return;e.stopPropagation();gDrag=null;gAuto=false;if(gMv<8){gV=[0,0];const r=cv.getBoundingClientRect(),ll=gproj.invert([e.clientX-r.left,e.clientY-r.top]);
+const gUp=e=>{if(!gDrag)return;e.stopPropagation();gDrag=null;gAuto=RSEL<0;rgTimer();if(gMv<8){gV=[0,0];const r=cv.getBoundingClientRect(),ll=gproj.invert([e.clientX-r.left,e.clientY-r.top]);
  if(ll){let bi=-1,bd=.2;REG.forEach((q,i)=>{const d=G.geoDistance(ll,[q.lo,q.la]);if(d<bd){bd=d;bi=i}});
   if(bi>=0){if(bi===RSEL&&REG[bi].on){gFly(2600);SFX.whoosh()}else rgSel(bi)}}}};
 cv.addEventListener('pointerup',gUp);cv.addEventListener('pointercancel',e=>{gDrag=null});
