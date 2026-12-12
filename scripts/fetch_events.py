@@ -72,7 +72,7 @@ TALK = re.compile(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 5  # geocoder version: bump to re-validate every stored event on the next run
+GV = 6  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -561,7 +561,29 @@ def place(text):
             best = (n, la, lo, lv, lv, m.start())
     return best
 
+def _load_kinds():
+    """extra event kinds (icon + rule) from the dashboard-managed registry, or the repo seed; also published for the map and the dashboard"""
+    here = os.path.dirname(os.path.abspath(__file__)); out = []
+    try: reg = json.load(open(os.environ.get("RQ_KINDS") or os.path.join(here, "eventkinds.json"), encoding="utf-8"))
+    except Exception:
+        try: reg = json.load(open(os.path.join(here, "eventkinds.json"), encoding="utf-8"))
+        except Exception: reg = {"kinds": []}
+    for k in reg.get("kinds", []):
+        try:
+            if k.get("on", True) and k.get("key") and k.get("rx"):
+                out.append((k["key"], re.compile(k["rx"]), re.compile(k["need"]) if k.get("need") else None, re.compile(k["not"]) if k.get("not") else None))
+        except re.error: pass
+    try:
+        data = json.dumps(reg, ensure_ascii=False, indent=1)
+        if not os.path.isfile("eventkinds.json") or open("eventkinds.json", encoding="utf-8").read() != data: open("eventkinds.json", "w", encoding="utf-8").write(data)
+    except OSError: pass
+    return out
+EXT_KINDS = _load_kinds()
+
 def kind(text):
+    if re.search(r"نزع الألغام|إزالة الألغام|تفكيك (?:الألغام|ألغام)|مشروع مسام", text): return "hum"
+    for k, rx, need, no in EXT_KINDS:   # specific kinds first (they may also be talk-like, e.g. an appeal)
+        if rx.search(text) and (need is None or need.search(text)) and not (no and no.search(text)): return k
     if TALK.search(text): return None
     for k, rx, need in T:
         if k == "drone" and NOT_DRONE.search(text) and not re.search(r"صاروخ|صواريخ|باليستي", text): continue

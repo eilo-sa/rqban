@@ -336,6 +336,46 @@ def show_upload(handler, who, kind, orig):
     if kind == "music": _ctx["apply"]()
     return name
 
+# ---------------------------------------------------------------- event kinds (icon + rule), managed from the dashboard
+SHAPES = ("oc", "tr", "hx", "sq", "dm", "sh", "ci")
+def kinds_path(): return os.path.join(adir(), "kinds.json")
+def kinds_load():
+    d = _read(kinds_path(), None)
+    if d is None: d = _read(os.path.join(os.environ.get("RQ_SRC", "/opt/rqban"), "scripts", "eventkinds.json"), {"kinds": []})
+    return d
+_TAG = re.compile(r"<(/?)(g|path|circle|rect|line|polyline|polygon|ellipse)\b([^>]*)>", re.I)
+def _clean_glyph(g):
+    g = _s(g, 1500); out = []
+    for m in re.finditer(r"<[^>]*>", g):
+        t = _TAG.fullmatch(m.group(0))
+        if not t or re.search(r"on\w+\s*=|javascript:|href|style", t.group(3), re.I): raise ValueError("الرمز يحتوي عناصر غير مسموحة")
+        out.append(m.group(0))
+    if not out: raise ValueError("الرمز فارغ")
+    return "".join(out)
+def kinds_validate(body):
+    out, seen = [], set()
+    for k in (body.get("kinds") or [])[:40]:
+        key = _s(k.get("key"), 12).lower()
+        if not re.match(r"^[a-z0-9_]{2,12}$", key) or key in seen or key in ("air", "mis", "drn", "shl", "clash", "cas", "int", "sea", "hum", "wat", "gen", "drone"): raise ValueError("مفتاح غير صالح أو مكرر: " + key)
+        seen.add(key)
+        rx, need, no = _s(k.get("rx"), 500), _s(k.get("need"), 300), _s(k.get("not"), 300)
+        for r in (rx, need, no):
+            if r:
+                try: re.compile(r)
+                except re.error: raise ValueError("تعبير غير صالح في «%s»" % _s(k.get("name"), 30))
+        if not rx: raise ValueError("اكتب كلمات التصنيف لـ «%s»" % _s(k.get("name"), 30))
+        col = _s(k.get("color"), 7)
+        out.append({"key": key, "name": _s(k.get("name"), 40) or key, "desc": _s(k.get("desc"), 120), "color": col if re.match(r"^#[0-9a-fA-F]{6}$", col) else "#94a3b8",
+                    "shape": k.get("shape") if k.get("shape") in SHAPES else "ci", "glyph": _clean_glyph(k.get("glyph")), "rx": rx, "need": need, "not": no, "on": bool(k.get("on", True))})
+    return {"version": 1, "kinds": out}
+def kinds_save(body, who):
+    d = kinds_validate(body)
+    with _lock:
+        open(kinds_path() + ".tmp", "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1)); os.replace(kinds_path() + ".tmp", kinds_path())
+    audit(who, "kinds_save", "%d kinds" % len(d["kinds"])); _ctx["apply"]()
+    try: _ctx["runnow"]("fetch_events.py")
+    except Exception: pass
+
 def build_state():
     ov = load_overrides(); ctx = _ctx; ctx["write_status"]()
     st = _read(os.path.join(ctx["work"], "status.json"), {}) or {}
@@ -356,7 +396,7 @@ def build_state():
         "version": ctx["version"](), "uptime": int(time.time() - ctx["started"]), "now": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "audit": audit_tail(), "log": list(ctx["logs"]())[-120:],
         "history": sorted(os.listdir(os.path.join(adir(), "history")))[::-1][:30],
-        "extra": _extra_state(ctx["work"]), "show": show_load(),
+        "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(),
     }
 
 # ---------------------------------------------------------------- HTTP
@@ -430,6 +470,7 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, {"ok": True}, "rq_adm=; Path=/api/admin; Max-Age=0; HttpOnly; Secure; SameSite=Strict")
             if p == "/api/admin/save":
                 merge_save(body, who); return self._send(200, {"ok": True})
+            if p == "/api/admin/kinds": kinds_save(body, who); return self._send(200, {"ok": True})
             if p == "/api/admin/show": show_save(body, who); return self._send(200, {"ok": True})
             if p == "/api/admin/action": return self._send(200, _action(body, who))
         except ValueError as e: return self._send(400, {"error": str(e)})

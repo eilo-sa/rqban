@@ -192,7 +192,8 @@ def apply_control():
             c = admin.effective_control(c)
             d = os.path.join(WORK, "admin"); os.makedirs(d, exist_ok=True)
             tmp = os.path.join(d, "control_eff.json.tmp"); json.dump(c, open(tmp, "w", encoding="utf-8"), ensure_ascii=False); os.replace(tmp, os.path.join(d, "control_eff.json"))
-            os.environ["RQ_CONTROL"] = os.path.join(d, "control_eff.json")  # the fetch scripts read this
+            os.environ["RQ_CONTROL"] = os.path.join(d, "control_eff.json")
+            if os.path.isfile(os.path.join(d, "kinds.json")): os.environ["RQ_KINDS"] = os.path.join(d, "kinds.json")  # the fetch scripts read this
             n = (c.get("budget") or {}).get("fr24_monthly_credits")
             if n: os.environ["FR24_MONTHLY_CREDITS"] = str(int(n))
         except Exception as e: log("admin overlay failed:", e)
