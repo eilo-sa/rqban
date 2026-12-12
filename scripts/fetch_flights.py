@@ -6,7 +6,16 @@ Without it: adsb.lol (free community ADS-B, but no receivers in this region)."""
 import json, os, sys, time, urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timezone
 OUT = "flights.json"
-BOX = (10.0, 20.5, 38.0, 56.0)  # lat min/max, lon min/max (map area)
+BOX = (8.0, 22.5, 37.5, 57.5)  # query box (lat min/max, lon min/max) = bounding box of the circles below
+# Yemen + ~450 km around it: mainland west, mainland east, Socotra
+RINGS = [(15.6, 44.0, 450), (16.0, 49.5, 450), (12.5, 54.0, 400)]
+def near(lat, lon):
+    import math
+    for la, lo, r in RINGS:
+        p1, p2 = math.radians(lat), math.radians(la)
+        h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lo - lon) / 2) ** 2
+        if 12742 * math.asin(math.sqrt(h)) <= r: return True
+    return False
 PTS = [(15.5, 45.5), (13.0, 44.0), (18.5, 41.0), (15.5, 50.0), (16.5, 53.5), (19.5, 44.5)]
 CARGO = ("FDX", "UPS", "GTI", "CLX", "BOX", "ABW", "CKS", "SQC", "QTR9", "ETH8", "SVA9", "MPH", "ICV", "CAO", "DHK", "DHX", "MSX")
 def get(u):
@@ -23,8 +32,12 @@ def fr24():
     bounds = f"{BOX[1]},{BOX[0]},{BOX[2]},{BOX[3]}"  # north,south,west,east
     used = [0]
     def call(path, **q):
-        u = "https://fr24api.flightradar24.com/api/live/flight-positions/" + path + "?" + urllib.parse.urlencode({"bounds": bounds, **q})
-        r = urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=30)
+        base = "https://fr24api.flightradar24.com/api/live/flight-positions/" + path + "?"
+        try:  # ask for every aircraft in the area (the API default returns only the first 20)
+            r = urllib.request.urlopen(urllib.request.Request(base + urllib.parse.urlencode({"bounds": bounds, "limit": 400, **q}), headers=H), timeout=30)
+        except urllib.error.HTTPError as e:
+            if e.code != 400: raise
+            print("limit param rejected, retrying without"); r = urllib.request.urlopen(urllib.request.Request(base + urllib.parse.urlencode({"bounds": bounds, **q}), headers=H), timeout=30)
         used[0] += int(r.headers.get("x-fr24-credits-consumed") or 0)
         return json.load(r).get("data") or []
     try:
@@ -34,7 +47,7 @@ def fr24():
     time.sleep(7)
     try: mil = {a["fr24_id"] for a in call("light", categories="M")}
     except Exception as e: mil = set(); print("mil query failed", e)
-    inb = lambda a: BOX[0] <= (a.get("lat") or 0) <= BOX[1] and BOX[2] <= (a.get("lon") or 0) <= BOX[3]
+    inb = lambda a: BOX[0] <= (a.get("lat") or 0) <= BOX[1] and BOX[2] <= (a.get("lon") or 0) <= BOX[3] and near(a.get("lat") or 0, a.get("lon") or 0)
     raw = len(full); sample = [[round(a.get("lat") or 0, 1), round(a.get("lon") or 0, 1)] for a in full[:5]]
     full = [a for a in full if inb(a)]
     lt = []
@@ -58,7 +71,7 @@ def fr24():
         ac.append({"id": cs or (a.get("hex") or a["fr24_id"]).lower(), "cs": cs, "hex": (a.get("hex") or a["fr24_id"]).lower(), "r": "", "t": "", "k": k, "op": "",
                    "from": "", "to": "", "lat": round(a["lat"], 4), "lon": round(a["lon"], 4), "alt": alt, "kt": int(a.get("gspeed") or 0),
                    "trk": int(a.get("track") or 0), "gnd": alt <= 0, "sq": a.get("squawk") or ""})
-    dbg = {"bounds": bounds, "full_raw": raw, "full_in_box": len(full), "light_in_box": len(lt), "mil_q": len(mil), "credits": used[0], "sample": sample}
+    dbg = {"bounds": bounds, "full_raw": raw, "full_in_box": len(full), "light_in_box": len(lt), "mil_q": len(mil), "credits": used[0], "sample": sample, "maybe_default_limit": raw == 20}
     return ac, dbg
 if os.environ.get("FR24_API_KEY", "").strip():
     ac, dbg = fr24(); ac.sort(key=lambda x: (x["k"] != "mil", x["id"]))

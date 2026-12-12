@@ -585,6 +585,7 @@ svg.lgf .lgon{animation:lgglow .9s ease-in-out 3 alternate}@keyframes lgglow{to{
  <span class="feeds"><span><i></i>ADS-B</span><span><i></i>AIS</span><span><i></i>NEWS</span><span style="color:#c9a227">DEMO</span></span>
  <span class="clock mono" id="clock"></span>
  <button class="sbtn dspb" id="dsp" aria-pressed="false" aria-label="وضع العرض: ملء الشاشة ومنع السكون" title="وضع العرض · ملء الشاشة ومنع انطفاء الشاشة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path class="dx1" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="dx2" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg><i></i></button>
+ <button class="sbtn" id="gdb" aria-label="جولة نورة: شرح المنصة" title="جولة نورة · شرح المنصة"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><i></i></button>
  <button class="sbtn shwb" id="shwb" aria-label="إعادة عرض استهدافات قوات التحالف" title="إعادة عرض استهدافات قوات التحالف لمواقع الميليشيا الحوثية"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.2"/><path d="M12 1.5v5M12 17.5v5M1.5 12h5M17.5 12h5"/></svg><i></i></button>
  <button class="sbtn tvb" id="tvb" aria-label="البث المباشر"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg><i></i></button>
  <button class="sbtn" id="snd" aria-pressed="true" aria-label="الصوت"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="sw1" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></button>
@@ -867,7 +868,7 @@ function side(){
  if(tab==='coal')h=`<div class="gh">${CTDEMO?(EMBED?'جارِ جلب بيانات التحالف…':'عيّنة لشكل الإشعار — تظهر البيانات الحقيقية في نسخة الموقع'):'بيانات قوات التحالف كما نشرتها وكالة الأنباء السعودية (واس) · تُحدَّث كل 5 دقائق'}</div><ul class="ctl">`+CT.map(x=>`<li class="ctw${x.demo?' demo':''}"><span class="cth">${SHLD}<b>${esc(COAL.n)}</b><em>${x.demo?'DEMO':'عبر '+COAL.s}</em></span><p>${esc(ctTxt(x.text))}</p><span class="ctm"><span class="mono">${x.demo?'عيّنة':esc(fmtT(x.created_at))}</span>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">المصدر ↗</a>`:''}</span></li>`).join('')+'</ul>';
  if(tab==='tv')h=`<div class="gh">${EMBED?'اضغط على القناة لفتح البث في نافذة عائمة · اسحبها وغيّر حجمها كما تريد':'يفتح البث في صفحة القناة الرسمية خارج المنصة'}</div><div class="tvg">`+TV.map((c,i)=>`<a class="tvc" href="${c.u}" target="_blank" rel="noopener noreferrer"${EMBED&&c.id?` data-tv="${i}"`:''}><span class="tvh"><i></i><b>${esc(c.n)}</b><em class="mono">LIVE</em></span><span class="tvd">${esc(c.d)}</span><span class="tvw">شاهد البث المباشر<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></span></a>`).join('')+'</div>';
  if(tab==='news')h=`<div class="gh">${NEWSLIVE?'من مصادر معتمدة فقط · شارة «عاجل» لأخبار آخر 20 دقيقة فقط · العربية والحدث والجزيرة والشرق لحظياً · اضغط الخبر لفتح المصدر':'عناوين تجريبية — عند الربط يظهر اسم القناة أو الجهة ورابط الخبر الأصلي'}</div><ul id="feed" class="nwl">`+NEWS.map(n=>{const m=nwM(n);return `<li${n.url?` data-url="${esc(n.url)}"`:''}><i style="background:${isU(n)?'#d61f1f':'#3d6b58'}"></i><span class="t">${isU(n)?'<span class="ur">عاجل</span>':''}${esc(n.h)}</span><span class="m"><span class="src">${esc(n.s)}</span><span class="mono">${m<60?`قبل ${m} د`:ago(m/60)}</span></span></li>`}).join('')+'</ul>';
- if(tab==='flights')h=(FLTLIVE?`<div class="gh">طائرات حقيقية فوق اليمن والبحر الأحمر · المصدر: ${FLTSRC==='Flightradar24'?'Flightradar24':'adsb.lol (شبكة استقبال مجتمعية)'} · آخر تحديث ${agoM(FLTU)} · الحركة بين التحديثات تقديرية</div>`+(FLIGHTS.length?'':FLTSRC==='Flightradar24'?'<div class="srcl"><h3>لا توجد طائرات في الأجواء حالياً</h3><p>لا تظهر أي طائرة تبث إشارتها فوق المنطقة في آخر تحديث.</p></div>':'<div class="srcl"><h3>لا توجد تغطية استقبال حالياً فوق اليمن</h3><p>شبكات الاستقبال المجانية لا تملك محطات تقريباً في اليمن والبحر الأحمر. تظهر هنا فقط الطائرات التي تُلتقط فعلاً، ومنها الطائرات العسكرية التي تبث إشارتها.</p></div>'):'<div class="gh">حركة تجريبية — المصدر عند الربط: adsb.lol</div>')+apHTML()+(FLIGHTS.length?`<div class="yes"><div class="in"><b>${FLIGHTS.filter(f=>f.ye).length}</b><span>فوق الأجواء اليمنية</span></div><div><b>${FLIGHTS.filter(f=>!f.ye).length}</b><span>عابرة حول اليمن</span></div></div>`:'')+'<ul id="feed">'+FLIGHTS.map((f,i)=>[f,i]).sort((a,b)=>(b[0].ye||0)-(a[0].ye||0)).map(([f,i])=>`<li data-f="${i}" tabindex="0"><i style="background:${f.k==='mil'?'#fb923c':f.k==='cargo'?'#e5e7eb':'#fde047'}"></i><span class="t mono" style="text-align:right">${esc(f.id)} · ${esc(f.ty)}<span class="yeb${f.ye?'':' o'}">${f.ye?'فوق اليمن':'عابرة'}</span></span><span class="m"><span>${f.live?(f.org||f.dst?esc(f.org||'؟')+' → '+esc(f.dst||'؟'):esc(f.fr)):esc(f.fr)+' ← '+esc(f.to)}</span><span>${esc(AK[f.k])}</span><span class="mono">FL${Math.round(f.alt/100)} · ${f.kt}kt</span></span></li>`).join('')+'</ul>';
+ if(tab==='flights')h=(FLTLIVE?`<div class="gh">طائرات حقيقية فوق اليمن والبحر الأحمر · المصدر: ${FLTSRC==='Flightradar24'?'Flightradar24':'adsb.lol (شبكة استقبال مجتمعية)'} · آخر تحديث ${agoM(FLTU)} · الحركة بعد آخر تحديث تقديرية لثماني دقائق فقط${FLTMS&&Date.now()-FLTMS>FLSTALE*1000?'<br><b style="color:#fbbf24">⚠ البيانات قديمة: المواقع المعروضة هي آخر ما التُقط وليست لحظية</b>':''}</div>`+(FLIGHTS.length?'':FLTSRC==='Flightradar24'?'<div class="srcl"><h3>لا توجد طائرات في الأجواء حالياً</h3><p>لا تظهر أي طائرة تبث إشارتها فوق المنطقة في آخر تحديث.</p></div>':'<div class="srcl"><h3>لا توجد تغطية استقبال حالياً فوق اليمن</h3><p>شبكات الاستقبال المجانية لا تملك محطات تقريباً في اليمن والبحر الأحمر. تظهر هنا فقط الطائرات التي تُلتقط فعلاً، ومنها الطائرات العسكرية التي تبث إشارتها.</p></div>'):'<div class="gh">حركة تجريبية — المصدر عند الربط: adsb.lol</div>')+apHTML()+(FLIGHTS.length?`<div class="yes"><div class="in"><b>${FLIGHTS.filter(f=>f.ye).length}</b><span>فوق الأجواء اليمنية</span></div><div><b>${FLIGHTS.filter(f=>!f.ye).length}</b><span>عابرة حول اليمن</span></div></div>`:'')+'<ul id="feed">'+FLIGHTS.map((f,i)=>[f,i]).sort((a,b)=>(b[0].ye||0)-(a[0].ye||0)).map(([f,i])=>`<li data-f="${i}" tabindex="0"><i style="background:${f.k==='mil'?'#fb923c':f.k==='cargo'?'#e5e7eb':'#fde047'}"></i><span class="t mono" style="text-align:right">${esc(f.id)} · ${esc(f.ty)}<span class="yeb${f.ye?'':' o'}">${f.ye?'فوق اليمن':'عابرة'}</span></span><span class="m"><span>${f.live?(f.org||f.dst?esc(f.org||'؟')+' → '+esc(f.dst||'؟'):esc(f.fr)):esc(f.fr)+' ← '+esc(f.to)}</span><span>${esc(AK[f.k])}</span><span class="mono">FL${Math.round(f.alt/100)} · ${f.kt}kt</span></span></li>`).join('')+'</ul>';
  if(tab==='ships')h=ukHTML()+trnHTML()+(SHIPLIVE?`<div class="gh">سفن حقيقية تبث موقعها (AIS) · المصدر: ${esc(SHIPSRC)} · محطات ساحلية · آخر تحديث ${agoM(SHIPU)}</div>`+(SHIPS.length?'':'<div class="srcl"><h3>لا توجد سفن ملتقطة حالياً</h3><p>تعتمد البيانات المجانية على محطات استقبال ساحلية، وكثير من السفن في البحر الأحمر تطفئ أجهزة التتبع لأسباب أمنية.</p></div>'):'<div class="gh">تتبّع السفن لحظياً غير متاح مجاناً للبحر الأحمر حالياً</div>')+'<ul id="feed">'+SHIPS.map((s,i)=>`<li data-s="${i}" tabindex="0"><i style="background:${VK[s.k].c}"></i><span class="t mono" style="text-align:right">${esc(s.id)}</span><span class="m"><span>${VK[s.k].n}</span><span>الوجهة: ${esc(s.to)}</span><span class="mono">${s.kt} kn</span></span></li>`).join('')+'</ul>';
  if(tab==='intel'){
   const rs=riseSet(15.35,44.21,now),ill=mo.il,sh=mo.a<mo.P/2?`inset ${(-34*(1-ill*2)).toFixed(0)}px 0 0 0 #020504`:`inset ${(34*(1-ill*2)).toFixed(0)}px 0 0 0 #020504`;
@@ -934,7 +935,7 @@ const TR=[...FLIGHTS.map((o,i)=>({o,i,f:1})),...SHIPS.map((o,i)=>({o,i,f:0})),..
 const SATI='M-2.5,0L0,-2.5L2.5,0L0,2.5Z M-9,-1.2h5.5v2.4h-5.5z M3.5,-1.2h5.5v2.4h-5.5z';
 TR.forEach(T=>{const pts=T.o.r.map(p=>P(p[0],p[1]));let L=0;T.seg=pts.slice(1).map((p,j)=>{const d=Math.hypot(p[0]-pts[j][0],p[1]-pts[j][1]);L+=d;return d});T.pts=pts;T.L=L||1;T.d=(T.o.off||0)*L});
 setTimeout(()=>{fltLoad();setInterval(fltLoad,60000)},1500);
-let FLTLIVE=false,FLTU='';
+let FLTLIVE=false,FLTU='',FLTMS=0;const FLEXT=480,FLSTALE=1800;
 const GIBS={night:{layer:'VIIRS_NOAA20_DayNightBand_At_Sensor_Radiance',fmt:'png',date:new Date(Date.now()-864e5).toISOString().slice(0,10)},true:{layer:'VIIRS_NOAA20_CorrectedReflectance_TrueColor',fmt:'jpeg',date:new Date(Date.now()-864e5).toISOString().slice(0,10)}};
 const gibsU=k=>{const o=GIBS[k],w=k==='night'?1600:1800;return `https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&amp;REQUEST=GetMap&amp;VERSION=1.3.0&amp;LAYERS=${o.layer}&amp;CRS=EPSG:4326&amp;BBOX=11.5,41.2,19.6,55.2&amp;WIDTH=${w}&amp;HEIGHT=${Math.round(w*8.1/14)}&amp;FORMAT=image/${o.fmt}&amp;TIME=${o.date}`};
 async function gibsLoad(){if(!EMBED)return;try{const r=await fetch('gibs.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();let ch=0;for(const k of ['night','true'])if(j[k]&&j[k].date!==GIBS[k].date){Object.assign(GIBS[k],j[k]);ch=1}if(ch&&(lay.nlight||lay.tcolor))render()}catch(e){}}
@@ -945,10 +946,10 @@ let FLTSRC='',SHIPSRC='';const agoM=t=>{const m=Math.max(0,Math.round((Date.now(
 async function fltLoad(){if(!EMBED)return;try{const r=await fetch('flights.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j.ac))throw 0;
  FLTSRC=j.source||'';const age=Math.max(0,(Date.now()-new Date(j.updated))/1000),H=FLTSRC==='Flightradar24'?2700:1200;
  const L=j.ac.map(a=>{const nm=a.gnd?0:a.kt*H/3600/60,rd=a.trk*Math.PI/180,la2=a.lat+nm*Math.cos(rd),lo2=a.lon+nm*Math.sin(rd)/Math.cos(a.lat*Math.PI/180);
-  return {id:a.id,k:a.k,ty:a.t||'—',fr:a.r||a.hex.toUpperCase(),to:'',org:a.from||'',dst:a.to||'',op:a.op||'',cs:a.cs||'',alt:a.alt,kt:a.kt,r:[[a.lon,a.lat],[lo2,la2]],live:1,hex:a.hex,ye:overYE({lon:a.lon,lat:a.lat})?1:0}});
- const nT=L.map((o,i)=>{const T={o,i,f:1};trInit(T);T.o.sp=o.kt?T.L/H:0;T.d=Math.min(T.L*.9,(T.o.sp||0)*age);return T});
+  return {id:a.id,k:a.k,ty:a.t||'—',fr:a.r||a.hex.toUpperCase(),to:'',org:a.from||'',dst:a.to||'',op:a.op||'',cs:a.cs||'',alt:a.alt,kt:a.kt,bad:(!a.gnd&&a.alt>=20000&&a.kt<150)?1:0,r:[[a.lon,a.lat],[lo2,la2]],live:1,hex:a.hex,ye:overYE({lon:a.lon,lat:a.lat})?1:0}});
+ const nT=L.map((o,i)=>{const T={o,i,f:1};trInit(T);T.o.sp=(o.kt&&!o.bad)?T.L/H:0;T.d=T.o.sp*Math.min(age,FLEXT);return T});
  if(selT&&selT.f===1)selT=null;TR.splice(0,FLIGHTS.length,...nT);FLIGHTS.length=0;FLIGHTS.push(...L);TR.forEach((T,n)=>{if(T.f===1)T.i=n});
- FLTLIVE=true;FLTU=j.updated;buildTrf();side();apply()}catch(e){}}
+ FLTLIVE=true;FLTU=j.updated;FLTMS=new Date(j.updated).getTime()||0;buildTrf();side();apply()}catch(e){}}
 let SHIPLIVE=false,SHIPU='',TRN=null;
 async function trnLoad(){if(!EMBED)return;try{const r=await fetch('transits.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(typeof j.avg7!=='number')throw 0;TRN=j;side();trnToast()}catch(e){}}
 const IC_SHP='<svg viewBox="0 0 26 26" fill="none" stroke="#38bdf8" stroke-width="1.6"><path d="M3 16l2 5h16l2-5zM7 16V9h12v7M13 9V4"/></svg>';
@@ -988,7 +989,7 @@ function tick(now,once){
  if(!once&&now-lt<66){requestAnimationFrame(tick);return}
  const dt=once?0:Math.min(.1,(now-lt)/1000);if(!once)lt=now;
  const s=1/SQ(view.k);
- T_EL.forEach(el=>{const T=TR[el.dataset.tr];if(!once&&!matchMedia('(prefers-reduced-motion: reduce)').matches)T.d+=T.o.sp*dt;const [x,y,a]=pos(T);const lbl=el.querySelector('text');el.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s*(T.f?1:1.1)).toFixed(3)})`);el.firstElementChild.setAttribute('transform',`rotate(${a.toFixed(0)})`);if(lbl)lbl.setAttribute('transform','')});
+ T_EL.forEach(el=>{const T=TR[el.dataset.tr];if(T.f===1&&FLTMS)T.d=T.o.sp*Math.min(Math.max(0,(Date.now()-FLTMS)/1000),FLEXT);else if(!once&&!matchMedia('(prefers-reduced-motion: reduce)').matches)T.d+=T.o.sp*dt;const [x,y,a]=pos(T);if(T.f===1)el.style.opacity=(FLTMS&&Date.now()-FLTMS>FLSTALE*1000)?.4:1;const lbl=el.querySelector('text');el.setAttribute('transform',`translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(s*(T.f?1:1.1)).toFixed(3)})`);el.firstElementChild.setAttribute('transform',`rotate(${a.toFixed(0)})`);if(lbl)lbl.setAttribute('transform','')});
  if(follow&&selT){const r=mw.getBoundingClientRect(),[x,y]=pos(selT);view.x=r.width/2-x*view.k;view.y=r.height/2-y*view.k;apply()}
  if(!once)requestAnimationFrame(tick);
 }
@@ -996,7 +997,7 @@ requestAnimationFrame(t0=>{lt=t0;requestAnimationFrame(tick)});
 function showTr(T,fly){gpHide();
  selT=T;sel=null;const o=T.o;SFX.ping();sheet('mid');
  if(T.f===2){$('info').innerHTML=`<h2>قمر صناعي · ${esc(o.k)}<span class="mono">${esc(o.id)}</span></h2><p>المسار الأرضي ودائرة التغطية التقريبية</p><p style="color:var(--dim)">حركة تجريبية — المصدر عند الربط: CelesTrak</p>`;if(fly){const r=mw.getBoundingClientRect(),[x,y]=pos(T);view.x=r.width/2-x*view.k;view.y=r.height/2-y*view.k;apply()}draw();return}
- $('info').innerHTML=T.f?`<h2>${esc(AK[o.k])}<span class="mono">${esc(o.id)}</span></h2><div><span class="yeb${o.ye?'':' o'}" style="margin:0">${o.ye?'داخل الأجواء اليمنية':'عابرة حول اليمن'}</span></div>${o.live&&(o.org||o.dst)?`<div class="frt"><b class="mono">${esc(o.org||'؟')}</b><i></i><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(-90 12 12)"/></svg><i></i><b class="mono">${esc(o.dst||'؟')}</b></div>`:''}<p>${o.live?`التسجيل ${esc(o.fr)}${o.op?' · المشغّل '+esc(o.op):''}${o.cs&&o.cs!==o.id?' · النداء '+esc(o.cs):''}`:`${esc(o.fr)} ← ${esc(o.to)}`} · <span class="mono">${esc(o.ty)}</span></p>${o.live?`<p style="color:var(--dim)">موقع حقيقي من ${FLTSRC==='Flightradar24'?'Flightradar24':'adsb.lol'} ${agoM(FLTU)} · الحركة بعده تقديرية حسب السرعة والاتجاه</p>`:''}<p class="mono" style="color:var(--dim);direction:ltr;text-align:right">ALT ${o.alt.toLocaleString('en')} ft · GS ${o.kt} kt</p><div class="act"><button class="chip" id="fol" aria-pressed="${follow}">تتبّع</button></div>`
+ $('info').innerHTML=T.f?`<h2>${esc(AK[o.k])}<span class="mono">${esc(o.id)}</span></h2><div><span class="yeb${o.ye?'':' o'}" style="margin:0">${o.ye?'داخل الأجواء اليمنية':'عابرة حول اليمن'}</span></div>${o.live&&(o.org||o.dst)?`<div class="frt"><b class="mono">${esc(o.org||'؟')}</b><i></i><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(-90 12 12)"/></svg><i></i><b class="mono">${esc(o.dst||'؟')}</b></div>`:''}<p>${o.live?`التسجيل ${esc(o.fr)}${o.op?' · المشغّل '+esc(o.op):''}${o.cs&&o.cs!==o.id?' · النداء '+esc(o.cs):''}`:`${esc(o.fr)} ← ${esc(o.to)}`} · <span class="mono">${esc(o.ty)}</span></p>${o.live?`<p style="color:var(--dim)">موقع حقيقي من ${FLTSRC==='Flightradar24'?'Flightradar24':'adsb.lol'} ${agoM(FLTU)} · الحركة بعده تقديرية لثماني دقائق فقط${FLTMS&&Date.now()-FLTMS>FLSTALE*1000?' — <b style="color:#fbbf24">موقع قديم</b>':''}${o.bad?' — <b style="color:#fbbf24">سرعة الإشارة غير موثوقة</b>':''}</p>`:''}<p class="mono" style="color:var(--dim);direction:ltr;text-align:right">ALT ${o.alt.toLocaleString('en')} ft · GS ${o.kt} kt</p><div class="act"><button class="chip" id="fol" aria-pressed="${follow}">تتبّع</button></div>`
  :`<h2>${esc(VK[o.k].n)}<span class="mono">${esc(o.id)}</span></h2><p>الوجهة: ${esc(o.to)}</p>${o.live?`<p style="color:var(--dim)">MMSI ${esc(o.mmsi)}${o.flag?' · العلم '+esc(o.flag):''} · موقع حقيقي من ${esc(SHIPSRC)} قبل ${Math.max(0,Math.round((Date.now()/1000-o.ts)/60))} د · الحركة بعده تقديرية</p>`:''}<p class="mono" style="color:var(--dim);direction:ltr;text-align:right">SOG ${o.kt} kn${o.sp?'':' · AT ANCHOR'}</p><div class="act"><button class="chip" id="fol" aria-pressed="${follow}">تتبّع</button></div>`;
  $('fol').onclick=()=>{follow=!follow;$('fol').setAttribute('aria-pressed',follow)};
  if(fly){const r=mw.getBoundingClientRect(),[x,y]=pos(T),k=Math.max(view.k,base*3);view.k=k;view.x=r.width/2-x*k;view.y=r.height/2-y*k;apply()}
@@ -1287,7 +1288,7 @@ function decrypt(el,txt,ms=650){if(RM||!el){if(el)el.textContent=txt;return}cons
  let pinOK=false;try{localStorage.removeItem('rq-acc')}catch(_){}
  const sha=async s=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
  const proceed=()=>{if(go)return;go=true;unlock();SND=true;try{sIco()}catch(_){}const g=$('gate');if(!ready){bt.classList.add('ready');g.classList.add('on')}g.classList.add('ok');bt.classList.add('flash');setTimeout(()=>SFX.granted(),40);try{navigator.vibrate&&navigator.vibrate([30,40,60])}catch(_){}
-  decrypt($('gst'),'ACCESS GRANTED',500);$('gsub').innerHTML='تم التحقق · <b>جارِ فتح غرفة العمليات</b>';setTimeout(()=>{done();coalStart();cdStart();showArm();showPre()},1100)};
+  decrypt($('gst'),'ACCESS GRANTED',500);$('gsub').innerHTML='تم التحقق · <b>جارِ فتح غرفة العمليات</b>';setTimeout(()=>{done();coalStart();cdStart();guideArm();showArm();showPre()},1100)};
  const tryPin=async()=>{if(go)return;if(pinOK){proceed();return}const pi=$('gpin');const v=pi?(pi.value||'').trim():'';if(!v){if(pi)pi.focus();return}if(await sha(v)===HASH){pinOK=true;const er=$('gperr');if(er)er.textContent='';proceed()}else{const er=$('gperr');if(er)er.textContent='رمز غير صحيح — حاول مرة أخرى';if(pi){pi.value='';pi.classList.add('bad');setTimeout(()=>pi.classList.remove('bad'),520);pi.focus()}try{navigator.vibrate&&navigator.vibrate(90)}catch(_){}}};
  const enter=()=>{if(go)return;if(!ready){bt.classList.add('ready');$('gate').classList.add('on');ready=true}if(pinOK){proceed();return}const pi=$('gpin');if(pi)pi.focus()};
  bt.onclick=enter;bt.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')enter()});
@@ -1789,9 +1790,130 @@ if(FAST){showDark(R,0);R.classList.add('tour')}
  await showFS(0);try{if(sheetPrev)sheet(sheetPrev)}catch(_){}
  try{const c=SHOW.c0;if(c)flyTo(c[0],c[1],c[2],900,1)}catch(_){}
  showDark(R,0);await sw(500);showAwake(0);showLock(0);R.remove();document.body.classList.remove('shb','shk','shk2','shinv');SHOW.on=false}
-function showArm(){let s=null;try{const t=+localStorage.getItem('rq_show_t')||0;if(Date.now()-t<6*36e5)s=1}catch(_){}const f=/[?&#]show=1/.test(location.href);if(s&&!f)return;const ms=f?3000:35000+Math.random()*120000;setTimeout(()=>{if(!document.hidden)showRun();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)showRun()},{once:true})},ms)}
+function showArm(){let s=null;try{const t=+localStorage.getItem('rq_show_t')||0;if(Date.now()-t<6*36e5)s=1}catch(_){}const f=/[?&#]show=1/.test(location.href);if(s&&!f)return;const ms=f?3000:35000+Math.random()*120000;const go=()=>{if(window.__rqGuide||(typeof GD!=='undefined'&&(GD.on||(GD.endT&&Date.now()-GD.endT<90000)))){setTimeout(go,10000);return}if(!document.hidden)showRun();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)showRun()},{once:true})};setTimeout(go,ms)}
 if(/showfast/.test(location.href))window.__nt=o=>notify(o);
 window.rqShow=showRun;{const b=document.getElementById('shwb');if(b)b.addEventListener('click',()=>{if(SHOW.on)return;SHOW.done=false;showRun()})}window.rqShowPre=showPre;
+
+const GD={on:false,done:false,buf:{},src:null};window.__gd=GD;
+const GD_TXT={
+g1:'هلا فيك في رقبان. أنا نورة، وبمشّيك الحين في جولة سريعة... ما بطوّل عليك.',
+g2:'هذي الخريطة، قلب رقبان. الأحمر والأخضر يوضّحون مين يسيطر على كل منطقة. اضغط على أي محافظة، وشوف.',
+g2b:'كل محافظة لها تفاصيلها، وكل حدث له وقته ومصدره. وكل شي يتحدّث بشكل مستمر.',
+g3:'وهذي الطبقات، مثل عدسات، تشغّل اللي تبيه وتطفّي اللي ما تبيه. اضغط عليها.',
+g3b:'الأحداث، الطيران، القمر الصناعي، وغيرها. كل طبقة تضيف لك زاوية جديدة للمشهد.',
+g4:'وفوق، الأخبار العاجلة، من مصادر موثوقة بس، ومكتوب جنبها وقتها.',
+g5:'وهذا البث المباشر. اضغط عليه وقت ما تبي، وبيفتح لك على طول.',
+g6:'وهذا زر العرض، يعيد لك استهدافات قوات التحالف بتفاصيلها، في أي وقت.',
+g7:'هذي رقبان. كل شي قدامك، والباقي عليك. ولو احتجتني، اضغط هذا الزر، وأنا هنا.',
+gz:'وهذي أدوات التقريب. قرّب على أي منطقة، وإذا زدت التقريب، تتحوّل الخريطة لصور أقمار صناعية عالية الدقة، وتشوف التفاصيل بنفسك. والسهم يرجعك لمكانك.',
+gk:'ولو احتجت تفهم الرموز والألوان، دليل الخريطة يشرحها لك كلها.',
+gb:'الحين ننزل للوحة البيانات. هنا ميزان السيطرة، نسبة كل طرف حسب المساحة، محسوبة من حدود معتمدة.',
+gi:'وهنا المعلومات. كل ما تضغط على محافظة أو حدث في الخريطة، تظهر تفاصيله هنا.',
+gl:'وهذي قائمة الطبقات كاملة. التضاريس، أضواء المدن في الليل، الرصد الحراري للحرائق، الطيران، السفن، الأقمار الصناعية، وكابلات البحر. شغّل اللي تبيه.',
+gs:'وهذي مؤشرات حيّة. الإنترنت، وتشويش الملاحة، وعدد الأحداث في آخر اثنتين وسبعين ساعة، وعدد الطائرات والأقمار.',
+gt:'ومؤشر التصعيد، يجمع هذي المعطيات في رقم واحد، يوضّح لك مستوى التوتر.',
+gd:'وهذا وضع العرض. يكبّر الشاشة ويمنعها من الانطفاء، مناسب للشاشات الكبيرة.',
+n_after:'أحسنت! شفت؟ هذي هي. الحين خلّني أشرح لك كل شي فيها.',
+n_nudge1:'اضغط عليها، لا تخاف.',n_nudge2:'وش فيك؟ لا تتردد، عادي، اضغط.',n_nudge3:'أنتظرك... اضغط.'};
+const gdVis=e=>e&&e.offsetParent!==null&&e.getBoundingClientRect().width>0;
+const gdRev=async(el,sh)=>{try{if(mq.matches)sheet(sh||'full');await gdSl(650);if(el)el.scrollIntoView({block:'center',behavior:'smooth'});await gdSl(750)}catch(_){}};
+const gdSheetBack=()=>{try{if(mq.matches)sheet('peek');const a=$('aside');if(a)a.scrollTo({top:0,behavior:'smooth'})}catch(_){}};
+const GD_STEPS=[
+ {t:'g1',tg:()=>document.querySelector('.logo')||$('mapw'),ti:'أهلاً بك في رقبان',pad:10},
+ {t:'g2',tg:()=>$('mapw'),ti:'الخريطة',tap:1,after:['n_after','g2b'],pad:0},
+ {t:'gz',tg:()=>document.querySelector('.zoom'),ti:'التقريب والصور الفضائية',pad:8},
+ {t:'gk',tg:()=>$('legend'),ti:'دليل الخريطة',pad:8},
+ {t:'g3',tg:()=>gdVis($('dialb'))?$('dialb'):($('layers')||$('mapw')),ti:'الطبقات',tap:1,after:['g3b'],pad:8},
+ {t:'gb',tg:()=>$('bal'),ti:'ميزان السيطرة',pad:6,pre:()=>gdRev($('bal'),'full')},
+ {t:'gi',tg:()=>$('info'),ti:'المعلومات',pad:6,pre:()=>gdRev($('info'),'full')},
+ {t:'gl',tg:()=>$('layers'),ti:'قائمة الطبقات',pad:6,pre:()=>gdRev($('layers'),'full')},
+ {t:'gs',tg:()=>$('stats'),ti:'المؤشرات الحيّة',pad:6,pre:()=>gdRev($('stats'),'full')},
+ {t:'gt',tg:()=>$('thr'),ti:'مؤشر التصعيد',pad:6,pre:()=>gdRev($('thr'),'full')},
+ {t:'g4',tg:()=>$('tk'),ti:'الأخبار العاجلة',pad:4,pre:async()=>{gdSheetBack();await gdSl(500)}},
+ {t:'g5',tg:()=>$('tvb'),ti:'البث المباشر',pad:8},
+ {t:'gd',tg:()=>$('dsp'),ti:'وضع العرض',pad:8},
+ {t:'g6',tg:()=>$('shwb'),ti:'عرض الاستهدافات',pad:8},
+ {t:'g7',tg:()=>$('gdb'),ti:'وأنا هنا متى ما احتجتني',pad:8,last:1}];
+function gdCss(){if($('gdcss'))return;const s=document.createElement('style');s.id='gdcss';s.textContent=`
+#gdw{position:fixed;inset:0;z-index:9500;pointer-events:none}
+#gdw svg.gdv{position:absolute;inset:0;width:100%;height:100%}
+#gdw .gdb{position:absolute;pointer-events:auto;background:transparent}
+#gdr{position:absolute;border-radius:16px;border:2px solid #3dff9a;box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 26px rgba(61,255,154,.55),inset 0 0 22px rgba(61,255,154,.18);pointer-events:none}
+#gdr::before{content:'';position:absolute;inset:-2px;border-radius:16px;border:2px solid #3dff9a;opacity:0}
+#gdr.tp::before{animation:gdp 1.5s ease-out infinite}
+@keyframes gdp{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.18,1.35)}}
+#gdr i{position:absolute;inset:0;border-radius:14px;overflow:hidden}
+#gdr i::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-50%;background:linear-gradient(90deg,transparent,rgba(120,255,190,.55),transparent);animation:gds .9s ease-out 1}
+@keyframes gds{to{left:120%}}
+#gdc{position:absolute;left:50%;width:min(92vw,470px);transform:translate(-50%,0);padding:16px 18px 14px;border-radius:20px;background:linear-gradient(160deg,rgba(8,30,22,.88),rgba(2,10,8,.92));border:1px solid rgba(61,255,154,.4);box-shadow:0 18px 60px rgba(0,0,0,.65),0 0 40px rgba(61,255,154,.16);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);pointer-events:auto;color:#e8fff2;direction:rtl;transition:top .55s cubic-bezier(.2,.9,.2,1),bottom .55s cubic-bezier(.2,.9,.2,1),opacity .3s}
+#gdc.in{animation:gdi .55s cubic-bezier(.2,1.2,.3,1)}
+@keyframes gdi{0%{opacity:0;transform:translate(-50%,24px) scale(.94)}100%{opacity:1;transform:translate(-50%,0) scale(1)}}
+#gdc .hd{display:flex;align-items:center;gap:12px}
+#gdc canvas{width:86px;height:34px;flex:none}
+#gdc .ti{font:700 19px/1.2 "IBM Plex Sans Arabic",system-ui,sans-serif;color:#3dff9a;text-shadow:0 0 14px rgba(61,255,154,.5)}
+#gdc .no{margin-inline-start:auto;font:600 11px "JetBrains Mono",monospace;color:#7fd9ae;letter-spacing:1px;direction:ltr}
+#gdc .tx{margin-top:10px;font:500 15.5px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif;min-height:3.4em}
+#gdc .tx b{color:#3dff9a;font-weight:700}
+#gdc .ft{display:flex;align-items:center;gap:10px;margin-top:10px}
+#gdc .pg{flex:1;height:3px;background:rgba(255,255,255,.1);border-radius:2px;overflow:hidden}
+#gdc .pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,#1fbf75,#3dff9a);box-shadow:0 0 10px #3dff9a;transition:width .5s}
+#gdc button{pointer-events:auto;cursor:pointer;background:transparent;border:1px solid rgba(61,255,154,.4);color:#9fe8c4;border-radius:10px;padding:5px 12px;font:600 12px "IBM Plex Sans Arabic",system-ui,sans-serif}
+#gdc .hint{display:none;margin-top:8px;font:600 12.5px "IBM Plex Sans Arabic",system-ui,sans-serif;color:#ffd24a}
+#gdc.wt .hint{display:block;animation:gdh 1.3s ease-in-out infinite}
+@keyframes gdh{50%{opacity:.45}}
+.gdbtn{color:#3dff9a!important;border-color:rgba(61,255,154,.55)!important}
+.gdbtn svg{animation:gdw 1.6s ease-in-out infinite}
+@keyframes gdw{50%{transform:scaleY(.65)}}`;document.head.appendChild(s)}
+GD.pm={};GD.tk=0;
+function gdLoad(k){if(GD.pm[k])return GD.pm[k];GD.pm[k]=(async()=>{unlock();if(!AC)return null;const u=(window.GUIDE_AUDIO&&window.GUIDE_AUDIO[k])||('guide/'+k+'.mp3?v=2');const ab=await (await fetch(u)).arrayBuffer();return await AC.decodeAudioData(ab)})().catch(()=>{delete GD.pm[k];return null});return GD.pm[k]}
+let gdAN=null;
+function gdStop(){const s=GD.src;GD.src=null;GD.tk++;if(s){try{s.onended=null}catch(_){}try{s.stop()}catch(_){}}if(GD.res){const r=GD.res;GD.res=null;r(0)}clearInterval(gdTy)}
+function gdPlay(k){gdStop();const my=GD.tk;return new Promise(async res=>{try{const b=await gdLoad(k);if(!b||!AC||my!==GD.tk){res(0);return}
+ try{if(AC.state==='suspended')await AC.resume()}catch(_){}
+ if(my!==GD.tk){res(0);return}
+ const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=1.15;gdAN=gdAN||AC.createAnalyser();gdAN.fftSize=64;s.connect(g);g.connect(gdAN);gdAN.connect(MG||AC.destination);
+ let dn=0;const fin=()=>{if(dn)return;dn=1;if(GD.src===s)GD.src=null;if(GD.res===fin2)GD.res=null;res(b.duration)};const fin2=()=>{dn=1;res(0)};GD.res=fin2;
+ GD.src=s;s.onended=fin;s.start();GD.dur=b.duration;GD.k=k;gdType(k,b.duration);
+ setTimeout(()=>{if(!dn&&AC.state!=='running'&&GD.src===s){fin()}},b.duration*1000+1500)}catch(_){res(0)}})}
+let gdTy=0;
+function gdType(k,d){const el=document.querySelector('#gdc .tx');if(!el)return;const t=GD_TXT[k]||'';clearInterval(gdTy);let i=0;const st=Math.max(18,Math.min(70,d*1000*.72/t.length));el.textContent='';gdTy=setInterval(()=>{el.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(gdTy)},st)}
+let gdCur={x:0,y:0,w:0,h:0},gdTgt=null,gdPad=8,gdRaf=0,gdTap=0,gdBlock=1;
+function gdLoop(){if(!GD.on)return;const w=$('gdw');if(!w)return;let r=null;try{const e=gdTgt&&gdTgt();if(e){const q=e.getBoundingClientRect();if(q.width>0)r={x:q.left-gdPad,y:q.top-gdPad,w:q.width+gdPad*2,h:q.height+gdPad*2}}}catch(_){}
+ if(r){const k=.2;for(const n of ['x','y','w','h'])gdCur[n]+=(r[n]-gdCur[n])*k}
+ const c=gdCur,W=innerWidth,H=innerHeight;const ring=$('gdr'),hole=$('gdh');
+ ring.style.cssText+=`;left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px`;
+ hole.setAttribute('x',c.x);hole.setAttribute('y',c.y);hole.setAttribute('width',Math.max(0,c.w));hole.setAttribute('height',Math.max(0,c.h));
+ const bs=w.querySelectorAll('.gdb:not(.gdh2)'),sz=[[0,0,W,c.y],[0,c.y,c.x,c.h],[c.x+c.w,c.y,W-c.x-c.w,c.h],[0,c.y+c.h,W,H-c.y-c.h]];
+ bs.forEach((b,i)=>{const s=sz[i];b.style.cssText+=`;left:${s[0]}px;top:${s[1]}px;width:${Math.max(0,s[2])}px;height:${Math.max(0,s[3])}px`});
+ const hb=w.querySelector('.gdh2');if(hb){hb.style.cssText+=`;left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.h}px;display:${gdTap?'none':'block'}`}
+ const card=$('gdc');const cy=c.y+c.h/2;if(cy>H*.5){card.style.top='84px';card.style.bottom='auto'}else{card.style.bottom='18px';card.style.top='auto'}
+ const cv=card.querySelector('canvas'),x=cv.getContext('2d'),d=new Uint8Array(32);x.clearRect(0,0,cv.width,cv.height);if(gdAN&&GD.src)gdAN.getByteFrequencyData(d);
+ for(let i=0;i<12;i++){const v=GD.src?d[i+1]/255:0,h=3+Math.max(v,.03+.02*Math.sin(Date.now()/300+i))*cv.height*.9;x.fillStyle=`rgba(61,255,154,${.45+v*.55})`;x.fillRect(i*(cv.width/12)+2,(cv.height-h)/2,cv.width/12-4,h)}
+ gdRaf=requestAnimationFrame(gdLoop)}
+const gdSl=ms=>new Promise(r=>setTimeout(r,ms));
+function gdBuild(){gdCss();const w=document.createElement('div');w.id='gdw';w.innerHTML=`<svg class="gdv"><defs><mask id="gdm"><rect width="100%" height="100%" fill="#fff"/><rect id="gdh" rx="16" fill="#000"/></mask></defs><rect width="100%" height="100%" fill="rgba(2,8,6,.74)" mask="url(#gdm)"/></svg><div class="gdb"></div><div class="gdb"></div><div class="gdb"></div><div class="gdb"></div><div class="gdb gdh2"></div><div id="gdr"><i></i></div><div id="gdc" class="in"><div class="hd"><canvas width="86" height="34"></canvas><div class="ti"></div><div class="no"></div></div><div class="tx"></div><div class="hint">👆 اضغط على المنطقة المضيئة للمتابعة</div><div class="ft"><div class="pg"><i></i></div><button id="gdsk">تخطي</button></div></div>`;document.body.appendChild(w);$('gdsk').onclick=()=>{GD.skip=1;gdStop();if(GD.tapRes)GD.tapRes()}}
+async function gdRun(){if(GD.on||SHOW.on)return;GD.on=true;window.__rqGuide=1;GD.skip=0;unlock();try{showHold(1)}catch(_){}
+ gdBuild();(async()=>{for(const k of ['g1','g2','n_after','g2b','n_nudge1','n_nudge2','n_nudge3','gz','gk','g3','g3b','gb','gi','gl','gs','gt','g4','g5','gd','g6','g7'])await gdLoad(k)})();const first=GD_STEPS[0].tg();const r0=first.getBoundingClientRect();gdCur={x:r0.left,y:r0.top,w:r0.width,h:r0.height};gdLoop();
+ const N=GD_STEPS.length;
+ for(let i=0;i<N&&!GD.skip;i++){const S=GD_STEPS[i];gdTgt=S.tg;gdPad=S.pad||8;gdTap=0;const c=$('gdc');c.classList.remove('wt');c.classList.remove('in');void c.offsetWidth;c.classList.add('in');const rg=$('gdr');rg.classList.remove('tp');
+  c.querySelector('.ti').textContent=S.ti;c.querySelector('.no').textContent=String(i+1).padStart(2,'0')+' / '+String(N).padStart(2,'0');c.querySelector('.pg i').style.width=((i+1)/N*100)+'%';
+  const rl=rg.querySelector('i');rl.style.animation='none';void rl.offsetWidth;rl.style.animation='';
+  if(S.pre)await S.pre();else await gdSl(350);await gdPlay(S.t);if(GD.skip)break;
+  if(S.tap){gdTap=1;c.classList.add('wt');rg.classList.add('tp');
+   const got=await new Promise(res=>{GD.tapRes=res;let done=0;const fin=v=>{if(done)return;done=1;window.removeEventListener('pointerup',up,true);clearTimeout(t1);clearTimeout(t2);clearTimeout(t3);GD.tapRes=null;res(v)};
+    const up=e=>{const q=S.tg().getBoundingClientRect();if(e.clientX>=q.left&&e.clientX<=q.right&&e.clientY>=q.top&&e.clientY<=q.bottom)setTimeout(()=>fin(1),500)};
+    window.addEventListener('pointerup',up,true);
+    const nd=k=>()=>{if(!done&&gdTap&&!GD.src)gdPlay(k)};const t1=setTimeout(nd('n_nudge1'),6000),t2=setTimeout(nd('n_nudge2'),15000),t3=setTimeout(nd('n_nudge3'),26000);GD.fin=fin});
+   c.classList.remove('wt');rg.classList.remove('tp');gdTap=0;if(GD.skip)break;
+   if(got){gdStop();for(const a of S.after||[]){if(GD.skip)break;await gdPlay(a)}}try{const d=$('dialb');if(S.t==='g3'&&d&&d.getAttribute('aria-expanded')==='true')d.click()}catch(_){}
+  }else if(!S.last){await gdSl(900)}
+  else{await gdSl(1400)}}
+ gdEnd()}
+function gdEnd(){GD.endT=Date.now();gdSheetBack();GD.on=false;window.__rqGuide=0;cancelAnimationFrame(gdRaf);gdStop();const w=$('gdw');if(w){w.style.transition='opacity .45s';w.style.opacity=0;setTimeout(()=>w.remove(),500)}try{localStorage.setItem('rq_guide','1')}catch(_){}try{showHold(0)}catch(_){}
+ const b=$('gdb');if(b){b.classList.add('gdbtn')}}
+function guideArm(){let d=0;try{d=localStorage.getItem('rq_guide')}catch(_){}const f=/[?&#]guide=1/.test(location.href);if(d&&!f)return;setTimeout(()=>{if(!document.hidden&&!SHOW.on)gdRun();else document.addEventListener('visibilitychange',()=>{if(!document.hidden)gdRun()},{once:true})},f?1200:3500)}
+{const b=$('gdb');if(b)b.addEventListener('click',()=>{if(!GD.on&&!SHOW.on)gdRun()});try{if(!localStorage.getItem('rq_guide')&&b)b.classList.add('gdbtn')}catch(_){}}
+window.rqGuide=()=>{gdRun();return 1};
 
 }
 </script>
