@@ -243,6 +243,7 @@ textarea{width:100%;height:150px;background:#010302;border:1px solid var(--line)
 .night rect{shape-rendering:crispEdges}
 .jam{stroke:#000;stroke-width:.5;vector-effect:non-scaling-stroke}
 .fire{fill:#ff8a1f;opacity:.85}@keyframes fk{to{opacity:.35}}
+.rd{fill:none;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.rt{stroke:#e0b04a;stroke-width:1.5;opacity:.72}.rp{stroke:#b89a58;stroke-width:1;opacity:.5}
 .cable{fill:none;stroke:#e879f9;stroke-width:1.3;opacity:.7;vector-effect:non-scaling-stroke}
 .land{fill:#e879f9;stroke:#000;stroke-width:.5;vector-effect:non-scaling-stroke}
 .sat path{fill:#7dd3fc;stroke:#000;stroke-width:.4}.sat circle{fill:rgba(125,211,252,.07);stroke:#7dd3fc;stroke-opacity:.5;stroke-dasharray:3 3;stroke-width:1;vector-effect:non-scaling-stroke}
@@ -1048,6 +1049,7 @@ async function fireLoad(){if(!EMBED)return;try{const r=await fetch('data/fires.j
  const c={};FIRES.forEach(f=>{const g=GEO.ye.find(g=>inside({lon:f[0],lat:f[1]},g));if(g){const n=AR[g.n]||g.n;c[n]=(c[n]||0)+1}});
  FIRETOP=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>`${x[0]} (${x[1]})`).join(' · ')||'—';render()}catch(e){}}
 setTimeout(()=>{fireLoad();setInterval(fireLoad,600000)},1800);
+let ROADS=[];async function roadsLoad(){if(!EMBED)return;try{const r=await fetch('data/roads.json?v=1',{cache:'default'});if(!r.ok)return;const j=await r.json();ROADS=(j.roads||[]).filter(x=>x&&x.p&&x.p.length>1);if(ROADS.length)render()}catch(_){}}
 const CABLES=[[[39.5,19.8],[41.0,16.8],[42.1,14.4],[43.3,12.7],[44.6,12.0],[47.5,11.9],[51.5,12.2],[55.2,12.9]],[[39.7,19.8],[41.3,16.6],[42.4,14.2],[43.4,12.55],[45.2,11.75],[49.5,11.6],[55.2,11.9]],[[43.4,12.6],[43.1,11.6]],[[42.95,14.8],[42.2,14.6]],[[45.0,12.8],[45.3,12.15]],[[52.2,16.2],[53.0,14.6],[55.2,13.6]]];
 const LANDS=[["الحديدة",42.95,14.8],["عدن",45.0,12.8],["الغيضة",52.2,16.2]];
 const SATS=[];
@@ -1069,7 +1071,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ring=r=>'M'+r.map(p=>P(p[0],p[1]).join(',')).join('L')+'Z';
 const path=f=>(f.t==='Polygon'?[f.c]:f.c).map(poly=>poly.map(ring).join('')).join('');
 let data=JSON.parse(JSON.stringify(SAMPLE));
-const lay={nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:true,sats:true,rings:false,track:true,cities:true,lane:true,flights:true,ships:true,ukmto:true,airports:true,hires:true};
+const lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:true,sats:true,rings:false,track:true,cities:true,lane:true,flights:true,ships:true,ukmto:true,airports:true,hires:true};
 let tab='intel',selT=null,follow=false;
 const on=Object.fromEntries(Object.keys(TYP).map(k=>[k,true]));
 let sel=null;
@@ -1110,6 +1112,7 @@ function draw(){
  if(lay.terrain){g+='<use href="#terr" class="terr"/>';if(gk/base>2.8)g+=`<use href="#tcn" class="tcn${gk/base>5.5?' fine':''}"/>`}if(lay.nlight)g+=gibsImg('night');
  g+=GEO.ye.map((f,i)=>`<path class="gov${sel===f.n?' sel':''}" data-g="${i}" d="${path(f)}" fill="#fff"/>`).join('');
  if(lay.night)g+=`<g class="night" id="night" opacity=".55" style="pointer-events:none">${nightSVG()}</g>`;
+ if(lay.roads&&ROADS.length)g+=`<g class="roads">`+ROADS.map(r=>`<path class="rd ${r.c==='t'?'rt':'rp'}" d="M${r.p.map(p=>P(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('L')}"/>`).join('')+`</g>`;
  if(lay.cables)g+=CABLES.map(l=>`<path class="cable" d="M${l.map(p=>P(...p).join(',')).join('L')}"/>`).join('')+LANDS.map(l=>{const [x,y]=P(l[1],l[2]);return `<rect class="land" x="${x-3/SQ(gk)}" y="${y-3/SQ(gk)}" width="${6/SQ(gk)}" height="${6/SQ(gk)}" data-ld="${esc(l[0])}"/>`}).join('');
  if(lay.gps&&hist<0)g+=JAM.map(j=>{const [x,y]=P(j[0],j[1]);return `<path class="jam" d="${hex(x,y,.2*S)}" fill="${['','#facc15','#fb923c','#ef4444'][j[2]]}" fill-opacity="${.18+j[2]*.1}" data-jam="${j[2]}"/>`}).join('');
  if(lay.fires&&hist<0)g+=FIRES.map((f,i)=>{const [x,y]=P(f[0],f[1]);return `<circle class="fire" cx="${x}" cy="${y}" r="${2.4/SQ(gk)}" style="animation-delay:-${(f[0]%1).toFixed(2)}s" data-fire="${i}"/>`}).join('');
@@ -1141,7 +1144,7 @@ const ago=h=>h<1/60?'الآن':h<1?`قبل ${Math.round(h*60)} د`:h<24?`قبل 
 
 function side(){
  const used=new Set(Object.values(C()));if(!$('lgx').hidden)lgBuild();
- const L={nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',cables:'كابلات بحرية',sats:'أقمار صناعية',rings:'المسافات',flights:'الطيران',ships:'السفن',ukmto:'حوادث بحرية',airports:'المطارات',hires:'صورة عالية الدقة',cities:'المدن',lane:'ممر الملاحة'};
+ const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',cables:'كابلات بحرية',sats:'أقمار صناعية',rings:'المسافات',flights:'الطيران',ships:'السفن',ukmto:'حوادث بحرية',airports:'المطارات',hires:'صورة عالية الدقة',cities:'المدن',lane:'ممر الملاحة'};
  $('layers').innerHTML=Object.keys(L).map(k=>`<button class="chip" data-l="${k}" aria-pressed="${lay[k]}">${L[k]}</button>`).join('');
  const E=evs(),d1=E.filter(e=>e.h<24).length;
  const now=new Date(),sn=sun(now),aS=alt(15.35,44.21,sn),mo=moon(now);
@@ -1248,6 +1251,7 @@ function lgBuild(){const E=evs(),ec=t=>E.filter(e=>e.t===t).length,AR_=E.filter(
  h+=lgSec('⚠','إنذارات الدفاع المدني · السعودية',lgItem(LGS.cdw(),'إنذار مبكر','وميض مؤقت على المنطقة عند صدور الإنذار','', '.cdm')+lgItem(LGS.cdc(),'زوال الخطر','','',''));
  h+=lgSec('✈','الأجواء',[['civ','تجاري','#fde047'],['cargo','شحن جوي','#e5e7eb'],['mil','عسكري / دورية','#fb923c']].map(a=>lgItem(LGS.ac(a[2]),'طائرة · '+a[1],'','flights',`#trf .ac.${a[0]}`,FLTLIVE?fl(a[0]):'',FLTLIVE)).join('')+lgItem(`<g transform="translate(20 12) rotate(45) scale(1.35)" class="lga-fly"><path d="${PL}" fill="#fde047" stroke="#ff3b3b" stroke-width="1.3" style="filter:drop-shadow(0 0 2.5px rgba(255,59,59,.9))"/></g>`,'طائرة فوق الأجواء اليمنية','حدّ أحمر','flights','#trf .ac.ye',FLTLIVE?FLIGHTS.filter(f=>f.ye).length:'',FLTLIVE)+(APLIVE?lgItem(`<g transform="translate(20 12) scale(.82)">${apIcon()}</g>`,'مطار · التقرير اليومي','برج المراقبة · الرقم = رحلات اليوم · اضغط للتفاصيل','airports','.apm',Object.keys(AP.ap).reduce((s,c)=>s+apList(c,0).length,0)||'',1):'')
    +Object.keys(OT).filter(k=>ORB.some(o=>o.type===k)).map(k=>lgItem(LGS.sat(OT[k].c),'قمر صناعي · '+OT[k].n,'الدائرة المتقطعة = نطاق الرؤية','sats','.orb [data-sat]',ORB.filter(o=>o.type===k).length,ORB.some(o=>o.real))).join(''));
+ h+=lgSec('🛣','الطرق',lgItem('<path d="M4 17C14 6 26 18 36 7" fill="none" stroke="#e0b04a" stroke-width="2.6" stroke-linecap="round"/>','طريق رئيسي / سريع','الطرق الدولية والشريانية الكبرى · من OpenStreetMap · الشبكة ثابتة ولا تُظهر حالة الطريق (مفتوح/مقطوع)','roads','.rt',ROADS.filter(r=>r.c==='t').length||'')+lgItem('<path d="M4 17C14 6 26 18 36 7" fill="none" stroke="#b89a58" stroke-width="1.8" stroke-linecap="round" opacity=".8"/>','طريق أساسي','الطرق الأساسية الرابطة بين المدن','roads','.rp',ROADS.filter(r=>r.c==='p').length||'')+'<p class="lgn">الطبقة تعرض شبكة الطرق فقط، ولا تعرض إن كان الطريق مفتوحاً أو مقطوعاً.</p>');
  h+=lgSec('⚓','البحر',lgItem(LGS.uk(),'حادث أمن ملاحة · UKMTO','أحمر هجوم أو اختطاف · برتقالي نشاط مشبوه · أزرق تحذير · ينبض إذا كان خلال 7 أيام','ukmto','.uk',UK.length||'',UKLIVE)+lgItem(LGS.lane(),'ممر الملاحة الدولي','قناة السويس ← باب المندب ← المحيط الهندي','lane','.lane')+lgItem(LGS.cable(),'كابل إنترنت بحري','المربع = نقطة الإنزال على الساحل','cables','.cable,.land')+(TRN?lgItem(`<path d="M6 17l3 4h22l3-4zM11 17v-6h18v6M20 11V5" fill="none" stroke="#3dff9a" stroke-width="1.4"/>`,'العبور في باب المندب','سفينة يومياً · تفاصيل في قسم الملاحة','','',Math.round(TRN.avg7),true):''));
  h+=lgSec('◉','الرصد من الفضاء',lgItem(LGS.fire(),'نقطة حرارية','حرائق أو حرق غاز · ليست كل نقطة ضربة','fires','.fire',FIRES.length,FIRELIVE)+lgItem(LGS.nl(),'أضواء المدن ليلاً','الظلام = انقطاع كهرباء محتمل · ناسا','nlight','.gibs.night')+lgItem(LGS.tc(),'صورة فضائية يومية','غيوم · عواصف رملية · دخان · ناسا','tcolor','.gibs.true'));
  h+=lgSec('▲','الأرض والمدن',lgItem(LGS.cap(),'العاصمة / مدينة رئيسية','','cities','.city')+lgItem(LGS.city(),'مدينة','','cities','.city')+lgItem(LGS.cont(),'خط كنتور','كل 500 متر ارتفاع','terrain','.terr')+lgItem(LGS.peak(),'قمة جبلية','مع ارتفاعها بالمتر','terrain','.lb.pk,.pk')+lgItem(LGS.shade(),'ظل الليل','الجزء المظلم من الخريطة الآن','night','.night'));
@@ -1931,7 +1935,7 @@ async function evLoad(){if(!EMBED)return;await kindsLoad();try{const r=await fet
  const fresh=(EVSEEN?L.filter(e=>!EVSEEN.has(e.id)):L.slice(0,1)).filter(e=>e.h*60<=20);EVSEEN=new Set(L.map(e=>e.id));EVLIVE=true;data.events=L;
  const n=$('dnote');if(n)n.textContent='⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة. الأحداث مستخرجة آلياً من مصادر موثوقة ومواقعها تقريبية. المؤشرات المعلّمة DEMO عيّنات للعرض.';
  render();fresh.slice(0,3).reverse().forEach((e,i)=>setTimeout(()=>alertSim(e),2500+i*6500))}catch(_){}}
-evLoad();if(EMBED)setInterval(evLoad,90000);
+evLoad();if(EMBED)setInterval(evLoad,90000);setTimeout(roadsLoad,2500);
 newsLoad();if(EMBED)setInterval(newsLoad,120000);
 const cv={classList:{contains:()=>false}};
 const mq=matchMedia('(max-width:820px)'),as=$('aside');let sst='peek';
@@ -1953,7 +1957,7 @@ function sheet(s){if(!mq.matches)return;sst=s;const y=sheetY(s);as.style.transfo
   flights:'<path d="M12 3l1.5 6 7 3.5v1.5l-7-1.5-.5 5 2.5 2v1l-3.5-1-3.5 1v-1l2.5-2-.5-5-7 1.5V12.5l7-3.5z"/>',ships:'<path d="M4 15l2 4h12l2-4zM7 15V9h10v6M12 9V4M9 6h6"/>',lane:'<path d="M3 17c4-6 8 2 12-4s5-6 6-6" stroke-dasharray="3 2.5"/>',sats:'<path d="M9 9l6 6M7 11l4-4 6 6-4 4z"/><path d="M4 4l4 4M16 16l4 4M18 4a6 6 0 0 1 2 4"/>',
   night:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',nlight:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',tcolor:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',gps:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><path d="M4 4l16 16"/>',cables:'<path d="M3 8c3 0 3 8 6 8s3-8 6-8 3 8 6 8"/><circle cx="3" cy="8" r="1.5"/><circle cx="21" cy="16" r="1.5"/>',ukmto:'<path d="M12 3l9 9-9 9-9-9z"/><path d="M12 8v5M12 16v.5"/>',airports:'<path d="M3 20h18M6 20V10l6-6 6 6v10"/><path d="M10 20v-5h4v5"/>',track:'<circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7" stroke-dasharray="2 2.5"/>',hires:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8" r="1.6"/><path d="M14 3v4M3 9h4" stroke-dasharray="1.5 1.5"/>'};
  const NM={nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية يومية',zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري',cities:'المدن',track:'تتبّع الإنذارات',rings:'المسافات',flights:'الطيران',ships:'السفن',lane:'ممر الملاحة',sats:'أقمار صناعية',night:'الليل والنهار',gps:'تشويش GPS',cables:'كابلات بحرية',ukmto:'حوادث بحرية · UKMTO',airports:'المطارات اليمنية',hires:'صورة عالية الدقة عند التقريب'};
- const GR=[['من الفضاء',['hires','nlight','tcolor']],['الميدان',['zones','terrain','events','track','fires','cities','rings']],['الأجواء والبحر',['flights','airports','ships','ukmto','lane','sats']],['البيئة والاتصالات',['night','gps','cables']]];
+ const GR=[['من الفضاء',['hires','nlight','tcolor']],['الميدان',['zones','terrain','roads','events','track','fires','cities','rings']],['الأجواء والبحر',['flights','airports','ships','ukmto','lane','sats']],['البيئة والاتصالات',['night','gps','cables']]];
  const cnt=()=>Object.keys(NM).filter(k=>lay[k]).length;
  function badge(){db.querySelector('b').textContent=cnt();const s=dl.querySelector('.dh span');if(s)s.textContent=cnt()+'/'+Object.keys(NM).length+' ACTIVE'}
  function build(){let i=0;dl.innerHTML='<div class="dh"><h3>طبقات العرض</h3><div><span></span><button class="dx" aria-label="إغلاق">✕</button></div></div>'+GR.map(([g,ks])=>`<div class="dg">${g}</div><div class="gr">${ks.map(k=>`<button data-dk="${k}" aria-pressed="${lay[k]}" style="transition-delay:${(i++)*18}ms"><svg viewBox="0 0 24 24">${IC[k]}</svg>${NM[k]}</button>`).join('')}</div>`).join('');badge()}
