@@ -28,7 +28,7 @@ IN_REGION = lambda la, lo: 8 <= la <= 20 and 38 <= lo <= 57
 try:
     import fetch_events as fe
     from fetch_ticker import BAN
-    fe.nominatim_refine = fe.google_refine = lambda *a, **k: None   # the audit never spends quota or touches the network
+    fe.nominatim_refine = fe.google_refine = fe.feature_refine = lambda *a, **k: None   # the audit never spends quota or touches the network
 except Exception as e:
     fe = None; BAN = None; bad("high", "audit", "could not load the geocoder: %s" % str(e)[:80])
 
@@ -67,6 +67,23 @@ for e in ev:
         if e.get("approx") and fe.FEAT.search(e["title"]): bad("low", "unresolved", "named place not found on any map: " + fe.FEAT.search(e["title"]).group(), ref)
         if e.get("gv") != fe.GV: bad("low", "events", "geocoder version outdated, awaiting re-verification", ref)
 
+# ---- the same incident must not appear twice
+if fe:
+    for i, x in enumerate(ev):
+        for y in ev[i + 1:]:
+            try:
+                if x.get("lat") is not None and y.get("lat") is not None and fe.same_incident(x, y): bad("med", "dupes", "two icons look like the same incident", "%s / %s" % (x.get("id"), y.get("id")))
+            except Exception: pass
+
+# ---- hostile framing in every text feed, not only the map
+if BAN:
+    for f in ("news", "breaking", "ticker"):
+        d = load(f + ".json")
+        its = d.get("items", []) if isinstance(d, dict) else (d if isinstance(d, list) else [])
+        for x in its:
+            t = (x.get("title") or x.get("text") or "") if isinstance(x, dict) else str(x)
+            if BAN.search(t): bad("high", "safety", "hostile-framed text in %s.json" % f, str(x.get("id", ""))[:40] if isinstance(x, dict) else "")
+
 # ---- civil defence
 civ = (load("civil.json") or {}).get("items", [])
 delays = []
@@ -104,6 +121,6 @@ for f, keys in (("flights", ("ac",)), ("fires", ("pts",)), ("ukmto", ("items",))
 
 sev = {"high": 0, "med": 0, "low": 0}
 for i in issues: sev[i["sev"]] += 1
-rep = {"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ok": sev["high"] == 0, "counts": sev, "checked": {"events": len(ev), "civil": len(civ)}, "issues": issues[:200]}
+rep = {"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ok": sev["high"] == 0, "counts": sev, "checked": {"events": len(ev), "civil": len(civ)}, "history": (load(OUT) or {}).get("history", [])[-287:] + [[int(now), sev["high"], sev["med"], sev["low"]]], "issues": issues[:200]}
 json.dump(rep, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("audit:", "OK" if rep["ok"] else "PROBLEMS", sev, "events=%d" % len(ev))

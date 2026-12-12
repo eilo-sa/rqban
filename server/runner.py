@@ -31,7 +31,7 @@ LANES = {
     "geo":      [("fetch_gazetteer.py", 21600, 900), ("fetch_overture.py", 21600, 1800)],  # one-time frozen place-name gazetteer: re-checks until it is built, then does nothing
     "ais":      [("fetch_ais.py", 1200, 150)],  # listens ~75s per run, so it gets its own lane
     "paid":     [("fetch_flights.py", 60, 120), ("fetch_airports.py", 300, 180), ("fetch_mst.py", 300, 120)],
-    "audit":    [("audit_map.py", 300, 120)],   # continuous accuracy audit of everything on the map (free, no AI)
+    "audit":    [("audit_map.py", 60, 120)],   # continuous accuracy audit of everything on the map (free, no AI)
     "misc":     [("fetch_ukmto.py", 300, 60), ("fetch_net.py", 300, 60), ("fetch_fires.py", 900, 120),
                  ("fetch_sats.py", 3600, 120), ("fetch_transits.py", 3600, 120), ("fetch_gibs.py", 3600, 120)],
 }
