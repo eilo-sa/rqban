@@ -3,7 +3,7 @@
 maritime / humanitarian), geocode it with a Yemen gazetteer, merge duplicates across outlets and
 keep the last 72 hours in events.json. Inputs: news.json, breaking.json and two incident-focused
 Google News searches (same outlet whitelist and Houthi-outlet rules as the ticker)."""
-import json, re, sys, hashlib
+import json, re, sys, hashlib, time
 from datetime import datetime, timezone, timedelta
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from fetch_ticker import KEY, BAN
@@ -271,6 +271,14 @@ def poi_refine(text, la, lo, lv, govs):
     if len(cands) > 1 and cands[1][0] < cands[0][0] * 2 and cands[1][0] > .02: return None   # ambiguous
     return cands[0][1], cands[0][2], cands[0][3]
 
+def name_ok(nm, ph):
+    """a map answer must really be the facility asked for: it shares a distinctive word with the phrase (or the specific keyword)"""
+    a, b = norm(nm), norm(ph or "")
+    for kw in ("خفر السواحل", "مطار", "ميناء", "مصفاه", "مستشفي", "جامعه"):
+        if norm(kw) in a and norm(kw) in b: return True
+    gen = set(norm(w) for w in "مقر قوات قيادة قاعدة معسكر ثكنة مركز محطة قصر سجن كلية بمديرية مديرية في على من الى إلى".split())
+    return any(len(w) > 3 and w not in gen and w in a for w in b.split())
+
 def google_refine(text, label, la, lo, lv, govs):
     """Google Places lookup of the facility (needs GOOGLE_MAPS_KEY in the server environment). Cached; capped per day; the answer is
     only accepted when it lies in the governorate the text names and near the already-located point."""
@@ -295,7 +303,31 @@ def google_refine(text, label, la, lo, lv, govs):
             print("google places fail", str(e)[:80]); json.dump(C, open(LM_CACHE_F, "w", encoding="utf-8"), ensure_ascii=False); return None
         C["q"][q] = hit; json.dump(C, open(LM_CACHE_F, "w", encoding="utf-8"), ensure_ascii=False)
     for nm, pla, plo in hit:
-        if abs(pla - la) < (.15 if lv >= 2 else .3) and abs(plo - lo) < (.15 if lv >= 2 else .3) and (not govs or near_govs(pla, plo, [g for g in govs if g in _GOV], .03)): return nm, pla, plo
+        if abs(pla - la) < (.15 if lv >= 2 else .3) and abs(plo - lo) < (.15 if lv >= 2 else .3) and (not govs or near_govs(pla, plo, [g for g in govs if g in _GOV], .03)) and name_ok(nm, ph): return nm, pla, plo
+    return None
+
+def nominatim_refine(text, label, la, lo, lv, govs):
+    """OpenStreetMap's own free search (Nominatim, 1 request/second max, results kept for good in landmarks.cache): the facility named in
+    the text, accepted only inside the governorate the text names and near the already-located point"""
+    ph = landmark_phrase(text)
+    if not ph: return None
+    q = ph + " " + label.split(" · ")[0] + " " + (sorted(govs)[0] if govs else "") + " اليمن"
+    C = _lm_cache(); key = "nom:" + q; hit = C["q"].get(key)
+    if hit is None:
+        if C.get("nn", 0) >= 60 and C.get("nday") == datetime.now(timezone.utc).strftime("%Y-%m-%d"): return None
+        try:
+            import urllib.request, urllib.parse
+            u = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": q, "format": "jsonv2", "countrycodes": "ye", "accept-language": "ar", "limit": 3})
+            time.sleep(1.1)
+            r = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "rqban-feed/1.0"}), timeout=20).read().decode())
+            hit = [[x.get("display_name", "").split("،")[0], float(x["lat"]), float(x["lon"])] for x in r]
+        except Exception as e:
+            print("nominatim fail", str(e)[:80]); return None
+        d = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        C["nn"] = (C.get("nn", 0) + 1) if C.get("nday") == d else 1; C["nday"] = d
+        C["q"][key] = hit; json.dump(C, open(LM_CACHE_F, "w", encoding="utf-8"), ensure_ascii=False)
+    for nm, pla, plo in hit:
+        if abs(pla - la) < (.15 if lv >= 2 else .3) and abs(plo - lo) < (.15 if lv >= 2 else .3) and (not govs or near_govs(pla, plo, [g for g in govs if g in _GOV], .03)) and name_ok(nm, ph): return nm, pla, plo
     return None
 
 def locate(text, k):
@@ -337,7 +369,7 @@ def locate(text, k):
         la, lo = la + step * dy / nrm, lo + step * dx / nrm
     lm = None
     if lv >= 1 and landmark_phrase(text):
-        lm = google_refine(text, n, la, lo, lv, govs) or poi_refine(text, la, lo, lv, govs)
+        lm = google_refine(text, n, la, lo, lv, govs) or poi_refine(text, la, lo, lv, govs) or nominatim_refine(text, n, la, lo, lv, govs)
         if lm: n, la, lo, lv = lm[0], lm[1], lm[2], 3
     want = act if (use_org and not lm) else None
     if lm: return (n, round(la, 5), round(lo, 5), 3, role, None, sorted(govs))
