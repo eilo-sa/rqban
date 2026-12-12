@@ -154,6 +154,7 @@ _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه
 def norm(x): return re.sub(r"[\u064B-\u065F\u0670]", "", x).translate(_NORM)
 STOP = set(norm(w) for w in "الجبل المدينة المحافظة المديرية الحوثي الحوثيين الجيش القوات الحكومة الشرعية السعودية الإمارات اليمن اليمني الوطني الطريق الشارع المركز الميناء الوادي الساحل الحدود الجبهة الجنوبية الشمالية الغربية الشرقية الوسطى العاصمة المنطقة القرية الحي المستشفى المدرسة الجامعة المطار البحر الأحمر العربي الرئاسي الانتقالي التحالف الأمم المتحدة".split())
 _GI = None
+_POI = []
 def geo_index():
     """OpenStreetMap place names (geo_ye.tsv, refreshed daily by fetch_gazetteer.py) indexed by normalised name"""
     global _GI
@@ -165,8 +166,11 @@ def geo_index():
                 f = line.rstrip("\n").split("\t")
                 if len(f) < 3: continue
                 key = re.sub(r"^ال", "", norm(f[0]).strip())
-                if len(key) < 4 or key in STOP or key.replace(" ", "") in STOP: continue
                 la, lo = float(f[1]), float(f[2]); g = gov_of(la, lo)
+                if f[3:4] and f[3].startswith("poi:"):
+                    if g: _POI.append((norm(f[0]), f[0], la, lo, g))
+                    continue
+                if len(key) < 4 or key in STOP or key.replace(" ", "") in STOP: continue
                 if g: _GI.setdefault(key, []).append((f[0], la, lo, g))
             break
         except OSError: continue
@@ -236,6 +240,64 @@ def direction(text, st):
         if rx.search(m.group(1)): dy += DIRV[nm][0]; dx += DIRV[nm][1]
     return (dy, dx) if dy or dx else None
 
+
+# ---- Landmarks (coast guard HQ, ports, airports, hospitals, camps...) -> their real location -----------------------
+LM_KW = ["خفر السواحل", "قاعدة", "معسكر", "ثكنة", "مطار", "ميناء", "مصفاة", "مستشفى", "سجن", "جامعة", "قصر", "قيادة", "مقر", "كلية", "مركز شرطة", "إدارة أمن", "محطة"]
+LM_RX = re.compile(r"(?<![\w])(?:" + "|".join(LM_KW) + r")(?:\s+(?:ال)?\w+){0,3}")
+LM_CACHE_F = "landmarks.cache"   # private working file, never published
+def _lm_cache():
+    try: return json.load(open(LM_CACHE_F, encoding="utf-8"))
+    except Exception: return {"q": {}, "day": "", "n": 0}
+
+def landmark_phrase(text):
+    """'مقر قوات خفر السواحل بمديرية التواهي في عدن' -> the facility phrase used to find its real position"""
+    m = LM_RX.search(text)
+    return m.group().strip() if m else None
+
+def poi_refine(text, la, lo, lv, govs):
+    """OpenStreetMap institution (coast guard, port, camp...) named in the text near the located point; only when unambiguous"""
+    geo_index()
+    if not _POI: return None
+    ntext = norm(text); rad = .08 if lv >= 2 else .18
+    cands = []
+    for kw in LM_KW:
+        if norm(kw) not in ntext: continue
+        for nn, nm, pla, plo, g in _POI:
+            if norm(kw) in nn and (not govs or g in govs) and abs(pla - la) < rad and abs(plo - lo) < rad:
+                # the facility name must also share a distinctive word with the text, not just the keyword
+                if any(len(w) > 3 and w in ntext for w in nn.split() if w not in [norm(k) for k in LM_KW]) or nn == norm(kw): cands.append((((pla - la) ** 2 + (plo - lo) ** 2) ** .5, nm, pla, plo))
+    if not cands: return None
+    cands.sort()
+    if len(cands) > 1 and cands[1][0] < cands[0][0] * 2 and cands[1][0] > .02: return None   # ambiguous
+    return cands[0][1], cands[0][2], cands[0][3]
+
+def google_refine(text, label, la, lo, lv, govs):
+    """Google Places lookup of the facility (needs GOOGLE_MAPS_KEY in the server environment). Cached; capped per day; the answer is
+    only accepted when it lies in the governorate the text names and near the already-located point."""
+    key = os.environ.get("GOOGLE_MAPS_KEY", "").strip(); ph = landmark_phrase(text)
+    if not key or not ph: return None
+    q = (ph + " " + label.split(" · ")[0] + " " + (sorted(govs)[0] if govs else "") + " اليمن").strip()
+    C = _lm_cache(); day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    if C.get("day") != day: C["day"], C["n"] = day, 0
+    hit = C["q"].get(q)
+    if hit is None:
+        if C["n"] >= 150: return None
+        C["n"] += 1
+        try:
+            import urllib.request
+            body = json.dumps({"textQuery": q, "languageCode": "ar", "regionCode": "YE", "maxResultCount": 3,
+                               "locationBias": {"circle": {"center": {"latitude": la, "longitude": lo}, "radius": 15000.0 if lv >= 2 else 30000.0}}}).encode()
+            req = urllib.request.Request("https://places.googleapis.com/v1/places:searchText", data=body, headers={"Content-Type": "application/json",
+                "X-Goog-Api-Key": key, "X-Goog-FieldMask": "places.displayName,places.location"})
+            pl = (json.loads(urllib.request.urlopen(req, timeout=20).read().decode()).get("places") or [])
+            hit = [[(p.get("displayName") or {}).get("text", ""), p["location"]["latitude"], p["location"]["longitude"]] for p in pl if p.get("location")]
+        except Exception as e:
+            print("google places fail", str(e)[:80]); json.dump(C, open(LM_CACHE_F, "w", encoding="utf-8"), ensure_ascii=False); return None
+        C["q"][q] = hit; json.dump(C, open(LM_CACHE_F, "w", encoding="utf-8"), ensure_ascii=False)
+    for nm, pla, plo in hit:
+        if abs(pla - la) < (.15 if lv >= 2 else .3) and abs(plo - lo) < (.15 if lv >= 2 else .3) and (not govs or near_govs(pla, plo, [g for g in govs if g in _GOV], .03)): return nm, pla, plo
+    return None
+
 def locate(text, k):
     """-> (name, lat, lon, level, role, side, govs): the most specific place the text supports, consistent with the governorate it names"""
     P = places(text)
@@ -273,7 +335,12 @@ def locate(text, k):
         step = .09 if lv == 1 else .035
         dy, dx = dr; nrm = (dy * dy + dx * dx) ** .5
         la, lo = la + step * dy / nrm, lo + step * dx / nrm
-    want = act if use_org else None
+    lm = None
+    if lv >= 1 and landmark_phrase(text):
+        lm = google_refine(text, n, la, lo, lv, govs) or poi_refine(text, la, lo, lv, govs)
+        if lm: n, la, lo, lv = lm[0], lm[1], lm[2], 3
+    want = act if (use_org and not lm) else None
+    if lm: return (n, round(la, 5), round(lo, 5), 3, role, None, sorted(govs))
     if want is None and k == "air" and HOU_RX.search(text) and re.search(r"مواقع|معسكر|تجمعات|مخازن|أهداف|آليات|تعزيزات|تحشيدات|عناصر|مليشيات|ميليشيات|للجماعة", text): want = "hou"   # coalition strikes hit Houthi positions
     side = None
     if want and lv >= 1:
@@ -306,6 +373,7 @@ def finalize(eid, p):
     """final map position of an event: the located point + a tiny stable spread so several events do not stack,
     kept on the right side of the front line and inside the governorate the text names"""
     n, la, lo, lv, role, side, govs = p
+    if lv >= 3: return round(la, 5), round(lo, 5)   # a named facility: its real position, no spreading
     dx, dy = jitter(eid, lv); la2, lo2 = la + dy, lo + dx
     if side:
         sp = snap(la2, lo2, side, govs or None, .08)

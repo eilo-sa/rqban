@@ -14,6 +14,19 @@ def query(s, n):
  node["natural"~"^(peak|valley|wadi|bay|cape)$"]["name:ar"]({s},41.4,{n},54.9););
 out body;"""
 
+def query_poi(s, n):
+    """named institutions and facilities (coast guard, ports, airports, hospitals, police, camps, ministries...) for landmark matching"""
+    return f"""[out:json][timeout:90];
+(nwr["name:ar"]["amenity"~"^(police|hospital|clinic|courthouse|townhall|prison|university|college|fire_station|fuel|bank|school)$"]({s},41.4,{n},54.9);
+ nwr["name:ar"]["military"]({s},41.4,{n},54.9);
+ nwr["name:ar"]["landuse"="military"]({s},41.4,{n},54.9);
+ nwr["name:ar"]["aeroway"~"^(aerodrome|airport|heliport)$"]({s},41.4,{n},54.9);
+ nwr["name:ar"]["harbour"]({s},41.4,{n},54.9);
+ nwr["name:ar"]["man_made"~"^(pier|lighthouse|port)$"]({s},41.4,{n},54.9);
+ nwr["name:ar"]["office"~"^(government|coast_guard)$"]({s},41.4,{n},54.9);
+ nwr["name:ar"]["building"~"^(government|civic|military)$"]({s},41.4,{n},54.9););
+out center;"""
+
 def fetch(q):
     for attempt in range(2):
         for m in MIRRORS:
@@ -24,18 +37,25 @@ def fetch(q):
                 print("overpass fail", m.split("/")[2], str(e)[:80]); time.sleep(5)
     return None
 
+def take(j, rows, seen, pre):
+    for e in j.get("elements", []):
+        t = e.get("tags", {}); nm = (t.get("name:ar") or t.get("name") or "").strip()
+        la = e.get("lat") if "lat" in e else (e.get("center") or {}).get("lat"); lo = e.get("lon") if "lon" in e else (e.get("center") or {}).get("lon")
+        if la is None or lo is None or not AR.search(nm) or len(nm) > 60 or "\t" in nm: continue
+        k = (nm, round(la, 2), round(lo, 2))
+        if k in seen: continue
+        kind = t.get("place") or t.get("natural") or t.get("amenity") or t.get("military") or t.get("aeroway") or t.get("harbour") or t.get("man_made") or t.get("office") or t.get("building") or ""
+        seen.add(k); rows.append((nm, round(la, 5), round(lo, 5), pre + kind))
+
 def main():
     rows, seen, ok = [], set(), 0
     for s, n in BANDS:
         j = fetch(query(s, n))
         if not j: continue
         ok += 1
-        for e in j.get("elements", []):
-            t = e.get("tags", {}); nm = (t.get("name:ar") or t.get("name") or "").strip()
-            if not AR.search(nm) or len(nm) > 40 or "\t" in nm: continue
-            k = (nm, round(e["lat"], 2), round(e["lon"], 2))
-            if k in seen: continue
-            seen.add(k); rows.append((nm, round(e["lat"], 5), round(e["lon"], 5), t.get("place") or t.get("natural") or ""))
+        take(j, rows, seen, "")
+        time.sleep(3)
+        take(fetch(query_poi(s, n)) or {}, rows, seen, "poi:")
         time.sleep(3)
     if ok < len(BANDS) or len(rows) < 500:
         print("incomplete (%d/%d bands, %d names); keep previous file" % (ok, len(BANDS), len(rows))); return
