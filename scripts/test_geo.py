@@ -19,7 +19,7 @@ for tx, (a, b, c, d), want_ax, ex in CASES:
     if ex.get('alt_min'): ok = ok and (f.alt_at(la, lo) or 0) >= ex['alt_min']
     bad += not ok
     print("OK  " if ok else "FAIL", p[0], la, lo, "approx=%s" % ax, "|", tx[:60])
-sys.exit(1 if bad else 0)
+
 
 
 # ---- dedupe: one incident reported by several outlets => one icon; separate strikes stay separate ----
@@ -37,3 +37,5 @@ def _dedupe_tests():
     assert 'd' in ev and len([k for k in ev if k in 'ce']) == 1 and len([k for k in ev if k in 'ab']) == 1
     print("dedupe tests OK")
 _dedupe_tests()
+
+sys.exit(1 if bad else 0)
