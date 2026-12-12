@@ -378,6 +378,70 @@ def kinds_save(body, who):
     try: _ctx["runnow"]("fetch_events.py")
     except Exception: pass
 
+# ---------------------------------------------------------------- visitor statistics (anonymous, first-party, aggregated)
+import collections
+_ONLINE = {}; _DAYS = {}; _DIRTY = set(); _SUM = {}; _rate = {}
+BOTRX = re.compile(r"bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|curl|python|wget|monitor", re.I)
+def _sdir():
+    d = os.path.join(adir(), "stats"); os.makedirs(d, exist_ok=True); return d
+def _day(): return time.strftime("%Y-%m-%d", time.gmtime(time.time() + 3 * 3600))   # Riyadh day
+def _dayload(day):
+    if day not in _DAYS: _DAYS[day] = _read(os.path.join(_sdir(), day + ".json"), None) or {"v": {}, "ev": {}, "hr": [0] * 24, "ref": {}}
+    return _DAYS[day]
+def record_hit(handler, body):
+    ua = handler.headers.get("User-Agent") or ""
+    if BOTRX.search(ua): return
+    ip = handler._ip(); now = time.time(); r = [t for t in _rate.get(ip, []) if now - t < 60]
+    if len(r) >= 40: return
+    r.append(now); _rate[ip] = r
+    vid, sid, pg, e = _s(body.get("v"), 32), _s(body.get("s"), 16), body.get("p"), _s(body.get("e"), 30)
+    if not re.match(r"^[a-z0-9]{8,32}$", vid) or pg not in ("home", "yemen") or not re.match(r"^[A-Za-z0-9_:\-\u0600-\u06FF ]{1,30}$", e): return
+    cc = (handler.headers.get("CF-IPCountry") or "")[:2].upper(); cc = cc if re.match(r"^[A-Z]{2}$", cc) else "??"
+    dev = "mobile" if ("Mobi" in ua or int(_num(body.get("w"), 0, 10000, 1000)) < 820) else "desktop"
+    day = _day(); hour = int(time.strftime("%H", time.gmtime(now + 3 * 3600)))
+    with _lock:
+        d = _dayload(day); v = d["v"].setdefault(vid, {"f": now, "l": now, "pv": 0, "s": 0, "cc": cc, "dev": dev, "ss": [], "new": 1 if body.get("n") else 0})
+        prev = _ONLINE.get(vid)
+        if prev and 0 < now - prev[0] <= 75 and e in ("hb", "pv"): v["s"] += now - prev[0]   # seen continuously: counts as time spent
+        v["l"] = now
+        if sid and sid not in v["ss"] and len(v["ss"]) < 30: v["ss"].append(sid)
+        if e == "pv":
+            v["pv"] += 1; d["hr"][hour] += 1
+            ref = _s(body.get("r"), 60).lower()
+            if ref and "rqban" not in ref: d["ref"][ref] = d["ref"].get(ref, 0) + 1
+        elif e != "hb": d["ev"][e] = d["ev"].get(e, 0) + 1
+        _ONLINE[vid] = (now, pg); _DIRTY.add(day)
+
+def _agg(d):
+    V = d["v"].values(); n = len(d["v"]); cc = collections.Counter(v["cc"] for v in V); dev = collections.Counter(v["dev"] for v in V)
+    secs = sum(v["s"] for v in V); sess = sum(max(1, len(v["ss"])) for v in V)
+    return {"visitors": n, "sessions": sess, "pv": sum(v["pv"] for v in V), "secs": int(secs), "avg": int(secs / sess) if sess else 0,
+            "engaged": sum(1 for v in V if v["s"] >= 60), "new": sum(v["new"] for v in V), "countries": cc.most_common(8), "devices": dict(dev),
+            "hours": d["hr"], "events": sorted(d["ev"].items(), key=lambda x: -x[1])[:20], "refs": sorted(d["ref"].items(), key=lambda x: -x[1])[:8]}
+
+def stats_refresh():
+    with _lock:
+        now = time.time()
+        for k in [k for k, (t, _) in _ONLINE.items() if now - t > 120]: del _ONLINE[k]
+        for day in list(_DIRTY):
+            p = os.path.join(_sdir(), day + ".json"); open(p + ".tmp", "w").write(json.dumps(_DAYS[day], ensure_ascii=False)); os.replace(p + ".tmp", p)
+        _DIRTY.clear()
+        files = sorted(f for f in os.listdir(_sdir()) if re.match(r"^\d{4}-\d{2}-\d{2}\.json$", f))
+        for f in files[:-120]:
+            try: os.remove(os.path.join(_sdir(), f))
+            except OSError: pass
+        today = _day(); series = []
+        for f in files[-14:]:
+            day = f[:-5]; a = _agg(_dayload(day)); series.append({"day": day, "visitors": a["visitors"], "sessions": a["sessions"], "avg": a["avg"], "pv": a["pv"]})
+        on = [pg for t, pg in _ONLINE.values() if now - t <= 75]
+        _SUM.clear(); _SUM.update({"now": {"all": len(on), "home": on.count("home"), "yemen": on.count("yemen")}, "today": _agg(_dayload(today)), "series": series, "day": today})
+
+def _stats_loop():
+    while True:
+        time.sleep(20)
+        try: stats_refresh()
+        except Exception: pass
+
 def build_state():
     ov = load_overrides(); ctx = _ctx; ctx["write_status"]()
     st = _read(os.path.join(ctx["work"], "status.json"), {}) or {}
@@ -398,7 +462,7 @@ def build_state():
         "version": ctx["version"](), "uptime": int(time.time() - ctx["started"]), "now": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "audit": audit_tail(), "log": list(ctx["logs"]())[-120:],
         "history": sorted(os.listdir(os.path.join(adir(), "history")))[::-1][:30],
-        "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(),
+        "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM),
     }
 
 # ---------------------------------------------------------------- HTTP
@@ -437,6 +501,12 @@ class H(BaseHTTPRequestHandler):
 
     def do_POST(self):
         p = urllib.parse.urlparse(self.path).path
+        if p == "/api/admin/hit":   # public, anonymous visit counter (no cookie, no auth): never fails loudly
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                if 0 < n <= 600: record_hit(self, json.loads(self.rfile.read(n)))
+            except Exception: pass
+            self.send_response(204); self.end_headers(); return
         if self.headers.get("X-RQ-Admin") != "1" or not self._same_origin(): return self._send(403, {"error": "csrf"})
         if p == "/api/admin/upload":
             s0 = self._session()
@@ -504,4 +574,5 @@ def start(ctx):
     _ctx.update(ctx); adir(); _secret()
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), H); srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True, name="admin").start()
+    threading.Thread(target=_stats_loop, daemon=True, name="stats").start()
     return srv

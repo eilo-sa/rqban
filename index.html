@@ -186,7 +186,13 @@ header .ttl .live{font-size:10.5px;gap:5px}
 @media(max-width:400px){header{gap:4px!important;padding:0 7px!important}.sbtn{width:30px;height:30px;min-width:30px!important;min-height:30px!important}.homeb{width:30px!important}header .logo{height:28px!important}header .ttl{padding-inline:4px}}
 
 </style>
-</head>
+<script>/* anonymous visit counter: random id in this browser, no personal data, no third party */
+(function(){try{var K='rq_v',v=localStorage.getItem(K),n=0;if(!v){v=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,28);localStorage.setItem(K,v);n=1}
+var s=sessionStorage.rq_s;if(!s){s=Math.random().toString(36).slice(2,12);sessionStorage.rq_s=s}
+var pg=/\/yemen(\/|$)/.test(location.pathname)?'yemen':'home';
+function send(e){try{var r='';try{r=document.referrer?new URL(document.referrer).hostname:''}catch(_){}var b=JSON.stringify({v:v,s:s,p:pg,e:e||'hb',n:n,w:innerWidth,r:r});if(e==='pv')n=0;
+if(navigator.sendBeacon)navigator.sendBeacon('/api/admin/hit',new Blob([b],{type:'text/plain'}));else fetch('/api/admin/hit',{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}})}catch(_){}}
+send('pv');setInterval(function(){if(!document.hidden)send('hb')},30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)send('hb')});window.rqTrack=function(e){send(String(e).slice(0,30))}}catch(_){}})();</script></head>
 <body>
 <div id="boot" role="status" aria-label="جاري التحميل"><canvas id="brain"></canvas><div class="bc"><img id="blogo" alt="رقبان"><div class="term"><div class="th"><i></i><i></i><i></i><span>rqban@ops: ~/world</span><em id="bpid">pid 4127</em></div><div class="bl" id="bl"></div></div><div class="bpw"><div class="bpt"><span id="bpl">initializing</span><b id="bpp">0%</b></div><div class="bp"><div id="bp"></div></div></div><div class="bs"></div><div class="gate" id="gate"><div class="gst" id="gst">SYSTEM READY</div><div class="gpw" id="gpw"><label for="gpin">أدخل الرمز السري للدخول</label><input id="gpin" type="password" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="● ● ● ● ●" aria-label="الرمز السري"><div class="gperr" id="gperr" role="alert"></div></div><button class="gbt2" id="gbt2" aria-label="تحقق من الرمز وادخل"><span class="gi"><svg viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg><span>دخول</span><small>ENTER</small></span></button><div class="gsub" id="gsub">منصة خاصة · <b>أدخل الرمز ثم اضغط دخول</b></div></div></div></div>
 <div id="app">
@@ -318,7 +324,7 @@ function gDraw(ts){
  c.beginPath();gpath(WORLD.borders);c.strokeStyle='rgba(61,255,154,.22)';c.lineWidth=.5;c.stroke();
  gPins(c,R1)
 }
-function enterCountry(){const r=REG[RSEL];try{sessionStorage.setItem('rq_in','1')}catch(_){}location.href=r.slug+'/'}
+function enterCountry(){const r=REG[RSEL];try{rqTrack('enter:'+r.slug)}catch(_){}try{sessionStorage.setItem('rq_in','1')}catch(_){}location.href=r.slug+'/'}
 function mapEntered(){enterCountry()}
 let gV=[0,0];let gLt=0;let gGl=false;
 function gLoop(ts){if(!cv.classList.contains('on')||gGl)return;if(!gAnim&&!gDrag&&gAuto&&Math.abs(gV[0])<.01&&ts-gLt<32){requestAnimationFrame(gLoop);return}gLt=ts;if(gAnim)gAnim(ts);else if(!gDrag&&(Math.abs(gV[0])>.01||Math.abs(gV[1])>.01)){gRot[0]+=gV[0];gRot[1]=Math.max(-80,Math.min(80,gRot[1]+gV[1]));gV=[gV[0]*.94,gV[1]*.94]}else if(gAuto&&!gDrag)gRot[0]+=.24;gDraw(ts);requestAnimationFrame(gLoop)}

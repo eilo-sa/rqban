@@ -53,7 +53,7 @@ nav button i{font-style:normal;margin-inline-end:5px}
 .prog{height:8px;background:#10241b;border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--ui);transition:width .2s}
 .lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.lg .it{background:var(--p2);border:1px solid var(--ln);border-radius:11px;padding:10px 12px}.lg .it b{display:block;font-size:15px;color:#eafff3}.lg .it span{font-size:13px;color:var(--mu)}
 .dow{display:flex;gap:6px;flex-wrap:wrap}.dow label{border:1px solid var(--ln);border-radius:8px;padding:3px 10px;cursor:pointer;color:var(--mu);font-size:13px}.dow input{display:none}.dow input:checked+span{color:var(--ui)}
-@media(max-width:640px){nav{flex-wrap:nowrap;overflow-x:auto}nav .grp{flex-wrap:nowrap;flex-wrap:wrap;border:0;padding:0}nav .grp small{display:none}th.h1,td.h1{display:none}.vcard{grid-template-columns:1fr}}
+@media(max-width:640px){nav{flex-wrap:nowrap;overflow-x:auto}nav .grp{flex:none;flex-wrap:nowrap;border:0;padding:0}nav .grp small{display:none}th.h1,td.h1{display:none}.vcard{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -146,12 +146,12 @@ $('save').onclick=async()=>{
 $('discard').onclick=()=>{M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar').classList.remove('on');render()};
 
 /* ---------- tabs ---------- */
-const GRP=[['العمليات',[['home','نظرة عامة','🏠'],['acc','الدقة والتدقيق','🎯'],['evs','الأحداث والخريطة','📍'],['kn','أيقونات الأحداث','🧩'],['civ','الإنذار المبكر','🚨'],['rev','مراجعات الذكاء','🧠']]],
+const GRP=[['العمليات',[['home','نظرة عامة','🏠'],['vs','الزوار والاستخدام','👥'],['acc','الدقة والتدقيق','🎯'],['evs','الأحداث والخريطة','📍'],['kn','أيقونات الأحداث','🧩'],['civ','الإنذار المبكر','🚨'],['rev','مراجعات الذكاء','🧠']]],
  ['المحتوى',[['shw','العرض والفيديوهات','🎬'],['news','الأخبار والفلاتر','📰'],['feeds','المصادر والجلب','📡']]],
  ['المنصة',[['site','الموقع والصيانة','🛠'],['budget','الميزانية','💳'],['ops','العمليات والسجل','📜'],['gd','دليل المنصة والأيقونات','📖']]]];
 const TABS=GRP.flatMap(g=>g[1]);
 function nav(){const n=$('nav');n.textContent='';for(const[g,L]of GRP){const d=el('div',{class:'grp'},el('small',{},g));for(const[k,l,ic]of L)d.append(el('button',{class:k===tab?'on':'',title:l,onclick:()=>{tab=k;nav();render();scrollTo(0,0)}},el('i',{},ic),l));n.append(d)}}
-function render(){const m=$('main');m.textContent='';const f=({home,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab];m.append(...f())}
+function render(){const m=$('main');m.textContent='';const f=({home,vs,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab];m.append(...f())}
 
 function home(){
   const mt=S.maintenance.on;const st=S.status||{};
@@ -395,6 +395,33 @@ function kn(){
   const add=card('➕ إنشاء نوع جديد','يظهر في الخريطة ودليلها فور الحفظ.',hp('اختر الاسم والكلمات والرمز والشكل واللون. الخبر الجديد لا يُعرض على الخريطة إلا إذا عُرف مكانه بدقة، فالنوع لا يضع أيقونة في مكان مجهول.'),
     el('button',{class:'btn pri',onclick:()=>{let n=1;while(K.some(x=>x.key==='k'+n))n++;K.unshift({key:'k'+n,name:'نوع جديد',desc:'',color:'#38bdf8',shape:'ci',glyph:GL['عين / مراقبة'],rx:'',need:'',not:'',on:true});mark('kinds');render()}},'➕ نوع جديد'));
   return[add,...cards,core];
+}
+
+/* ---------- visitors: anonymous first-party counter ---------- */
+const CCN={SA:'السعودية',YE:'اليمن',AE:'الإمارات',EG:'مصر',KW:'الكويت',QA:'قطر',BH:'البحرين',OM:'عُمان',JO:'الأردن',IQ:'العراق',LB:'لبنان',SD:'السودان',MA:'المغرب',DZ:'الجزائر',TN:'تونس',LY:'ليبيا',US:'أمريكا',GB:'بريطانيا',DE:'ألمانيا',TR:'تركيا','??':'غير معروف'};
+const EVN={show_play:'تشغيل عرض التحالف','enter:yemen':'دخول غرفة اليمن'};
+const dur=sec=>sec<60?Math.round(sec)+' ث':sec<3600?Math.floor(sec/60)+' د '+Math.round(sec%60)+' ث':Math.floor(sec/3600)+' س '+Math.round(sec%3600/60)+' د';
+function bars(vals,labels,color,h){const mx=Math.max(1,...vals),W=Math.max(300,vals.length*26),ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+(h||90));svg.style.cssText='width:100%;direction:ltr;height:'+(h||90)+'px';
+  const bw=W/vals.length;vals.forEach((v,i)=>{const r=document.createElementNS(ns,'rect'),bh=Math.max(1,v/mx*((h||90)-18));r.setAttribute('x',i*bw+2);r.setAttribute('y',(h||90)-14-bh);r.setAttribute('width',bw-4);r.setAttribute('height',bh);r.setAttribute('rx',2);r.setAttribute('fill',color||'#3dff9a');r.setAttribute('opacity',.85);const t=document.createElementNS(ns,'title');t.textContent=(labels[i]||'')+': '+v;r.append(t);svg.append(r);
+    if(labels[i]&&(vals.length<=14||i%3===0)){const x=document.createElementNS(ns,'text');x.setAttribute('x',i*bw+bw/2);x.setAttribute('y',(h||90)-2);x.setAttribute('font-size','9');x.setAttribute('fill','#7fb99c');x.setAttribute('text-anchor','middle');x.textContent=labels[i];svg.append(x)}});return svg}
+function vs(){
+  const V=(S.visits&&S.visits.today)?S.visits:null;
+  if(!V)return[card('👥 الزوار والاستخدام','لا توجد بيانات بعد. يبدأ العدّ بعد وصول التحديث إلى الموقع ثم أول زيارة.',hp('العدّاد مجهول الهوية: معرّف عشوائي في متصفح الزائر، بدون اسم أو بريد أو عنوان IP محفوظ. يُحسب الزائر مرة واحدة في اليوم مهما أعاد الدخول.'))];
+  const t=V.today,n=V.now,ser=V.series||[];
+  const g=(b,l)=>el('div',{class:'k'},el('b',{},b),el('span',{},l));
+  const total=Object.values(t.devices||{}).reduce((a,b)=>a+b,0)||1;
+  return[
+   card('🟢 الآن على المنصة','يُحدَّث كل 20 ثانية تقريباً.',hp('«متصفحون الآن» = من أرسل نبضة خلال آخر 75 ثانية والصفحة ظاهرة أمامه. «الصفحة الرئيسية» = الكرة والدول، و«غرفة اليمن» = الخريطة.'),el('div',{class:'grid'},g(n.all,'متصفحون الآن'),g(n.home,'في الصفحة الرئيسية'),g(n.yemen,'في غرفة اليمن'))),
+   card('📅 اليوم ('+V.day+')',null,hp('اليوم بتوقيت الرياض. «زائر» = جهاز/متصفح فريد. «جلسة» = دخول واحد متصل (تنتهي بإغلاق التبويب). «متوسط البقاء» = الوقت الفعلي والصفحة ظاهرة أمام الزائر، لا وقت فتح التبويب. «تفاعل حقيقي» = من بقي دقيقة فأكثر. «جدد» = أول زيارة له على الإطلاق.'),el('div',{class:'grid'},
+     g(t.visitors,'زائر فريد'),g(t.sessions,'جلسة'),g(t.pv,'مشاهدة صفحة'),g(dur(t.avg),'متوسط البقاء لكل جلسة'),g(t.engaged,'تفاعل حقيقي (≥ دقيقة)'),g(t.new,'زوار جدد'),g(t.visitors-t.new,'عائدون'),g(dur(t.secs),'إجمالي وقت المتصفحين'))),
+   card('📈 آخر 14 يوماً','أعمدة الزوار الفريدين يومياً (مرّر على العمود).',bars(ser.map(x=>x.visitors),ser.map(x=>x.day.slice(5)),'#3dff9a'),el('p',{class:'h',style:'margin-top:8px'},'متوسط البقاء يومياً:'),bars(ser.map(x=>Math.round(x.avg/6)/10),ser.map(x=>x.day.slice(5)),'#4db8ff',70),el('p',{class:'h'},'القيم بالدقائق')),
+   card('🕒 ساعات الذروة اليوم','عدد المشاهدات في كل ساعة بتوقيت الرياض.',hp('يفيدك في اختيار وقت الإعلانات أو العرض: الساعات الأعلى هي أكثر ما يكون فيه الزوار.'),bars(t.hours,t.hours.map((_,i)=>String(i)),'#ffd24a')),
+   card('🌍 الدول والأجهزة',null,hp('الدولة من ترويسة Cloudflare بحسب عنوان الزائر، تقريبية وقد تخفيها شبكات VPN. «جوال/حاسوب» من عرض الشاشة.'),
+     el('table',{},el('thead',{},el('tr',{},el('th',{},'الدولة'),el('th',{},'زوار'))),el('tbody',{},...(t.countries||[]).map(([c,v])=>el('tr',{},el('td',{},CCN[c]||c),el('td',{},v))))),
+     el('div',{class:'row'},el('span',{class:'tag'},'📱 جوال '+Math.round((t.devices.mobile||0)/total*100)+'%'),el('span',{class:'tag'},'🖥 حاسوب '+Math.round((t.devices.desktop||0)/total*100)+'%'))),
+   card('🖱 ما الذي يستخدمونه؟','عدد مرات كل إجراء اليوم.',hp('«دخول غرفة اليمن» من الصفحة الرئيسية، «تشغيل عرض التحالف» حين يبدأ العرض، و«tv:…» فتح قناة بث. تعرف منها ما يجذب الزوار.'),
+     (t.events||[]).length?el('table',{},el('tbody',{},...t.events.map(([k,v])=>el('tr',{},el('td',{},EVN[k]||(k.startsWith('tv:')?'بث: '+k.slice(3):k.startsWith('enter:')?'دخول '+k.slice(6):k)),el('td',{},v))))):el('p',{class:'h'},'لا إجراءات مسجّلة بعد.')),
+   card('🔗 من أين جاؤوا؟','المواقع المحيلة اليوم (إن وُجدت).',(t.refs||[]).length?el('table',{},el('tbody',{},...t.refs.map(([k,v])=>el('tr',{},el('td',{style:'direction:ltr;text-align:left'},k),el('td',{},v))))):el('p',{class:'h'},'لا محيلون (دخول مباشر).'))];
 }
 
 $('hlp').onclick=()=>{document.body.classList.toggle('help');$('hlp').classList.toggle('pri');try{localStorage.rq_help=document.body.classList.contains('help')?1:''}catch(_){}};try{if(localStorage.rq_help){document.body.classList.add('help');$('hlp').classList.add('pri')}}catch(_){}
