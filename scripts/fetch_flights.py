@@ -6,16 +6,26 @@ Without it: adsb.lol (free community ADS-B, but no receivers in this region)."""
 import json, os, sys, time, urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timezone
 OUT = "flights.json"
-BOX = (8.0, 22.5, 37.5, 57.5)  # query box (lat min/max, lon min/max) = bounding box of the circles below
-# Yemen + ~450 km around it: mainland west, mainland east, Socotra
-RINGS = [(15.6, 44.0, 450), (16.0, 49.5, 450), (12.5, 54.0, 400)]
-def near(lat, lon):
-    import math
-    for la, lo, r in RINGS:
-        p1, p2 = math.radians(lat), math.radians(la)
-        h = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lo - lon) / 2) ** 2
-        if 12742 * math.asin(math.sqrt(h)) <= r: return True
+# Yemen's own airspace only: land + territorial waters (~12 nm = 0.2 deg margin around the governorate outlines).
+# A tight box keeps each paid call tiny (credits are charged per aircraft returned), so it can run far more often.
+_G = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gov.json")))
+def _ring(x, y, r):
+    ins = False; j = len(r) - 1
+    for i in range(len(r)):
+        xi, yi = r[i]; xj, yj = r[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi + 1e-12) + xi: ins = not ins
+        j = i
+    return ins
+def _in(lon, lat):
+    for mp in _G.values():
+        for poly in mp:
+            if _ring(lon, lat, poly[0]) and not any(_ring(lon, lat, h) for h in poly[1:]): return True
     return False
+_xs = [pt[0] for mp in _G.values() for poly in mp for pt in poly[0]]; _ys = [pt[1] for mp in _G.values() for poly in mp for pt in poly[0]]
+MARGIN = 0.2
+BOX = (round(min(_ys) - MARGIN, 2), round(max(_ys) + MARGIN, 2), round(min(_xs) - MARGIN, 2), round(max(_xs) + MARGIN, 2))  # lat min/max, lon min/max
+def near(lat, lon):
+    return any(_in(lon + dx, lat + dy) for dy in (-MARGIN, 0, MARGIN) for dx in (-MARGIN, 0, MARGIN))
 PTS = [(15.5, 45.5), (13.0, 44.0), (18.5, 41.0), (15.5, 50.0), (16.5, 53.5), (19.5, 44.5)]
 CARGO = ("FDX", "UPS", "GTI", "CLX", "BOX", "ABW", "CKS", "SQC", "QTR9", "ETH8", "SVA9", "MPH", "ICV", "CAO", "DHK", "DHX", "MSX")
 def _ts(a):
@@ -32,7 +42,7 @@ def fr24():
     from budget import allow, spend
     key = os.environ["FR24_API_KEY"].strip()
     share = float(os.environ.get("FR24_AIRPORTS_SHARE") or 0.2)
-    ok, info = allow("fr24", int(int(os.environ.get("FR24_MONTHLY_CREDITS") or 30000) * (1 - share)), float(os.environ.get("FR24_MIN_EVERY") or 10), 400)
+    ok, info = allow("fr24", int(int(os.environ.get("FR24_MONTHLY_CREDITS") or 30000) * (1 - share)), float(os.environ.get("FR24_MIN_EVERY") or 2), 60)
     print("fr24:", info)
     if not ok and os.environ.get("FEEDS_FORCE") != "1": sys.exit(0)
     H = {"Accept": "application/json", "Accept-Version": "v1", "Authorization": "Bearer " + key, "User-Agent": "rqban-feed/1.0"}
