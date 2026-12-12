@@ -584,6 +584,60 @@ def finalize(eid, p):
     if govs: la2, lo2 = fit_gov(la2, lo2, [g for g in govs if g in _GOV])
     return round(la2, 4), round(lo2, 4)
 
+# ---- the same incident reported by several outlets must be ONE icon; separate incidents must stay separate ----------------
+GENERIC = set(norm(w) for w in "ضربات ضربة غارات غارة جوية جوي جوية مواقع موقع الحوثي الحوثيين الحوثية ميليشيا ميليشيات مليشيا مصادر يمنية يمني أعلن المركز الإعلامي للقوات المسلحة اليمنية القوات الطيران الحربي شن شنت استهدفت استهدف تابعة تابعه محافظة مديرية مدينة بين على في من إلى عن تم بعد قبل خلال أن إن التحالف العربي الجيش الوطني اليوم أمس السبت الأحد الاثنين الثلاثاء الأربعاء الخميس الجمعة".split())
+def _prep(t):
+    t = re.sub(r"(غارتان|غارتين|ضربتان|ضربتين)", "2", t)
+    t = re.sub(r"(ثلاث|ثلاثة)\s+(غارات|ضربات)", "3 \\2", t)
+    return t
+def _nums(t): return set(re.findall(r"\d+", _prep(t)))
+def _feats(t):
+    out = set()
+    for m in FEAT.finditer(t):
+        for w in m.group().split()[1:]:
+            w = re.sub(r"^ال", "", norm(w))
+            if len(w) >= 3 and w not in GENERIC and w not in ("عقبه", "جبل", "وادي"): out.add(w)
+    return out
+def _cw(t): return set(re.sub(r"^(ال|ب|ل)", "", w) for w in (norm(x) for x in re.findall(r"[\u0621-\u064A]{3,}", t)) if re.sub(r"^ال", "", w) not in GENERIC and w not in GENERIC)
+def similarity(a, b):
+    sc = 0.0; na, nb = _nums(a), _nums(b)
+    if na and na == nb: sc += .35
+    if _feats(a) & _feats(b): sc += .4
+    wa, wb = _cw(a), _cw(b); sc += .5 * len(wa & wb) / max(1, min(len(wa), len(wb)))
+    return sc
+def km_between(la1, lo1, la2, lo2):
+    import math
+    dy = (la1 - la2) * 111; dx = (lo1 - lo2) * 111 * math.cos(math.radians((la1 + la2) / 2)); return (dx * dx + dy * dy) ** .5
+def same_incident(a, b):
+    """a, b: stored events. Same kind, within 6h, located within ~50 km of each other (or the same place) and worded as the same incident"""
+    if a["type"] != b["type"]: return False
+    dt = abs((datetime.fromisoformat(a["t"].replace("Z", "+00:00")) - datetime.fromisoformat(b["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
+    if dt > 6: return False
+    d = km_between(a["lat"], a["lon"], b["lat"], b["lon"])
+    if a["place"] != b["place"] and d > 50: return False
+    sc = similarity(a["title"], b["title"])
+    return sc >= .6 or (a["place"] == b["place"] and dt <= 3 and sc >= .45)
+def _geo_rank(e): return (0 if e.get("approx") else 1, e.get("prec", 0))
+def merge_incident(keep, drop):
+    for sx in drop.get("srcs", []):
+        if sx not in keep["srcs"]: keep["srcs"].append(sx)
+    if drop["tr"] < keep["tr"]: keep.update(title=drop["title"], src=drop["src"], tr=drop["tr"], url=drop["url"])
+    if _geo_rank(drop) > _geo_rank(keep):   # keep the better-located position
+        for k2 in ("lat", "lon", "place", "prec", "role", "side"): keep[k2] = drop[k2]
+        if drop.get("approx"): keep["approx"] = drop["approx"]
+        else: keep.pop("approx", None)
+    if drop["t"] < keep["t"]: keep["t"] = drop["t"]
+def consolidate(ev, merged):
+    """merge duplicates in place; remembers which ids were absorbed so they are not re-added on the next run"""
+    ids = sorted(ev, key=lambda i: ev[i]["t"]); n = 0
+    for i, ka in enumerate(ids):
+        if ka not in ev: continue
+        for kb in ids[i + 1:]:
+            if kb not in ev or ka not in ev: continue
+            if same_incident(ev[ka], ev[kb]):
+                merge_incident(ev[ka], ev[kb]); merged[kb] = ka; del ev[kb]; n += 1
+    return n
+
 def main():
     now = datetime.now(timezone.utc)
     src = []
@@ -592,6 +646,8 @@ def main():
         except Exception as e: print("no", f, e)
     try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
     except Exception: old = []
+    try: merged = json.load(open(OUT, encoding="utf-8")).get("merged", {})
+    except Exception: merged = {}
     old = [e for e in old if e.get("tr") != 5 and not BAN.search(e.get("title", ""))]  # purge any previously-ingested Houthi/hostile items
     old0 = [e["id"] for e in old]
     old = [e for e in old if kind(e["title"])]
@@ -637,16 +693,19 @@ def main():
             if c["tr"] < hit["tr"]: hit.update(title=c["h"][:220], src=c["s"], tr=c["tr"], url=c["url"])
             continue
         eid = hashlib.sha1((c["k"] + n + c["h"][:50]).encode()).hexdigest()[:10]
-        if eid in ev: continue
+        if eid in ev or eid in merged: continue
         nl, ng = finalize(eid, c["p"])
         ev[eid] = {"id": eid, "t": c["t"], "type": c["k"], "lat": nl, "lon": ng, "place": n,
                    "prec": lv, "role": role, "side": fside, "gv": GV, "title": c["h"][:220], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
         ax = uncertainty(c["h"], c["p"])
         if ax: ev[eid]["approx"] = ax
+    nm = consolidate(ev, merged)
+    if nm: print("merged duplicate reports of the same incident:", nm)
+    merged = {k: v for k, v in list(merged.items())[-400:]}
     items = sorted(ev.values(), key=lambda e: e["t"], reverse=True)[:120]
     if not fixed and old0 == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
         print("no change", len(items)); return
-    json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "checked": len(items), "corrected_last_run": fixed}, "items": items},
+    json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "checked": len(items), "corrected_last_run": fixed}, "merged": merged, "items": items},
               open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     from collections import Counter
     print("saved", len(items), dict(Counter(e["type"] for e in items)))

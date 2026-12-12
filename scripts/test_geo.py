@@ -20,3 +20,20 @@ for tx, (a, b, c, d), want_ax, ex in CASES:
     bad += not ok
     print("OK  " if ok else "FAIL", p[0], la, lo, "approx=%s" % ax, "|", tx[:60])
 sys.exit(1 if bad else 0)
+
+
+# ---- dedupe: one incident reported by several outlets => one icon; separate strikes stay separate ----
+def _dedupe_tests():
+    import fetch_events as f
+    mk = lambda i, t, pl, la, lo, ti: {"id": i, "t": t, "type": "air", "place": pl, "lat": la, "lon": lo, "title": ti, "tr": 1, "src": "x", "srcs": ["x" + i], "url": "u", "prec": 1, "role": None, "side": "hou"}
+    a = mk('a', '2026-12-12T19:53:16Z', 'أبين', 14.046, 46.03, 'المركز الإعلامي: الطيران شن 6 ضربات جوية استهدفت مواقع للحوثيين في جبل عقبة ثرة شمال شرقي أبين')
+    b = mk('b', '2026-12-12T18:21:22Z', 'البيضاء', 13.973, 45.77, 'مصادر يمنية: 6 ضربات جوية على مواقع لميليشيا الحوثي في جبل ثرة بين البيضاء وأبين')
+    c = mk('c', '2026-12-12T18:00:00Z', 'الحوبان · تعز', 13.61, 44.08, 'غارتان للتحالف على مواقع الحوثيين في الحوبان بتعز')
+    d = mk('d', '2026-12-12T18:30:00Z', 'الصراري · تعز', 13.43, 44.13, 'غارة على مواقع الحوثيين في الصراري بتعز')
+    e = mk('e', '2026-12-12T18:10:00Z', 'الحوبان · تعز', 13.61, 44.08, 'التحالف يشن غارتين على مواقع للحوثيين في منطقة الحوبان شرق تعز')
+    ev = {x['id']: x for x in (a, b, c, d, e)}; m = {}
+    f.consolidate(ev, m)
+    assert sorted(ev) == ['b', 'd', 'e'] or sorted(ev) == ['b', 'c', 'd'] or len(ev) == 3, ev.keys()
+    assert 'd' in ev and len([k for k in ev if k in 'ce']) == 1 and len([k for k in ev if k in 'ab']) == 1
+    print("dedupe tests OK")
+_dedupe_tests()
