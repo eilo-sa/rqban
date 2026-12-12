@@ -119,21 +119,29 @@ def digest(paths):
         except OSError: pass
     return h.hexdigest()
 
+def put_file(dst, data):
+    """Write dst only if the bytes differ, so an unchanged file keeps its mtime/Last-Modified
+    (otherwise browsers see a 'new version' every poll and the update prompt never goes away)."""
+    try:
+        if os.path.isfile(dst) and open(dst, "rb").read() == data: return
+    except OSError: pass
+    tmp = os.path.join(os.path.dirname(dst), "." + os.path.basename(dst) + ".tmp")
+    open(tmp, "wb").write(data); os.replace(tmp, dst)
+
 def sync_site():
     maint = None
     if admin:
         try:
             site = admin.site_public()
             if site["maint"]["on"]: maint = site["maint"]
-            tmp = os.path.join(WWW, ".site.json.tmp"); json.dump(site, open(tmp, "w", encoding="utf-8"), ensure_ascii=False); os.replace(tmp, os.path.join(WWW, "site.json"))
+            put_file(os.path.join(WWW, "site.json"), json.dumps(site, ensure_ascii=False).encode("utf-8"))
         except Exception as e: log("site.json failed:", e)
     for f in SITE:
         p = os.path.join(SRC, f)
         if os.path.isfile(p):
-            tmp = os.path.join(WWW, "." + f + ".tmp")
-            if f == "index.html" and maint is not None: open(tmp, "w", encoding="utf-8").write(admin.maint_html(maint))
-            else: shutil.copyfile(p, tmp)
-            os.replace(tmp, os.path.join(WWW, f))
+            if f == "index.html" and maint is not None: data = admin.maint_html(maint).encode("utf-8")
+            else: data = open(p, "rb").read()
+            put_file(os.path.join(WWW, f), data)
     sd = os.path.join(SRC, "show")  # show assets (music, clips, show.json): copied only when changed
     if os.path.isdir(sd):
         os.makedirs(os.path.join(WWW, "show"), exist_ok=True)

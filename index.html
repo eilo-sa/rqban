@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta name="rq-build" content="20261212141557">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1552,9 +1553,12 @@ function refreshAll(){try{newsLoad()}catch(_){}try{evLoad()}catch(_){}try{ukLoad
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){hidAt=Date.now();return}wlGet();if(EMBED&&hidAt&&Date.now()-hidAt>20000){refreshAll();verCheck()}hidAt=0});
 addEventListener('online',()=>{if(EMBED){refreshAll();verCheck()}});
 addEventListener('pageshow',e=>{if(e.persisted&&EMBED)refreshAll()});
-async function verCheck(){if(!EMBED)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{method:'HEAD',cache:'no-store'});const v=r.headers.get('etag')||r.headers.get('last-modified');if(!v)return;if(VER===null){VER=v;return}if(v!==VER){VER=v;
- const idle=Date.now()-uiT>180000&&!tvOn();if(idle||document.visibilityState==='hidden'){location.reload();return}
- notify({kind:'sat',key:'ver',ttl:15000,prio:1,icon:IC_DSP,tag:'نسخة جديدة <em>متاحة</em>',title:'اضغط لتحديث المنصة إلى آخر إصدار',onclick:()=>location.reload()})}}catch(_){}}
+const BUILDID=(document.querySelector('meta[name=rq-build]')||{}).content||'';
+function reloadFresh(){try{const u=new URL(location.href);u.searchParams.set('_r',Date.now());location.replace(u.toString())}catch(_){location.reload()}}
+async function verCheck(){if(!EMBED||!BUILDID)return;try{const r=await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'});if(!r.ok||!r.body)return;const rd=r.body.getReader(),dc=new TextDecoder();let s='';while(s.length<12000){const x=await rd.read();if(x.done)break;s+=dc.decode(x.value,{stream:true});if(/name="rq-build"[^>]*content="[^"]*"/.test(s))break}try{rd.cancel()}catch(_){}
+ const m=s.match(/name="rq-build"\s+content="([^"]*)"/);if(!m||m[1].slice(0,2)==='__'||m[1]===BUILDID)return;
+ const idle=Date.now()-uiT>180000&&!tvOn();if(idle||document.visibilityState==='hidden'){reloadFresh();return}
+ notify({kind:'sat',key:'ver',ttl:15000,prio:1,icon:IC_DSP,tag:'نسخة جديدة <em>متاحة</em>',title:'اضغط لتحديث المنصة إلى آخر إصدار',onclick:reloadFresh})}catch(_){}}
 if(EMBED){verCheck();setInterval(verCheck,300000);setInterval(()=>{if(Date.now()-PG0>12*36e5&&Date.now()-uiT>600000&&!tvOn())location.reload()},600000)}
 function liveTick(){const el=$('live');if(!el||!EMBED)return;const age=(Date.now()-LASTOK)/1000,off=!navigator.onLine,stale=age>600;
  el.classList.toggle('stale',stale||off);$('livet').textContent=off?'OFFLINE':stale?'متأخر':'LIVE';

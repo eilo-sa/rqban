@@ -157,7 +157,7 @@ def effective_control(base):
 
 def site_public(ov=None):
     ov = ov if ov is not None else load_overrides(); s = ov.get("site") or {}; m = ov.get("maintenance") or {}
-    return {"v": int(time.time()), "pin_on": s.get("pin_on", True), "pin_hash": s.get("pin_hash") or "",
+    return {"pin_on": s.get("pin_on", True), "pin_hash": s.get("pin_hash") or "",
             "show_on": s.get("show_on", True), "banner": s.get("banner") or {"on": False},
             "maint": {"on": bool(m.get("on")), "title": m.get("title", ""), "message": m.get("message", ""), "eta": m.get("eta", "")}}
 
