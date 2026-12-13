@@ -16,6 +16,7 @@ NOT_DRONE = re.compile(norm(r"مسيرة (?:حاشدة|جماهيرية|سلمي
 RULES = [  # (type, regex): first match wins
     ("air",   re.compile(norm(r"غارة|غارات|الطيران الحربي|قصف جوي|ضربة جوية|بغارة"))),
     ("drone", re.compile(norm(r"مسير|درون|صاروخ|صواريخ|اعتراض|اعترض"))),
+    ("unrest", re.compile(norm(r"احتجاج|احتجاجات|محتج|مسيرة (?:حاشدة|احتجاجية|جماهيرية)|مسيرات احتجاجية|متظاهر|تظاهر|مظاهرة|مظاهرات|اعتصام|مفرقعات|قطع (?:ال)?طر|يقطعون|قطعوا|قطع الطريق|مسيلة للدموع|مسيل للدموع|شغب|حرق (?:ال)?إطارات|احراق (?:ال)?اطارات|إحراق (?:ال)?إطارات|مواجهات"))),
     ("clash", re.compile(norm(r"اشتباك|قصف مدفعي|مدفعي|قذائف|قذيفة|توغل|إطلاق نار|نسف|تفجير|إطلاق قذائف|انفجار|استهدف|يستهدف|تستهدف|استهداف"))),
     ("hum",   re.compile(norm(r"مساعدات|إغاثة|نزوح|نازحين|إجلاء|إخلاء"))),
 ]
@@ -49,14 +50,18 @@ def km(a, b):
 
 STOP = set(norm(w) for w in "لبنان اللبناني الجنوب الشمال الشرق الغرب البقاع المدينة المنطقة الحدود الجيش القوات الدولة الحكومة الطريق الميناء المطار المستشفى الجامعة الجبل الوادي النهر السهل المركز الساحل البحر البلدة القرية الحي الشارع الضاحية".split())
 ZERO = {"kind": ""}
+DISP = {"سراي الحكومي": "السراي الحكومي", "سرايا الحكومي": "السراي الحكومي", "السراي الكبير": "السراي الحكومي"}   # landmark spellings -> one display name
 def load_places():
     P = {}
     def add(nm, la, lo, kd):
         k = norm(nm).strip()
         if len(k) < 3 or k in STOP or k == norm("صور"): return
-        P.setdefault(k, []).append((nm, float(la), float(lo), kd))
+        P.setdefault(k, []).append((DISP.get(nm, nm), float(la), float(lo), kd))
     try:
         for nm, la, lo, kd in json.load(open(os.path.join(HERE, "seed_places.json"), encoding="utf-8")): add(nm, la, lo, kd)
+    except OSError: pass
+    try:   # hand-listed central landmarks (approximate positions, wide ring)
+        for nm, la, lo, kd in json.load(open(os.path.join(HERE, "landmarks.json"), encoding="utf-8")): add(nm, la, lo, kd)
     except OSError: pass
     tsv = "geo_lb.tsv"
     if os.path.isfile(tsv):
@@ -72,7 +77,7 @@ PL_RX = _rx(list(PL))
 TYRE_RX = re.compile(norm(r"(?<![\w])(?:مدينة|قضاء|منطقة|بلدة|ميناء)\s+صور(?![\w])"))
 GOVN = {norm(n): n for n in GOV}; GOVN.update({norm("محافظة " + n): n for n in GOV})
 GOV_ALIAS = {norm("جنوب لبنان"): "الجنوب", norm("شمال لبنان"): "الشمال", norm("النبطيه"): "النبطية", norm("بعلبك"): "البقاع", norm("الهرمل"): "البقاع"}
-APPROX = {"city": 5, "town": 4, "seed": 4, "village": 2, "hamlet": 1.5, "suburb": 2.5, "locality": 2, "neighbourhood": 2}
+APPROX = {"landmark": 1.2, "city": 5, "town": 4, "seed": 4, "village": 2, "hamlet": 1.5, "suburb": 2.5, "locality": 2, "neighbourhood": 2}
 def gov_centre(name):
     g = GOV[name]; ring = max(_rings(g), key=lambda p: len(p[0]))[0]
     xs = [p[0] for p in ring]; ys = [p[1] for p in ring]

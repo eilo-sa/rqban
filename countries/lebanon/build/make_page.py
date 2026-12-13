@@ -263,6 +263,14 @@ rep("[FIRES.length,'نقاط حرارية',FIRELIVE?1:0]", "[(EMBED&&!FIRELIVE)?
 # area-tab modules that would show invented numbers on the live page are hidden until their feed is live
 rep(" $('pane').innerHTML=h;", " if(EMBED){const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.mod').forEach(m=>{const t=((m.querySelector('h3')||{}).textContent||'').trim();if((/^الإنترنت/.test(t)&&!NETLIVE)||(/^الرصد الحراري/.test(t)&&!FIRELIVE))m.remove()});h=d.innerHTML}\n $('pane').innerHTML=h;")
 
+# ------------------------------------------------------------------ Lebanon event type: protests / unrest (the main street news now), with its own icon
+rep('hum:{n:"إنساني",c:"#e5e7eb"}};', 'hum:{n:"إنساني",c:"#e5e7eb"},unrest:{n:"احتجاج واضطراب",c:"#f472b6"}};')
+rep('hum:"مساعدات وإغاثة ومعاناة المدنيين"}', 'hum:"مساعدات وإغاثة ومعاناة المدنيين",unrest:"مظاهرات وقطع طرق ومواجهات مع القوى الأمنية"}')
+rep("air:\"غارات التحالف والطيران الحربي\"", "air:\"غارات الطيران الحربي\"")
+rep("const EW={air:1.5,drone:2,sea:2,clash:1,hum:0}", "const EW={air:1.5,drone:2,sea:2,clash:1,hum:0,unrest:.5}")
+rep(" gen:{n:'حدث',", " prt:{n:'احتجاج واضطراب',c:'#f472b6',s:'sq',d:'مظاهرات وقطع طرق وإطلاق مفرقعات ومواجهات مع القوى الأمنية',g:'<g fill=\"#fff\"><circle cx=\"6.5\" cy=\"6.5\" r=\"2.2\"/><circle cx=\"12\" cy=\"5\" r=\"2.2\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"2.2\"/><path d=\"M3 17.5c0-3.4 1.6-5.4 3.5-5.4s3.5 2 3.5 5.4zM8.5 17.5c0-3.4 1.6-5.4 3.5-5.4s3.5 2 3.5 5.4zM14 17.5c0-3.4 1.6-5.4 3.5-5.4s3.5 2 3.5 5.4z\"/></g>'},\n gen:{n:'حدث',")
+rep("const EVCIV=", "EVR.unshift([/./,'prt',['unrest']]);\nconst EVCIV=")
+
 open(OUT, "w", encoding="utf-8").write(s)
 left = sorted(set(re.findall(r"[^\s\"'<>`]{0,12}(?:اليمن|صنعاء|الحوثي|عدن|مأرب|باب المندب)[^\s\"'<>`]{0,12}", s)))
 print("wrote", OUT, len(s.encode()) // 1024, "KB")

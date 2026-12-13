@@ -17,13 +17,16 @@ GOLD = [  # (text, type, place, governorate)
  ("غارات على بعلبك في البقاع", "air", "بعلبك", "البقاع"),
  ("وصول قافلة مساعدات إلى صيدا", "hum", "صيدا", "الجنوب"),
  ("انفجار في الضاحية الجنوبية لبيروت", "clash", "بيروت", "بيروت"),
+ ("مواجهات بين الجيش ومناصري حزب الله عند محيط السراي الحكومي", "unrest", "السراي الحكومي", "بيروت"),
+ ("الجيش يلقي قنابل مسيلة للدموع لإبعاد المتظاهرين في زقاق البلاط", "unrest", "زقاق البلاط", "بيروت"),
+ ("احتجاج في ساحة الشهداء", "unrest", "ساحة الشهداء", "بيروت"),
 ]
 for t, k, p, g in GOLD:
     r = E.locate(t); chk("kind " + t, E.kind(t) == k); chk("place " + t, bool(r) and r["place"] == p); chk("gov " + t, bool(r) and r["gov"] == g)
 chk("talk is not an event", E.kind("الرئيس عون يستقبل السفير الفرنسي ويبحث معه الوضع في الجنوب") is None)
 chk("no place -> not placed", E.locate("غارة على إحدى القرى الحدودية") is None)
 chk("area fallback", (E.locate("غارات في محافظة البقاع") or {}).get("prec") == 1)
-chk("demonstration is not a drone", E.kind("مسيرة حاشدة في بيروت") is None)
+chk("demonstration is unrest, not a drone", E.kind("مسيرة حاشدة في بيروت") == "unrest")
 chk("yemen news not relevant", not KEY.search("غارات على الحديدة وصنعاء وباب المندب"))
 chk("lebanon news relevant", bool(KEY.search("غارة على جنوب لبنان")))
 chk("houthi wording banned", banned("العدو السعودي والعدوان الغاشم"))
