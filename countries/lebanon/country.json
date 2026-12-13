@@ -26,8 +26,30 @@
   "roads": [
    [
     "fetch_roads.py",
-    86400,
-    900
+    1800,
+    1500
+   ]
+  ],
+  "misc": [
+   [
+    "fetch_net.py",
+    300,
+    60
+   ],
+   [
+    "fetch_fires.py",
+    900,
+    120
+   ],
+   [
+    "fetch_sats.py",
+    3600,
+    120
+   ],
+   [
+    "fetch_gibs.py",
+    3600,
+    120
    ]
   ]
  },
@@ -35,6 +57,10 @@
   "fetch_breaking.py": "breaking",
   "fetch_events.py": "events",
   "fetch_gazetteer.py": "events",
-  "fetch_roads.py": "roads"
+  "fetch_roads.py": "roads",
+  "fetch_net.py": "net",
+  "fetch_fires.py": "fires",
+  "fetch_sats.py": "sats",
+  "fetch_gibs.py": "gibs"
  }
 }
