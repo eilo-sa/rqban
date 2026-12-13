@@ -271,6 +271,9 @@ rep("const EW={air:1.5,drone:2,sea:2,clash:1,hum:0}", "const EW={air:1.5,drone:2
 rep(" gen:{n:'حدث',", " prt:{n:'احتجاج واضطراب',c:'#f472b6',s:'sq',d:'مظاهرات وقطع طرق وإطلاق مفرقعات ومواجهات مع القوى الأمنية',g:'<g fill=\"#fff\"><circle cx=\"6.5\" cy=\"6.5\" r=\"2.2\"/><circle cx=\"12\" cy=\"5\" r=\"2.2\"/><circle cx=\"17.5\" cy=\"6.5\" r=\"2.2\"/><path d=\"M3 17.5c0-3.4 1.6-5.4 3.5-5.4s3.5 2 3.5 5.4zM8.5 17.5c0-3.4 1.6-5.4 3.5-5.4s3.5 2 3.5 5.4zM14 17.5c0-3.4 1.6-5.4 3.5-5.4s3.5 2 3.5 5.4z\"/></g>'},\n gen:{n:'حدث',")
 rep("const EVCIV=", "EVR.unshift([/./,'prt',['unrest']]);\nconst EVCIV=")
 
+# no early-warning / all-clear feed exists for Lebanon: the auto-follow layer is renamed so it does not promise alerts
+rep("track:'تتبّع الإنذارات'", "track:'تتبّع تلقائي'")
+
 open(OUT, "w", encoding="utf-8").write(s)
 left = sorted(set(re.findall(r"[^\s\"'<>`]{0,12}(?:اليمن|صنعاء|الحوثي|عدن|مأرب|باب المندب)[^\s\"'<>`]{0,12}", s)))
 print("wrote", OUT, len(s.encode()) // 1024, "KB")
