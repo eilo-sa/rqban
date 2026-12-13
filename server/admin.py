@@ -497,12 +497,12 @@ def stats_refresh():
             day = f[:-5]; a = _agg(_dayload(day)); series.append({"day": day, "visitors": a["visitors"], "sessions": a["sessions"], "avg": a["avg"], "pv": a["pv"]})
         on = [pg for t, pg in _ONLINE.values() if now - t <= 75]
         pages = {}
-        for slug in _countries():
+        for slug in ("home", "yemen") + tuple(_countries()):
             ser = []
             for f in files[-14:]:
                 a = _agg(_dayload(f[:-5]), slug); ser.append({"day": f[:-5], "visitors": a["visitors"], "sessions": a["sessions"], "avg": a["avg"], "pv": a["pv"]})
             pages[slug] = {"today": _agg(_dayload(today), slug), "series": ser, "now": on.count(slug)}
-        _SUM.clear(); _SUM.update({"now": {"all": len(on), "home": on.count("home"), "yemen": on.count("yemen")}, "today": _agg(_dayload(today)), "series": series, "day": today, "pages": pages})
+        _SUM.clear(); _SUM.update({"now": {"all": len(on), "home": on.count("home"), "yemen": on.count("yemen"), **{k: on.count(k) for k in _countries()}}, "today": _agg(_dayload(today)), "series": series, "day": today, "pages": pages})
 
 def _stats_loop():
     while True:

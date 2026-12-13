@@ -151,14 +151,14 @@ $('discard').onclick=()=>{M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar')
 
 /* ---------- tabs ---------- */
 const SCOPES={
- yemen:{name:'اليمن',ic:'🇾🇪',d:'غرفة عمليات اليمن: الأحداث والأخبار والمصادر والعرض',grp:[['العمليات',[['home','نظرة عامة','🏠'],['acc','الدقة والتدقيق','🎯'],['evs','الأحداث والخريطة','📍'],['kn','أيقونات الأحداث','🧩'],['civ','الإنذار المبكر','🚨'],['rev','مراجعات الذكاء','🧠']]],['المحتوى',[['shw','العرض والفيديوهات','🎬'],['news','الأخبار والفلاتر','📰'],['feeds','المصادر والجلب','📡']]]]},
+ yemen:{name:'اليمن',ic:'🇾🇪',d:'غرفة عمليات اليمن: الأحداث والأخبار والمصادر والعرض',grp:[['العمليات',[['home','نظرة عامة','🏠'],['yvs','الزوار','👥'],['acc','الدقة والتدقيق','🎯'],['evs','الأحداث والخريطة','📍'],['kn','أيقونات الأحداث','🧩'],['civ','الإنذار المبكر','🚨'],['rev','مراجعات الذكاء','🧠']]],['المحتوى',[['shw','العرض والفيديوهات','🎬'],['news','الأخبار والفلاتر','📰'],['feeds','المصادر والجلب','📡']]]]},
  lebanon:{name:'لبنان',ic:'🇱🇧',d:'غرفة عمليات لبنان (مسار مستقل، تجريبي)',grp:[['العمليات',[['lhome','نظرة عامة','🏠'],['lvs','الزوار','👥'],['lacc','الدقة والتدقيق','🎯'],['levs','الأحداث والخريطة','📍'],['lkn','أيقونات الأحداث','🧩']]],['المحتوى',[['lnews','الأخبار والفلاتر','📰'],['lfeeds','المصادر والجلب','📡']]],['الميدان',[['locc','مواقع الاحتلال','🔷'],['lroads','حالة الطرق','🚧']]]]},
  platform:{name:'المنصة',ic:'🛠',d:'ما يخص المنصة كاملة: الصيانة والبوابة والإعلان والزوار والميزانية والسجل',grp:[['المنصة',[['phome','نظرة عامة','🏠'],['site','الموقع والصيانة','🛠'],['vs','الزوار والاستخدام','👥'],['budget','الميزانية','💳'],['ops','العمليات والسجل','📜'],['gd','دليل المنصة والأيقونات','📖']]]]}};
 if(scope&&SCOPES[scope])tab=SCOPES[scope].grp[0][1][0][0];else scope='';
 function setScope(k){if(dirty.size&&!confirm('لديك تغييرات غير محفوظة، تجاهلها؟'))return;M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar').classList.remove('on');scope=k;if(k)sessionStorage.setItem('rq_scope',k);else sessionStorage.removeItem('rq_scope');tab=k?SCOPES[k].grp[0][1][0][0]:'';top_();nav();render();scrollTo(0,0)}
 function top_(){const b=$('back'),t=$('scn');b.hidden=!scope;t.textContent=scope?SCOPES[scope].ic+' '+SCOPES[scope].name:''}
 function nav(){const n=$('nav');n.textContent='';n.hidden=!scope;if(!scope)return;for(const[g,L]of SCOPES[scope].grp){const d=el('div',{class:'grp'},el('small',{},g));for(const[k,l,ic]of L)d.append(el('button',{class:k===tab?'on':'',title:l,onclick:()=>{tab=k;nav();render();scrollTo(0,0)}},el('i',{},ic),l));n.append(d)}}
-function render(){const m=$('main');m.textContent='';if(!scope||!SCOPES[scope]){scope='';m.append(...picker().filter(Boolean));return}const f=({home,phome,lhome,lvs,lacc,levs,lkn,lnews,locc,lroads,lfeeds,vs,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab]||home;m.append(...f())}
+function render(){const m=$('main');m.textContent='';if(!scope||!SCOPES[scope]){scope='';m.append(...picker().filter(Boolean));return}const f=({home,yvs,phome,lhome,lvs,lacc,levs,lkn,lnews,locc,lroads,lfeeds,vs,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab]||home;m.append(...f())}
 
 function home(){
   const mt=S.maintenance.on;const st=S.status||{};
@@ -218,7 +218,10 @@ function lhome(){
     card('المصادر',null,el('table',{},el('tr',{},el('th',{},'المصدر'),el('th',{},'الحالة'),el('th',{class:'h1'},'العناصر'),el('th',{},'آخر تحديث')),...rows)),
     card('تنبيه المصداقية',null,el('p',{class:'h'},'لا يوجد مصدر موحّد لمناطق نفوذ حزب الله أو لمواقع الاحتلال؛ الخريطة مبنية على مصادر متفرقة وتُذكر بوضوح، ولا يُرسم موقع بلا مصدر.'))];
 }
-function lvs(){const P=((S.visits||{}).pages||{}).lebanon;if(!P)return[card('👥 زوار لبنان','لا توجد بيانات بعد. يبدأ العدّ بعد وصول التحديث إلى الموقع ثم أول زيارة لصفحة لبنان.')];return vs({day:S.visits.day,today:P.today,series:P.series,now:{all:P.now||0}},1)}
+function lvs(){const P=((S.visits||{}).pages||{}).lebanon;if(!P)return[card('👥 زوار لبنان','لا توجد بيانات بعد. يبدأ العدّ بعد وصول التحديث إلى الموقع ثم أول زيارة لصفحة لبنان.')];return vs({day:S.visits.day,today:P.today,series:P.series,now:{all:P.now||0}},'غرفة لبنان')}
+const PGN={home:'الصفحة الرئيسية',yemen:'غرفة اليمن',lebanon:'غرفة لبنان'};
+function pagesCard(V){const P=(V&&V.pages)||{};const ks=Object.keys(PGN).filter(k=>P[k]);if(!ks.length)return null;return card('📊 الزوار حسب الصفحة (اليوم)','كل صفحة بأرقامها المنفصلة؛ التفصيل الكامل في لوحة كل غرفة تحت «الزوار». التقسيم يبدأ من تفعيله، وما قبله يظهر في إجمالي المنصة فقط.',el('div',{style:'overflow-x:auto'},el('table',{},el('tr',{},...['الصفحة','الآن','زوار','جلسات','مشاهدات','متوسط البقاء'].map(h=>el('th',{},h))),...ks.map(k=>{const t=P[k].today;return el('tr',{},el('td',{},PGN[k]),el('td',{},String(P[k].now||0)),el('td',{},String(t.visitors)),el('td',{},String(t.sessions)),el('td',{},String(t.pv)),el('td',{},dur(t.avg)))}))))}
+function yvs(){const P=((S.visits||{}).pages||{}).yemen;if(!P)return[card('👥 زوار اليمن','لا توجد بيانات بعد. يبدأ العدّ بعد وصول التحديث إلى الموقع ثم أول زيارة لغرفة اليمن.')];return vs({day:S.visits.day,today:P.today,series:P.series,now:{all:P.now||0}},'غرفة اليمن')}
 function lacc(){
   const c=(S.countries||{}).lebanon;if(!c)return[];const a=c.audit||{};const why={no_kind:'خبر عام/سياسي، ليس حدثاً ميدانياً',no_place:'حدث ميداني لكن المكان غير معروف أو غامض'};
   const sk=a.skipped||[];
@@ -544,7 +547,8 @@ function vs(V0,lb){
   const g=(b,l)=>el('div',{class:'k'},el('b',{},b),el('span',{},l));
   const total=Object.values(t.devices||{}).reduce((a,b)=>a+b,0)||1;
   return[
-   card('🟢 الآن على المنصة','يُحدَّث كل 20 ثانية تقريباً.',hp('«متصفحون الآن» = من أرسل نبضة خلال آخر 75 ثانية والصفحة ظاهرة أمامه. «الصفحة الرئيسية» = الكرة والدول، و«غرفة اليمن» = الخريطة.'),el('div',{class:'grid'},g(n.all,lb?'متصفحون الآن في غرفة لبنان':'متصفحون الآن'),...(lb?[]:[g(n.home,'في الصفحة الرئيسية'),g(n.yemen,'في غرفة اليمن')]))),
+   card('🟢 الآن على المنصة','يُحدَّث كل 20 ثانية تقريباً.',hp('«متصفحون الآن» = من أرسل نبضة خلال آخر 75 ثانية والصفحة ظاهرة أمامه. «الصفحة الرئيسية» = الكرة والدول، و«غرفة اليمن» = الخريطة.'),el('div',{class:'grid'},g(n.all,lb?'متصفحون الآن في '+lb:'متصفحون الآن'),...(lb?[]:[g(n.home,'في الصفحة الرئيسية'),g(n.yemen,'في غرفة اليمن'),g(n.lebanon||0,'في غرفة لبنان')]))),
+   lb?null:pagesCard(V),
    card('📅 اليوم ('+V.day+')',null,hp('اليوم بتوقيت الرياض. «زائر» = جهاز/متصفح فريد. «جلسة» = دخول واحد متصل (تنتهي بإغلاق التبويب). «متوسط البقاء» = الوقت الفعلي والصفحة ظاهرة أمام الزائر، لا وقت فتح التبويب. «تفاعل حقيقي» = من بقي دقيقة فأكثر. «جدد» = أول زيارة له على الإطلاق.'),el('div',{class:'grid'},
      g(t.visitors,'زائر فريد'),g(t.sessions,'جلسة'),g(t.pv,'مشاهدة صفحة'),g(dur(t.avg),'متوسط البقاء لكل جلسة'),g(t.engaged,'تفاعل حقيقي (≥ دقيقة)'),g(t.new,'زوار جدد'),g(t.visitors-t.new,'عائدون'),g(dur(t.secs),'إجمالي وقت المتصفحين'))),
    card('📈 آخر 14 يوماً','أعمدة الزوار الفريدين يومياً (مرّر على العمود).',bars(ser.map(x=>x.visitors),ser.map(x=>x.day.slice(5)),'#3dff9a'),el('p',{class:'h',style:'margin-top:8px'},'متوسط البقاء يومياً:'),bars(ser.map(x=>Math.round(x.avg/6)/10),ser.map(x=>x.day.slice(5)),'#4db8ff',70),el('p',{class:'h'},'القيم بالدقائق')),
