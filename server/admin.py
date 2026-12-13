@@ -267,8 +267,11 @@ def show_validate(b):
     for i, it in enumerate((b.get("items") or [])[:60]):
         f = os.path.basename(str(it.get("video") or "")); vf = f if f in media and f.lower().endswith(VID) else ""
         if not vf: raise ValueError("ملف الفيديو غير موجود لأحد العناصر: " + _s(it.get("title"), 40))
-        la, lo = _num(it.get("lat"), -90, 90, None), _num(it.get("lon"), -180, 180, None)
-        if la is None or lo is None: raise ValueError("إحداثيات غير صحيحة: " + _s(it.get("place"), 40))
+        if _s(it.get("place"), 60):
+            la, lo = _num(it.get("lat"), -90, 90, None), _num(it.get("lon"), -180, 180, None)
+            if la is None or lo is None: raise ValueError("إحداثيات غير صحيحة: " + _s(it.get("place"), 40))
+        else:
+            la = lo = None  # location not specified: the show frames all of Yemen, no target marker
         dt = lambda v: v if re.match(r"^\d{4}-\d{2}-\d{2}$", str(v or "")) else ""
         items.append({"id": _s(it.get("id"), 20) or "i%d" % i, "enabled": bool(it.get("enabled", True)), "place": _s(it.get("place"), 60), "lat": la, "lon": lo,
                       "date": _s(it.get("date"), 40), "src": _s(it.get("src"), 80), "title": _s(it.get("title"), 140), "video": "show/" + vf,
