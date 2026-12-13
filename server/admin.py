@@ -609,8 +609,140 @@ def build_state():
         "version": ctx["version"](), "uptime": int(time.time() - ctx["started"]), "now": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "audit": audit_tail(), "log": list(ctx["logs"]())[-120:],
         "history": sorted(os.listdir(os.path.join(adir(), "history")))[::-1][:30],
-        "countries": _country_state(ctx["work"], eff, chans), "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM),
+        "countries": _country_state(ctx["work"], eff, chans), "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM), "push": push_state_view(),
     }
+
+# ---------------------------------------------------------------- mobile push (web app notifications)
+try:
+    import webpush as _wp
+except Exception:  # keeps the dashboard alive even if the module is missing
+    _wp = None
+PUSH_DEF = {"on": True, "events": True, "breaking": False, "kinds": [], "per_hour": 30, "country": "yemen"}
+_CNAME = {"yemen": "اليمن"}
+_KIND_AR = {"air": "غارة جوية", "mis": "صاروخ", "drn": "مسيّرة", "drone": "مسيّرة", "shl": "قصف مدفعي", "clash": "اشتباكات", "cas": "ضحايا مدنيون",
+            "int": "اعتراض / إسقاط", "sea": "حادث بحري", "hum": "مساعدات وإغاثة", "wat": "مياه وخدمات", "gen": "حدث"}
+_SA_RX = re.compile(r"(السعودي|سعودي|المملكة|مملكة|الرياض|جدة|مكة|المدينة المنورة|الدمام|الطائف|ينبع|تبوك|نجران|جازان|عسير)")
+_pair = {}; _pair_rl = {}; _plock = threading.Lock()
+def _pf(n): return os.path.join(adir(), n)
+def push_cfg():
+    c = dict(PUSH_DEF); c.update(_read(_pf("push_cfg.json"), {}) or {}); return c
+def push_cfg_save(b, who):
+    old = push_cfg(); n = dict(old)
+    n["on"] = bool(b.get("on", old["on"])); n["events"] = bool(b.get("events", old["events"])); n["breaking"] = bool(b.get("breaking", old["breaking"]))
+    n["per_hour"] = int(_num(b.get("per_hour"), 1, 300, old["per_hour"]))
+    n["kinds"] = [k for k in (b.get("kinds") or []) if isinstance(k, str) and re.match(r"^[a-z0-9_]{1,12}$", k)][:40]
+    n["country"] = old.get("country", "yemen")
+    json.dump(n, open(_pf("push_cfg.json"), "w", encoding="utf-8"), ensure_ascii=False); audit(who, "push_cfg", json.dumps(n, ensure_ascii=False)[:200])
+def push_subs(): return _read(_pf("push_subs.json"), []) or []
+def _subs_save(L): json.dump(L, open(_pf("push_subs.json"), "w", encoding="utf-8"), ensure_ascii=False)
+def push_key():
+    if not _wp: return ""
+    return _wp.b64u(_wp.public_bytes(_wp.load_private(_pf("vapid_private"))))
+def push_pair_new(who):
+    """one-time code (10 min) typed in the installed app: only an admin can create it, so only the admin's own devices can subscribe"""
+    code = "".join(secrets.choice("ABCDEFGHJKLMNPQRSTUVWXYZ23456789") for _ in range(8)); code = code[:4] + "-" + code[4:]
+    with _plock:
+        now = time.time()
+        for k in [k for k, v in _pair.items() if v < now]: _pair.pop(k, None)
+        _pair[code] = now + 600
+    audit(who, "push_pair"); return code
+def push_subscribe(b, ip):
+    if not _wp: raise ValueError("الإشعارات غير متاحة على السيرفر")
+    now = time.time(); r = [t for t in _pair_rl.get(ip, []) if now - t < 3600]
+    if len(r) >= 12: raise ValueError("كثرة محاولات. حاول لاحقاً")
+    r.append(now); _pair_rl[ip] = r
+    code = _s(b.get("code"), 12).upper().replace(" ", "")
+    if len(code) == 8: code = code[:4] + "-" + code[4:]
+    with _plock:
+        exp = _pair.get(code)
+        if not exp or exp < now: raise ValueError("رمز الربط غير صحيح أو منتهٍ")
+        _pair.pop(code, None)
+    sub = b.get("sub") or {}; ep = _s(sub.get("endpoint"), 1200)
+    if not _wp.endpoint_ok(ep): raise ValueError("عنوان الإشعارات غير مقبول")
+    L = [x for x in push_subs() if x.get("endpoint") != ep]
+    ua = (b.get("ua") or "")[:80]
+    L.append({"id": hashlib.sha1(ep.encode()).hexdigest()[:10], "endpoint": ep, "label": _s(b.get("label"), 40) or ("iPhone" if "iPhone" in ua else "جهاز"), "added": time.strftime("%Y-%m-%d %H:%M", time.gmtime())})
+    _subs_save(L[-10:]); audit("device", "push_subscribe", L[-1]["id"])
+def push_remove(sid, who):
+    _subs_save([x for x in push_subs() if x.get("id") != sid]); audit(who, "push_remove", sid)
+def _feed(): return _read(_pf("push_feed.json"), {"seq": 0, "items": []}) or {"seq": 0, "items": []}
+def push_feed_public(): return {"items": _feed()["items"][-20:]}
+def _room(): return "غرفة عمليات " + _CNAME.get(push_cfg().get("country", "yemen"), "اليمن")
+def _push_alert(title, body, tag, url="/yemen/"):
+    with _plock:
+        f = _feed(); f["seq"] = f.get("seq", 0) + 1
+        f["items"] = (f.get("items") or [])[-39:] + [{"seq": f["seq"], "at": int(time.time()), "title": title, "body": body, "tag": tag, "url": url}]
+        json.dump(f, open(_pf("push_feed.json"), "w", encoding="utf-8"), ensure_ascii=False)
+    return f["seq"]
+def push_deliver():
+    """wake every registered device; dead subscriptions (404/410) are removed"""
+    if not _wp: return 0
+    d = _wp.load_private(_pf("vapid_private")); subs = push_subs(); ok = 0; keep = []
+    for x in subs:
+        st = _wp.send(d, x["endpoint"])
+        if st in (404, 410): continue
+        if 200 <= st < 300: ok += 1; x["last_ok"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+        keep.append(x)
+    if len(keep) != len(subs) or ok: _subs_save(keep)
+    return ok
+def push_test(who):
+    audit(who, "push_test")
+    if not push_subs(): raise ValueError("لا توجد أجهزة مربوطة بعد")
+    _push_alert(_room(), "اختبار الإشعارات ✓ — إذا وصلتك هذه الرسالة فكل شيء يعمل", "test" + str(int(time.time())))
+    return push_deliver()
+def _kname(k):
+    if k in _KIND_AR: return _KIND_AR[k]
+    try:
+        for e in (kinds_load().get("kinds") or []):
+            if e.get("key") == k: return e.get("name") or "حدث"
+    except Exception: pass
+    return "حدث"
+def push_scan():
+    """called every 30 s: compose alerts for events / urgent news that appeared since the last scan"""
+    cfg = push_cfg()
+    work = _ctx["work"]; now = time.time()
+    st = _read(_pf("push_state.json"), None); first = st is None; st = st or {"ev": [], "br": []}
+    evs = (_read(os.path.join(work, "events.json"), {}) or {}).get("items") or []
+    brs = (_read(os.path.join(work, "breaking.json"), {}) or {}).get("items") or []
+    seen_e, seen_b = set(st.get("ev", [])), set(st.get("br", [])); fresh = []
+    import calendar
+    def age(t):
+        try: return now - calendar.timegm(time.strptime(t, "%Y-%m-%dT%H:%M:%SZ"))
+        except Exception: return 1e9
+    for e in sorted(evs, key=lambda x: x.get("t", "")):
+        if e["id"] in seen_e: continue
+        seen_e.add(e["id"])
+        if first or not cfg["events"] or age(e.get("t", "")) > 3 * 3600: continue
+        if cfg["kinds"] and e.get("type") not in cfg["kinds"]: continue
+        fresh.append((_kname(e.get("type")) + " · " + (e.get("place") or "") + "\n" + (e.get("title") or "")[:170], "ev" + e["id"]))
+    for n in sorted(brs, key=lambda x: x.get("t", "")):
+        if n["id"] in seen_b: continue
+        seen_b.add(n["id"])
+        if first or not cfg["breaking"] or not n.get("u") or age(n.get("t", "")) > 30 * 60 or _SA_RX.search(n.get("h", "")): continue
+        fresh.append(("عاجل · " + (n.get("s") or "") + "\n" + (n.get("h") or "")[:190], "br" + n["id"]))
+    sent = 0
+    if cfg["on"] and fresh and push_subs():
+        hour = sum(1 for x in _feed()["items"] if now - x.get("at", 0) < 3600 and not str(x.get("tag", "")).startswith("test"))
+        for body, tag in fresh:
+            if hour >= cfg["per_hour"]: st["suppressed"] = st.get("suppressed", 0) + 1; continue
+            _push_alert(_room(), body, tag); hour += 1; sent += 1
+        if sent: push_deliver(); st["sent"] = st.get("sent", 0) + sent
+    st["ev"] = list(seen_e)[-800:]; st["br"] = list(seen_b)[-400:]
+    json.dump(st, open(_pf("push_state.json"), "w"))
+    return sent
+def _push_loop():
+    time.sleep(20)
+    while True:
+        try: push_scan()
+        except Exception as e: print("push scan:", type(e).__name__, str(e)[:100])
+        time.sleep(30)
+def push_state_view():
+    st = _read(_pf("push_state.json"), {}) or {}
+    kinds = [[k, v] for k, v in _KIND_AR.items() if k != "drone"]
+    try: kinds += [[e["key"], e.get("name") or e["key"]] for e in (kinds_load().get("kinds") or []) if e.get("key")]
+    except Exception: pass
+    return {"cfg": push_cfg(), "key_ok": bool(_wp), "room": _room(), "sent": st.get("sent", 0), "suppressed": st.get("suppressed", 0), "kinds": kinds,
+            "devices": [{"id": x["id"], "label": x.get("label"), "added": x.get("added"), "last_ok": x.get("last_ok", "")} for x in push_subs()]}
 
 # ---------------------------------------------------------------- backup (downloadable snapshot)
 _BK_SKIP_DIR = {".git", "__pycache__", "node_modules", "show"}
@@ -674,6 +806,8 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/admin/config":
             return self._send(200, {"configured": bool(os.environ.get("GOOGLE_CLIENT_ID") and os.environ.get("ADMIN_EMAIL")),
                                     "client_id": os.environ.get("GOOGLE_CLIENT_ID", "")})
+        if p == "/api/admin/push/key": return self._send(200, {"key": push_key()})
+        if p == "/api/admin/push/feed": return self._send(200, push_feed_public())
         s = self._session()
         if not s: return self._send(401, {"error": "login"})
         if p == "/api/admin/state": return self._send(200, dict(build_state(), me=s["email"]))
@@ -715,6 +849,10 @@ class H(BaseHTTPRequestHandler):
             if n > 400_000: return self._send(413, {"error": "big"})
             body = json.loads(self.rfile.read(n) or b"{}")
         except Exception: return self._send(400, {"error": "json"})
+        if p == "/api/admin/push/subscribe":
+            try: push_subscribe(body, self._ip()); return self._send(200, {"ok": True})
+            except ValueError as e: return self._send(400, {"error": str(e)})
+            except Exception as e: return self._send(500, {"error": "خطأ داخلي: " + type(e).__name__})
         if p == "/api/admin/login":
             ip = self._ip(); now = time.time(); f = [t for t in _fails.get(ip, []) if now - t < 900]
             if len(f) >= 8: return self._send(429, {"error": "كثرة محاولات. حاول لاحقاً"})
@@ -762,6 +900,10 @@ def _action(b, who):
         p = os.path.join(adir(), "history", arg)
         if not os.path.isfile(p): raise ValueError("النسخة غير موجودة")
         save_overrides(_read(p, {}), who); audit(who, "restore", arg); return {"ok": True, "msg": "تمت الاستعادة"}
+    if a == "push_pair": return {"ok": True, "code": push_pair_new(who), "ttl": 600}
+    if a == "push_test": n = push_test(who); return {"ok": True, "msg": "أُرسل الإشعار التجريبي إلى %d جهاز" % n}
+    if a == "push_remove": push_remove(arg, who); return {"ok": True, "msg": "أُزيل الجهاز"}
+    if a == "push_cfg": push_cfg_save(b.get("cfg") or {}, who); return {"ok": True, "msg": "حُفظت إعدادات الإشعارات"}
     raise ValueError("إجراء غير معروف")
 
 def start(ctx):
@@ -770,4 +912,5 @@ def start(ctx):
     srv = ThreadingHTTPServer(("127.0.0.1", PORT), H); srv.daemon_threads = True
     threading.Thread(target=srv.serve_forever, daemon=True, name="admin").start()
     threading.Thread(target=_stats_loop, daemon=True, name="stats").start()
+    threading.Thread(target=_push_loop, daemon=True, name="push").start()
     return srv

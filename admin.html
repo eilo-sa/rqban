@@ -153,12 +153,12 @@ $('discard').onclick=()=>{M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar')
 const SCOPES={
  yemen:{name:'اليمن',ic:'🇾🇪',d:'غرفة عمليات اليمن: الأحداث والأخبار والمصادر والعرض',grp:[['العمليات',[['home','نظرة عامة','🏠'],['yvs','الزوار','👥'],['acc','الدقة والتدقيق','🎯'],['evs','الأحداث والخريطة','📍'],['kn','أيقونات الأحداث','🧩'],['civ','الإنذار المبكر','🚨'],['rev','مراجعات الذكاء','🧠']]],['المحتوى',[['shw','العرض والفيديوهات','🎬'],['news','الأخبار والفلاتر','📰'],['feeds','المصادر والجلب','📡']]]]},
  lebanon:{name:'لبنان',ic:'🇱🇧',d:'غرفة عمليات لبنان (مسار مستقل، تجريبي)',grp:[['العمليات',[['lhome','نظرة عامة','🏠'],['lvs','الزوار','👥'],['lacc','الدقة والتدقيق','🎯'],['levs','الأحداث والخريطة','📍'],['lkn','أيقونات الأحداث','🧩']]],['المحتوى',[['lnews','الأخبار والفلاتر','📰'],['lfeeds','المصادر والجلب','📡']]],['الميدان',[['locc','مواقع الاحتلال','🔷'],['lroads','حالة الطرق','🚧']]]]},
- platform:{name:'المنصة',ic:'🛠',d:'ما يخص المنصة كاملة: الصيانة والبوابة والإعلان والزوار والميزانية والسجل',grp:[['المنصة',[['phome','نظرة عامة','🏠'],['site','الموقع والصيانة','🛠'],['vs','الزوار والاستخدام','👥'],['budget','الميزانية','💳'],['ops','العمليات والسجل','📜'],['gd','دليل المنصة والأيقونات','📖']]]]}};
+ platform:{name:'المنصة',ic:'🛠',d:'ما يخص المنصة كاملة: الصيانة والبوابة والإعلان والزوار والميزانية والسجل',grp:[['المنصة',[['phome','نظرة عامة','🏠'],['push','إشعارات الجوال','🔔'],['site','الموقع والصيانة','🛠'],['vs','الزوار والاستخدام','👥'],['budget','الميزانية','💳'],['ops','العمليات والسجل','📜'],['gd','دليل المنصة والأيقونات','📖']]]]}};
 if(scope&&SCOPES[scope])tab=SCOPES[scope].grp[0][1][0][0];else scope='';
 function setScope(k){if(dirty.size&&!confirm('لديك تغييرات غير محفوظة، تجاهلها؟'))return;M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar').classList.remove('on');scope=k;if(k)sessionStorage.setItem('rq_scope',k);else sessionStorage.removeItem('rq_scope');tab=k?SCOPES[k].grp[0][1][0][0]:'';top_();nav();render();scrollTo(0,0)}
 function top_(){const b=$('back'),t=$('scn');b.hidden=!scope;t.textContent=scope?SCOPES[scope].ic+' '+SCOPES[scope].name:''}
 function nav(){const n=$('nav');n.textContent='';n.hidden=!scope;if(!scope)return;for(const[g,L]of SCOPES[scope].grp){const d=el('div',{class:'grp'},el('small',{},g));for(const[k,l,ic]of L)d.append(el('button',{class:k===tab?'on':'',title:l,onclick:()=>{tab=k;nav();render();scrollTo(0,0)}},el('i',{},ic),l));n.append(d)}}
-function render(){const m=$('main');m.textContent='';if(!scope||!SCOPES[scope]){scope='';m.append(...picker().filter(Boolean));return}const f=({home,yvs,phome,lhome,lvs,lacc,levs,lkn,lnews,locc,lroads,lfeeds,vs,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab]||home;m.append(...f())}
+function render(){const m=$('main');m.textContent='';if(!scope||!SCOPES[scope]){scope='';m.append(...picker().filter(Boolean));return}const f=({push:pushTab,home,yvs,phome,lhome,lvs,lacc,levs,lkn,lnews,locc,lroads,lfeeds,vs,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab]||home;m.append(...f())}
 
 function home(){
   const mt=S.maintenance.on;const st=S.status||{};
@@ -331,6 +331,30 @@ function news(){
       S.ban_phrases_repo.length?el('p',{class:'h'},'من إعدادات المستودع: '+S.ban_phrases_repo.join(' ، ')):null)];
 }
 
+let PCFG=null,PCODE=null,PCT=null;
+function pushTab(){
+  const P=M.push||{cfg:{},devices:[],kinds:[]};if(!PCFG)PCFG=JSON.parse(JSON.stringify(P.cfg||{}));const C=PCFG;C.kinds=C.kinds||[];
+  const saveCfg=async()=>{try{const r=await api('action',{action:'push_cfg',cfg:C});toast(r.msg||'حُفظ ✓');PCFG=null;await load();render()}catch(e){toast(e.message,1)}};
+  const codeBox=el('div',{style:'margin-top:8px'});
+  if(PCODE){const left=Math.max(0,Math.round((PCODE.exp-Date.now())/1000));codeBox.append(el('div',{style:'font:800 30px/1.2 monospace;letter-spacing:.18em;color:var(--ac);direction:ltr;text-align:center;padding:12px;border:1px dashed var(--ac);border-radius:10px'},PCODE.code),el('div',{class:'h',style:'text-align:center;margin-top:4px'},left>0?'صالح لمدة '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' دقيقة · يُستعمل مرة واحدة':'انتهت صلاحية الرمز، أنشئ رمزاً جديداً'))}
+  const dev=P.devices.length?P.devices.map(d=>el('div',{class:'row',style:'justify-content:space-between'},el('div',{},'📱 '+(d.label||'جهاز')+' · أُضيف '+d.added+(d.last_ok?' · آخر وصول '+d.last_ok:'')),el('button',{class:'btn sm dng',onclick:()=>act('push_remove',d.id,'إزالة هذا الجهاز من الإشعارات؟')},'إزالة'))):[el('div',{class:'h'},'لا توجد أجهزة مربوطة بعد.')];
+  const kinds=(P.kinds||[]).map(([k,n])=>{const on=!C.kinds.length||C.kinds.includes(k);return el('label',{style:'display:inline-flex;align-items:center;gap:5px;margin:3px 10px 3px 0;font-size:13px'},el('input',{type:'checkbox',checked:on,onchange:e=>{let cur=C.kinds.length?C.kinds.slice():(P.kinds||[]).map(x=>x[0]);cur=e.target.checked?[...new Set([...cur,k])]:cur.filter(x=>x!==k);C.kinds=cur.length===(P.kinds||[]).length?[]:cur;0}}),n)});
+  return[
+    card('🔔 إشعارات الجوال','تصلك إشعارات الأحداث على جوالك كتطبيق، وكل إشعار يبدأ بعنوان «'+(P.room||'غرفة عمليات اليمن')+'» ثم نص الخبر.',
+      hp('الفكرة: تضيف المنصة إلى الشاشة الرئيسية في جوالك فتعمل كتطبيق، ثم تربطها برمز يصدر من هنا. لا يستطيع أي زائر الربط بدون رمز منك. على الآيفون يجب أن يكون النظام 16.4 أو أحدث، وأن تفتح المنصة من أيقونتها على الشاشة الرئيسية لا من Safari.'),
+      row('تفعيل الإشعارات',sw(C.on,v=>{C.on=v;0})),
+      row('إشعار لكل حدث جديد',sw(C.events,v=>{C.events=v;0})),
+      row('إشعار للأخبار العاجلة',sw(C.breaking,v=>{C.breaking=v;0})),
+      row('حد أقصى بالساعة',nf(C.per_hour,v=>{C.per_hour=v;0},1,300,1)),
+      el('div',{style:'margin:8px 0 4px;font-weight:700'},'أنواع الأحداث (كلها مفعّلة ما لم تُلغِ بعضها):'),el('div',{},...kinds),
+      el('div',{class:'row'},el('button',{class:'btn pri',onclick:saveCfg},'💾 حفظ الإعدادات'))),
+    card('📱 ربط جوال جديد','١) افتح المنصة في Safari على الآيفون ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية». ٢) افتحها من الأيقونة الجديدة ← الجرس 🔔 في الأعلى ← اكتب الرمز ثم «ربط» ووافق على الإشعارات.',
+      el('div',{class:'row'},el('button',{class:'btn pri',onclick:async()=>{try{const r=await api('action',{action:'push_pair'});PCODE={code:r.code,exp:Date.now()+r.ttl*1000};clearInterval(PCT);PCT=setInterval(()=>{if(tab!=='push'){clearInterval(PCT);return}render()},15000);render()}catch(e){toast(e.message,1)}}},'🔑 إنشاء رمز ربط')),codeBox),
+    card('الأجهزة المربوطة ('+P.devices.length+')',null,...dev,
+      el('div',{class:'row'},el('button',{class:'btn',onclick:()=>act('push_test')},'🧪 إرسال إشعار تجريبي')),
+      el('div',{class:'h'},'أُرسل '+(P.sent||0)+' إشعاراً حتى الآن'+(P.suppressed?' · حُجب '+P.suppressed+' بسبب الحد الأقصى بالساعة':'')))
+  ]
+}
 function siteTab(){
   const m=M.maintenance,s=M.site;
   return[

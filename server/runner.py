@@ -13,7 +13,7 @@ except Exception as _e:
 SRC = os.environ.get("RQ_SRC", "/opt/rqban")
 WORK = os.environ.get("RQ_WORK", "/srv/rqban/work")
 WWW = os.environ.get("RQ_WWW", "/srv/rqban/www")
-SITE = ["index.html", "panel.html", "admin.html", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "favicon-16.png", "favicon-32.png"]
+SITE = ["index.html", "panel.html", "admin.html", "sw.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "favicon-16.png", "favicon-32.png"]
 PRIVATE = {"usage.json", "audit.json"}
 # Countries: each one is a fully separate page + data folder (WWW/<slug>/index.html, WWW/<slug>/data/*.json,
 # WWW/<slug>/show/). The root index.html is only the world landing page and holds no country data.
