@@ -658,6 +658,13 @@ def push_subscribe(b, ip):
     ua = (b.get("ua") or "")[:80]
     L.append({"id": hashlib.sha1(ep.encode()).hexdigest()[:10], "endpoint": ep, "label": _s(b.get("label"), 40) or ("iPhone" if "iPhone" in ua else "جهاز"), "added": time.strftime("%Y-%m-%d %H:%M", time.gmtime())})
     _subs_save(L[-300:]); audit("device", "push_subscribe", L[-1]["id"])
+    # إشعار ترحيبي فوري لهذا الجهاز وحده: يثبت أن الطريق يعمل ويسجّل رمز ردّ خدمة الدفع
+    _push_alert(_room(), "تم تفعيل الإشعارات على هذا الجهاز ✓", "welcome")
+    st = _wp.send(_wp.load_private(_pf("vapid_private")), ep)
+    L = push_subs()
+    for x in L:
+        if x.get("endpoint") == ep: x["last_st"] = st; x["last_at"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+    _subs_save(L); return st
 def push_remove(sid, who):
     _subs_save([x for x in push_subs() if x.get("id") != sid]); audit(who, "push_remove", sid)
 def _feed(): return _read(_pf("push_feed.json"), {"seq": 0, "items": []}) or {"seq": 0, "items": []}
@@ -674,11 +681,11 @@ def push_deliver():
     if not _wp: return 0
     d = _wp.load_private(_pf("vapid_private")); subs = push_subs(); ok = 0; keep = []
     for x in subs:
-        st = _wp.send(d, x["endpoint"])
+        st = _wp.send(d, x["endpoint"]); x["last_st"] = st; x["last_at"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
         if st in (404, 410): continue
         if 200 <= st < 300: ok += 1; x["last_ok"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
         keep.append(x)
-    if len(keep) != len(subs) or ok: _subs_save(keep)
+    _subs_save(keep)
     return ok
 def push_test(who):
     audit(who, "push_test")
@@ -802,6 +809,10 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, {"configured": bool(os.environ.get("GOOGLE_CLIENT_ID") and os.environ.get("ADMIN_EMAIL")),
                                     "client_id": os.environ.get("GOOGLE_CLIENT_ID", "")})
         if p == "/api/admin/push/key": return self._send(200, {"key": push_key()})
+        if p == "/api/admin/push/status":
+            S = push_subs(); c = {}
+            for x in S: c[str(x.get("last_st", "none"))] = c.get(str(x.get("last_st", "none")), 0) + 1
+            return self._send(200, {"devices": len(S), "last_status": c, "feed_seq": _feed().get("seq", 0)})
         if p == "/api/admin/push/feed": return self._send(200, push_feed_public())
         s = self._session()
         if not s: return self._send(401, {"error": "login"})
@@ -845,7 +856,7 @@ class H(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(n) or b"{}")
         except Exception: return self._send(400, {"error": "json"})
         if p == "/api/admin/push/subscribe":
-            try: push_subscribe(body, self._ip()); return self._send(200, {"ok": True})
+            try: return self._send(200, {"ok": True, "st": push_subscribe(body, self._ip())})
             except ValueError as e: return self._send(400, {"error": str(e)})
             except Exception as e: return self._send(500, {"error": "خطأ داخلي: " + type(e).__name__})
         if p == "/api/admin/login":

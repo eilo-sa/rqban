@@ -1791,10 +1791,10 @@ async function pushPair(code){
  sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64(k)});
  const r=await fetch('/api/admin/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json','X-RQ-Admin':'1'},body:JSON.stringify({code,sub:sub.toJSON(),ua:navigator.userAgent})});
  const j=await r.json().catch(()=>({}));if(!r.ok){try{await sub.unsubscribe()}catch(_){}throw new Error(j.error||'تعذر الربط')}
-}
+ return j.st}
 function pushBox(){const d=document.createElement('div');d.className='alpair';const b=document.createElement('b');b.textContent='🔔 إشعارات الجوال';const t=document.createElement('span');const sa=typeof standalone!=='undefined'&&standalone;t.textContent=sa?'فعّل الإشعارات لتصلك أحداث «غرفة عمليات اليمن» على هذا الجهاز.':'على الآيفون: افتح الموقع من أيقونته بعد «إضافة إلى الشاشة الرئيسية» (مشاركة ← إضافة)، ثم فعّل الإشعارات.';
  const rw=document.createElement('div');rw.className='rw';const go=document.createElement('button');go.textContent='تفعيل الإشعارات';const ms=document.createElement('div');ms.className='ms';
- go.onclick=async()=>{try{localStorage.setItem('rq_push_t',Date.now());sessionStorage.setItem('rq_in','1')}catch(_){}go.disabled=true;ms.className='ms';ms.textContent='جارٍ التفعيل…';try{await pushPair('');ms.className='ms ok';ms.textContent='تم التفعيل ✓ سيصلك أول إشعار عند وقوع حدث'}catch(e){ms.className='ms er';ms.textContent=e.message||'تعذر التفعيل'}go.disabled=false};
+ go.onclick=async()=>{try{localStorage.setItem('rq_push_t',Date.now());sessionStorage.setItem('rq_in','1')}catch(_){}go.disabled=true;ms.className='ms';ms.textContent='جارٍ التفعيل…';try{const st=await pushPair('');if(st>=200&&st<300){ms.className='ms ok';ms.textContent='تم التفعيل ✓ أُرسل إليك إشعار ترحيبي الآن'}else{ms.className='ms er';ms.textContent='تم التسجيل لكن خدمة آبل/جوجل رفضت الإرسال (رمز '+st+')'}}catch(e){ms.className='ms er';ms.textContent=e.message||'تعذر التفعيل'}go.disabled=false};
  rw.append(go);d.append(b,t,rw,ms);return d}
 function alClose(){const p=$('alp');if(p)p.classList.remove('on')}
 function alToggle(){const p=$('alp'),b=$('alb');if(!p||!b)return;if(p.classList.contains('on')){alClose();return}ALU=0;alBadge();alRender();const r=b.getBoundingClientRect(),w=Math.min(360,innerWidth-16);p.style.width=w+'px';p.style.top=(r.bottom+8)+'px';p.style.left=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8)+'px';p.classList.add('on')}
