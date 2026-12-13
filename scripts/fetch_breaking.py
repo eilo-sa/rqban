@@ -26,7 +26,7 @@ def clean(t):
 now = datetime.now(timezone.utc)
 try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
 except Exception: old = []
-by = {x["id"]: x for x in old if len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
 ok = 0
 for ch, (name, tier, brk) in CH.items():

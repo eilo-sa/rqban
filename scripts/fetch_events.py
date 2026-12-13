@@ -692,6 +692,28 @@ def consolidate(ev, merged):
                 merge_incident(ev[ka], ev[kb]); merged[kb] = ka; del ev[kb]; n += 1
     return n
 
+def purge_disabled(old, src, allowed):
+    """a source switched off in the dashboard leaves nothing behind: events reported only by it disappear; events that other allowed outlets also
+    reported stay, but carry the allowed outlet's own headline / link (never text written by the switched-off source)"""
+    out = []; dropped = 0; rewritten = 0
+    for e in old:
+        srcs = [x for x in (e.get("srcs") or [e.get("src")]) if x in allowed]
+        if not srcs: dropped += 1; continue
+        if e.get("src") not in allowed:
+            tt = datetime.fromisoformat(e["t"].replace("Z", "+00:00")); best = None
+            for it in src:
+                if it.get("s") not in srcs: continue
+                try: ti = datetime.fromisoformat(it["t"].replace("Z", "+00:00"))
+                except Exception: continue
+                if abs((ti - tt).total_seconds()) > 6 * 3600: continue
+                sc = similarity(e["title"], it["h"])
+                if sc >= .3 and (best is None or sc > best[0]): best = (sc, it)
+            if not best: dropped += 1; continue
+            it = best[1]; e.update(title=it["h"][:220], src=it["s"], url=it["url"], tr=it.get("tr", e.get("tr", 2))); rewritten += 1
+        e["srcs"] = srcs; out.append(e)
+    if dropped or rewritten: print("sources switched off: removed %d events, re-based %d on allowed outlets" % (dropped, rewritten))
+    return out
+
 def main():
     now = datetime.now(timezone.utc)
     src = []
@@ -703,6 +725,13 @@ def main():
     try: merged = json.load(open(OUT, encoding="utf-8")).get("merged", {})
     except Exception: merged = {}
     old = [e for e in old if e.get("tr") != 5 and not BAN.search(e.get("title", ""))]  # purge any previously-ingested Houthi/hostile items
+    try:
+        from fetch_ticker import channels as _channels
+        allowed = {c["name"] for c in _channels()}
+        try: allowed |= {x.get("s") for x in json.load(open("news.json", encoding="utf-8")).get("items", []) if x.get("s")}
+        except Exception: pass
+        if allowed: old = purge_disabled(old, src, allowed)
+    except Exception as ex: print("purge skipped:", ex)
     old0 = [e["id"] for e in old]
     old = [e for e in old if kind(e["title"])]
     fixed = 0
