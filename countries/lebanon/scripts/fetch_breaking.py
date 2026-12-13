@@ -7,6 +7,9 @@ from lb_common import lb_channels, TG, iso, banned, KEY, SKIP, foreign_only
 OUT = "breaking.json"
 CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in lb_channels()}
 URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|يستهدف|اعتراض|قتلى|مقتل|معارك|توغل|ضربة|ضربات|تصعيد")
+def tidy(x):
+    x = re.sub(r"\s*[—–-]\s*[A-Z][a-z]+ \d{1,2}, \d{4} at \d{1,2}:\d{2}\s?[AP]M", "", x)   # LBCI appends an English timestamp line
+    return re.sub(r"\s*(?:LBCINews|LBCI News)\s*$", "", x).strip()
 def clean(t):
     t = re.sub(r"https?://\S+", " ", t)
     t = re.sub(r"#(\w+)", lambda m: m.group(1).replace("_", " "), t)
@@ -17,11 +20,12 @@ def clean(t):
     for p in paras[1:3]:
         if len(out.split()) >= 8: break
         out += " — " + p
-    return out
+    return tidy(out)
 def good(h): return len(h.split()) >= 6 and KEY.search(h) and not SKIP.search(h) and not banned(h) and not foreign_only(h)
 now = datetime.now(timezone.utc)
 try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
 except Exception: old = []
+for _x in old: _x["h"] = tidy(_x.get("h", ""))
 names = {v[0] for v in CH.values()}
 by = {x["id"]: x for x in old if x.get("s") in names and good(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
