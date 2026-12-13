@@ -328,7 +328,10 @@ def apply_ops():
     if o.get("push_test"):
         try:
             import admin as _ad
-            log("ops push_test ->", _ad.push_test("ops"), "devices")
+            if o.get("push_room"):
+                _ad._push_alert(o["push_room"], o.get("push_body") or "اختبار الإشعارات ✓", "optest" + str(seq))
+                log("ops push_room ->", _ad.push_deliver(), "devices")
+            else: log("ops push_test ->", _ad.push_test("ops"), "devices")
         except Exception as e: log("ops push_test failed:", repr(e)[:160])
     if o.get("restart"):
         log("ops restart"); os._exit(0)
