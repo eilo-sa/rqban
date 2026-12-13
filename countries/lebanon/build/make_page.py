@@ -238,6 +238,13 @@ rep('data-idf="${esc(q.n)}">', 'data-idf="${esc(q.n)}"><title>${esc(q.n+" · "+(
 rep("function refreshAll(){", "async function occLoad(){if(!EMBED)return;try{const r=await fetch('data/occupation.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();ZONE.idf=(j.items||[]).filter(x=>x&&x.n&&Array.isArray(x.p)).map(x=>({n:x.n,p:x.p,d:x.d,s:x.s}));draw()}catch(_){}}\nfunction refreshAll(){try{occLoad()}catch(_){}")
 rep("newsLoad();if(EMBED)setInterval(newsLoad,120000);", "newsLoad();if(EMBED)setInterval(newsLoad,120000);occLoad();if(EMBED)setInterval(occLoad,300000);")
 
+# ------------------------------------------------------------------ road status (closed / slow / reopened): dashboard-entered, each with a named source
+rep('transform="rotate(45 ${x} ${y})"/></g>`}).join(\'\');',
+    'transform="rotate(45 ${x} ${y})"/></g>`}).join(\'\');\n if(lay.roads&&RSTAT.length)g+=RSTAT.map(q=>{const [x,y]=P(q.p[0],q.p[1]),z=3.2/SQ(k),c=q.st===\'closed\'?\'#ef4444\':q.st===\'slow\'?\'#f59e0b\':\'#22c55e\',w={closed:\'مقطوع\',slow:\'حركة بطيئة\',open:\'أُعيد فتحه\'}[q.st];return `<g class="rst" data-rst="${esc(q.n)}"><title>${esc(q.n+\' · \'+w+\' · \'+(q.d||\'\')+\' · المصدر: \'+(q.s||\'\'))}</title><circle cx="${x}" cy="${y}" r="${z*2.4}" fill="none" stroke="${c}" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke"/><circle cx="${x}" cy="${y}" r="${z}" fill="${c}" stroke="#000" stroke-width=".8" vector-effect="non-scaling-stroke"/>${q.st===\'closed\'?`<path d="M${x-z*.6} ${y} H${x+z*.6}" stroke="#fff" stroke-width="1.4" vector-effect="non-scaling-stroke"/>`:\'\'}</g>`}).join(\'\');')
+rep("async function occLoad(){", "let RSTAT=[];async function rstLoad(){if(!EMBED)return;try{const r=await fetch('data/roadstatus.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();RSTAT=(j.items||[]).filter(x=>x&&x.n&&Array.isArray(x.p)&&['closed','slow','open'].includes(x.st));draw()}catch(_){}}\nasync function occLoad(){")
+rep("function refreshAll(){try{occLoad()}catch(_){}", "function refreshAll(){try{occLoad()}catch(_){}try{rstLoad()}catch(_){}")
+rep("occLoad();if(EMBED)setInterval(occLoad,300000);", "occLoad();if(EMBED)setInterval(occLoad,300000);rstLoad();if(EMBED)setInterval(rstLoad,120000);")
+
 open(OUT, "w", encoding="utf-8").write(s)
 left = sorted(set(re.findall(r"[^\s\"'<>`]{0,12}(?:اليمن|صنعاء|الحوثي|عدن|مأرب|باب المندب)[^\s\"'<>`]{0,12}", s)))
 print("wrote", OUT, len(s.encode()) // 1024, "KB")

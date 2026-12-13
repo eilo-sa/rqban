@@ -110,6 +110,23 @@ def validate(body):
             if until and not re.match(r"^\d{4}-\d{2}-\d{2}$", until): raise ValueError("تاريخ انتهاء غير صالح: " + n)
             out.append({"n": n, "lat": round(la, 4), "lon": round(lo, 4), "d": d, "s": src, "u": u, "until": until})
         ov["lebanon_occ"] = out
+    if "lebanon_roads" in body:
+        out = []
+        for e in (body["lebanon_roads"] or [])[:200]:
+            n, src, d = _s(e.get("n"), 80), _s(e.get("s"), 120), _s(e.get("d"), 10)
+            st = _s(e.get("st"), 6)
+            if st not in ("closed", "slow", "open"): raise ValueError("حالة طريق غير صالحة: " + n)
+            if not n or not src: raise ValueError("كل طريق يحتاج اسماً ومصدراً مسمّى: " + n)
+            if not re.match(r"^\d{4}-\d{2}-\d{2}$", d): raise ValueError("تاريخ غير صالح لطريق: " + n)
+            try: la, lo = float(e.get("lat")), float(e.get("lon"))
+            except Exception: raise ValueError("إحداثيات غير صالحة لطريق: " + n)
+            if not (33.0 <= la <= 34.7 and 35.0 <= lo <= 36.7): raise ValueError("الموقع خارج لبنان: " + n)
+            u = _s(e.get("u"), 300)
+            if u and not re.match(r"^https?://", u): raise ValueError("رابط غير صالح: " + n)
+            until = _s(e.get("until"), 10)
+            if until and not re.match(r"^\d{4}-\d{2}-\d{2}$", until): raise ValueError("تاريخ انتهاء غير صالح: " + n)
+            out.append({"n": n, "st": st, "lat": round(la, 4), "lon": round(lo, 4), "d": d, "s": src, "u": u, "until": until})
+        ov["lebanon_roads"] = out
     if "channels" in body:
         seen, out = set(), []
         for e in (body["channels"] or [])[:60]:
@@ -477,6 +494,12 @@ def occ_public():
     today = time.strftime("%Y-%m-%d", time.gmtime())
     return {"items": [{"n": e["n"], "p": [e["lon"], e["lat"]], "d": e["d"], "s": e["s"], "u": e.get("u", "")}
                       for e in (load_overrides().get("lebanon_occ") or []) if not e.get("until") or e["until"] >= today]}
+
+def roads_public():
+    """road status entered in the dashboard (closed / slow / reopened), each with a named source; expired ones dropped"""
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    return {"items": [{"n": e["n"], "st": e["st"], "p": [e["lon"], e["lat"]], "d": e["d"], "s": e["s"], "u": e.get("u", "")}
+                      for e in (load_overrides().get("lebanon_roads") or []) if not e.get("until") or e["until"] >= today]}
 
 def _country_state(work, eff):
     out = {}

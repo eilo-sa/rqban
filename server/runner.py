@@ -217,6 +217,7 @@ def sync_site():
         if slug == "lebanon" and country_on(slug) and admin:  # occupation positions: dashboard-entered, each with a named source
             dd = os.path.join(WWW, slug, "data"); os.makedirs(dd, exist_ok=True)
             put_file(os.path.join(dd, "occupation.json"), json.dumps(admin.occ_public(), ensure_ascii=False).encode("utf-8"))
+            put_file(os.path.join(dd, "roadstatus.json"), json.dumps(admin.roads_public(), ensure_ascii=False).encode("utf-8"))
     for slug in COUNTRIES:  # backfill: any feed already published at the root but missing in the country's own data folder
         dd = os.path.join(WWW, slug, "data"); os.makedirs(dd, exist_ok=True)
         for f in os.listdir(WWW):
