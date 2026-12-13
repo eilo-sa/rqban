@@ -1778,8 +1778,8 @@ function alRec(o){if(o._rec||o.key==='dsp'||o.key==='ver')return;o._rec=1;ALH.pu
 function alRender(){const p=$('alp');if(!p)return;p.textContent='';const h=document.createElement('h4'),s=document.createElement('span');s.textContent='آخر التنبيهات';const x=document.createElement('button');x.textContent='مسح';x.onclick=()=>{ALH.length=0;try{localStorage.removeItem('rq_alh')}catch(_){}alRender()};h.append(s,x);const v=document.createElement('div');v.className='alv';
  const L=ALH.slice().reverse();if(!L.length){const e=document.createElement('div');e.className='em';e.textContent='لا توجد تنبيهات بعد';v.appendChild(e)}
  L.forEach(a=>{const r=document.createElement('div');r.className='ali';r.style.setProperty('--c',AKC[a.k]||'#7dffbf');const i=document.createElement('i'),w=document.createElement('div'),b=document.createElement('b'),t=document.createElement('span'),m=document.createElement('small');b.textContent=a.tag;t.textContent=a.title;m.textContent=a.more;m.style.display='block';const tm=document.createElement('small');tm.style.display='block';tm.textContent=alAgo(a.t);w.append(b,t);if(a.more)w.append(m);w.append(tm);r.append(i,w);if(a.f)r.onclick=()=>{alClose();try{a.f()}catch(_){}};v.appendChild(r)});
- p.append(h,v);if(pushShow())p.append(pushBox())}
-const pushShow=()=>(typeof standalone!=='undefined'&&standalone)||/[?&]notify=1/.test(location.search);
+ p.append(h,v);p.append(pushBox())}
+const pushShow=()=>true;
 const pushB64=k=>{const p='='.repeat((4-k.length%4)%4),b=(k+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 async function pushPair(code){
  if(!('serviceWorker' in navigator)||!('PushManager' in window))throw new Error('هذا المتصفح لا يدعم الإشعارات. على الآيفون: أضف المنصة للشاشة الرئيسية من Safari ثم افتحها منها');
@@ -1792,7 +1792,7 @@ async function pushPair(code){
  const r=await fetch('/api/admin/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json','X-RQ-Admin':'1'},body:JSON.stringify({code,sub:sub.toJSON(),ua:navigator.userAgent})});
  const j=await r.json().catch(()=>({}));if(!r.ok){try{await sub.unsubscribe()}catch(_){}throw new Error(j.error||'تعذر الربط')}
 }
-function pushBox(){const d=document.createElement('div');d.className='alpair';const b=document.createElement('b');b.textContent='🔔 إشعارات الجوال';const t=document.createElement('span');t.textContent='أدخل رمز الربط من لوحة التحكم (إشعارات الجوال) لتصلك أحداث غرفة العمليات على هذا الجهاز.';
+function pushBox(){const d=document.createElement('div');d.className='alpair';const b=document.createElement('b');b.textContent='🔔 إشعارات الجوال';const t=document.createElement('span');t.textContent=(typeof standalone!=='undefined'&&standalone)?'أدخل رمز الربط من لوحة التحكم (إشعارات الجوال) لتصلك أحداث غرفة العمليات على هذا الجهاز.':'على الآيفون: افتح الموقع من أيقونته بعد «إضافة إلى الشاشة الرئيسية» (مشاركة ← إضافة)، ثم أدخل رمز الربط هنا.';
  const rw=document.createElement('div');rw.className='rw';const i=document.createElement('input');i.placeholder='XXXX-XXXX';i.maxLength=9;i.autocomplete='off';i.autocapitalize='characters';const go=document.createElement('button');go.textContent='ربط';const ms=document.createElement('div');ms.className='ms';
  go.onclick=async()=>{const c=i.value.trim();if(c.length<8){ms.className='ms er';ms.textContent='اكتب الرمز كاملاً';return}go.disabled=true;ms.className='ms';ms.textContent='جارٍ الربط…';try{await pushPair(c);ms.className='ms ok';ms.textContent='تم الربط ✓ سيصلك أول إشعار عند وقوع حدث';i.value=''}catch(e){ms.className='ms er';ms.textContent=e.message||'تعذر الربط'}go.disabled=false};
  rw.append(i,go);d.append(b,t,rw,ms);return d}
@@ -1933,7 +1933,7 @@ async function dspSet(on,quiet){DSP.on=on;try{localStorage.setItem('rq_dsp',on?'
  dspUI()}
 $('dsp').addEventListener('click',()=>{SFX.ping&&SFX.ping();dspSet(!DSP.on)});
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,dspUI));
-try{if(localStorage.getItem('rq_dsp')){DSP.on=true;wlGet();addEventListener('pointerdown',()=>wlGet(),{once:true})}}catch(_){}
+try{const v=localStorage.getItem('rq_dsp');if(v||(v===null&&standalone)){DSP.on=true;wlGet();['pointerdown','touchend','click'].forEach(e=>addEventListener(e,()=>{if(DSP.on&&!DSP.wl&&!(NS.v&&!NS.v.paused))wlGet()},{passive:true}));setInterval(()=>{if(DSP.on&&document.visibilityState==='visible'&&!DSP.wl&&!(NS.v&&!NS.v.paused))wlGet()},15000);addEventListener('pageshow',()=>{if(DSP.on)wlGet()})}}catch(_){}
 let hidAt=0,VER=null;
 const tvOn=()=>{const t=$('tvp');return !!t&&!t.hidden};
 function refreshAll(){try{newsLoad()}catch(_){}try{evLoad()}catch(_){}try{ukLoad()}catch(_){}try{cdPoll(0)}catch(_){}try{coalPoll(0)}catch(_){}try{fltLoad()}catch(_){}try{netLoad()}catch(_){}try{fireLoad()}catch(_){}try{shipLoad()}catch(_){}try{render()}catch(_){}}
