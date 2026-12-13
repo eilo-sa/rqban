@@ -35,6 +35,12 @@ def _dedupe_tests():
     f.consolidate(ev, m)
     assert sorted(ev) == ['b', 'd', 'e'] or sorted(ev) == ['b', 'c', 'd'] or len(ev) == 3, ev.keys()
     assert 'd' in ev and len([k for k in ev if k in 'ce']) == 1 and len([k for k in ev if k in 'ab']) == 1
+    # same attack on the Aden coast-guard HQ reported by two outlets: one gets a precise point, the other a generic Aden pin => must still merge
+    g1 = dict(mk('g1', '2026-12-12T14:10:43Z', 'عدن', 12.8051, 45.016, 'السلطة المحلية بعدن: مقتل 4 أشخاص وإصابة 3 وفقدان اثنين في قصف استهدف مقر خفر السواحل بمديرية التواهي'), type='sea')
+    g2 = dict(mk('g2', '2026-12-12T12:21:11Z', 'عدن', 12.785, 45.018, 'وزير الإعلام اليمني: مصابون في استهداف مليشيا الحوثي الإرهابية مقر قوات خفر السواحل بمديرية التواهي في عدن'), type='sea')
+    ev2 = {'g1': g1, 'g2': g2}; f.consolidate(ev2, {})
+    assert len(ev2) == 1, ev2.keys()
+    assert not f.label_ok('مجموعة أبناء جمهورية اليمن الديمقراطية الشعبية') and f.label_ok('مقر خفر السواحل')
     print("dedupe tests OK")
 _dedupe_tests()
 

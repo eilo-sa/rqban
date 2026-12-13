@@ -210,7 +210,7 @@ def feature_refine(text, govs):
             C["fn"] = (C.get("fn", 0) + 1) if C.get("fday") == today else 1; C["fday"] = today
             C["q"][key] = hit; json.dump(C, open(LM_CACHE_F, "w", encoding="utf-8"), ensure_ascii=False)
         for nm, pla, plo in hit:
-            if in_govs(pla, plo, gv) and feat_name_ok(nm, ph): return nm + " \u00b7 " + gv[0], pla, plo
+            if in_govs(pla, plo, gv) and label_ok(nm) and feat_name_ok(nm, ph): return nm + " \u00b7 " + gv[0], pla, plo
     return None
 
 def uncertainty(text, p):
@@ -404,6 +404,11 @@ def landmark_phrase(text):
     m = LM_RX.search(text)
     return m.group().strip() if m else None
 
+BAD_LABEL = re.compile(r"جمهور|مجموع|حزب|جماع|منظم|أبناء|ابناء|ديمقراط|الشعبي|مجلس|جبهة|حركة|تجمع|ائتلاف|إئتلاف|نقابة|جمعية|مؤسسة|رابطة|اتحاد|إتحاد|لجنة|منتدى|شركة|مكتب")
+def label_ok(nm):
+    """a place label must be a place or facility, not a party / group / association that merely has 'headquarters' in its name"""
+    return bool(nm) and not BAD_LABEL.search(nm)
+
 def poi_refine(text, la, lo, lv, govs):
     """OpenStreetMap institution (coast guard, port, camp...) named in the text near the located point; only when unambiguous"""
     geo_index()
@@ -413,7 +418,7 @@ def poi_refine(text, la, lo, lv, govs):
     for kw in LM_KW:
         if norm(kw) not in ntext: continue
         for nn, nm, pla, plo, g in _POI:
-            if norm(kw) in nn and (not govs or g in govs) and abs(pla - la) < rad and abs(plo - lo) < rad:
+            if norm(kw) in nn and label_ok(nm) and (not govs or g in govs) and abs(pla - la) < rad and abs(plo - lo) < rad:
                 # the facility name must also share a distinctive word with the text, not just the keyword
                 if any(len(w) > 3 and w in ntext for w in nn.split() if w not in [norm(k) for k in LM_KW]) or nn == norm(kw): cands.append((((pla - la) ** 2 + (plo - lo) ** 2) ** .5, nm, pla, plo))
     if not cands: return None
@@ -453,7 +458,7 @@ def google_refine(text, label, la, lo, lv, govs):
             print("google places fail", str(e)[:80]); json.dump(C, open(LM_CACHE_F, "w", encoding="utf-8"), ensure_ascii=False); return None
         C["q"][q] = hit; json.dump(C, open(LM_CACHE_F, "w", encoding="utf-8"), ensure_ascii=False)
     for nm, pla, plo in hit:
-        if abs(pla - la) < (.15 if lv >= 2 else .3) and abs(plo - lo) < (.15 if lv >= 2 else .3) and (not govs or near_govs(pla, plo, [g for g in govs if g in _GOV], .03)) and name_ok(nm, ph): return nm, pla, plo
+        if abs(pla - la) < (.15 if lv >= 2 else .3) and abs(plo - lo) < (.15 if lv >= 2 else .3) and (not govs or near_govs(pla, plo, [g for g in govs if g in _GOV], .03)) and label_ok(nm) and name_ok(nm, ph): return nm, pla, plo
     return None
 
 def nominatim_refine(text, label, la, lo, lv, govs):
@@ -480,7 +485,7 @@ def nominatim_refine(text, label, la, lo, lv, govs):
             C["nn"] = (C.get("nn", 0) + 1) if C.get("nday") == today else 1; C["nday"] = today
             C["q"][key] = hit; json.dump(C, open(LM_CACHE_F, "w", encoding="utf-8"), ensure_ascii=False)
         for nm, pla, plo in hit:
-            if abs(pla - la) < (.15 if lv >= 2 else .3) and abs(plo - lo) < (.15 if lv >= 2 else .3) and (not govs or near_govs(pla, plo, [g for g in govs if g in _GOV], .03)) and name_ok(nm, ph): return nm, pla, plo
+            if abs(pla - la) < (.15 if lv >= 2 else .3) and abs(plo - lo) < (.15 if lv >= 2 else .3) and (not govs or near_govs(pla, plo, [g for g in govs if g in _GOV], .03)) and label_ok(nm) and name_ok(nm, ph): return nm, pla, plo
     return None
 
 def locate(text, k, force_tgt=False):
@@ -657,6 +662,13 @@ def same_incident(a, b):
     STRK = re.compile(r"غارة|غارات|ضربة|ضربات|غارتين|غارتان|ضربتين|ضربتان")
     if (_nums(a["title"]) & _nums(b["title"]) and STRK.search(a["title"]) and STRK.search(b["title"]) and dt <= 4
             and d <= 30 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and sc >= .3): return True
+    # the same named facility (coast guard HQ in Tawahi, an airport, a camp...) hit within a few hours, whatever else each outlet adds => one incident
+    na_, nb_ = _nums(a["title"]), _nums(b["title"])
+    if dt <= 4 and d <= 25 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and sc >= .2 and not (na_ and nb_ and na_ != nb_):
+        pa, pb = landmark_phrase(a["title"]), landmark_phrase(b["title"])
+        if pa and pb:
+            gen = set(norm(w) for w in "مقر قوات قيادة قاعدة معسكر ثكنة مركز محطة قصر سجن كلية بمديرية مديرية في على من الى إلى".split())
+            if len({w for w in norm(pa).split() if len(w) >= 3 and w not in gen} & {w for w in norm(pb).split() if len(w) >= 3 and w not in gen}) >= 2: return True
     return sc >= .6 or (a["place"] == b["place"] and dt <= 3 and sc >= .45)
 def _geo_rank(e): return (0 if e.get("approx") else 1, e.get("prec", 0))
 def merge_incident(keep, drop):
