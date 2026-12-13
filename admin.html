@@ -197,7 +197,7 @@ function phome(){
 function lhome(){
   const c=(S.countries||{}).lebanon;if(!c)return[card('لبنان',null,el('p',{},'المسار غير مسجّل على الخادم.'))];
   const st=S.status||{};
-  const rows=c.feeds.map(k=>{const key='lebanon.'+k;const on=M.effective_feeds[key]!==false;return el('tr',{},el('td',{},'لبنان: '+({breaking:'الأخبار العاجلة',events:'الأحداث'}[k]||k)),el('td',{},sw(on,v=>{M.effective_feeds[key]=v;mark('feeds')})))});
+  const rows=c.feeds.map(k=>{const key='lebanon.'+k;const on=M.effective_feeds[key]!==false;return el('tr',{},el('td',{},'لبنان: '+({breaking:'الأخبار العاجلة',events:'الأحداث',roads:'شبكة الطرق (OpenStreetMap)'}[k]||k)),el('td',{},sw(on,v=>{M.effective_feeds[key]=v;mark('feeds')})))});
   return[
     card('تشغيل خريطة لبنان','مطفأة افتراضياً: لا يُجلب شيء ولا تُنشر صفحتها حتى تُفعَّل هنا. لا تأثير على اليمن.',el('div',{class:'row'},sw(M.effective_feeds['country.lebanon']===true,v=>{M.effective_feeds['country.lebanon']=v;mark('feeds')}),el('span',{},M.effective_feeds['country.lebanon']===true?' مفعّلة':' مطفأة'))),
     card('الحالة',null,el('div',{class:'grid'},
@@ -235,7 +235,7 @@ function lroads(){
 }
 function lfeeds(){
   const c=(S.countries||{}).lebanon;if(!c)return[];
-  const rows=c.feeds.map(k=>{const key='lebanon.'+k;return el('tr',{},el('td',{},({breaking:'الأخبار العاجلة',events:'الأحداث'}[k]||k)),el('td',{},sw(M.effective_feeds[key]!==false,v=>{M.effective_feeds[key]=v;mark('feeds')})))});
+  const rows=c.feeds.map(k=>{const key='lebanon.'+k;return el('tr',{},el('td',{},({breaking:'الأخبار العاجلة',events:'الأحداث',roads:'شبكة الطرق (OpenStreetMap)'}[k]||k)),el('td',{},sw(M.effective_feeds[key]!==false,v=>{M.effective_feeds[key]=v;mark('feeds')})))});
   return[card('مصادر لبنان','المصادر المعتمدة: الحدث، العربية، الجزيرة، الشرق. قائمة مغلقة في الكود.',el('table',{},el('tr',{},el('th',{},'المسار'),el('th',{},'التشغيل')),...rows))];
 }
 

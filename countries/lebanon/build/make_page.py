@@ -245,6 +245,10 @@ rep("async function occLoad(){", "let RSTAT=[];async function rstLoad(){if(!EMBE
 rep("function refreshAll(){try{occLoad()}catch(_){}", "function refreshAll(){try{occLoad()}catch(_){}try{rstLoad()}catch(_){}")
 rep("occLoad();if(EMBED)setInterval(occLoad,300000);", "occLoad();if(EMBED)setInterval(occLoad,300000);rstLoad();if(EMBED)setInterval(rstLoad,120000);")
 
+# ------------------------------------------------------------------ OSM road network: add the secondary tier (thinner) next to trunk/primary
+rep("r.c==='t'?'rt':'rp'", "r.c==='t'?'rt':r.c==='s'?'rs':'rp'")
+rep(".rp{stroke:#b89a58;stroke-width:1;opacity:.5}", ".rp{stroke:#b89a58;stroke-width:1;opacity:.5}.rs{stroke:#8f7a52;stroke-width:.7;opacity:.4}")
+
 open(OUT, "w", encoding="utf-8").write(s)
 left = sorted(set(re.findall(r"[^\s\"'<>`]{0,12}(?:اليمن|صنعاء|الحوثي|عدن|مأرب|باب المندب)[^\s\"'<>`]{0,12}", s)))
 print("wrote", OUT, len(s.encode()) // 1024, "KB")
