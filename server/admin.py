@@ -444,25 +444,38 @@ def record_hit(handler, body):
     if len(r) >= 40: return
     r.append(now); _rate[ip] = r
     vid, sid, pg, e = _s(body.get("v"), 32), _s(body.get("s"), 16), body.get("p"), _s(body.get("e"), 30)
-    if not re.match(r"^[a-z0-9]{8,32}$", vid) or pg not in ("home", "yemen") or not re.match(r"^[A-Za-z0-9_:\-\u0600-\u06FF ]{1,30}$", e): return
+    if not re.match(r"^[a-z0-9]{8,32}$", vid) or pg not in (("home", "yemen") + tuple(_countries())) or not re.match(r"^[A-Za-z0-9_:\-\u0600-\u06FF ]{1,30}$", e): return
     cc = (handler.headers.get("CF-IPCountry") or "")[:2].upper(); cc = cc if re.match(r"^[A-Z]{2}$", cc) else "??"
     dev = "mobile" if ("Mobi" in ua or int(_num(body.get("w"), 0, 10000, 1000)) < 820) else "desktop"
     day = _day(); hour = int(time.strftime("%H", time.gmtime(now + 3 * 3600)))
     with _lock:
-        d = _dayload(day); v = d["v"].setdefault(vid, {"f": now, "l": now, "pv": 0, "s": 0, "cc": cc, "dev": dev, "ss": [], "new": 1 if body.get("n") else 0})
+        d = _dayload(day); v = d["v"].setdefault(vid, {"f": now, "l": now, "pv": 0, "s": 0, "cc": cc, "dev": dev, "ss": [], "new": 1 if body.get("n") else 0, "first": pg})
+        pp = v.setdefault("pg", {}).setdefault(pg, {"pv": 0, "s": 0, "ss": []})   # the same numbers per page (home / yemen / lebanon)
+        dp = d.setdefault("pp", {}).setdefault(pg, {"hr": [0] * 24, "ev": {}, "ref": {}})
         prev = _ONLINE.get(vid)
-        if prev and 0 < now - prev[0] <= 75 and e in ("hb", "pv"): v["s"] += now - prev[0]   # seen continuously: counts as time spent
+        if prev and 0 < now - prev[0] <= 75 and e in ("hb", "pv"):
+            v["s"] += now - prev[0]   # seen continuously: counts as time spent
+            if prev[1] == pg: pp["s"] += now - prev[0]
         v["l"] = now
         if sid and sid not in v["ss"] and len(v["ss"]) < 30: v["ss"].append(sid)
+        if sid and sid not in pp["ss"] and len(pp["ss"]) < 30: pp["ss"].append(sid)
         if e == "pv":
-            v["pv"] += 1; d["hr"][hour] += 1
+            v["pv"] += 1; d["hr"][hour] += 1; pp["pv"] += 1; dp["hr"][hour] += 1
             ref = _s(body.get("r"), 60).lower()
-            if ref and "rqban" not in ref: d["ref"][ref] = d["ref"].get(ref, 0) + 1
-        elif e != "hb": d["ev"][e] = d["ev"].get(e, 0) + 1
+            if ref and "rqban" not in ref:
+                d["ref"][ref] = d["ref"].get(ref, 0) + 1; dp["ref"][ref] = dp["ref"].get(ref, 0) + 1
+        elif e != "hb": d["ev"][e] = d["ev"].get(e, 0) + 1; dp["ev"][e] = dp["ev"].get(e, 0) + 1
         _ONLINE[vid] = (now, pg); _DIRTY.add(day)
 
-def _agg(d):
-    V = d["v"].values(); n = len(d["v"]); cc = collections.Counter(v["cc"] for v in V); dev = collections.Counter(v["dev"] for v in V)
+def _agg(d, pg=None):
+    """pg=None: the whole platform; pg='lebanon' etc.: only that page's visitors (recorded per page since this was added)"""
+    if pg:
+        V = [{"s": x["s"], "pv": x["pv"], "ss": x["ss"], "cc": v["cc"], "dev": v["dev"], "new": 1 if (v.get("first") == pg and v["new"]) else 0}
+             for v in d["v"].values() for x in [(v.get("pg") or {}).get(pg)] if x]
+        dp = (d.get("pp") or {}).get(pg) or {"hr": [0] * 24, "ev": {}, "ref": {}}
+        d = {"hr": dp["hr"], "ev": dp["ev"], "ref": dp["ref"]}; n = len(V)
+    else: V = list(d["v"].values()); n = len(V)
+    cc = collections.Counter(v["cc"] for v in V); dev = collections.Counter(v["dev"] for v in V)
     secs = sum(v["s"] for v in V); sess = sum(max(1, len(v["ss"])) for v in V)
     return {"visitors": n, "sessions": sess, "pv": sum(v["pv"] for v in V), "secs": int(secs), "avg": int(secs / sess) if sess else 0,
             "engaged": sum(1 for v in V if v["s"] >= 60), "new": sum(v["new"] for v in V), "countries": cc.most_common(8), "devices": dict(dev),
@@ -483,7 +496,13 @@ def stats_refresh():
         for f in files[-14:]:
             day = f[:-5]; a = _agg(_dayload(day)); series.append({"day": day, "visitors": a["visitors"], "sessions": a["sessions"], "avg": a["avg"], "pv": a["pv"]})
         on = [pg for t, pg in _ONLINE.values() if now - t <= 75]
-        _SUM.clear(); _SUM.update({"now": {"all": len(on), "home": on.count("home"), "yemen": on.count("yemen")}, "today": _agg(_dayload(today)), "series": series, "day": today})
+        pages = {}
+        for slug in _countries():
+            ser = []
+            for f in files[-14:]:
+                a = _agg(_dayload(f[:-5]), slug); ser.append({"day": f[:-5], "visitors": a["visitors"], "sessions": a["sessions"], "avg": a["avg"], "pv": a["pv"]})
+            pages[slug] = {"today": _agg(_dayload(today), slug), "series": ser, "now": on.count(slug)}
+        _SUM.clear(); _SUM.update({"now": {"all": len(on), "home": on.count("home"), "yemen": on.count("yemen")}, "today": _agg(_dayload(today)), "series": series, "day": today, "pages": pages})
 
 def _stats_loop():
     while True:
