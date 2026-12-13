@@ -325,6 +325,11 @@ def apply_ops():
         fname = name if name.endswith(".json") else name + ".json"
         if os.path.isfile(os.path.join(WORK, fname)): blank(fname)
     json.dump({"seq": seq}, open(os.path.join(WORK, ".ops_seq"), "w"))
+    if o.get("push_test"):
+        try:
+            import admin as _ad
+            log("ops push_test ->", _ad.push_test("ops"), "devices")
+        except Exception as e: log("ops push_test failed:", repr(e)[:160])
     if o.get("restart"):
         log("ops restart"); os._exit(0)
 

@@ -1,9 +1,7 @@
 {
-  "_comment": "One-shot operations. Bump seq to trigger once. clear=[feed names] empties those files; restart=true restarts the service.",
-  "seq": 3,
-  "clear": [
-    "news",
-    "events"
-  ],
-  "restart": false
+  "_comment": "One-shot operations. Bump seq to trigger once. clear=[feed names] empties those files; restart=true restarts the service; push_test=true sends one test notification to all paired devices.",
+  "seq": 4,
+  "clear": [],
+  "restart": false,
+  "push_test": true
 }
