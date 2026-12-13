@@ -14,7 +14,7 @@ async function show() {
   for (let i = 0; i < 3 && !items.length; i++) {
     try { const r = await fetch('/api/admin/push/feed', { cache: 'no-store' }); items = (await r.json()).items || [] } catch (_) { await new Promise(r => setTimeout(r, 700)) }
   }
-  let fresh = items.filter(x => x.seq > last).slice(-3);
+  let fresh = items.filter(x => x.seq > last).slice(-5);
   if (!fresh.length && items.length) fresh = [items[items.length - 1]];          // a push must always show something
   if (!fresh.length) fresh = [{ seq: last, title: '\u{1F1FE}\u{1F1EA} غرفة عمليات اليمن', body: 'تحديث جديد في غرفة العمليات\n— ادخل المنصة لمعرفة المزيد', tag: 'rq', url: '/yemen/' }];
   for (const x of fresh) {

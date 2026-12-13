@@ -617,7 +617,7 @@ try:
     import webpush as _wp
 except Exception:  # keeps the dashboard alive even if the module is missing
     _wp = None
-PUSH_DEF = {"on": True, "events": True, "breaking": False, "kinds": [], "per_hour": 30, "country": "yemen"}
+PUSH_DEF = {"on": True, "events": True, "breaking": True, "kinds": [], "per_hour": 150, "country": "yemen"}
 _CNAME = {"yemen": "اليمن", "lebanon": "لبنان"}
 _FLAG = {"yemen": "\U0001F1FE\U0001F1EA", "lebanon": "\U0001F1F1\U0001F1E7"}
 _KIND_AR = {"air": "غارة جوية", "mis": "صاروخ", "drn": "مسيّرة", "drone": "مسيّرة", "shl": "قصف مدفعي", "clash": "اشتباكات", "cas": "ضحايا مدنيون",
@@ -690,13 +690,16 @@ def _push_alert(title, body, tag, url="/yemen/"):
         json.dump(f, open(_pf("push_feed.json"), "w", encoding="utf-8"), ensure_ascii=False)
     return f["seq"]
 def push_deliver():
-    """wake every registered device; dead subscriptions (404/410) are removed"""
+    """wake every registered device in parallel; dead subscriptions (404/410) are removed"""
     if not _wp: return 0
-    d = _wp.load_private(_pf("vapid_private")); subs = push_subs(); ok = 0; keep = []
-    for x in subs:
-        st = _wp.send(d, x["endpoint"]); x["last_st"] = st; x["last_at"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+    from concurrent.futures import ThreadPoolExecutor
+    d = _wp.load_private(_pf("vapid_private")); subs = push_subs()
+    with ThreadPoolExecutor(max_workers=16) as ex: sts = list(ex.map(lambda x: _wp.send(d, x["endpoint"]), subs))
+    ok = 0; keep = []; stamp = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+    for x, st in zip(subs, sts):
+        x["last_st"] = st; x["last_at"] = stamp
         if st in (404, 410): continue
-        if 200 <= st < 300: ok += 1; x["last_ok"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+        if 200 <= st < 300: ok += 1; x["last_ok"] = stamp
         keep.append(x)
     _subs_save(keep)
     return ok
@@ -712,37 +715,55 @@ def _kname(k):
             if e.get("key") == k: return e.get("name") or "حدث"
     except Exception: pass
     return "حدث"
+def _lb_kinds():
+    try:
+        d = _read(os.path.join(_ctx["src"], "countries", "lebanon", "scripts", "eventkinds.json"), {}) or {}
+        L = d.get("kinds") if isinstance(d, dict) else d
+        return {e.get("key"): e.get("name") for e in (L or []) if isinstance(e, dict) and e.get("key")}
+    except Exception: return {}
+def _room_of(slug):
+    return _FLAG.get(slug, "") + " غرفة عمليات " + _CNAME.get(slug, slug)
 def push_scan():
-    """called every 30 s: compose alerts for events / urgent news that appeared since the last scan"""
+    """every few seconds: compose alerts for ALL events / urgent news (every room) that appeared since the last scan"""
     cfg = push_cfg()
     work = _ctx["work"]; now = time.time()
-    st = _read(_pf("push_state.json"), None); first = st is None; st = st or {"ev": [], "br": []}
-    evs = (_read(os.path.join(work, "events.json"), {}) or {}).get("items") or []
-    brs = (_read(os.path.join(work, "breaking.json"), {}) or {}).get("items") or []
-    seen_e, seen_b = set(st.get("ev", [])), set(st.get("br", [])); fresh = []
+    st = _read(_pf("push_state.json"), None) or {}
     import calendar
     def age(t):
         try: return now - calendar.timegm(time.strptime(t, "%Y-%m-%dT%H:%M:%SZ"))
         except Exception: return 1e9
-    for e in sorted(evs, key=lambda x: x.get("t", "")):
-        if e["id"] in seen_e: continue
-        seen_e.add(e["id"])
-        if first or not cfg["events"] or age(e.get("t", "")) > 3 * 3600: continue
-        if cfg["kinds"] and e.get("type") not in cfg["kinds"]: continue
-        fresh.append((_kname(e.get("type")) + " · " + (e.get("place") or "") + "\n" + (e.get("title") or "")[:170], "ev" + e["id"]))
-    for n in sorted(brs, key=lambda x: x.get("t", "")):
-        if n["id"] in seen_b: continue
-        seen_b.add(n["id"])
-        if first or not cfg["breaking"] or not n.get("u") or age(n.get("t", "")) > 30 * 60 or _SA_RX.search(n.get("h", "")): continue
-        fresh.append(("عاجل · " + (n.get("s") or "") + "\n" + (n.get("h") or "")[:190], "br" + n["id"]))
+    fresh = []   # (room, body, tag)
+    for slug in ("yemen", "lebanon"):
+        wd = work if slug == "yemen" else os.path.join(work, slug)
+        ke, kb = ("ev", "br") if slug == "yemen" else ("ev_" + slug, "br_" + slug)
+        evs = (_read(os.path.join(wd, "events.json"), {}) or {}).get("items") or []
+        brs = (_read(os.path.join(wd, "breaking.json"), {}) or {}).get("items") or []
+        if not evs and not brs and ke not in st: continue
+        first = ke not in st            # first sight of this room: remember what exists, alert nothing old
+        seen_e, seen_b = set(st.get(ke, [])), set(st.get(kb, []))
+        lk = _lb_kinds() if slug == "lebanon" else None
+        room = _room_of(slug)
+        for e in sorted(evs, key=lambda x: x.get("t", "")):
+            if not e.get("id") or e["id"] in seen_e: continue
+            seen_e.add(e["id"])
+            if first or not cfg["events"] or age(e.get("t", "")) > 3 * 3600: continue
+            if cfg["kinds"] and e.get("type") not in cfg["kinds"]: continue
+            kn = (lk.get(e.get("type")) if lk else None) or _kname(e.get("type"))
+            fresh.append((room, kn + " · " + (e.get("place") or "") + "\n" + (e.get("title") or "")[:170], "ev" + e["id"]))
+        for n in sorted(brs, key=lambda x: x.get("t", "")):
+            if not n.get("id") or n["id"] in seen_b: continue
+            seen_b.add(n["id"])
+            if first or not cfg["breaking"] or not n.get("u") or age(n.get("t", "")) > 30 * 60: continue
+            if slug == "yemen" and _SA_RX.search(n.get("h", "")): continue   # same rule as the site's breaking strip
+            fresh.append((room, "عاجل · " + (n.get("s") or "") + "\n" + (n.get("h") or "")[:190], "br" + n["id"]))
+        st[ke] = list(seen_e)[-800:]; st[kb] = list(seen_b)[-400:]
     sent = 0
     if cfg["on"] and fresh and push_subs():
-        hour = sum(1 for x in _feed()["items"] if now - x.get("at", 0) < 3600 and not str(x.get("tag", "")).startswith("test"))
-        for body, tag in fresh:
+        hour = sum(1 for x in _feed()["items"] if now - x.get("at", 0) < 3600 and not str(x.get("tag", "")).startswith(("test", "welcome", "selftest", "optest")))
+        for room, body, tag in fresh:
             if hour >= cfg["per_hour"]: st["suppressed"] = st.get("suppressed", 0) + 1; continue
-            _push_alert(_room(), body, tag); hour += 1; sent += 1
+            _push_alert(room, body, tag); hour += 1; sent += 1
         if sent: push_deliver(); st["sent"] = st.get("sent", 0) + sent
-    st["ev"] = list(seen_e)[-800:]; st["br"] = list(seen_b)[-400:]
     json.dump(st, open(_pf("push_state.json"), "w"))
     return sent
 def _push_loop():
@@ -750,7 +771,7 @@ def _push_loop():
     while True:
         try: push_scan()
         except Exception as e: print("push scan:", type(e).__name__, str(e)[:100])
-        time.sleep(30)
+        time.sleep(8)
 def push_state_view():
     st = _read(_pf("push_state.json"), {}) or {}
     kinds = [[k, v] for k, v in _KIND_AR.items() if k != "drone"]
