@@ -1783,12 +1783,13 @@ const pushShow=()=>true;
 const pushB64=k=>{const p='='.repeat((4-k.length%4)%4),b=(k+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b);return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
 async function pushPair(code){
  if(!('serviceWorker' in navigator)||!('PushManager' in window))throw new Error('هذا المتصفح لا يدعم الإشعارات. على الآيفون: أضف المنصة للشاشة الرئيسية من Safari ثم افتحها منها');
- const reg=await navigator.serviceWorker.ready;
  if(Notification.permission==='denied')throw new Error('الإشعارات محجوبة لهذا التطبيق. فعّلها من إعدادات الجوال ← الإشعارات');
  if(Notification.permission!=='granted'){const r=await Notification.requestPermission();if(r!=='granted')throw new Error('لم تُمنح صلاحية الإشعارات')}
+ let reg;try{reg=await navigator.serviceWorker.register('/sw.js')}catch(e){throw new Error('تعذر تسجيل خدمة الإشعارات: '+(e.message||e))}
+ reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('خدمة الإشعارات لم تبدأ. أغلق التطبيق وافتحه ثم أعد المحاولة')),12000))]);
  const k=(await (await fetch('/api/admin/push/key',{cache:'no-store'})).json()).key;if(!k)throw new Error('الإشعارات غير مهيّأة على السيرفر');
  let sub=await reg.pushManager.getSubscription();if(sub){try{await sub.unsubscribe()}catch(_){}}
- sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64(k)});
+ try{sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushB64(k)})}catch(e){throw new Error('رفض الجهاز الاشتراك: '+(e.name||'')+' '+(e.message||''))}
  const r=await fetch('/api/admin/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json','X-RQ-Admin':'1'},body:JSON.stringify({code,sub:sub.toJSON(),ua:navigator.userAgent})});
  const j=await r.json().catch(()=>({}));if(!r.ok){try{await sub.unsubscribe()}catch(_){}throw new Error(j.error||'تعذر الربط')}
  return j.st}
