@@ -81,7 +81,7 @@ def validate(body):
     """Return a clean overrides dict from untrusted input, or raise ValueError(message in Arabic)."""
     if not isinstance(body, dict): raise ValueError("بيانات غير صالحة")
     ov = {}
-    known = _ctx["feeds"]()
+    known = list(_ctx["feeds"]()) + _country_keys()
     if "feeds" in body:
         f = body["feeds"]
         if not isinstance(f, dict): raise ValueError("feeds")
@@ -445,6 +445,28 @@ def _stats_loop():
         try: stats_refresh()
         except Exception: pass
 
+def _countries():
+    try: return _ctx["countries"]() or {}
+    except Exception: return {}
+
+def _country_keys():
+    """feed keys of the other countries: country.<slug> (master switch) and <slug>.<feed>"""
+    out = []
+    for slug, c in _countries().items():
+        out.append("country." + slug)
+        out += [slug + "." + f for f in sorted(set((c.get("feeds") or {}).values()))]
+    return out
+
+def _country_state(work, eff):
+    out = {}
+    for slug, c in _countries().items():
+        wd = os.path.join(work, slug); ev = _read(os.path.join(wd, "events.json"), {}) or {}
+        fk = sorted(set((c.get("feeds") or {}).values()))
+        out[slug] = {"name": c.get("name") or slug, "on": bool((eff.get("feeds") or {}).get("country." + slug, False)),
+                     "feeds": fk, "updated": ev.get("updated"),
+                     "events": [{k: e.get(k) for k in ("id", "t", "type", "place", "title", "approx", "src", "srcs", "gv", "url")} for e in (ev.get("items") or [])[:120]]}
+    return out
+
 def build_state():
     ov = load_overrides(); ctx = _ctx; ctx["write_status"]()
     st = _read(os.path.join(ctx["work"], "status.json"), {}) or {}
@@ -465,7 +487,7 @@ def build_state():
         "version": ctx["version"](), "uptime": int(time.time() - ctx["started"]), "now": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "audit": audit_tail(), "log": list(ctx["logs"]())[-120:],
         "history": sorted(os.listdir(os.path.join(adir(), "history")))[::-1][:30],
-        "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM),
+        "countries": _country_state(ctx["work"], eff), "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM),
     }
 
 # ---------------------------------------------------------------- backup (downloadable snapshot)

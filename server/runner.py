@@ -347,6 +347,7 @@ if __name__ == "__main__":
     if admin:
         try:
             admin.start({"work": WORK, "started": STARTED, "feeds": lambda: FEEDS,
+                         "countries": lambda: NEW_COUNTRIES,
                          "scripts": lambda: {s: {"lane": n, "every": e, "feed": SCRIPT_FEED.get(s)} for n, its in LANES.items() for s, e, _ in its},
                          "base_control": base_control, "apply": admin_apply, "write_status": write_status,
                          "version": lambda: GIT_SHA, "logs": lambda: LOGS, "restart": lambda: os._exit(0),

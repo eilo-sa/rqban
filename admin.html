@@ -57,7 +57,7 @@ nav button i{font-style:normal;margin-inline-end:5px}
 </style>
 </head>
 <body>
-<header><span class="logo">RQBAN</span><span style="color:var(--mu);font-size:13px">لوحة التحكم</span><span class="sp"></span><button class="btn sm" id="hlp" title="يظهر تحت كل قسم شرح مفصّل لما يفعله كل خيار وكل أيقونة">ⓘ وضع الشرح</button><span class="me" id="me"></span><button class="btn sm" id="out" hidden>خروج</button></header>
+<header><span class="logo">RQBAN</span><span style="color:var(--mu);font-size:13px">لوحة التحكم</span><button class="btn sm" id="back" hidden onclick="setScope('')">← الخرائط</button><b id="scn" style="margin-inline-start:8px"></b><span class="sp"></span><button class="btn sm" id="hlp" title="يظهر تحت كل قسم شرح مفصّل لما يفعله كل خيار وكل أيقونة">ⓘ وضع الشرح</button><span class="me" id="me"></span><button class="btn sm" id="out" hidden>خروج</button></header>
 <div class="toast" id="toast"></div>
 
 <div id="login" hidden><div class="c">
@@ -88,7 +88,7 @@ const $=id=>document.getElementById(id);
 const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(v===true)e.setAttribute(x,'');else if(v!==false&&v!=null)e.setAttribute(x,v)}for(const c of k.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e};
 const FN={breaking:'الأخبار العاجلة (تيليجرام)',news:'شريط الأخبار (تيليجرام)',events:'الأحداث',coalition:'التحالف (واس)',civil:'الدفاع المدني',flights:'الطيران (FR24)',airports:'المطارات',ships:'السفن',ukmto:'UKMTO',net:'اتصال الإنترنت',fires:'الحرائق (FIRMS)',sats:'الأقمار',transits:'العبور',gibs:'صور الأقمار'};
 const fname=k=>FN[k]||k;
-let S=null,M=null,dirty=new Set(),tab='home',poll=null;
+let S=null,M=null,dirty=new Set(),tab='home',poll=null,scope=sessionStorage.getItem('rq_scope')||'';
 const api=async(p,body)=>{const o=body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-RQ-Admin':'1'},body:JSON.stringify(body)};const r=await fetch('/api/admin/'+p,o);let j={};try{j=await r.json()}catch(_){}if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.code=r.status;throw e}return j};
 const toast=(m,er)=>{const t=$('toast');t.textContent=m;t.className='toast on'+(er?' er':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='toast',er?5000:2600)};
 
@@ -106,7 +106,7 @@ function showLogin(msg,cfg){
   const s=el('script',{src:'https://accounts.google.com/gsi/client',async:true,defer:true,onload:init});document.head.append(s);
 }
 async function load(){S=await api('state');M=JSON.parse(JSON.stringify(S));dirty.clear()}
-function show(){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('me').textContent=S.me;nav();render();clearInterval(poll);poll=setInterval(async()=>{if(dirty.size||document.hidden)return;try{await load();render()}catch(e){if(e.code===401)boot()}},20000)}
+function show(){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('me').textContent=S.me;top_();nav();render();clearInterval(poll);poll=setInterval(async()=>{if(dirty.size||document.hidden)return;try{await load();render()}catch(e){if(e.code===401)boot()}},20000)}
 $('out').onclick=async()=>{try{await api('logout',{})}catch(_){}clearInterval(poll);showLogin('')};
 
 /* ---------- helpers ---------- */
@@ -146,12 +146,15 @@ $('save').onclick=async()=>{
 $('discard').onclick=()=>{M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar').classList.remove('on');render()};
 
 /* ---------- tabs ---------- */
-const GRP=[['العمليات',[['home','نظرة عامة','🏠'],['vs','الزوار والاستخدام','👥'],['acc','الدقة والتدقيق','🎯'],['evs','الأحداث والخريطة','📍'],['kn','أيقونات الأحداث','🧩'],['civ','الإنذار المبكر','🚨'],['rev','مراجعات الذكاء','🧠']]],
- ['المحتوى',[['shw','العرض والفيديوهات','🎬'],['news','الأخبار والفلاتر','📰'],['feeds','المصادر والجلب','📡']]],
- ['المنصة',[['site','الموقع والصيانة','🛠'],['budget','الميزانية','💳'],['ops','العمليات والسجل','📜'],['gd','دليل المنصة والأيقونات','📖']]]];
-const TABS=GRP.flatMap(g=>g[1]);
-function nav(){const n=$('nav');n.textContent='';for(const[g,L]of GRP){const d=el('div',{class:'grp'},el('small',{},g));for(const[k,l,ic]of L)d.append(el('button',{class:k===tab?'on':'',title:l,onclick:()=>{tab=k;nav();render();scrollTo(0,0)}},el('i',{},ic),l));n.append(d)}}
-function render(){const m=$('main');m.textContent='';const f=({home,vs,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab];m.append(...f())}
+const SCOPES={
+ yemen:{name:'اليمن',ic:'🇾🇪',d:'غرفة عمليات اليمن: الأحداث والأخبار والمصادر والعرض',grp:[['العمليات',[['home','نظرة عامة','🏠'],['acc','الدقة والتدقيق','🎯'],['evs','الأحداث والخريطة','📍'],['kn','أيقونات الأحداث','🧩'],['civ','الإنذار المبكر','🚨'],['rev','مراجعات الذكاء','🧠']]],['المحتوى',[['shw','العرض والفيديوهات','🎬'],['news','الأخبار والفلاتر','📰'],['feeds','المصادر والجلب','📡']]]]},
+ lebanon:{name:'لبنان',ic:'🇱🇧',d:'غرفة عمليات لبنان (مسار مستقل، تجريبي)',grp:[['العمليات',[['lhome','نظرة عامة','🏠'],['levs','الأحداث','📍'],['lfeeds','المصادر والجلب','📡']]]]},
+ platform:{name:'المنصة',ic:'🛠',d:'ما يخص المنصة كاملة: الصيانة والبوابة والإعلان والزوار والميزانية والسجل',grp:[['المنصة',[['phome','نظرة عامة','🏠'],['site','الموقع والصيانة','🛠'],['vs','الزوار والاستخدام','👥'],['budget','الميزانية','💳'],['ops','العمليات والسجل','📜'],['gd','دليل المنصة والأيقونات','📖']]]]}};
+if(scope&&SCOPES[scope])tab=SCOPES[scope].grp[0][1][0][0];else scope='';
+function setScope(k){if(dirty.size&&!confirm('لديك تغييرات غير محفوظة، تجاهلها؟'))return;M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar').classList.remove('on');scope=k;if(k)sessionStorage.setItem('rq_scope',k);else sessionStorage.removeItem('rq_scope');tab=k?SCOPES[k].grp[0][1][0][0]:'';top_();nav();render();scrollTo(0,0)}
+function top_(){const b=$('back'),t=$('scn');b.hidden=!scope;t.textContent=scope?SCOPES[scope].ic+' '+SCOPES[scope].name:''}
+function nav(){const n=$('nav');n.textContent='';n.hidden=!scope;if(!scope)return;for(const[g,L]of SCOPES[scope].grp){const d=el('div',{class:'grp'},el('small',{},g));for(const[k,l,ic]of L)d.append(el('button',{class:k===tab?'on':'',title:l,onclick:()=>{tab=k;nav();render();scrollTo(0,0)}},el('i',{},ic),l));n.append(d)}}
+function render(){const m=$('main');m.textContent='';if(!scope||!SCOPES[scope]){scope='';m.append(...picker().filter(Boolean));return}const f=({home,phome,lhome,levs,lfeeds,vs,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab]||home;m.append(...f())}
 
 function home(){
   const mt=S.maintenance.on;const st=S.status||{};
@@ -163,10 +166,53 @@ function home(){
   const rows=S.feeds.map(k=>{const f=(st.feeds||{})[k]||{};const on=S.effective_feeds[k]!==false&&!S.paused;
     return el('tr',{},el('td',{},fname(k)),el('td',{},el('span',{class:'tag '+(on?'ok':'bad')},on?'يعمل':'موقوف')),el('td',{class:'h1'},f.items==null?'—':f.items),el('td',{},ago(f.age_min)))});
   return[
-    mt?card('⚠ وضع الصيانة مفعّل','الزوار يرون صفحة الصيانة الآن.',el('button',{class:'btn pri',onclick:()=>{M.maintenance.on=false;mark('maintenance');document.getElementById('save').click()}},'إعادة المنصة للعمل')):
-       card('تحكم سريع',null,el('div',{class:'row'},el('button',{class:'btn dng',onclick:()=>{M.maintenance={...M.maintenance,on:true};mark('maintenance');$('save').click()}},'🛠 تفعيل وضع الصيانة'),el('button',{class:'btn',onclick:()=>{M.paused=!M.paused;mark('feeds');$('save').click()}},S.paused?'▶ استئناف الجلب':'⏸ إيقاف الجلب'))),
+    (mt||S.paused)?el('div',{class:'card'},el('p',{},(mt?'🛠 المنصة في وضع الصيانة. ':'')+(S.paused?'⏸ الجلب موقوف على مستوى المنصة. ':'')+'التحكم في قسم «المنصة».')):null,
     card('الحالة',null,g),
     card('المصادر',null,el('table',{},el('tr',{},el('th',{},'المصدر'),el('th',{},'الحالة'),el('th',{class:'h1'},'العناصر'),el('th',{},'آخر تحديث')),...rows))];
+}
+
+function picker(){
+  const mt=S.maintenance.on;
+  const c=(k,extra)=>el('button',{class:'card pk',onclick:()=>setScope(k),style:'text-align:right;cursor:pointer;display:block;width:100%;color:inherit;font:inherit'},el('h3',{},SCOPES[k].ic+' '+SCOPES[k].name),el('p',{class:'h'},SCOPES[k].d),extra||null);
+  const lb=(S.countries||{}).lebanon;
+  return[el('div',{class:'card'},el('h3',{},'اختر الخريطة'),el('p',{class:'h'},'لكل خريطة لوحتها المستقلة. إعدادات المنصة كاملة (الصيانة والبوابة والإعلان) في بطاقة «المنصة» وحدها.')),
+    c('yemen',el('span',{class:'tag ok'},'تعمل')),
+    lb?c('lebanon',el('span',{class:'tag '+(lb.on?'ok':'bad')},lb.on?'مفعّلة':'مطفأة (محاكاة)')):null,
+    c('platform',mt?el('span',{class:'tag bad'},'الصيانة مفعّلة'):el('span',{class:'tag ok'},'المنصة تعمل'))];
+}
+function phome(){
+  const mt=S.maintenance.on;
+  const g=el('div',{class:'grid'},
+    el('div',{class:'k'},el('b',{},mt?'🛠 صيانة':'🟢 يعمل'),el('span',{},'حالة المنصة للزوار')),
+    el('div',{class:'k'},el('b',{},S.paused?'⏸ موقوف':'▶ يعمل'),el('span',{},'الجلب (كل الخرائط)')),
+    el('div',{class:'k'},el('b',{},S.version||'—'),el('span',{},'إصدار الكود')),
+    el('div',{class:'k'},el('b',{},up(S.uptime)),el('span',{},'مدة تشغيل الخدمة')));
+  return[
+    mt?card('⚠ وضع الصيانة مفعّل','الزوار يرون صفحة الصيانة الآن.',el('button',{class:'btn pri',onclick:()=>{M.maintenance.on=false;mark('maintenance');document.getElementById('save').click()}},'إعادة المنصة للعمل')):
+       card('تحكم سريع',null,el('div',{class:'row'},el('button',{class:'btn dng',onclick:()=>{M.maintenance={...M.maintenance,on:true};mark('maintenance');$('save').click()}},'🛠 تفعيل وضع الصيانة'),el('button',{class:'btn',onclick:()=>{M.paused=!M.paused;mark('feeds');$('save').click()}},S.paused?'▶ استئناف الجلب':'⏸ إيقاف الجلب (كل الخرائط)'))),
+    card('الحالة',null,g)];
+}
+function lhome(){
+  const c=(S.countries||{}).lebanon;if(!c)return[card('لبنان',null,el('p',{},'المسار غير مسجّل على الخادم.'))];
+  const st=S.status||{};
+  const rows=c.feeds.map(k=>{const key='lebanon.'+k;const on=M.effective_feeds[key]!==false;return el('tr',{},el('td',{},'لبنان: '+({breaking:'الأخبار العاجلة',events:'الأحداث'}[k]||k)),el('td',{},sw(on,v=>{M.effective_feeds[key]=v;mark('feeds')})))});
+  return[
+    card('تشغيل خريطة لبنان','مطفأة افتراضياً: لا يُجلب شيء ولا تُنشر صفحتها حتى تُفعَّل هنا. لا تأثير على اليمن.',el('div',{class:'row'},sw(M.effective_feeds['country.lebanon']===true,v=>{M.effective_feeds['country.lebanon']=v;mark('feeds')}),el('span',{},M.effective_feeds['country.lebanon']===true?' مفعّلة':' مطفأة'))),
+    card('الحالة',null,el('div',{class:'grid'},
+      el('div',{class:'k'},el('b',{},c.on&&!S.paused?'▶ تعمل':'⏸ متوقفة'),el('span',{},'مسار لبنان')),
+      el('div',{class:'k'},el('b',{},(c.events||[]).length),el('span',{},'أحداث حالية')),
+      el('div',{class:'k'},el('b',{},c.updated?c.updated.slice(11,16)+'Z':'—'),el('span',{},'آخر تحديث للأحداث')))),
+    card('تنبيه المصداقية',null,el('p',{class:'h'},'لا يوجد مصدر موحّد لمناطق نفوذ حزب الله أو لمواقع الاحتلال؛ الخريطة مبنية على مصادر متفرقة وتُذكر بوضوح، ولا يُرسم موقع بلا مصدر.'))];
+}
+function levs(){
+  const c=(S.countries||{}).lebanon;const L=(c&&c.events)||[];
+  if(!L.length)return[card('أحداث لبنان',null,el('p',{class:'h'},c&&c.on?'لا أحداث حالياً.':'الخريطة مطفأة، لا أحداث.'))];
+  return[card('أحداث لبنان','آخر '+L.length+' حدثاً (تقريبية الموقع حسب عمود الدقة)',el('table',{},el('tr',{},el('th',{},'المكان'),el('th',{},'الحدث'),el('th',{class:'h1'},'المصدر')),...L.map(e=>el('tr',{},el('td',{},e.place||'—'),el('td',{},e.title||''),el('td',{class:'h1'},(e.srcs||[e.src]).filter(Boolean).join('، '))))))];
+}
+function lfeeds(){
+  const c=(S.countries||{}).lebanon;if(!c)return[];
+  const rows=c.feeds.map(k=>{const key='lebanon.'+k;return el('tr',{},el('td',{},({breaking:'الأخبار العاجلة',events:'الأحداث'}[k]||k)),el('td',{},sw(M.effective_feeds[key]!==false,v=>{M.effective_feeds[key]=v;mark('feeds')})))});
+  return[card('مصادر لبنان','المصادر المعتمدة: الحدث، العربية، الجزيرة، الشرق. قائمة مغلقة في الكود.',el('table',{},el('tr',{},el('th',{},'المسار'),el('th',{},'التشغيل')),...rows))];
 }
 
 function feeds(){
