@@ -618,7 +618,8 @@ try:
 except Exception:  # keeps the dashboard alive even if the module is missing
     _wp = None
 PUSH_DEF = {"on": True, "events": True, "breaking": False, "kinds": [], "per_hour": 30, "country": "yemen"}
-_CNAME = {"yemen": "اليمن"}
+_CNAME = {"yemen": "اليمن", "lebanon": "لبنان"}
+_FLAG = {"yemen": "\U0001F1FE\U0001F1EA", "lebanon": "\U0001F1F1\U0001F1E7"}
 _KIND_AR = {"air": "غارة جوية", "mis": "صاروخ", "drn": "مسيّرة", "drone": "مسيّرة", "shl": "قصف مدفعي", "clash": "اشتباكات", "cas": "ضحايا مدنيون",
             "int": "اعتراض / إسقاط", "sea": "حادث بحري", "hum": "مساعدات وإغاثة", "wat": "مياه وخدمات", "gen": "حدث"}
 _SA_RX = re.compile(r"(السعودي|سعودي|المملكة|مملكة|الرياض|جدة|مكة|المدينة المنورة|الدمام|الطائف|ينبع|تبوك|نجران|جازان|عسير)")
@@ -679,7 +680,9 @@ def push_remove(sid, who):
     _subs_save([x for x in push_subs() if x.get("id") != sid]); audit(who, "push_remove", sid)
 def _feed(): return _read(_pf("push_feed.json"), {"seq": 0, "items": []}) or {"seq": 0, "items": []}
 def push_feed_public(): return {"items": _feed()["items"][-20:]}
-def _room(): return "غرفة عمليات " + _CNAME.get(push_cfg().get("country", "yemen"), "اليمن")
+def _room():
+    c = push_cfg().get("country", "yemen")
+    return _FLAG.get(c, "") + " غرفة عمليات " + _CNAME.get(c, "اليمن")
 def _push_alert(title, body, tag, url="/yemen/"):
     with _plock:
         f = _feed(); f["seq"] = f.get("seq", 0) + 1
