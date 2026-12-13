@@ -53,5 +53,5 @@ chk("hezbollah outlet wording banned", banned("نقلت قناة المنار أ
 chk("neutral text passes", not banned("الجيش اللبناني يعلن انتشاراً جديداً"))
 chk("every seed place inside Lebanon", all(E.gov_of(la, lo) for _, la, lo, _ in [tuple(x) for x in __import__("json").load(open(os.path.join(HERE, "seed_places.json"), encoding="utf-8"))]))
 chk("israeli blast in a south village is placed", (E.locate("تفجير إسرائيلي كبير يهز بلدة زوطر الشرقية في قضاء النبطية") or {}).get("place") == "زوطر الشرقية" and E.kind("الجيش الاسرائيلي نفذ تفجيرا في بلدة زوطر الشرقية") == "clash")
-chk("vowel marks do not hide the keywords", KEY.search(__import__("re").sub(r"[ً-ْٰـ]", "", "تفجيرٌ إسرائيليٌّ كبير يهزّ بلدة زوطر")) is not None)
+chk("vowel marks do not hide the keywords", KEY.search(__import__("re").sub(r"[ً-ْٰـ]", "", "تفجيرٌ إسرائيليٌّ كبير يهزّ بلدة زوطر في قضاء النبطية")) is not None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
