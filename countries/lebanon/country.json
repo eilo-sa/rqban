@@ -65,5 +65,12 @@
  },
  "exclude_channels": [
   "almasdaronline"
+ ],
+ "extra_channels": [
+  {
+   "ch": "LBCI_NEWS",
+   "name": "LBCI",
+   "tier": 2
+  }
  ]
 }

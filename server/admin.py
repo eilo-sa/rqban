@@ -567,7 +567,7 @@ def _country_state(work, eff, chans):
                      "feeds": fk, "updated": ev.get("updated"), "files": {f: _feed_info(wd, files.get(f) or (f + ".json")) for f in fk},
                      "scripts": {k: v for k, v in _country_scripts().items() if v["slug"] == slug},
                      "audit": ev.get("audit") or {},
-                     "cfg": {"channels": cfg.get("channels") if "channels" in cfg else [dict(x) for x in chans if x.get("ch") not in (c.get("exclude_channels") or [])],
+                     "cfg": {"channels": cfg.get("channels") if "channels" in cfg else [dict(x) for x in chans if x.get("ch") not in (c.get("exclude_channels") or [])] + [dict(e, enabled=True) for e in (c.get("extra_channels") or []) if e.get("ch") not in {x.get("ch") for x in chans}],
                              "ban_phrases_extra": cfg.get("ban_phrases_extra", []), "reject_sources_extra": cfg.get("reject_sources_extra", [])},
                      "kinds": _read(kinds_path_c(slug), None) or seed,
                      "events": [{k: e.get(k) for k in ("id", "t", "type", "place", "title", "approx", "src", "srcs", "gv", "url")} for e in (ev.get("items") or [])[:120]]}
@@ -579,6 +579,11 @@ def write_country_controls(base):
     for slug in _countries():
         c = effective_control(base); np = c.setdefault("news_policy", {}); cfg = (ov.get("countries") or {}).get(slug) or {}
         if "channels" in cfg: np["telegram_channels"] = [{k: v for k, v in e.items() if k != "enabled"} for e in cfg["channels"] if e.get("enabled", True)]
+        else:   # no explicit list saved from the dashboard: the shared list plus this country's own extra sources (country.json: extra_channels)
+            cur = list(np.get("telegram_channels") or []); have = {e.get("ch") for e in cur}
+            for e in (_countries().get(slug) or {}).get("extra_channels") or []:
+                if e.get("ch") not in have: cur.append(dict(e))
+            if cur: np["telegram_channels"] = cur
         for key in ("ban_phrases_extra", "reject_sources_extra"):
             if key in cfg: np[key] = list(dict.fromkeys(list(np.get(key) or []) + cfg[key]))
         tmp = os.path.join(adir(), "control_eff_%s.json.tmp" % slug)
