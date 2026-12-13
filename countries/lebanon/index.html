@@ -1716,7 +1716,7 @@ sb.onclick=()=>{if(SND&&!unlocked){unlock();setTimeout(SFX.ok,60);return}SND=!SN
 document.addEventListener('click',e=>{if(e.target.closest('.chip,.tab,.btn,#feed li,.dial button'))SFX.click()});
 const GL='█▓▒░#%&@01ABCDEFXZ<>/';
 function decrypt(el,txt,ms=650){if(RM||!el){if(el)el.textContent=txt;return}const t0=performance.now();const f=now=>{const q=Math.min(1,(now-t0)/ms),n=Math.floor(txt.length*q);el.textContent=txt.slice(0,n)+[...txt.slice(n)].map(c=>c===' '?' ':GL[Math.random()*GL.length|0]).join('').slice(0,Math.max(0,Math.min(14,txt.length-n)));if(q<1)requestAnimationFrame(f);else el.textContent=txt};requestAnimationFrame(f)}
-{try{if(sessionStorage.getItem('rq_in')!=='1'){location.replace('../');}}catch(_){}
+{try{if(sessionStorage.getItem('rq_in')!=='1'){if(Date.now()-(+localStorage.getItem('rq_push_t')||0)<300000)sessionStorage.setItem('rq_in','1');else location.replace('../');}}catch(_){}
  const siteApply=j=>{window.__rqSite=j;
   const sb=$('shwb');if(sb)sb.style.display=j.show_on===false?'none':'';
   let mo=$('rqmaint');if(j.maint&&j.maint.on){if(!mo){mo=document.createElement('div');mo.id='rqmaint';mo.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#020604;color:#d7ffe8;display:grid;place-items:center;text-align:center;padding:24px;font-family:system-ui,Tahoma,sans-serif';document.body.appendChild(mo)}
@@ -1789,7 +1789,7 @@ async function pushPair(code){
 }
 function pushBox(){const d=document.createElement('div');d.className='alpair';const b=document.createElement('b');b.textContent='🔔 إشعارات الجوال';const t=document.createElement('span');const sa=typeof standalone!=='undefined'&&standalone;t.textContent=sa?'فعّل الإشعارات لتصلك أحداث «غرفة عمليات اليمن» على هذا الجهاز.':'على الآيفون: افتح الموقع من أيقونته بعد «إضافة إلى الشاشة الرئيسية» (مشاركة ← إضافة)، ثم فعّل الإشعارات.';
  const rw=document.createElement('div');rw.className='rw';const go=document.createElement('button');go.textContent='تفعيل الإشعارات';const ms=document.createElement('div');ms.className='ms';
- go.onclick=async()=>{go.disabled=true;ms.className='ms';ms.textContent='جارٍ التفعيل…';try{await pushPair('');ms.className='ms ok';ms.textContent='تم التفعيل ✓ سيصلك أول إشعار عند وقوع حدث'}catch(e){ms.className='ms er';ms.textContent=e.message||'تعذر التفعيل'}go.disabled=false};
+ go.onclick=async()=>{try{localStorage.setItem('rq_push_t',Date.now());sessionStorage.setItem('rq_in','1')}catch(_){}go.disabled=true;ms.className='ms';ms.textContent='جارٍ التفعيل…';try{await pushPair('');ms.className='ms ok';ms.textContent='تم التفعيل ✓ سيصلك أول إشعار عند وقوع حدث'}catch(e){ms.className='ms er';ms.textContent=e.message||'تعذر التفعيل'}go.disabled=false};
  rw.append(go);d.append(b,t,rw,ms);return d}
 function alClose(){const p=$('alp');if(p)p.classList.remove('on')}
 function alToggle(){const p=$('alp'),b=$('alb');if(!p||!b)return;if(p.classList.contains('on')){alClose();return}ALU=0;alBadge();alRender();const r=b.getBoundingClientRect(),w=Math.min(360,innerWidth-16);p.style.width=w+'px';p.style.top=(r.bottom+8)+'px';p.style.left=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8)+'px';p.classList.add('on')}
