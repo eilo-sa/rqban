@@ -15,12 +15,18 @@ def clean(t):
     t = re.sub(r"https?://\S+", " ", t)
     t = re.sub(r"#(\w+)", lambda m: m.group(1).replace("_", " "), t)
     t = t.replace("‏", "").replace("‎", "")
-    t = re.split(r"\n\s*\n", t.strip())[0]
-    return re.sub(r"\s+", " ", t).strip(" |:-")
+    paras = [re.sub(r"\s+", " ", p).strip(" |:-") for p in re.split(r"\n\s*\n", t.strip())]
+    paras = [p for p in paras if p]
+    out = paras[0] if paras else ""
+    # a post whose first paragraph is only a name or a caption ('وزيرة الخارجية اليمنية أفراح الزوبة') carries its news in the next paragraph
+    for p in paras[1:3]:
+        if len(out.split()) >= 8: break
+        out += " — " + p
+    return out
 now = datetime.now(timezone.utc)
 try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
 except Exception: old = []
-by = {x["id"]: x for x in old if KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+by = {x["id"]: x for x in old if len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
 ok = 0
 for ch, (name, tier, brk) in CH.items():
@@ -33,7 +39,7 @@ for ch, (name, tier, brk) in CH.items():
         raw = m["text"].strip(); t = iso(m["time"])
         if not raw or not t or now - datetime.fromisoformat(t.replace("Z", "+00:00")) > timedelta(hours=24): continue
         h = clean(raw)
-        if len(h) < 20 or not KEY.search(h) or SKIP.search(h) or BAN.search(h): continue
+        if len(h) < 20 or len(h.split()) < 6 or not KEY.search(h) or SKIP.search(h) or BAN.search(h): continue
         u = brk or h.startswith("عاجل") or bool(URG.search(h))
         h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)[:220]
         k = re.sub(r"\W", "", h)[:50]
