@@ -468,6 +468,40 @@ def build_state():
         "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM),
     }
 
+# ---------------------------------------------------------------- backup (downloadable snapshot)
+_BK_SKIP_DIR = {".git", "__pycache__", "node_modules", "show"}
+_BK_SKIP_FILE = {"secret", "usage.json", "audit.json", ".env"}
+def backup_zip(who):
+    """one zip with everything needed to restore the platform: the site's source (code, pages, scripts, server), the dashboard-managed settings,
+    kinds and show (videos + music). Never contains the admin secret, usage/audit files or any key."""
+    import zipfile, tempfile, subprocess
+    src = os.environ.get("RQ_SRC", "/opt/rqban"); now = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
+    try: ver = subprocess.run(["git", "-C", src, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=10).stdout.strip() or "?"
+    except Exception: ver = "?"
+    fd, tmp = tempfile.mkstemp(prefix="rqbk", suffix=".zip"); os.close(fd)
+    n = 0
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("MANIFEST.txt", "RQBAN backup\ncreated: %s\nsite version (git): %s\nreference branch: approved-v1 (النسخة المعتمدة)\nfolders: site/ = source of the site · managed/ = dashboard settings, kinds, show videos\n" % (now, ver))
+        if os.path.isdir(src):
+            for root, dirs, files in os.walk(src):
+                dirs[:] = [d for d in dirs if d not in _BK_SKIP_DIR]
+                for f in files:
+                    if f in _BK_SKIP_FILE or f.endswith((".tmp", ".cache", ".pyc")): continue
+                    fp = os.path.join(root, f)
+                    try: z.write(fp, "site/" + os.path.relpath(fp, src)); n += 1
+                    except OSError: pass
+        ad = adir()
+        for f in ("overrides.json", "kinds.json"):
+            fp = os.path.join(ad, f)
+            if os.path.isfile(fp): z.write(fp, "managed/" + f); n += 1
+        sd = os.path.join(ad, "show")
+        for root, dirs, files in os.walk(sd):
+            for f in files:
+                if f.endswith(".tmp") or f.startswith("."): continue
+                fp = os.path.join(root, f); z.write(fp, "managed/show/" + os.path.relpath(fp, sd)); n += 1
+    audit(who, "backup", "%d files, %d KB" % (n, os.path.getsize(tmp) // 1024))
+    return tmp, ver
+
 # ---------------------------------------------------------------- HTTP
 class H(BaseHTTPRequestHandler):
     server_version = "rq"; sys_version = ""
@@ -500,6 +534,20 @@ class H(BaseHTTPRequestHandler):
         if not s: return self._send(401, {"error": "login"})
         if p == "/api/admin/state": return self._send(200, dict(build_state(), me=s["email"]))
         if p == "/api/admin/me": return self._send(200, {"me": s["email"]})
+        if p == "/api/admin/backup":
+            if not self._same_origin(): return self._send(403, {"error": "origin"})
+            try: tmp, ver = backup_zip(s["email"])
+            except Exception as e: return self._send(500, {"error": "backup failed: " + str(e)[:120]})
+            try:
+                size = os.path.getsize(tmp)
+                self.send_response(200); self.send_header("Content-Type", "application/zip"); self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Disposition", 'attachment; filename="rqban-backup-%s-%s.zip"' % (time.strftime("%Y%m%d-%H%M", time.gmtime()), ver))
+                self.send_header("Content-Length", str(size)); self.end_headers()
+                with open(tmp, "rb") as fh: shutil.copyfileobj(fh, self.wfile)
+            finally:
+                try: os.remove(tmp)
+                except OSError: pass
+            return
         self._send(404, {"error": "nf"})
 
     def do_POST(self):
