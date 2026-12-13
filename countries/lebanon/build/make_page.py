@@ -163,14 +163,14 @@ rep('<span class="mono" style="color:var(--dim);font-size:11px">${s[0]}% / ${s[1
 rep('if(lay.zones)g+=`<path class="cz" d="${path(CTRL.hou)}" fill="${FAC.hou.c}"/><path class="cz" d="${path(CTRL.gov)}" fill="${FAC.gov.c}"/>`;',
     'if(lay.zones)g+=`<path class="cz" d="${path(CTRL.gov)}" fill="${FAC.gov.c}"/><path class="cz" d="${path(CTRL.hou)}" fill="${FAC.hou.c}"/><path class="cz zi" d="${path(CTRL.idf)}" fill="${FAC.idf.c}"/>`;')
 rep('<h3>السيطرة حسب المحافظة <span class="tag rl">الخريطة المرجعية</span></h3>${govTable()}<div class="srcn">مرتبة من الأكبر مساحةً · النسبة من مساحة كل محافظة (المساحة بالكيلومتر المربع) · اضغط على أي محافظة لعرضها على الخريطة</div>',
-    '<h3>المحافظات <span class="tag">تقريبي</span></h3>${govTable()}<div class="srcn">مرتبة من الأكبر مساحةً · النسب: <b style="color:#22c55e">الحكومة</b> · <b style="color:#facc15">نفوذ حزب الله</b> · <b style="color:#60a5fa">الاحتلال</b> · اضغط على أي محافظة لعرضها على الخريطة</div>')
+    '<h3>المحافظات <span class="tag">تقريبي</span></h3>${govTable()}<div class="srcn" style="line-height:1.7"><b>تنبيه المصداقية:</b> لا يوجد مصدر واحد يحدد مناطق النفوذ. نسبة «نفوذ حزب الله» تقدير مبني على مصادر متفرقة تصفه بالضاحية الجنوبية والجنوب والبقاع (بعلبك الهرمل)، دون حدود دقيقة. أما مواقع جيش الاحتلال فلا تُرسم إلا بمصدر وتاريخ، ولم يُدخل منها شيء بعد.<br>مرتبة من الأكبر مساحةً · النسب: <b style="color:#22c55e">الحكومة</b> · <b style="color:#facc15">نفوذ حزب الله</b> · <b style="color:#60a5fa">الاحتلال</b> · اضغط على أي محافظة لعرضها على الخريطة</div>')
 rep("h+=lgSec('◩','السيطرة الميدانية',lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'حسب الخريطة المرجعية المعتمدة','zones','.cz')+lgItem(LGS.zone(FAC.gov.c),FAC.gov.n,'','zones','.cz'));",
-    "h+=lgSec('◩','مناطق السيطرة',lgItem(LGS.zone(FAC.gov.c),FAC.gov.n,'صاحب الأرض والسيادة · الحدود تقريبية','zones','.cz')+lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'جنوب الليطاني والضاحية الجنوبية وبعلبك الهرمل · تقريبي','zones','.cz')+lgItem(LGS.zone(FAC.idf.c),FAC.idf.n,'نقاط التمركز داخل الأراضي اللبنانية','zones','.zi')"
+    "h+=lgSec('◩','مناطق السيطرة',lgItem(LGS.zone(FAC.gov.c),FAC.gov.n,'صاحب الأرض والسيادة','zones','.cz')+lgItem(LGS.zone(FAC.hou.c),FAC.hou.n+' (تقريبي)','لا يوجد مصدر واحد يحدد هذه المناطق · مبنية على مصادر متفرقة: معهد واشنطن، مجلس العلاقات الخارجية، مركز ألما · الضاحية الجنوبية والجنوب وبعلبك الهرمل','zones','.cz')+lgItem(LGS.zone(FAC.idf.c),FAC.idf.n+' (لم تُضف بعد)','تُضاف المواقع من لوحة التحكم بتاريخ ومصدر · المصادر تختلف بين خمس نقاط (2025) و«منطقة عازلة» (2026)','zones','.zi')"
     "+lgItem('<path d=\\\"M3 16C10 6 18 18 26 9S36 6 38 6\\\" fill=\\\"none\\\" stroke=\\\"#7dd3fc\\\" stroke-width=\\\"2\\\"/>','نهر الليطاني','مستخرج من نموذج الارتفاعات','','.litani'));")
 rep("<h4>حسب جهة السيطرة</h4><div class=\"br\"><span class=\"bn\">مناطق الحوثي</span>", "<h4>حسب المنطقة</h4><div class=\"br\"><span class=\"bn\">نفوذ حزب الله</span>")
 rep("<span class=\"bn\">مناطق الشرعية</span>", "<span class=\"bn\">الحكومة اللبنانية</span>")
 rep('<b class="mono" style="color:#ef4444">${B.side.hou}</b>', '<b class="mono" style="color:#facc15">${B.side.hou}</b>')
-rep("⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة.", "⚠ مناطق السيطرة ونقاط التمركز تقريبية وتُراجع باستمرار.", 2)
+rep("⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة.", "⚠ مناطق النفوذ تقديرية من مصادر متفرقة ولا يوجد مصدر واحد يحددها · مواقع الاحتلال لم تُدخل بعد.", 2)
 
 # Litani line (with the roads/terrain) and the Israeli positions (with labels), inserted before the peaks
 rep(" if(lay.terrain)g+=TERR.peaks.filter(",

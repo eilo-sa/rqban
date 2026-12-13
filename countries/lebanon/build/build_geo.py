@@ -236,11 +236,10 @@ def km2(g):
     for q in getattr(g, "geoms", [g]):
         t += q.area * 111.32 * math.cos(math.radians(q.centroid.y)) * 110.574
     return t
-idf = [{"n": "تلة اللبونة", "p": [35.143, 33.094]}, {"n": "جبل بلاط", "p": [35.298, 33.104]},
-       {"n": "جل الدير", "p": [35.462, 33.103]}, {"n": "تلة العويضة", "p": [35.556, 33.262]},
-       {"n": "تلة الحمامص", "p": [35.617, 33.306]}]
-IDF_R = 0.016  # ~1.7 km disc around each position
-idf_z = unary_union([Point(q["p"]).buffer(IDF_R) for q in idf]).intersection(LB.buffer(0.02)).buffer(0)
+# Israeli army positions: NOT drawn from memory. Sources disagree (2025 five-hill lists differ; 2026 reports describe a
+# wider "buffer zone"). Entries must come from the admin panel with a date and a source, so the list starts empty.
+idf = []
+idf_z = Polygon()
 bek = unary_union([g for n, g in GOV if n in ("Beqaa", "Bekaa", "Baalbek-Hermel", "Baalbek-El Hermel")])
 baalbek_hermel = bek.intersection(box(35.8, 33.97, 37.0, 34.8)) if not bek.is_empty else Polygon()
 dahiyeh = box(35.47, 33.82, 35.55, 33.875).intersection(LB)
@@ -254,7 +253,9 @@ for n, g in GOV:
     ph = round(km2(g.intersection(hzb_z)) / a * 100, 1) if a else 0
     pi = round(km2(g.intersection(idf_z)) / a * 100, 1) if a else 0
     share[n] = [ph, round(100 - ph - pi, 1), pi]          # [Hezbollah, government, Israeli army]
-def zj(g): t, c = rnd(g.simplify(0.0004), 4); return {"t": t, "c": c}
+def zj(g):
+    if g.is_empty: return {"t": "Polygon", "c": []}
+    t, c = rnd(g.simplify(0.0004), 4); return {"t": t, "c": c}
 CTRL = {"hou": zj(hzb_z), "gov": zj(gov_z), "idf": zj(idf_z), "gstat": gstat, "share": share,
         "total": {"hou": int(round(km2(hzb_z))), "gov": int(round(km2(gov_z))), "idf": int(round(km2(idf_z)))}}
 print("areas", CTRL["total"], {k: v["a"] for k, v in gstat.items()})
