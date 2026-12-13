@@ -7,14 +7,16 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 1
+KEEP_H, GV = 72, 2
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
 TALK = re.compile(norm(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|يرحب|ترحب|تنفي|ينفي|نفى|يزعم|تزعم|مزاعم"))
 NOT_DRONE = re.compile(norm(r"مسيرة (?:حاشدة|جماهيرية|سلمية|احتجاجية)|مسيرات (?:حاشدة|احتجاجية)"))
+REPORT_RX = re.compile(norm(r"تقرير|التقرير|تقارير|المحقق العدلي|محقق|يوجه التهم|التهم|اتهام|مدعي|التحقيق|تحقيق|قرار ظني|لائحة اتهام|محكمة|المحكمة|القضاء|قاض|دعوى|مذكرة توقيف|استجواب|ادعاء|النيابة"))
+LIVE_RX = re.compile(norm(r"غارة|غارات|قصف|اشتباك|مسير|درون|يغلقون|يقطعون|قطعوا|متظاهر|احتجاج|مفرقعات|مناصر\w*|اتباع|انصار"))
 RULES = [  # (type, regex): first match wins
-    ("road",  re.compile(norm(r"(?:قطع|يقطع\w*|قطعوا|قطعت|اغلاق|إغلاق|غلق|يغلق\w*|اغلق\w*|أغلق\w*|مغلق\w*|مقطوع\w*|سد|يسد\w*)\s+(?:\S+\s+){0,6}?(?:طريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|مسلك|شارع|شوارع)|(?:طريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|شارع)\s+(?:\S+\s+){0,6}?(?:مقطوع\w*|مغلق\w*|قطع|اغلاق|إغلاق)"))),
+    ("road",  re.compile(norm(r"(?:قطع|يقطع\w*|قطعوا|قطعت|اغلاق|إغلاق|غلق|يغلق\w*|اغلق\w*|أغلق\w*|مغلق\w*|مقطوع\w*|سد|يسد\w*)\s+(?:\S+\s+){0,6}?(?:طريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|مسلك|شارع|شوارع)|(?:طريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|شارع)\s+(?:\S+\s+){0,8}?(?:مقطوع\w*|مغلق\w*|قطع|اغلاق|إغلاق|اغلق\w*|أغلق\w*|يغلق\w*|قطعو\w*)"))),
     ("air",   re.compile(norm(r"غارة|غارات|الطيران الحربي|قصف جوي|ضربة جوية|بغارة"))),
     ("drone", re.compile(norm(r"مسير|درون|صاروخ|صواريخ|اعتراض|اعترض"))),
     ("unrest", re.compile(norm(r"(?:اتباع|مناصر\w*|انصار|أتباع|أنصار)[^.\n]{0,40}(?:يتوافدون|توافد|يتجمعون|يحتشدون|يتوجهون|التوجه|تجمع)"))),
@@ -40,6 +42,7 @@ def _load_kinds():
 EXT_KINDS = _load_kinds()
 def kind(t):
     raw = t; t = norm(t)
+    if REPORT_RX.search(t) and not LIVE_RX.search(t): return "doc"   # a report / court / investigation about something: its own marker, never an attack
     for key, rx, need, no in EXT_KINDS:   # dashboard-defined kinds first
         if rx.search(raw) and (not need or need.search(raw)) and not (no and no.search(raw)): return key
     if TALK.search(t): return None
@@ -71,6 +74,11 @@ def km(a, b):
 STOP = set(norm(w) for w in "لبنان اللبناني الجنوب الشمال الشرق الغرب البقاع المدينة المنطقة الحدود الجيش القوات الدولة الحكومة الطريق الميناء المطار المستشفى الجامعة الجبل الوادي النهر السهل المركز الساحل البحر البلدة القرية الحي الشارع الضاحية".split())
 ZERO = {"kind": ""}
 SKIPPED = []
+FOREIGN = re.compile(norm(r"غزة|قطاع غزة|رفح|خان يونس|الضفة الغربية|اليمن|الحديدة|صنعاء|إيران|طهران|العراق|بغداد|السودان|الخرطوم|أوكرانيا|روسيا"))
+LEB_WORD = re.compile(norm(r"لبنان|اللبناني|لبنانية"))
+def foreign_only(t):
+    """text about another country (Gaza, Iran ...) that never mentions Lebanon: a Lebanese village with a common-noun name must not catch it (e.g. «الخيام» = tents in Gaza)"""
+    n = norm(t); return bool(FOREIGN.search(n)) and not LEB_WORD.search(n)
 DISP = {"جسر الرينج": "جسر الرينغ", "الرينغ": "جسر الرينغ", "الرينج": "جسر الرينغ", "جسر فؤاد شهاب": "جسر الرينغ", "سليم سلام": "طريق سليم سلام", "جسر سليم سلام": "طريق سليم سلام", "بشارة الخوري": "طريق بشارة الخوري", "اوتوستراد المطار": "طريق المطار", "طرق المطار": "طريق المطار", "سراي الحكومي": "السراي الحكومي", "سرايا الحكومي": "السراي الحكومي", "السراي الكبير": "السراي الحكومي"}   # landmark spellings -> one display name
 def load_places():
     P = {}
@@ -153,7 +161,9 @@ def build(items, now):
     out, unplaced, nokind = [], 0, 0
     global SKIPPED; SKIPPED = []
     for x in sorted(items, key=lambda i: i["t"]):
-        h = x["h"]; k = kind(h)
+        h = x["h"]
+        if foreign_only(h): nokind += 1; SKIPPED.append({"t": x["t"], "s": x["s"], "h": h[:140], "why": "foreign"}); continue
+        k = kind(h)
         if not k: nokind += 1; SKIPPED.append({"t": x["t"], "s": x["s"], "h": h[:140], "why": "no_kind"}); continue
         plist = roads_in(h) if k == "road" else []   # a closure naming several roads = one marker on each road
         if not plist:
@@ -172,6 +182,19 @@ def build(items, now):
             else: out.append(ev)
     return out, unplaced, nokind
 
+def sanity(e):
+    """checked on EVERY cycle (seconds), for new and retained events alike: returns the reason an event must not be on the map, or None"""
+    t = e.get("title", ""); n = norm(t)
+    if foreign_only(t): return "foreign_subject"
+    if e["type"] in ("air", "drone", "clash", "unrest", "road") and REPORT_RX.search(n) and not LIVE_RX.search(n): return "report_not_incident"
+    if not gov_of(e["lat"], e["lon"]): return "outside_lebanon"
+    pl = norm(e.get("place", ""))
+    if e.get("prec", 2) >= 2 and e["type"] != "road" and pl and pl not in n and norm(DISP_REV.get(e.get("place"), e.get("place", ""))) not in n and not any(norm(a) in n for a in DISP_ALIASES.get(e.get("place"), [])): return "place_not_in_text"
+    return None
+DISP_REV = {}
+DISP_ALIASES = {}
+for _a, _b in DISP.items(): DISP_ALIASES.setdefault(_b, []).append(_a)
+
 def main():
     now = datetime.now(timezone.utc)
     try: items = json.load(open("breaking.json", encoding="utf-8")).get("items", [])
@@ -184,8 +207,12 @@ def main():
         try: age = (now - datetime.fromisoformat(e["t"].replace("Z", "+00:00"))).total_seconds() / 3600
         except Exception: continue
         if e["id"] not in have and age < KEEP_H and e.get("gv") == GV: ev.append(e)
+    flagged = []
+    for e in list(ev):
+        why = sanity(e)
+        if why: ev.remove(e); flagged.append({"t": e["t"], "place": e.get("place"), "type": e["type"], "why": why, "h": e.get("title", "")[:120]})
     ev.sort(key=lambda e: e["t"], reverse=True)
-    doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "places": len(PL), "unplaced": unplaced, "no_kind": nokind, "input": len(items), "skipped": SKIPPED[-30:][::-1]}, "items": ev[:80]}
+    doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "places": len(PL), "unplaced": unplaced, "no_kind": nokind, "input": len(items), "skipped": SKIPPED[-30:][::-1], "flagged": flagged[:20]}, "items": ev[:80]}
     prev = {}
     try: prev = json.load(open("events.json", encoding="utf-8"))
     except Exception: pass
