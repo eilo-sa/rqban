@@ -226,31 +226,38 @@ for piece in split(LB, cut).geoms:
 t, c = rnd(south.simplify(0.0006), 4)
 zone = {"t": t, "c": c}
 
-# Area statistics in the shape the page expects (CTRL): "hou" = south of the Litani, "gov" = the rest
+# ---- three control categories (all approximate; edit the inputs below, not the output)
+#   gov = Lebanese government (the legitimate state), hou = Hezbollah influence areas, idf = Israeli army positions
+from shapely.geometry import box
 from shapely.ops import polylabel
 def km2(g):
     if g.is_empty: return 0.0
-    gs = getattr(g, "geoms", [g]); t = 0.0
-    for q in gs:
-        c = q.centroid.y; t += q.area * 111.32 * math.cos(math.radians(c)) * 110.574
+    t = 0.0
+    for q in getattr(g, "geoms", [g]):
+        t += q.area * 111.32 * math.cos(math.radians(q.centroid.y)) * 110.574
     return t
-north = LB.difference(south).buffer(0)
+idf = [{"n": "تلة اللبونة", "p": [35.143, 33.094]}, {"n": "جبل بلاط", "p": [35.298, 33.104]},
+       {"n": "جل الدير", "p": [35.462, 33.103]}, {"n": "تلة العويضة", "p": [35.556, 33.262]},
+       {"n": "تلة الحمامص", "p": [35.617, 33.306]}]
+IDF_R = 0.016  # ~1.7 km disc around each position
+idf_z = unary_union([Point(q["p"]).buffer(IDF_R) for q in idf]).intersection(LB.buffer(0.02)).buffer(0)
+bek = unary_union([g for n, g in GOV if n in ("Beqaa", "Bekaa", "Baalbek-Hermel", "Baalbek-El Hermel")])
+baalbek_hermel = bek.intersection(box(35.8, 33.97, 37.0, 34.8)) if not bek.is_empty else Polygon()
+dahiyeh = box(35.47, 33.82, 35.55, 33.875).intersection(LB)
+hzb_z = unary_union([south, baalbek_hermel, dahiyeh]).difference(idf_z).buffer(0)
+gov_z = LB.difference(hzb_z).difference(idf_z).buffer(0)
 gstat, share = {}, {}
 for n, g in GOV:
     a = km2(g); big = max(getattr(g, "geoms", [g]), key=lambda q: q.area)
     lp = polylabel(big, 0.002)
     gstat[n] = {"a": int(round(a)), "p": [round(lp.x, 3), round(lp.y, 3)]}
-    zs = km2(g.intersection(south)); pz = round(zs / a * 100, 1) if a else 0
-    share[n] = [pz, round(100 - pz, 1)]
-th, cg = rnd(south.simplify(0.0006), 4); tn, cn = rnd(north.simplify(0.0006), 4)
-CTRL = {"hou": {"t": th, "c": cg}, "gov": {"t": tn, "c": cn}, "gstat": gstat, "share": share,
-        "total": {"hou": int(round(km2(south))), "gov": int(round(km2(north)))}}
+    ph = round(km2(g.intersection(hzb_z)) / a * 100, 1) if a else 0
+    pi = round(km2(g.intersection(idf_z)) / a * 100, 1) if a else 0
+    share[n] = [ph, round(100 - ph - pi, 1), pi]          # [Hezbollah, government, Israeli army]
+def zj(g): t, c = rnd(g.simplify(0.0004), 4); return {"t": t, "c": c}
+CTRL = {"hou": zj(hzb_z), "gov": zj(gov_z), "idf": zj(idf_z), "gstat": gstat, "share": share,
+        "total": {"hou": int(round(km2(hzb_z))), "gov": int(round(km2(gov_z))), "idf": int(round(km2(idf_z)))}}
 print("areas", CTRL["total"], {k: v["a"] for k, v in gstat.items()})
-
-# Israeli army positions inside Lebanon (approximate, to be confirmed by the user)
-idf = [{"n": "تلة اللبونة", "p": [35.143, 33.094]}, {"n": "جبل بلاط", "p": [35.298, 33.104]},
-       {"n": "جل الدير", "p": [35.462, 33.103]}, {"n": "تلة العويضة", "p": [35.556, 33.262]},
-       {"n": "تلة الحمامص", "p": [35.617, 33.306]}]
 
 CITIES = [["بيروت", 35.495, 33.888, 1], ["طرابلس", 35.835, 34.437, 1], ["صيدا", 35.371, 33.561, 1],
           ["صور", 35.196, 33.271, 1], ["النبطية", 35.484, 33.378, 1], ["زحلة", 35.902, 33.846, 1],
@@ -268,6 +275,6 @@ json.dump({"src": SRC, "frame": {"X0": X0, "X1": X1, "Y1": Y1, "YB": YB, "LAT0d"
            "GEO": {"lb": geo_lb, "nb": geo_nb}, "AR": {n: AR.get(n, n) for n, _ in GOV},
            "TERR": {"eg": eg_uri, "egr": EGR, "ex0": X0, "ey1": Y1, "gst": gst, "peaks": peaks},
            "terr": {"uri": terr_uri, "box": terr_box}, "tcn": tcn_svg,
-           "CTRL": CTRL, "ZONE": {"s1701": zone, "litani": lit_c, "idf": idf}, "CITIES": CITIES},
+           "CTRL": CTRL, "ZONE": { "litani": lit_c, "idf": idf}, "CITIES": CITIES},
           open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
 print("wrote", OUT, os.path.getsize(OUT) // 1024, "KB; boundaries:", SRC)

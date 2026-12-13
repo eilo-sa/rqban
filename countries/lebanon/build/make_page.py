@@ -48,7 +48,6 @@ rep('<span><i></i>ADS-B</span><span><i></i>AIS</span>', '')
 rex(r' <button class="sbtn shwb" id="shwb".*?</button>\n', "\n")
 rep('aria-label="خريطة اليمن ومناطق السيطرة"', 'aria-label="خريطة لبنان"')
 rep('title="عرض اليمن كاملاً (0)"', 'title="عرض لبنان كاملاً (0)"')
-rep("⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة.", "⚠ منطقة جنوب الليطاني ونقاط التمركز مرسومة بشكل تقريبي.", 2)
 x, y, w, h = G["terr"]["box"]
 rex(r'<image id="terr" href="data:image/webp;base64,[^"]+"[^>]*/>',
     f'<image id="terr" href="{G["terr"]["uri"]}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="none"/>')
@@ -57,15 +56,18 @@ rex(r'<g id="tcn">.*?</g>', '<g id="tcn">' + G["tcn"] + "</g>")
 # extra styles for Lebanon-only map items (appended to the last <style> block)
 CSS = """
 /* Lebanon: south-of-the-Litani zone, the Litani river and Israeli army positions */
-.litani{fill:none;stroke:#4fb3ff;stroke-width:1.8px;stroke-opacity:.9;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
-.cz.lz1701{fill-opacity:.2;stroke:#f5b301;stroke-width:1.4px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
-.idf rect{fill:#ff3b3b;stroke:#000;stroke-width:.8px;vector-effect:non-scaling-stroke}
-.idf .idr{fill:none;stroke:#ff3b3b;stroke-opacity:.55;stroke-width:1px;vector-effect:non-scaling-stroke;animation:blink 2s infinite}
-.lb.lz text{fill:#ffb4b4}.lb.lr text{fill:#9fd4ff;font-style:italic}
+.litani{fill:none;stroke:#7dd3fc;stroke-width:1.4px;stroke-dasharray:6 3;stroke-opacity:.9;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
+.cz.zi{fill-opacity:.45;stroke:#60a5fa;stroke-width:1.2px;vector-effect:non-scaling-stroke}
+.idf rect{fill:#60a5fa;stroke:#000;stroke-width:.8px;vector-effect:non-scaling-stroke}
+.idf .idr{fill:none;stroke:#60a5fa;stroke-opacity:.55;stroke-width:1px;vector-effect:non-scaling-stroke;animation:blink 2s infinite}
+.lb.lz text{fill:#bcd7ff}.lb.lr text{fill:#9fd4ff;font-style:italic}
 .tcn:not(.fine) [class$="50"]{display:none}
-.bal .bx.h b,.gtab .gp .h,.gpr .h b{color:#f5b301;text-shadow:0 0 12px rgba(245,179,1,.4)}
-.bal .bb i.h,.gpb i.h{background:linear-gradient(90deg,#a16207,#f5b301)}
-.gtab .gb i{background:#f5b301}
+.bal .bx.h b,.gtab .gp .h,.gpr .h b{color:#facc15;text-shadow:0 0 12px rgba(250,204,21,.4)}
+.bal .bx.i b,.gtab .gp .x,.gpr .x b{color:#60a5fa;text-shadow:0 0 12px rgba(96,165,250,.4)}
+.bal .bx.i{align-items:flex-end;text-align:left}.gpr span.x{align-items:flex-end;text-align:left}
+.bal .bb i.h,.gpb i.h{background:linear-gradient(90deg,#a16207,#facc15)}
+.bal .bb i.x,.gpb i.x{background:linear-gradient(90deg,#1d4ed8,#60a5fa)}
+.gtab .gb{display:flex}.gtab .gb i{position:static;flex:none;inset:auto;height:100%}.gtab .gb .gg{background:#22c55e}.gtab .gb .gh2{background:#facc15}.gtab .gb .gi{background:#60a5fa}
 """
 i = s.rfind("</style>")
 s = s[:i] + CSS + s[i:]
@@ -111,8 +113,8 @@ rex(r"const JETSND='data:audio/mpeg;base64,[^']*';", "const JETSND='';")
 rep("lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:true,sats:true,rings:false,track:true,cities:true,lane:true,flights:true,ships:true,ukmto:true,airports:true,hires:true};",
     "lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:false,sats:true,rings:false,track:true,cities:true,lane:false,flights:false,ships:false,ukmto:false,airports:false,hires:true};")
 rep(" const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',cables:'كابلات بحرية',sats:'أقمار صناعية',rings:'المسافات',flights:'الطيران',ships:'السفن',ukmto:'حوادث بحرية',airports:'المطارات',hires:'صورة عالية الدقة',cities:'المدن',lane:'ممر الملاحة'};",
-    " const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'جنوب الليطاني',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',sats:'أقمار صناعية',rings:'المسافات',hires:'صورة عالية الدقة',cities:'المدن'};")
-rep("zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري'", "zones:'جنوب الليطاني',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري'")
+    " const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',sats:'أقمار صناعية',rings:'المسافات',hires:'صورة عالية الدقة',cities:'المدن'};")
+rep("zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري'", "zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري'")
 rep("airports:'المطارات اليمنية'", "airports:'المطارات'")
 rep("['الأجواء والبحر',['flights','airports','ships','ukmto','lane','sats']],['البيئة والاتصالات',['night','gps','cables']]]",
     "['الفضاء',['sats']],['البيئة والاتصالات',['night','gps']]]")
@@ -137,36 +139,48 @@ rep("lgItem(LGS.cont(),'خط كنتور','كل 500 متر ارتفاع'", "lgIte
 rep("if(gk/base>2.8)g+=`<use href=\"#tcn\" class=\"tcn${gk/base>5.5?' fine':''}\"/>`", "if(gk/base>1.4)g+=`<use href=\"#tcn\" class=\"tcn${gk/base>3?' fine':''}\"/>`")
 
 # ------------------------------------------------------------------ control -> south of the Litani
+
+# ---- three control categories: Lebanese government / Hezbollah influence / Israeli army
 rep("const FLG=PXF((x,y)=>y<2?'#e11d2e':y<4?'#f1f5f3':'#3b403e','علم اليمن'),",
     "const FLG=PXF((x,y)=>y<2||y>3?'#e11d2e':(x===4?'#16a34a':'#f1f5f3'),'علم لبنان'),")
-line("HBD=PXF(", "HBD=PXF((x,y)=>(x+y)%3?'#f5b301':'#2a2000','',9,6);")
-line("const FAC=", 'const FAC={hou:{n:"جنوب الليطاني",c:"#f5b301"},gov:{n:"شمال الليطاني",c:"#22c55e"},stc:{n:"",c:"#f59e0b"},aq:{n:"",c:"#a855f7"},con:{n:"",c:"url(#hatch)"}};')
-rep("<h2>ميزان السيطرة</h2><small>حسب المساحة</small>", "<h2>منطقة جنوب الليطاني</h2><small>من مساحة لبنان · تقريبي</small>")
-rep("${FLG}الحكومة الشرعية", "${FLG}شمال الليطاني", 2)
-rep("${HBD}ميليشيا الحوثي", "${HBD}جنوب الليطاني (1701)", 2)
-rep('<span style="color:${FAC.hou.c}">ميليشيا الحوثي</span>', '<span style="color:${FAC.hou.c}">جنوب الليطاني</span>')
-rep('<span style="color:${FAC.gov.c}">الحكومة الشرعية</span>', '<span style="color:${FAC.gov.c}">شمال الليطاني</span>')
-rep('<span class="mono" style="color:var(--dim);font-size:11px">${s[0]}% / ${s[1]}%</span>', '<span class="mono" style="color:var(--dim);font-size:11px">جنوب الليطاني ${s[0]}%</span>')
+line("HBD=PXF(", "HBD=PXF((x,y)=>(x+y)%3?'#facc15':'#3a3000','',9,6),IDB=PXF((x,y)=>(y===1||y===4)?'#2563eb':'#f1f5f3','',9,6);")
+line("const FAC=", 'const FAC={hou:{n:"نفوذ حزب الله",c:"#facc15"},gov:{n:"الحكومة اللبنانية",c:"#22c55e"},idf:{n:"جيش الاحتلال الإسرائيلي",c:"#3b82f6"},stc:{n:"",c:"#f59e0b"},aq:{n:"",c:"#a855f7"},con:{n:"",c:"url(#hatch)"}};')
+rep("const GS=CTRL.gstat,TOT=CTRL.total,TA=TOT.hou+TOT.gov,PH=+(TOT.hou/TA*100).toFixed(1),PG=+(100-PH).toFixed(1);",
+    "const GS=CTRL.gstat,TOT=CTRL.total,TA=TOT.hou+TOT.gov+TOT.idf,PH=+(TOT.hou/TA*100).toFixed(1),PI=+(TOT.idf/TA*100).toFixed(1),PG=+(100-PH-PI).toFixed(1);")
+rex(r"function balHTML\(\)\{[^\n]*\n[^\n]*\n(?=function govTable)",
+    "function balHTML(){return `<div class=\"bal\"><div class=\"bh\"><h2>مناطق السيطرة</h2><small>من مساحة لبنان · تقريبي</small></div><div class=\"bn\"><div class=\"bx g\"><b>${PG}%</b><span class=\"pty\">${FLG}الحكومة اللبنانية</span><em>≈ ${kk(TOT.gov)} كم²</em></div><div class=\"bx h\"><b>${PH}%</b><span class=\"pty\">${HBD}نفوذ حزب الله</span><em>≈ ${kk(TOT.hou)} كم²</em></div><div class=\"bx i\"><b>${PI}%</b><span class=\"pty\">${IDB}الاحتلال</span><em>≈ ${kk(TOT.idf)} كم²</em></div></div><div class=\"bb\"><i class=\"g\" data-w=\"${PG}\" style=\"width:0\"></i><i class=\"h\" data-w=\"${PH}\" style=\"width:0\"></i><i class=\"x\" data-w=\"${PI}\" style=\"width:0\"></i></div></div>`}\n")
+rex(r"function govTable\(\)\{[^\n]*",
+    "function govTable(){return '<div class=\"gtab\">'+Object.entries(CTRL.share).sort((a,b)=>GS[b[0]].a-GS[a[0]].a).map(([n,s],i)=>`<button data-gv=\"${esc(n)}\" class=\"${sel===n?'on':''}\"><span class=\"gx\">${String(i+1).padStart(2,'0')}</span><span class=\"gn\">${esc(AR[n]||n)}<small>${kk(GS[n].a)} كم</small></span><span class=\"gb\"><i class=\"gg\" style=\"width:${s[1]}%\"></i><i class=\"gh2\" style=\"width:${s[0]}%\"></i><i class=\"gi\" style=\"width:${s[2]}%\"></i></span><span class=\"gp\"><b class=\"g\">${s[1]}%</b> <b class=\"h\">${s[0]}%</b> <b class=\"x\">${s[2]}%</b></span></button>`).join('')+'</div>'}")
+rex(r'<div class="gpb"><i class="g"></i><i class="h"></i></div><div class="gpr">.*?</span></div>`;',
+    '<div class="gpb"><i class="g"></i><i class="h"></i><i class="x"></i></div><div class="gpr"><span class="g"><b data-n="${s[1]}">0%</b><i class="pty">${FLG}الحكومة</i></span><span class="h"><b data-n="${s[0]}">0%</b><i class="pty">${HBD}حزب الله</i></span><span class="x"><b data-n="${s[2]}">0%</b><i class="pty">${IDB}الاحتلال</i></span></div>`;')
+rep("const [gi,hi]=$('gpc').querySelectorAll('.gpb i');gi.style.width=s[1]+'%';hi.style.width=s[0]+'%'",
+    "const [gi,hi,xi]=$('gpc').querySelectorAll('.gpb i');gi.style.width=s[1]+'%';hi.style.width=s[0]+'%';xi.style.width=s[2]+'%'")
+rex(r"\$\('info'\)\.innerHTML=`<h2>\$\{esc\(AR\[n\]\|\|n\)\}.*?</p>`;",
+    "$('info').innerHTML=`<h2>${esc(AR[n]||n)}<span class=\"mono\" style=\"color:var(--dim)\">${esc(n)}</span></h2>${[['gov',1],['hou',0],['idf',2]].map(([k,j])=>`<div class=\"bar\" style=\"grid-template-columns:9em minmax(0,1fr) 3em\"><span style=\"color:${FAC[k].c}\">${FAC[k].n}</span><i><b style=\"width:${s[j]}%;background:${FAC[k].c}\"></b></i><span class=\"mono\">${s[j]}%</span></div>`).join('')}<p style=\"color:var(--dim);margin:8px 0 0;line-height:1.6\">أحداث داخل المحافظة: <span class=\"mono\">${cnt}</span></p>`;")
+rep("const sideAt=(lon,lat)=>inside({lon,lat},CTRL.hou)?'hou':inside({lon,lat},CTRL.gov)?'gov':null;",
+    "const sideAt=(lon,lat)=>inside({lon,lat},CTRL.idf)?'idf':inside({lon,lat},CTRL.hou)?'hou':inside({lon,lat},CTRL.gov)?'gov':null;")
+rep('<span class="mono" style="color:var(--dim);font-size:11px">${s[0]}% / ${s[1]}%</span>', '<span class="mono" style="color:var(--dim);font-size:11px">حكومة ${s[1]}% · حزب الله ${s[0]}% · احتلال ${s[2]}%</span>')
 rep('if(lay.zones)g+=`<path class="cz" d="${path(CTRL.hou)}" fill="${FAC.hou.c}"/><path class="cz" d="${path(CTRL.gov)}" fill="${FAC.gov.c}"/>`;',
-    'if(lay.zones)g+=`<path class="cz lz1701" d="${path(CTRL.hou)}" fill="${FAC.hou.c}"/>`;')
+    'if(lay.zones)g+=`<path class="cz" d="${path(CTRL.gov)}" fill="${FAC.gov.c}"/><path class="cz" d="${path(CTRL.hou)}" fill="${FAC.hou.c}"/><path class="cz zi" d="${path(CTRL.idf)}" fill="${FAC.idf.c}"/>`;')
+rep('<h3>السيطرة حسب المحافظة <span class="tag rl">الخريطة المرجعية</span></h3>${govTable()}<div class="srcn">مرتبة من الأكبر مساحةً · النسبة من مساحة كل محافظة (المساحة بالكيلومتر المربع) · اضغط على أي محافظة لعرضها على الخريطة</div>',
+    '<h3>المحافظات <span class="tag">تقريبي</span></h3>${govTable()}<div class="srcn">مرتبة من الأكبر مساحةً · النسب: <b style="color:#22c55e">الحكومة</b> · <b style="color:#facc15">نفوذ حزب الله</b> · <b style="color:#60a5fa">الاحتلال</b> · اضغط على أي محافظة لعرضها على الخريطة</div>')
+rep("h+=lgSec('◩','السيطرة الميدانية',lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'حسب الخريطة المرجعية المعتمدة','zones','.cz')+lgItem(LGS.zone(FAC.gov.c),FAC.gov.n,'','zones','.cz'));",
+    "h+=lgSec('◩','مناطق السيطرة',lgItem(LGS.zone(FAC.gov.c),FAC.gov.n,'صاحب الأرض والسيادة · الحدود تقريبية','zones','.cz')+lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'جنوب الليطاني والضاحية الجنوبية وبعلبك الهرمل · تقريبي','zones','.cz')+lgItem(LGS.zone(FAC.idf.c),FAC.idf.n,'نقاط التمركز داخل الأراضي اللبنانية','zones','.zi')"
+    "+lgItem('<path d=\\\"M3 16C10 6 18 18 26 9S36 6 38 6\\\" fill=\\\"none\\\" stroke=\\\"#7dd3fc\\\" stroke-width=\\\"2\\\"/>','نهر الليطاني','مستخرج من نموذج الارتفاعات','','.litani'));")
+rep("<h4>حسب جهة السيطرة</h4><div class=\"br\"><span class=\"bn\">مناطق الحوثي</span>", "<h4>حسب المنطقة</h4><div class=\"br\"><span class=\"bn\">نفوذ حزب الله</span>")
+rep("<span class=\"bn\">مناطق الشرعية</span>", "<span class=\"bn\">الحكومة اللبنانية</span>")
+rep('<b class="mono" style="color:#ef4444">${B.side.hou}</b>', '<b class="mono" style="color:#facc15">${B.side.hou}</b>')
+rep("⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة.", "⚠ مناطق السيطرة ونقاط التمركز تقريبية وتُراجع باستمرار.", 2)
+
 # Litani line (with the roads/terrain) and the Israeli positions (with labels), inserted before the peaks
 rep(" if(lay.terrain)g+=TERR.peaks.filter(",
     " g+=`<path class=\"litani\" d=\"M${ZONE.litani.map(p=>P(...p).join(',')).join('L')}\"/>`;if(k/base>1.2){const q=ZONE.litani[Math.floor(ZONE.litani.length*.62)],[x,y]=P(...q);LB.push({x,y,r:0,pri:5,pref:'bt',cls:'lr',ln:[['نهر الليطاني',fs*.62*k]]})}\n"
     " if(lay.zones)g+=ZONE.idf.map(q=>{const [x,y]=P(...q.p),z=3.4/SQ(k);LB.push({x,y,r:z*k*1.6,pri:8,pref:'lrtb',cls:'lz',ln:[[q.n,fs*.68*k]]});return `<g class=\"idf\" data-idf=\"${esc(q.n)}\"><circle class=\"idr\" cx=\"${x}\" cy=\"${y}\" r=\"${z*2.6}\"/><rect x=\"${x-z}\" y=\"${y-z}\" width=\"${2*z}\" height=\"${2*z}\" transform=\"rotate(45 ${x} ${y})\"/></g>`}).join('');\n"
     " if(lay.terrain)g+=TERR.peaks.filter(")
-rep("h+=lgSec('◩','السيطرة الميدانية',lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'حسب الخريطة المرجعية المعتمدة','zones','.cz')+lgItem(LGS.zone(FAC.gov.c),FAC.gov.n,'','zones','.cz'));",
-    "h+=lgSec('◩','جنوب الليطاني',lgItem(LGS.zone(FAC.hou.c),'منطقة جنوب الليطاني','منطقة عمليات القرار 1701 · الحدود تقريبية','zones','.cz')"
-    "+lgItem('<path d=\"M3 16C10 6 18 18 26 9S36 6 38 6\" fill=\"none\" stroke=\"#4fb3ff\" stroke-width=\"2\"/>','نهر الليطاني','مستخرج من نموذج الارتفاعات','','.litani')"
-    "+lgItem('<rect x=\"15\" y=\"7\" width=\"10\" height=\"10\" transform=\"rotate(45 20 12)\" fill=\"#ff3b3b\" stroke=\"#000\"/>','نقطة تمركز للجيش الإسرائيلي','داخل الأراضي اللبنانية · الموقع تقريبي','zones','.idf',ZONE.idf.length));")
-rep('<h3>السيطرة حسب المحافظة <span class="tag rl">الخريطة المرجعية</span></h3>${govTable()}<div class="srcn">مرتبة من الأكبر مساحةً · النسبة من مساحة كل محافظة (المساحة بالكيلومتر المربع) · اضغط على أي محافظة لعرضها على الخريطة</div>',
-    '<h3>المحافظات <span class="tag">نسبة جنوب الليطاني · تقريبي</span></h3>${govTable()}<div class="srcn">مرتبة من الأكبر مساحةً · الرقم الأصفر: نسبة المحافظة الواقعة جنوب الليطاني · اضغط على أي محافظة لعرضها على الخريطة</div>')
 rep("const s=CTRL.share[n]||[0,0],cnt=", "const s=CTRL.share[n]||[0,0],cnt=")
 rep("k=Math.max(view.k,base*(g.a>30000?1.3:g.a>8000?2:3))", "k=Math.max(view.k,base*(g.a>3000?1.5:g.a>1000?2:4))")
 rep("pri:s.a>30000?8:6.5", "pri:s.a>1500?8:6.5")
 rep("fs*k*(s.a>30000?.9:.76)", "fs*k*(s.a>1500?.9:.76)")
-rep("<h4>حسب جهة السيطرة</h4><div class=\"br\"><span class=\"bn\">مناطق الحوثي</span>", "<h4>حسب المنطقة</h4><div class=\"br\"><span class=\"bn\">جنوب الليطاني</span>")
-rep("<span class=\"bn\">مناطق الشرعية</span>", "<span class=\"bn\">شمال الليطاني</span>")
-rep('<b class="mono" style="color:#ef4444">${B.side.hou}</b>', '<b class="mono" style="color:#f5b301">${B.side.hou}</b>')
 rep("موقف اليمن", "موقف لبنان", 0)
 rex(r'\n  <div class="mod"><h3>الكابلات البحرية <span class="tag">تقريبي</span></h3>.*?</div></div>`;', '`;')
 rep("لا توجد بيانات استقبال فوق اليمن والبحر الأحمر حالياً.", "لا توجد بيانات استقبال فوق لبنان حالياً.")
