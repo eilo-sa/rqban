@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Build countries/lebanon/index.html from the Yemen template (countries/yemen/index.html).
+
+The Yemen page is the single template: every change here is an exact, checked replacement, so a
+template change that breaks an assumption stops the build instead of producing a half-converted page.
+Run after build_geo.py:  python3 countries/lebanon/build/make_page.py
+"""
+import json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
+SRC = os.path.join(ROOT, "countries/yemen/index.html")
+OUT = os.path.join(ROOT, "countries/lebanon/index.html")
+G = json.load(open(os.path.join(HERE, "geo_lb.json")))
+s = open(SRC, encoding="utf-8").read()
+J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+
+
+def rep(old, new, n=1):
+    """Replace exactly n occurrences (n=0: all, at least one)."""
+    global s
+    c = s.count(old)
+    if (n and c != n) or (not n and c < 1):
+        sys.exit(f"template mismatch ({c} found, {n or '>=1'} expected): {old[:90]!r}")
+    s = s.replace(old, new)
+
+
+def rex(pat, new, n=1, flags=re.S):
+    global s
+    m = re.findall(pat, s, flags)
+    if len(m) != n:
+        sys.exit(f"template mismatch ({len(m)} found, {n} expected): /{pat[:90]}/")
+    s = re.sub(pat, lambda _: new, s, flags=flags)
+
+
+def line(prefix, new):
+    """Replace the whole line that starts with prefix."""
+    rex(r"(?m)^" + re.escape(prefix) + r".*$", new, flags=0)
+
+
+# ------------------------------------------------------------------ head, header, static markup
+rep("<title>خرائط رقبان | اليمن · RQBAN MAPS</title>", "<title>خرائط رقبان | لبنان · RQBAN MAPS</title>")
+line('<meta name="claude:search"', '<meta name="claude:search" content="RQBAN MAPS: dark tactical intelligence map of Lebanon with events from trusted sources, the south-of-the-Litani area, terrain, thermal, internet and satellite layers.">')
+rep("var pg=/\\/yemen(\\/|$)/.test(location.pathname)?'yemen':'home';", "var pg=/\\/lebanon(\\/|$)/.test(location.pathname)?'lebanon':'home';")
+rep("// YEMEN THEATER", "// LEBANON THEATER")
+rep("<h1>غرفة عمليات اليمن</h1>", "<h1>غرفة عمليات لبنان</h1>")
+rep('<span><i></i>ADS-B</span><span><i></i>AIS</span>', '')
+rex(r' <button class="sbtn shwb" id="shwb".*?</button>\n', "\n")
+rep('aria-label="خريطة اليمن ومناطق السيطرة"', 'aria-label="خريطة لبنان"')
+rep('title="عرض اليمن كاملاً (0)"', 'title="عرض لبنان كاملاً (0)"')
+rep("⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة.", "⚠ منطقة جنوب الليطاني ونقاط التمركز مرسومة بشكل تقريبي.", 2)
+x, y, w, h = G["terr"]["box"]
+rex(r'<image id="terr" href="data:image/webp;base64,[^"]+"[^>]*/>',
+    f'<image id="terr" href="{G["terr"]["uri"]}" x="{x}" y="{y}" width="{w}" height="{h}" preserveAspectRatio="none"/>')
+rex(r'<g id="tcn">.*?</g>', '<g id="tcn">' + G["tcn"] + "</g>")
+
+# extra styles for Lebanon-only map items (appended to the last <style> block)
+CSS = """
+/* Lebanon: south-of-the-Litani zone, the Litani river and Israeli army positions */
+.litani{fill:none;stroke:#4fb3ff;stroke-width:1.8px;stroke-opacity:.9;vector-effect:non-scaling-stroke;stroke-linejoin:round;pointer-events:none}
+.cz.lz1701{fill-opacity:.2;stroke:#f5b301;stroke-width:1.4px;stroke-dasharray:5 4;vector-effect:non-scaling-stroke}
+.idf rect{fill:#ff3b3b;stroke:#000;stroke-width:.8px;vector-effect:non-scaling-stroke}
+.idf .idr{fill:none;stroke:#ff3b3b;stroke-opacity:.55;stroke-width:1px;vector-effect:non-scaling-stroke;animation:blink 2s infinite}
+.lb.lz text{fill:#ffb4b4}.lb.lr text{fill:#9fd4ff;font-style:italic}
+.tcn:not(.fine) [class$="50"]{display:none}
+.bal .bx.h b,.gtab .gp .h,.gpr .h b{color:#f5b301;text-shadow:0 0 12px rgba(245,179,1,.4)}
+.bal .bb i.h,.gpb i.h{background:linear-gradient(90deg,#a16207,#f5b301)}
+.gtab .gb i{background:#f5b301}
+"""
+i = s.rfind("</style>")
+s = s[:i] + CSS + s[i:]
+
+# ------------------------------------------------------------------ embedded geography
+line("const GEO=", "const GEO=" + J(G["GEO"]) + ";")
+line("const CTRL=", "const CTRL=" + J(G["CTRL"]) + ";\nconst ZONE=" + J(G["ZONE"]) + ";")
+line("const TERR=", "const TERR=" + J(G["TERR"]) + ";")
+line("const AR=", "const AR=" + J(G["AR"]) + ";")
+line("const CITIES=", "const CITIES=" + J(G["CITIES"]) + ";")
+rep("const c=Math.floor((lon-41)*TERR.egr),r=Math.floor((19-lat)*TERR.egr)",
+    "const c=Math.floor((lon-TERR.ex0)*TERR.egr),r=Math.floor((TERR.ey1-lat)*TERR.egr)")
+rep("GEO.ye", "GEO.lb", 0)
+rep("g+=GEO.sa.concat(GEO.om).map(", "g+=GEO.nb.map(")
+
+# projection / frame
+rep("LAT0=Math.cos(15*Math.PI/180)", "LAT0=Math.cos(34*Math.PI/180)")
+rep("const X0=41.2,Y1=19.6,S=W0/(55.2-X0);", "const X0=34.4,Y1=35.2,S=W0/(37.4-X0);")
+rep("const H0=(Y1-11.4)*S/LAT0;", "const H0=(Y1-32.6)*S/LAT0;")
+rep("const [x1,y1]=P(41.8,19.1),[x2,y2]=P(54.8,12.0)", "const [x1,y1]=P(35.05,34.72),[x2,y2]=P(36.66,33.03)")
+rep("for(let x=42;x<=55;x++){", "for(let x=34.5;x<=37;x+=.5){")
+rep("if(gk>.6||x%2===0)g+=", "if(gk>.6||x%1===0)g+=")
+rep("for(let y=12;y<=19;y++){", "for(let y=33;y<=35;y+=.5){")
+line("function nightSVG(){", "function nightSVG(){const s=sun(new Date());let h='';for(let la=32.6;la<35.2;la+=.05){let run=null;const fl=v=>{if(run&&run.v){const [x1]=P(run.a,0),[x2]=P(v,0),[,y]=P(0,la+.05);h+=`<rect x=\"${x1}\" y=\"${y}\" width=\"${(x2-x1).toFixed(1)}\" height=\"${(.05*S/LAT0+.5).toFixed(1)}\" fill=\"#000814\" opacity=\"${run.v===2?.5:.25}\"/>`}};for(let lo=34.4;lo<=37.45;lo+=.025){const a=alt(la+.025,lo,s),v=a<-6?2:a<0?1:0;if(!run||run.v!==v){fl(lo);run={a:lo,v}}}fl(37.45)}return h}")
+rex(r'g\+=`<text class="sea" x="\$\{P\(40\.6,16\.2\)\[0\]\}".*?`;',
+    'g+=`<text class="sea" x="${P(34.62,34.05)[0]}" y="${P(0,34.05)[1]}" font-size="${f11}">البحر المتوسط</text><text class="sea" x="${P(36.95,34.05)[0]}" y="${P(0,34.05)[1]}" font-size="${f11}">سوريا</text><text class="sea" x="${P(35.3,32.85)[0]}" y="${P(0,32.85)[1]}" font-size="${f11}">إسرائيل</text>`;')
+rep("const gibsU=k=>{const o=GIBS[k],w=k==='night'?1600:1800;", "const gibsU=k=>{const o=GIBS[k],w=k==='night'?1400:1600;")
+rep("BBOX=11.5,41.2,19.6,55.2&amp;WIDTH=${w}&amp;HEIGHT=${Math.round(w*8.1/14)}", "BBOX=32.6,34.4,35.2,37.4&amp;WIDTH=${w}&amp;HEIGHT=${Math.round(w*2.6/3)}")
+rep("function gibsImg(k){const [x0,y0]=P(41.2,19.6),[x1,y1]=P(55.2,11.5);", "function gibsImg(k){const [x0,y0]=P(34.4,35.2),[x1,y1]=P(37.4,32.6);")
+rep("const YE_BB=[41.8,12,54.6,19.1];", "const YE_BB=[35.0,33.0,36.7,34.75];")
+
+# ------------------------------------------------------------------ feature switches (off for Lebanon)
+rep("const EMBED=!/claude|frame/.test(location.hostname);",
+    "const EMBED=!/claude|frame/.test(location.hostname);\n"
+    "/* Lebanon: features that do not apply here are switched off, not deleted, so they can be enabled later */\n"
+    "const FEAT={coal:0,show:0,cd:0,ships:0,uk:0,flights:0,airports:0,trn:0};")
+for fn, k in [("async function coalPoll(first){", "coal"), ("async function cdPoll(first){", "cd"), ("function cdStart(){", "cd"),
+              ("async function ukLoad(){", "uk"), ("async function fltLoad(){", "flights"), ("async function apLoad(){", "airports"),
+              ("async function trnLoad(){", "trn"), ("async function shipLoad(){", "ships"), ("async function showRun(){", "show"), ("function showPre(){", "show")]:
+    rep(fn, fn + f"if(!FEAT.{k})return;")
+rex(r"const JETIMG='data:image/webp;base64,[^']*';", "const JETIMG='';")
+rex(r"const JETSND='data:audio/mpeg;base64,[^']*';", "const JETSND='';")
+rep("lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:true,sats:true,rings:false,track:true,cities:true,lane:true,flights:true,ships:true,ukmto:true,airports:true,hires:true};",
+    "lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:false,sats:true,rings:false,track:true,cities:true,lane:false,flights:false,ships:false,ukmto:false,airports:false,hires:true};")
+rep(" const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',cables:'كابلات بحرية',sats:'أقمار صناعية',rings:'المسافات',flights:'الطيران',ships:'السفن',ukmto:'حوادث بحرية',airports:'المطارات',hires:'صورة عالية الدقة',cities:'المدن',lane:'ممر الملاحة'};",
+    " const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'جنوب الليطاني',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',sats:'أقمار صناعية',rings:'المسافات',hires:'صورة عالية الدقة',cities:'المدن'};")
+rep("zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري'", "zones:'جنوب الليطاني',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري'")
+rep("airports:'المطارات اليمنية'", "airports:'المطارات'")
+rep("['الأجواء والبحر',['flights','airports','ships','ukmto','lane','sats']],['البيئة والاتصالات',['night','gps','cables']]]",
+    "['الفضاء',['sats']],['البيئة والاتصالات',['night','gps']]]")
+rep(",flights:['الطيران',FLIGHTS.length],ships:['الملاحة',SHIPS.length||UK.length||''],tv:['البث',''],coal:['التحالف',''],",
+    ",tv:['البث',''],")
+rep("[FLIGHTS.length,'طائرة',FLTLIVE?1:0],", "")
+rep("[TRN?Math.round(TRN.avg7):'—','عبور باب المندب/يوم',TRN?1:0],", "")
+rep("const CI=['ev','net','gps','fire','fl','sat','st',", "const CI=['ev','net','gps','fire','sat',")
+rep("'صنعاء الآن'", "'بيروت الآن'")
+rep("<span>صنعاء الآن</span>", "<span>بيروت الآن</span>")
+rep("aS=alt(15.35,44.21,sn)", "aS=alt(33.89,35.5,sn)")
+rep("riseSet(15.35,44.21,now)", "riseSet(33.89,35.5,now)")
+rep("const [cx0,cy0]=P(44.21,15.35)", "const [cx0,cy0]=P(35.495,33.888)")
+rep("g+=[200,400,600,800].map(r=>", "g+=[25,50,75,100].map(r=>")
+rep(" · حادث UKMTO عدائي ×2.5 · ادعاءات إعلام الحوثي ×0.5", "")
+rep("h+=lgSec('⚠','إنذارات الدفاع المدني · السعودية',", "if(FEAT.cd)h+=lgSec('⚠','إنذارات الدفاع المدني · السعودية',")
+rep("h+=lgSec('⚓','البحر',", "if(FEAT.uk)h+=lgSec('⚓','البحر',")
+m = re.search(r"(?m)^ h\+=lgSec\('✈','الأجواء',(\[\['civ'.*)$", s)
+if not m: sys.exit("template mismatch: flights legend line")
+s = s[:m.start()] + " h+=lgSec('✈','الفضاء',(FEAT.flights?" + m.group(1) + ":'')" + s[m.end():]
+rep("lgItem(LGS.cont(),'خط كنتور','كل 500 متر ارتفاع'", "lgItem(LGS.cont(),'خط كنتور','كل 250 متر ارتفاع'")
+rep("if(gk/base>2.8)g+=`<use href=\"#tcn\" class=\"tcn${gk/base>5.5?' fine':''}\"/>`", "if(gk/base>1.4)g+=`<use href=\"#tcn\" class=\"tcn${gk/base>3?' fine':''}\"/>`")
+
+# ------------------------------------------------------------------ control -> south of the Litani
+rep("const FLG=PXF((x,y)=>y<2?'#e11d2e':y<4?'#f1f5f3':'#3b403e','علم اليمن'),",
+    "const FLG=PXF((x,y)=>y<2||y>3?'#e11d2e':(x===4?'#16a34a':'#f1f5f3'),'علم لبنان'),")
+line("HBD=PXF(", "HBD=PXF((x,y)=>(x+y)%3?'#f5b301':'#2a2000','',9,6);")
+line("const FAC=", 'const FAC={hou:{n:"جنوب الليطاني",c:"#f5b301"},gov:{n:"شمال الليطاني",c:"#22c55e"},stc:{n:"",c:"#f59e0b"},aq:{n:"",c:"#a855f7"},con:{n:"",c:"url(#hatch)"}};')
+rep("<h2>ميزان السيطرة</h2><small>حسب المساحة</small>", "<h2>منطقة جنوب الليطاني</h2><small>من مساحة لبنان · تقريبي</small>")
+rep("${FLG}الحكومة الشرعية", "${FLG}شمال الليطاني", 2)
+rep("${HBD}ميليشيا الحوثي", "${HBD}جنوب الليطاني (1701)", 2)
+rep('<span style="color:${FAC.hou.c}">ميليشيا الحوثي</span>', '<span style="color:${FAC.hou.c}">جنوب الليطاني</span>')
+rep('<span style="color:${FAC.gov.c}">الحكومة الشرعية</span>', '<span style="color:${FAC.gov.c}">شمال الليطاني</span>')
+rep('<span class="mono" style="color:var(--dim);font-size:11px">${s[0]}% / ${s[1]}%</span>', '<span class="mono" style="color:var(--dim);font-size:11px">جنوب الليطاني ${s[0]}%</span>')
+rep('if(lay.zones)g+=`<path class="cz" d="${path(CTRL.hou)}" fill="${FAC.hou.c}"/><path class="cz" d="${path(CTRL.gov)}" fill="${FAC.gov.c}"/>`;',
+    'if(lay.zones)g+=`<path class="cz lz1701" d="${path(CTRL.hou)}" fill="${FAC.hou.c}"/>`;')
+# Litani line (with the roads/terrain) and the Israeli positions (with labels), inserted before the peaks
+rep(" if(lay.terrain)g+=TERR.peaks.filter(",
+    " g+=`<path class=\"litani\" d=\"M${ZONE.litani.map(p=>P(...p).join(',')).join('L')}\"/>`;if(k/base>1.2){const q=ZONE.litani[Math.floor(ZONE.litani.length*.62)],[x,y]=P(...q);LB.push({x,y,r:0,pri:5,pref:'bt',cls:'lr',ln:[['نهر الليطاني',fs*.62*k]]})}\n"
+    " if(lay.zones)g+=ZONE.idf.map(q=>{const [x,y]=P(...q.p),z=3.4/SQ(k);LB.push({x,y,r:z*k*1.6,pri:8,pref:'lrtb',cls:'lz',ln:[[q.n,fs*.68*k]]});return `<g class=\"idf\" data-idf=\"${esc(q.n)}\"><circle class=\"idr\" cx=\"${x}\" cy=\"${y}\" r=\"${z*2.6}\"/><rect x=\"${x-z}\" y=\"${y-z}\" width=\"${2*z}\" height=\"${2*z}\" transform=\"rotate(45 ${x} ${y})\"/></g>`}).join('');\n"
+    " if(lay.terrain)g+=TERR.peaks.filter(")
+rep("h+=lgSec('◩','السيطرة الميدانية',lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'حسب الخريطة المرجعية المعتمدة','zones','.cz')+lgItem(LGS.zone(FAC.gov.c),FAC.gov.n,'','zones','.cz'));",
+    "h+=lgSec('◩','جنوب الليطاني',lgItem(LGS.zone(FAC.hou.c),'منطقة جنوب الليطاني','منطقة عمليات القرار 1701 · الحدود تقريبية','zones','.cz')"
+    "+lgItem('<path d=\"M3 16C10 6 18 18 26 9S36 6 38 6\" fill=\"none\" stroke=\"#4fb3ff\" stroke-width=\"2\"/>','نهر الليطاني','مستخرج من نموذج الارتفاعات','','.litani')"
+    "+lgItem('<rect x=\"15\" y=\"7\" width=\"10\" height=\"10\" transform=\"rotate(45 20 12)\" fill=\"#ff3b3b\" stroke=\"#000\"/>','نقطة تمركز للجيش الإسرائيلي','داخل الأراضي اللبنانية · الموقع تقريبي','zones','.idf',ZONE.idf.length));")
+rep('<h3>السيطرة حسب المحافظة <span class="tag rl">الخريطة المرجعية</span></h3>${govTable()}<div class="srcn">مرتبة من الأكبر مساحةً · النسبة من مساحة كل محافظة (المساحة بالكيلومتر المربع) · اضغط على أي محافظة لعرضها على الخريطة</div>',
+    '<h3>المحافظات <span class="tag">نسبة جنوب الليطاني · تقريبي</span></h3>${govTable()}<div class="srcn">مرتبة من الأكبر مساحةً · الرقم الأصفر: نسبة المحافظة الواقعة جنوب الليطاني · اضغط على أي محافظة لعرضها على الخريطة</div>')
+rep("const s=CTRL.share[n]||[0,0],cnt=", "const s=CTRL.share[n]||[0,0],cnt=")
+rep("k=Math.max(view.k,base*(g.a>30000?1.3:g.a>8000?2:3))", "k=Math.max(view.k,base*(g.a>3000?1.5:g.a>1000?2:4))")
+rep("pri:s.a>30000?8:6.5", "pri:s.a>1500?8:6.5")
+rep("fs*k*(s.a>30000?.9:.76)", "fs*k*(s.a>1500?.9:.76)")
+rep("<h4>حسب جهة السيطرة</h4><div class=\"br\"><span class=\"bn\">مناطق الحوثي</span>", "<h4>حسب المنطقة</h4><div class=\"br\"><span class=\"bn\">جنوب الليطاني</span>")
+rep("<span class=\"bn\">مناطق الشرعية</span>", "<span class=\"bn\">شمال الليطاني</span>")
+rep('<b class="mono" style="color:#ef4444">${B.side.hou}</b>', '<b class="mono" style="color:#f5b301">${B.side.hou}</b>')
+rep("موقف اليمن", "موقف لبنان", 0)
+rex(r'\n  <div class="mod"><h3>الكابلات البحرية <span class="tag">تقريبي</span></h3>.*?</div></div>`;', '`;')
+rep("لا توجد بيانات استقبال فوق اليمن والبحر الأحمر حالياً.", "لا توجد بيانات استقبال فوق لبنان حالياً.")
+
+# ------------------------------------------------------------------ demo data shown only in preview (EMBED=false), labelled DEMO
+rex(r"const SAMPLE=\{\n.*?\n \]\};", """const SAMPLE={
+ control:{},
+ events:[
+  {t:"air",title:"غارة على أطراف بلدة في قضاء بنت جبيل",lon:35.43,lat:33.13,h:1,place:"بنت جبيل · النبطية"},
+  {t:"drone",title:"مسيّرة تستهدف سيارة على طريق في قضاء صور",lon:35.27,lat:33.25,fl:[35.16,33.06],h:3,place:"صور · الجنوب"},
+  {t:"clash",title:"قصف مدفعي على أطراف بلدة الخيام",lon:35.61,lat:33.33,h:5,place:"الخيام · النبطية"},
+  {t:"air",title:"غارة في البقاع الشمالي",lon:36.25,lat:34.1,h:9,place:"بعلبك الهرمل"},
+  {t:"hum",title:"دخول قافلة مساعدات إلى الجنوب",lon:35.37,lat:33.56,h:14,place:"صيدا · الجنوب"},
+  {t:"drone",title:"تحليق مسيّرة استطلاع فوق الضاحية الجنوبية",lon:35.51,lat:33.85,h:20,place:"الضاحية · جبل لبنان"},
+  {t:"clash",title:"انتشار للجيش اللبناني جنوب الليطاني",lon:35.35,lat:33.2,h:30,place:"الجنوب"},
+  {t:"air",title:"غارة على مرتفعات في إقليم التفاح",lon:35.5,lat:33.47,h:44,place:"النبطية"}
+ ]};""")
+rex(r"let NEWS=\[\n.*?\}\];", """let NEWS=[
+ {u:1,s:"قناة إخبارية",m:4,h:"عيّنة: غارة على أطراف بلدة في جنوب لبنان"},
+ {u:0,s:"جهة رسمية",m:23,h:"عيّنة: الجيش اللبناني يعزز انتشاره في منطقة جنوب الليطاني"},
+ {u:0,s:"أمم متحدة",m:38,h:"عيّنة: اليونيفيل تدعو إلى الالتزام بالقرار 1701"},
+ {u:0,s:"قناة إخبارية",m:75,h:"عيّنة: تقرير عن حركة النزوح والعودة في قرى الجنوب"},
+ {u:0,s:"قناة إخبارية",m:160,h:"عيّنة: تحليل حول مسار المفاوضات وترتيبات الحدود"}];""")
+rex(r"const FLIGHTS=\[\n.*?\];", "const FLIGHTS=[];")
+rep("const BXG=[['باب المندب',43.3,12.65],['البحر الأحمر',41.2,17.5],['خليج عدن',47,12.4],['بحر العرب',55,14.5],['الربع الخالي',50,20.5],['مضيق هرمز',56.4,26.5],['البحر العربي',55,14.5]];",
+    "const BXG=[['البحر المتوسط',34.9,33.9],['الضاحية الجنوبية',35.51,33.85],['الضاحية',35.51,33.85],['جبل الشيخ',35.86,33.42],['مزارع شبعا',35.74,33.28],['إقليم التفاح',35.5,33.47],['البقاع الغربي',35.73,33.6],['الجنوب اللبناني',35.4,33.25]];")
+rep("sea=g.n==='باب المندب'||/^(البحر|بحر|خليج|الربع)/.test(g.n)", "sea=/^(البحر|بحر)/.test(g.n)")
+rex(r"const SOURCES=\[\n.*?\}\];", """const SOURCES=[
+ {g:"الأخبار",n:"قائمة المصادر المعتمدة",d:"الحدث، العربية، الجزيرة، الشرق · قائمة مغلقة مع مرشحات سلامة الصياغة."},
+ {g:"الاتصالات والإنترنت",n:"IODA · Georgia Tech",d:"رصد انقطاعات الإنترنت لكل دولة ومزوّد خدمة، شبه لحظي وواجهته مجانية."},
+ {g:"الاتصالات والإنترنت",n:"Cloudflare Radar",d:"حركة الإنترنت والانقطاعات من شبكة Cloudflare العالمية."},
+ {g:"الرصد الفضائي",n:"NASA FIRMS",d:"نقاط الحرائق والحرارة من أقمار VIIRS وMODIS خلال ساعات من الرصد."},
+ {g:"الرصد الفضائي",n:"NASA Black Marble",d:"الإضاءة الليلية اليومية، تكشف انقطاع الكهرباء والنزوح."},
+ {g:"الرصد الفضائي",n:"CelesTrak",d:"بيانات مدارات الأقمار الصناعية لحساب المرور فوق لبنان."},
+ {g:"الرصد الفضائي",n:"Copernicus Sentinel",d:"صور أقمار أوروبية مجانية، بصرية ورادارية، كل بضعة أيام."},
+ {g:"الجغرافيا",n:"OpenStreetMap · Natural Earth · AWS Terrain",d:"الحدود والمحافظات والطرق ونموذج الارتفاعات (التضاريس ومسار نهر الليطاني)."}];""")
+rex(r"const SNR=\[\n.*?\}\];", "const SNR=[];")
+rep("const FIRES=[[45.35,15.55],[45.7,15.4],[47.0,14.7],[48.6,15.9],[44.95,15.3],[43.0,14.9],[45.9,15.1],[49.3,14.6]];let FIRELIVE=false,FIREU='',FIRETOP='مأرب · شبوة';",
+    "const FIRES=[[35.45,33.2],[35.55,33.25],[35.3,33.15],[36.2,34.0]];let FIRELIVE=false,FIREU='',FIRETOP='النبطية · الجنوب';")
+line("const CABLES=", "const CABLES=[];")
+line("const LANDS=", "const LANDS=[];")
+line("const FRONTS=", "const FRONTS=[];")
+line("const LANE=", "const LANE=[];")
+rep('isp:[["YemenNet",89],["AdenNet",95],["أخرى",82]]', 'isp:[["Ogero",90],["Alfa / Touch",92],["أخرى",85]]')
+
+# ------------------------------------------------------------------ remaining wording
+for a, b in [("أجواء اليمن", "أجواء لبنان"), ("فوق اليمن", "فوق لبنان"), ("يقترب من اليمن", "يقترب من لبنان"),
+             ("في اليمن", "في لبنان"), ("داخل الأجواء اليمنية", "داخل الأجواء اللبنانية"), ("عابرة حول اليمن", "عابرة حول لبنان"),
+             ("مطارات اليمن اليوم", "مطارات لبنان اليوم"), ("الأوقات بتوقيت اليمن", "الأوقات بتوقيت بيروت"),
+             ("'اليمن · الموقع غير محدد'", "'لبنان · الموقع غير محدد'")]:
+    if a in s: s = s.replace(a, b)
+
+open(OUT, "w", encoding="utf-8").write(s)
+left = sorted(set(re.findall(r"[^\s\"'<>`]{0,12}(?:اليمن|صنعاء|الحوثي|عدن|مأرب|باب المندب)[^\s\"'<>`]{0,12}", s)))
+print("wrote", OUT, len(s.encode()) // 1024, "KB")
+print("remaining Yemen words:", len(left)); [print("  ", w) for w in left[:60]]
