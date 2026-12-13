@@ -649,20 +649,15 @@ def push_pair_new(who):
 def push_subscribe(b, ip):
     if not _wp: raise ValueError("الإشعارات غير متاحة على السيرفر")
     now = time.time(); r = [t for t in _pair_rl.get(ip, []) if now - t < 3600]
-    if len(r) >= 12: raise ValueError("كثرة محاولات. حاول لاحقاً")
+    if len(r) >= 8: raise ValueError("كثرة محاولات. حاول لاحقاً")
     r.append(now); _pair_rl[ip] = r
-    code = _s(b.get("code"), 12).upper().replace(" ", "")
-    if len(code) == 8: code = code[:4] + "-" + code[4:]
-    with _plock:
-        exp = _pair.get(code)
-        if not exp or exp < now: raise ValueError("رمز الربط غير صحيح أو منتهٍ")
-        _pair.pop(code, None)
+    # الاشتراك مفتوح لأي جهاز (الأخبار عامة أصلاً)؛ الحماية: CSRF + حد محاولات + قائمة مسموحة للعناوين + سقف للأجهزة
     sub = b.get("sub") or {}; ep = _s(sub.get("endpoint"), 1200)
     if not _wp.endpoint_ok(ep): raise ValueError("عنوان الإشعارات غير مقبول")
     L = [x for x in push_subs() if x.get("endpoint") != ep]
     ua = (b.get("ua") or "")[:80]
     L.append({"id": hashlib.sha1(ep.encode()).hexdigest()[:10], "endpoint": ep, "label": _s(b.get("label"), 40) or ("iPhone" if "iPhone" in ua else "جهاز"), "added": time.strftime("%Y-%m-%d %H:%M", time.gmtime())})
-    _subs_save(L[-10:]); audit("device", "push_subscribe", L[-1]["id"])
+    _subs_save(L[-300:]); audit("device", "push_subscribe", L[-1]["id"])
 def push_remove(sid, who):
     _subs_save([x for x in push_subs() if x.get("id") != sid]); audit(who, "push_remove", sid)
 def _feed(): return _read(_pf("push_feed.json"), {"seq": 0, "items": []}) or {"seq": 0, "items": []}
