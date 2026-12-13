@@ -3,7 +3,7 @@
 (same closed whitelist as Yemen minus the Yemeni outlet). Writes breaking.json in this country's work folder."""
 import json, re, sys, hashlib, urllib.request
 from datetime import datetime, timezone, timedelta
-from lb_common import lb_channels, TG, iso, banned, KEY, SKIP
+from lb_common import lb_channels, TG, iso, banned, KEY, SKIP, foreign_only
 OUT = "breaking.json"
 CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in lb_channels()}
 URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|يستهدف|اعتراض|قتلى|مقتل|معارك|توغل|ضربة|ضربات|تصعيد")
@@ -18,7 +18,7 @@ def clean(t):
         if len(out.split()) >= 8: break
         out += " — " + p
     return out
-def good(h): return len(h.split()) >= 6 and KEY.search(h) and not SKIP.search(h) and not banned(h)
+def good(h): return len(h.split()) >= 6 and KEY.search(h) and not SKIP.search(h) and not banned(h) and not foreign_only(h)
 now = datetime.now(timezone.utc)
 try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
 except Exception: old = []

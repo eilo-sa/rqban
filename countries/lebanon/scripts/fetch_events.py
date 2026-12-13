@@ -74,11 +74,7 @@ def km(a, b):
 STOP = set(norm(w) for w in "لبنان اللبناني الجنوب الشمال الشرق الغرب البقاع المدينة المنطقة الحدود الجيش القوات الدولة الحكومة الطريق الميناء المطار المستشفى الجامعة الجبل الوادي النهر السهل المركز الساحل البحر البلدة القرية الحي الشارع الضاحية".split())
 ZERO = {"kind": ""}
 SKIPPED = []
-FOREIGN = re.compile(norm(r"غزة|قطاع غزة|رفح|خان يونس|الضفة الغربية|اليمن|الحديدة|صنعاء|إيران|طهران|العراق|بغداد|السودان|الخرطوم|أوكرانيا|روسيا"))
-LEB_WORD = re.compile(norm(r"لبنان|اللبناني|لبنانية"))
-def foreign_only(t):
-    """text about another country (Gaza, Iran ...) that never mentions Lebanon: a Lebanese village with a common-noun name must not catch it (e.g. «الخيام» = tents in Gaza)"""
-    n = norm(t); return bool(FOREIGN.search(n)) and not LEB_WORD.search(n)
+from lb_common import foreign_only   # one shared rule for the ticker and the map
 DISP = {"جسر الرينج": "جسر الرينغ", "الرينغ": "جسر الرينغ", "الرينج": "جسر الرينغ", "جسر فؤاد شهاب": "جسر الرينغ", "سليم سلام": "طريق سليم سلام", "جسر سليم سلام": "طريق سليم سلام", "بشارة الخوري": "طريق بشارة الخوري", "اوتوستراد المطار": "طريق المطار", "طرق المطار": "طريق المطار", "سراي الحكومي": "السراي الحكومي", "سرايا الحكومي": "السراي الحكومي", "السراي الكبير": "السراي الحكومي"}   # landmark spellings -> one display name
 def load_places():
     P = {}
