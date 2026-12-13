@@ -338,12 +338,13 @@ def admin_runnow(script):
 
 def updater():
     global GIT_SHA
-    me = digest([os.path.abspath(__file__)])
+    watch = lambda: [os.path.abspath(__file__)] + sorted(glob.glob(os.path.join(SRC, "countries", "*", "country.json")))   # a country's lanes are read at start: a change there needs a restart too
+    me = digest(watch())
     while True:
         time.sleep(max(30, min(600, CONTROL.get("poll", POLL))))
         if do_pull().startswith("فشل"): write_status(); continue
-        if digest([os.path.abspath(__file__)]) != me:
-            log("runner updated, restarting"); os._exit(0)
+        if digest(watch()) != me:
+            log("runner or country registry updated, restarting"); os._exit(0)
 
 if __name__ == "__main__":
     os.makedirs(WWW, exist_ok=True); os.chdir(WORK)
