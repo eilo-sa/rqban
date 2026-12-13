@@ -25,14 +25,32 @@ except Exception: old = []
 names = {v[0] for v in CH.values()}
 by = {x["id"]: x for x in old if x.get("s") in names and good(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
+def page(ch, before=None):
+    u = "https://t.me/s/" + ch + ("?before=%d" % before if before else "")
+    req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)", "Accept-Language": "ar"})
+    p = TG(); p.feed(urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")); return p.msgs
+try: STATE = json.load(open("backfill.state", encoding="utf-8"))
+except Exception: STATE = {}
+STATE_DIRTY = [0]
 ok = 0
 for ch, (name, tier, brk) in CH.items():
+    msgs = []
     try:
-        req = urllib.request.Request("https://t.me/s/" + ch, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)", "Accept-Language": "ar"})
-        p = TG(); p.feed(urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")); ok += 1
+        msgs = page(ch); ok += 1
+        # one page holds only ~20 posts (a few hours on a busy channel): walk back to cover the whole 24 h,
+        # on the first run and then every 6 h; the normal 1-second cycles read just the newest page
+        if now.timestamp() - STATE.get(ch, 0) > 6 * 3600:
+            for _ in range(12):
+                ids = [int(m["post"].split("/")[-1]) for m in msgs if m["post"].split("/")[-1].isdigit()]
+                ts = [iso(m["time"]) for m in msgs if iso(m["time"])]
+                if not ids or not ts or min(datetime.fromisoformat(x.replace("Z", "+00:00")) for x in ts) < now - timedelta(hours=24): break
+                more = page(ch, min(ids))
+                if not more: break
+                msgs += more
+            STATE[ch] = now.timestamp(); STATE_DIRTY[0] = 1
     except Exception as e:
         print("fail", ch, e); continue
-    for m in p.msgs:
+    for m in msgs:
         raw = m["text"].strip(); t = iso(m["time"])
         if not raw or not t or now - datetime.fromisoformat(t.replace("Z", "+00:00")) > timedelta(hours=24): continue
         h = clean(raw)
@@ -45,8 +63,9 @@ for ch, (name, tier, brk) in CH.items():
         seen.add(k)
         by[pid] = {"id": hashlib.sha1(pid.encode()).hexdigest()[:12], "t": t, "s": name, "h": h, "url": "https://t.me/" + m["post"],
                    "tr": tier, "u": 1 if u and tier <= 2 else 0, "tg": 1}
-items = sorted(by.values(), key=lambda x: x["t"], reverse=True)[:40]
+if STATE_DIRTY[0]: json.dump(STATE, open("backfill.state", "w", encoding="utf-8"))
+items = sorted(by.values(), key=lambda x: x["t"], reverse=True)[:80]
 if not ok: print("all channels failed; keep old"); sys.exit(0)
-if items == sorted(old, key=lambda x: x["t"], reverse=True)[:40]: print("no change"); sys.exit(0)
+if items == sorted(old, key=lambda x: x["t"], reverse=True)[:80]: print("no change"); sys.exit(0)
 json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("saved", len(items), "urgent", sum(x["u"] for x in items))
