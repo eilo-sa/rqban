@@ -665,6 +665,16 @@ def push_subscribe(b, ip):
     for x in L:
         if x.get("endpoint") == ep: x["last_st"] = st; x["last_at"] = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     _subs_save(L); return st
+def push_selftest(b, ip):
+    """تجربة لجهاز المستخدم نفسه فقط، بنفس صيغة الإشعارات الحقيقية (3 مرات/ساعة لكل عنوان)"""
+    if not _wp: raise ValueError("الإشعارات غير متاحة")
+    now = time.time(); r = [t for t in _pair_rl.get("t" + ip, []) if now - t < 3600]
+    if len(r) >= 3: raise ValueError("كثرة التجارب. حاول بعد قليل")
+    r.append(now); _pair_rl["t" + ip] = r
+    ep = _s((b.get("endpoint")), 1200)
+    if not any(x.get("endpoint") == ep for x in push_subs()): raise ValueError("هذا الجهاز غير مسجّل. فعّل الإشعارات أولاً")
+    _push_alert(_room(), "تجربة · صاروخ · مأرب\nهكذا سيصلك الحدث عند وقوعه", "selftest")
+    return _wp.send(_wp.load_private(_pf("vapid_private")), ep)
 def push_remove(sid, who):
     _subs_save([x for x in push_subs() if x.get("id") != sid]); audit(who, "push_remove", sid)
 def _feed(): return _read(_pf("push_feed.json"), {"seq": 0, "items": []}) or {"seq": 0, "items": []}
@@ -855,6 +865,10 @@ class H(BaseHTTPRequestHandler):
             if n > 400_000: return self._send(413, {"error": "big"})
             body = json.loads(self.rfile.read(n) or b"{}")
         except Exception: return self._send(400, {"error": "json"})
+        if p == "/api/admin/push/selftest":
+            try: return self._send(200, {"ok": True, "st": push_selftest(body, self._ip())})
+            except ValueError as e: return self._send(400, {"error": str(e)})
+            except Exception as e: return self._send(500, {"error": "خطأ داخلي: " + type(e).__name__})
         if p == "/api/admin/push/subscribe":
             try: return self._send(200, {"ok": True, "st": push_subscribe(body, self._ip())})
             except ValueError as e: return self._send(400, {"error": str(e)})
