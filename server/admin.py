@@ -95,6 +95,21 @@ def validate(body):
                 iv[k] = n
         ov["intervals"] = iv
     if "paused" in body: ov["paused"] = bool(body["paused"])
+    if "lebanon_occ" in body:
+        out = []
+        for e in (body["lebanon_occ"] or [])[:60]:
+            n, src, d = _s(e.get("n"), 60), _s(e.get("s"), 120), _s(e.get("d"), 10)
+            if not n or not src: raise ValueError("كل موقع يحتاج اسماً ومصدراً مسمّى: لا يُرسم موقع بلا مصدر")
+            if not re.match(r"^\d{4}-\d{2}-\d{2}$", d): raise ValueError("تاريخ غير صالح لموقع: " + n)
+            try: la, lo = float(e.get("lat")), float(e.get("lon"))
+            except Exception: raise ValueError("إحداثيات غير صالحة لموقع: " + n)
+            if not (33.0 <= la <= 34.7 and 35.0 <= lo <= 36.7): raise ValueError("الموقع خارج لبنان: " + n)
+            u = _s(e.get("u"), 300)
+            if u and not re.match(r"^https?://", u): raise ValueError("رابط غير صالح لموقع: " + n)
+            until = _s(e.get("until"), 10)
+            if until and not re.match(r"^\d{4}-\d{2}-\d{2}$", until): raise ValueError("تاريخ انتهاء غير صالح: " + n)
+            out.append({"n": n, "lat": round(la, 4), "lon": round(lo, 4), "d": d, "s": src, "u": u, "until": until})
+        ov["lebanon_occ"] = out
     if "channels" in body:
         seen, out = set(), []
         for e in (body["channels"] or [])[:60]:
@@ -456,6 +471,12 @@ def _country_keys():
         out.append("country." + slug)
         out += [slug + "." + f for f in sorted(set((c.get("feeds") or {}).values()))]
     return out
+
+def occ_public():
+    """occupation positions entered in the dashboard (each has a named source); expired ones are dropped"""
+    today = time.strftime("%Y-%m-%d", time.gmtime())
+    return {"items": [{"n": e["n"], "p": [e["lon"], e["lat"]], "d": e["d"], "s": e["s"], "u": e.get("u", "")}
+                      for e in (load_overrides().get("lebanon_occ") or []) if not e.get("until") or e["until"] >= today]}
 
 def _country_state(work, eff):
     out = {}

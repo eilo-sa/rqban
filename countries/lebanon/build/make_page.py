@@ -233,6 +233,11 @@ for a, b in [("أجواء اليمن", "أجواء لبنان"), ("فوق الي
              ("'اليمن · الموقع غير محدد'", "'لبنان · الموقع غير محدد'")]:
     if a in s: s = s.replace(a, b)
 
+# ------------------------------------------------------------------ occupation positions: only from the dashboard, each with a named source
+rep('data-idf="${esc(q.n)}">', 'data-idf="${esc(q.n)}"><title>${esc(q.n+" · "+(q.d||"")+" · المصدر: "+(q.s||""))}</title>')
+rep("function refreshAll(){", "async function occLoad(){if(!EMBED)return;try{const r=await fetch('data/occupation.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();ZONE.idf=(j.items||[]).filter(x=>x&&x.n&&Array.isArray(x.p)).map(x=>({n:x.n,p:x.p,d:x.d,s:x.s}));draw()}catch(_){}}\nfunction refreshAll(){try{occLoad()}catch(_){}")
+rep("newsLoad();if(EMBED)setInterval(newsLoad,120000);", "newsLoad();if(EMBED)setInterval(newsLoad,120000);occLoad();if(EMBED)setInterval(occLoad,300000);")
+
 open(OUT, "w", encoding="utf-8").write(s)
 left = sorted(set(re.findall(r"[^\s\"'<>`]{0,12}(?:اليمن|صنعاء|الحوثي|عدن|مأرب|باب المندب)[^\s\"'<>`]{0,12}", s)))
 print("wrote", OUT, len(s.encode()) // 1024, "KB")
