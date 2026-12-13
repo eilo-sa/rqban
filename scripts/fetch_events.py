@@ -72,7 +72,7 @@ TALK = re.compile(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 6  # geocoder version: bump to re-validate every stored event on the next run
+GV = 7  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -600,13 +600,20 @@ def _load_kinds():
     return out
 EXT_KINDS = _load_kinds()
 
+SMG_REASON = re.compile(r"(?:هجوم|اعتداء|استهداف|يستهدف|استهدف|قصف|هاجم|يهاجم)[^.]{0,60}(?:الحوثي|الحوثيين|المليشيا|الميليشيا)|(?:الحوثي|الحوثيين|المليشيا|الميليشيا)\s+(?:\S+\s+){0,3}?(?:يستهدف|استهدف|هاجم|يهاجم|قصف)|مسؤولية الهجوم|الهجوم الذي وقع|عقب اعتراض|انتقاما")   # smuggling named only as the REASON of an attack = an attack, not a seizure
+GROUND = re.compile(r"مواجهات|اشتباكات|معارك|يخوض|تصد[يّ]|جبهات")
+SUPPORT = re.compile(r"بإسناد|مسنود\w*|بمشاركة|إسناد")   # air / drones named only as support of a ground fight = clash
+FUNERAL = re.compile(r"تشييع|يشيع\w*|مراسم دفن|جنازة|تأبين|تشييعهم")
 def kind(text):
+    if FUNERAL.search(text) and not re.search(r"غارة|غارات|هجوم|استهداف", text): return None
     if re.search(r"نزع الألغام|إزالة الألغام|تفكيك (?:الألغام|ألغام)|مشروع مسام", text): return "hum"
     for k, rx, need, no in EXT_KINDS:   # specific kinds first (they may also be talk-like, e.g. an appeal)
+        if k == "smg" and SMG_REASON.search(text): continue
         if rx.search(text) and (need is None or need.search(text)) and not (no and no.search(text)): return k
     if TALK.search(text): return None
     for k, rx, need in T:
         if k == "drone" and NOT_DRONE.search(text) and not re.search(r"صاروخ|صواريخ|باليستي", text): continue
+        if k in ("drone", "air") and GROUND.search(text) and SUPPORT.search(text) and not re.search(r"غارة|غارات|ضربة|ضربات|استهدف\w* (?:ب|بـ)", text): continue
         if rx.search(text) and (need is None or need.search(text)): return k
     return None
 
@@ -650,14 +657,24 @@ def similarity(a, b):
 def km_between(la1, lo1, la2, lo2):
     import math
     dy = (la1 - la2) * 111; dx = (lo1 - lo2) * 111 * math.cos(math.radians((la1 + la2) / 2)); return (dx * dx + dy * dy) ** .5
+def _same_facility(a, b, dt, d, sc):
+    """different kinds, but the same named facility hit within a few hours (e.g. the Tawahi coast-guard HQ reported as sea / clash / smuggling)"""
+    na_, nb_ = _nums(a["title"]), _nums(b["title"])
+    if dt <= 6 and d <= 25 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and sc >= .2 and not (na_ and nb_ and na_ != nb_):
+        pa, pb = landmark_phrase(a["title"]), landmark_phrase(b["title"])
+        if pa and pb:
+            gen = set(norm(w) for w in "مقر قوات قيادة قاعدة معسكر ثكنة مركز محطة قصر سجن كلية بمديرية مديرية في على من الى إلى".split())
+            return len({w for w in norm(pa).split() if len(w) >= 3 and w not in gen} & {w for w in norm(pb).split() if len(w) >= 3 and w not in gen}) >= 2
+    return False
 def same_incident(a, b):
     """a, b: stored events. Same kind, within 6h, located within ~50 km of each other (or the same place) and worded as the same incident"""
-    if a["type"] != b["type"]: return False
+    same_kind = a["type"] == b["type"]
     dt = abs((datetime.fromisoformat(a["t"].replace("Z", "+00:00")) - datetime.fromisoformat(b["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
     if dt > 6: return False
     d = km_between(a["lat"], a["lon"], b["lat"], b["lon"])
     if a["place"] != b["place"] and d > 50: return False
     sc = similarity(a["title"], b["title"])
+    if not same_kind: return _same_facility(a, b, dt, d, sc)
     # same number of strikes in the same area within a few hours = one incident reported with different precision (one gives the area, one the mountain)
     STRK = re.compile(r"غارة|غارات|ضربة|ضربات|غارتين|غارتان|ضربتين|ضربتان")
     if (_nums(a["title"]) & _nums(b["title"]) and STRK.search(a["title"]) and STRK.search(b["title"]) and dt <= 4
