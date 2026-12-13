@@ -74,6 +74,32 @@ s = s[:i] + CSS + s[i:]
 
 # ------------------------------------------------------------------ embedded geography
 line("const GEO=", "const GEO=" + J(G["GEO"]) + ";")
+OCCA = json.load(open(os.path.join(HERE, "occ_area.json"), encoding="utf-8"))
+# ---- the Israeli-occupied area (blue) becomes the third control category: it is taken out of Hezbollah-influence and government areas
+import math
+from shapely.geometry import shape as _sh, Polygon as _Pg, mapping as _mp
+from shapely.ops import unary_union as _un
+def _km2(g):
+    if g.is_empty: return 0.0
+    return sum(q.area * 111.32 * math.cos(math.radians(q.centroid.y)) * 110.574 for q in getattr(g, "geoms", [g]))
+def _g(z): return _Pg() if not z.get("c") else _sh({"type": z["t"], "coordinates": z["c"]}).buffer(0)
+def _zj(g):
+    if g.is_empty: return {"t": "Polygon", "c": []}
+    m = _mp(g.simplify(0.0004)); r = lambda c: [r(x) for x in c] if isinstance(c[0], (list, tuple)) else [round(c[0], 4), round(c[1], 4)]
+    return {"t": m["type"], "c": r(m["coordinates"])}
+_C = G["CTRL"]; _hou, _gov = _g(_C["hou"]), _g(_C["gov"])
+_gv = [(x["n"], _g(x)) for x in G["GEO"]["lb"]]
+_LB = _un([g for _, g in _gv]).buffer(0)
+_idf = _un([_Pg(r).buffer(0) for r in OCCA["rings"]]).intersection(_LB).buffer(0)
+_hou2, _gov2 = _hou.difference(_idf).buffer(0), _gov.difference(_idf).buffer(0)
+_sh2 = {}
+for n, g in _gv:
+    a = _km2(g) or 1
+    ph, pi = round(_km2(g.intersection(_hou2)) / a * 100, 1), round(_km2(g.intersection(_idf)) / a * 100, 1)
+    _sh2[n] = [ph, round(100 - ph - pi, 1), pi]
+G["CTRL"] = dict(_C, hou=_zj(_hou2), gov=_zj(_gov2), idf=_zj(_idf), share=_sh2,
+                 total={"hou": int(round(_km2(_hou2))), "gov": int(round(_km2(_gov2))), "idf": int(round(_km2(_idf)))})
+print("control areas km2:", G["CTRL"]["total"])
 line("const CTRL=", "const CTRL=" + J(G["CTRL"]) + ";\nconst ZONE=" + J(G["ZONE"]) + ";")
 line("const TERR=", "const TERR=" + J(G["TERR"]) + ";")
 line("const AR=", "const AR=" + J(G["AR"]) + ";")
@@ -240,9 +266,8 @@ rep("newsLoad();if(EMBED)setInterval(newsLoad,120000);", "newsLoad();if(EMBED)se
 
 
 # ------------------------------------------------------------------ Israeli-occupied area (blue): traced from Annahar's published map, approximate, dated, with its named source
-OCCA = json.load(open(os.path.join(HERE, "occ_area.json"), encoding="utf-8"))
 rep("if(lay.zones)g+=ZONE.idf.map(", "if(lay.zones&&EMBED){const q=OCCA,d=q.rings.map(r=>'M'+r.map(a=>P(a[0],a[1]).join(',')).join('L')+'Z').join('');g+=`<path class=\"occa\" d=\"${d}\"><title>${esc(q.n+' · حتى '+q.d+' · المصدر: '+q.s)}</title></path>`}\n if(lay.zones)g+=ZONE.idf.map(")
-rep(".litani{", ".occa{fill:#3b82f6;fill-opacity:.2;stroke:#60a5fa;stroke-width:1.6px;stroke-opacity:.95;vector-effect:non-scaling-stroke;stroke-linejoin:round}.litani{")
+rep(".litani{", ".occa{fill:#3b82f6;fill-opacity:.03;stroke:#60a5fa;stroke-width:1.6px;stroke-opacity:.95;vector-effect:non-scaling-stroke;stroke-linejoin:round}.litani{")
 rep("const ZONE={", "const OCCA=" + J(OCCA) + ";\nconst ZONE={")
 
 # ------------------------------------------------------------------ road status (closed / slow / reopened): dashboard-entered, each with a named source
