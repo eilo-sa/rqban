@@ -36,9 +36,9 @@ POLL = 120  # seconds between git pulls / control refreshes
 
 # Each lane runs its scripts one after another, so scripts that share usage.json never overlap.
 LANES = {
-    "civil":    [("fetch_civil.py", 10, 40)],
-    "breaking": [("fetch_breaking.py", 30, 60)],
-    "news":     [("fetch_news.py", 120, 90), ("fetch_ticker.py", 120, 60), ("fetch_events.py", 60, 90)],
+    "civil":    [("fetch_civil.py", 1, 40)],
+    "breaking": [("fetch_breaking.py", 1, 60)],
+    "news":     [("fetch_news.py", 1, 90), ("fetch_ticker.py", 1, 60), ("fetch_events.py", 1, 90)],
     "geo":      [("fetch_gazetteer.py", 21600, 900), ("fetch_overture.py", 21600, 1800)],  # one-time frozen place-name gazetteer: re-checks until it is built, then does nothing
     "roads":    [("fetch_roads.py", 1800, 1500)],  # own lane so a slow gazetteer/overture never blocks it; retries every 30 min until built
     "ais":      [("fetch_ais.py", 1200, 150)],  # listens ~75s per run, so it gets its own lane
@@ -173,7 +173,7 @@ def country_lane(slug, name, items):
             k = slug + "/" + s
             if k in RUNNOW: RUNNOW.discard(k); nxt[s] = 0
             if now >= nxt[s]:
-                run_country(slug, s, to); nxt[s] = time.time() + max(10, int(CONTROL.get("intervals", {}).get(k, every)))
+                run_country(slug, s, to); nxt[s] = time.time() + max(1, int(CONTROL.get("intervals", {}).get(k, every)))
         ev.clear(); ev.wait(max(1, min(min(nxt.values()) - time.time(), 60)))
 
 def lane(name, items):
@@ -183,7 +183,7 @@ def lane(name, items):
         for s, every, to in items:
             if s in RUNNOW: RUNNOW.discard(s); nxt[s] = 0
             if now >= nxt[s]:
-                run(s, to); nxt[s] = time.time() + max(10, int(CONTROL.get("intervals", {}).get(s, every)))
+                run(s, to); nxt[s] = time.time() + max(1, int(CONTROL.get("intervals", {}).get(s, every)))
         ev.clear(); ev.wait(max(1, min(min(nxt.values()) - time.time(), 60)))
 
 def digest(paths):

@@ -7,7 +7,7 @@
   "breaking": [
    [
     "fetch_breaking.py",
-    30,
+    1,
     60
    ]
   ],
@@ -19,7 +19,7 @@
    ],
    [
     "fetch_events.py",
-    60,
+    1,
     90
    ]
   ],

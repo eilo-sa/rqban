@@ -103,7 +103,7 @@ def validate(body):
         for k, v in (body["intervals"] or {}).items():
             if (k in _ctx["scripts"]() and SCRIPT_RE.match(k)) or k in _country_scripts():
                 n = int(v)
-                if not 10 <= n <= 86400: raise ValueError("الفاصل الزمني بين 10 ثوانٍ و24 ساعة")
+                if not 1 <= n <= 86400: raise ValueError("الفاصل الزمني بين ثانية و24 ساعة")
                 iv[k] = n
         ov["intervals"] = iv
     if "paused" in body: ov["paused"] = bool(body["paused"])
