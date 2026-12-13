@@ -1701,7 +1701,10 @@ const SFX={
  whoosh:()=>{nz('brown',.3,2.8,{type:'lowpass',f0:140,fm:320,tm:.75,f1:160,q:.5,v:.08,pk:.7,hold:.74,rel:.18});osc('sine',110,110,.4,2.6,{v:.022,a:1.6,lp:500});osc('sine',164.8,164.8,.4,2.6,{v:.014,a:1.7,lp:500})},
  sat:()=>{[0,.09,.18].forEach((a,i)=>tone(900+i*350,.08,{type:'sine',at:a,v:.28,to:1400+i*350,lp:7000}));[.42,.56].forEach(a=>tone(2400,.05,{type:'square',at:a,v:.12,lp:5000}));tone(600,.5,{type:'sawtooth',at:.62,v:.12,to:300,lp:1500})},
  coal:()=>{const B=(f,at,d,v)=>{osc('sawtooth',f,f,at,d,{v,a:.03,lp:1500,send:.4});osc('sawtooth',f*1.004,f*1.004,at,d,{v:v*.6,a:.04,lp:1300,send:.4})};B(392,0,.16,.026);B(523.3,.15,.16,.026);B(659.3,.3,.16,.026);[523.3,659.3,784].forEach(f=>B(f,.46,1.5,.022));B(261.6,.46,1.6,.02);osc('sine',98,62,.44,.9,{v:.07,a:.005,lp:300});nz('brown',.44,.7,{type:'lowpass',f0:220,fm:180,tm:.2,f1:120,q:.6,v:.05,pk:.05,rel:.5});osc('sine',1568,1568,.52,1.6,{v:.006,a:.3,lp:4000,send:.6})},
- brk:()=>{[0,.12].forEach((a,i)=>{tone(1568,.1,{type:'square',at:a,v:.1,lp:3500});tone(1175,.1,{type:'square',at:a+.05,v:.08,lp:3000})});tone(784,.5,{type:'sawtooth',at:.3,v:.07,to:392,lp:1800});tone(2093,.7,{type:'sine',at:.32,v:.1,lp:7000})},
+ brk:()=>{nz('white',0,.55,{type:'bandpass',f0:500,fm:3400,tm:.95,q:1.4,v:.05,pk:.85,rel:.1,send:.2});
+  [[784,.5],[988,.62],[1175,.74]].forEach(([f,a])=>{tone(f,.11,{type:'square',at:a,v:.1,lp:3800});tone(f/2,.11,{type:'sawtooth',at:a,v:.05,lp:1600})});
+  tone(1568,.75,{type:'square',at:.88,v:.09,lp:4200});tone(784,.75,{type:'sawtooth',at:.88,v:.06,lp:1800});tone(2093,1,{type:'sine',at:.9,v:.1,lp:7000});tone(1175,1,{type:'sine',at:.9,v:.05,lp:5000});
+  osc('sine',125,50,.88,.6,{v:.16,a:.004,lp:300})},
  note:()=>{tone(1318.5,.5,{type:'sine',v:.2,lp:6000});tone(1975.5,.9,{type:'sine',v:.17,at:.11,lp:7000});tone(2637,.7,{type:'sine',v:.05,at:.11,lp:8000});tone(659.3,.8,{type:'triangle',v:.06,at:.02,lp:2500})},
  ok:()=>{tone(880,.09,{type:'triangle',v:.25});tone(1320,.14,{type:'triangle',v:.25,at:.1})},
  granted:()=>{nz('white',0,.7,{type:'bandpass',f0:500,fm:2600,tm:.8,q:1.2,v:.045,pk:.6,rel:.2,send:.25});osc('sine',523.3,523.3,.32,1.2,{v:.035,a:.03,lp:3000,send:.35});osc('sine',784,784,.4,1.1,{v:.025,a:.03,lp:3000,send:.35});osc('sine',130.8,130.8,.25,1.4,{v:.04,a:.25,lp:400})},
