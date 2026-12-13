@@ -249,6 +249,33 @@ rep("occLoad();if(EMBED)setInterval(occLoad,300000);", "occLoad();if(EMBED)setIn
 rep("r.c==='t'?'rt':'rp'", "r.c==='t'?'rt':r.c==='s'?'rs':'rp'")
 rep(".rp{stroke:#b89a58;stroke-width:1;opacity:.5}", ".rp{stroke:#b89a58;stroke-width:1;opacity:.5}.rs{stroke:#8f7a52;stroke-width:.7;opacity:.4}")
 
+# ------------------------------------------------------------------ Lebanon tailoring: only what has a real source in Lebanon; never demo values on the live page
+# 1) no sample headlines on the live page (samples stay only in the non-live preview)
+rep("let TKQ=[],tkI=-1,tkT=0;", "if(EMBED)NEWS=[];\nlet TKQ=[],tkI=-1,tkT=0;")
+# 2) no invented heat points / internet curve: empty until Lebanon has real feeds for them
+rep("const FIRES=[[35.45,33.2],[35.55,33.25],[35.3,33.15],[36.2,34.0]];", "const FIRES=[];")
+# 3) layers: keep only the ones that exist for Lebanon
+rep("{roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',sats:'أقمار صناعية',rings:'المسافات',hires:'صورة عالية الدقة',cities:'المدن'}",
+    "{roads:'الطرق',zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',rings:'المسافات',hires:'صورة عالية الدقة',cities:'المدن'}")
+rep("gps:true,fires:true,cables:false,sats:true,", "gps:false,fires:false,cables:false,sats:false,")
+rex(r"const NM=\{.*?\};", "const NM={zones:'مناطق السيطرة',terrain:'التضاريس',roads:'الطرق',events:'الأحداث',track:'تتبّع الإنذارات',cities:'المدن',rings:'المسافات',night:'الليل والنهار',hires:'صورة عالية الدقة عند التقريب'};")
+rep("const GR=[['من الفضاء',['hires','nlight','tcolor']],['الميدان',['zones','terrain','roads','events','track','fires','cities','rings']],['الفضاء',['sats']],['البيئة والاتصالات',['night','gps']]];",
+    "const GR=[['من الفضاء',['hires']],['الميدان',['zones','terrain','roads','events','track','cities','rings']],['البيئة',['night']]];\n IC.roads='<path d=\"M5 21L9 3M19 21L15 3M12 5v3M12 11v3M12 17v3\"/>';")
+# 4) top indicator cards: events, day/night, moon only (internet / GPS / heat / satellites have no Lebanon feed)
+rex(r"const CD=\[\[E\.length,.*?\]\];\n", "const CD=[[E.length,EVLIVE?'حدث · 24 ساعة':'حدث',EVLIVE?1:0],[aS>0?'نهار':aS>-6?'شفق':'ليل','بيروت الآن',1],[Math.round(mo.il*100)+'%','إضاءة القمر',1]];\n")
+rep("const CI=['ev','net','gps','fire','sat',aS>0?'sun':aS>-6?'tw':'nt','mn'];", "const CI=['ev',aS>0?'sun':aS>-6?'tw':'nt','mn'];")
+# 5) legend: no space / satellite sections
+rep("function lgSec(ic,title,body){return body?", "function lgSec(ic,title,body){return body&&!/^(الفضاء|الرصد من الفضاء)$/.test(title)?")
+# 6) 'areas' tab: drop the internet / GPS / heat / satellite modules
+rep(" $('pane').innerHTML=h;", " {const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.mod').forEach(m=>{const t=(m.querySelector('h3')||{}).textContent||'';if(/^(الإنترنت|تشويش GPS|الرصد الحراري|رصد الأقمار)/.test(t.trim()))m.remove()});h=d.innerHTML}\n $('pane').innerHTML=h;")
+# 7) sources tab: list only what Lebanon really uses
+rex(r"const SOURCES=\[\n.*?\}\];", """const SOURCES=[
+ {g:"الأخبار",n:"قائمة المصادر المعتمدة",d:"الحدث، العربية، الجزيرة، الشرق · قائمة مغلقة مع مرشحات سلامة الصياغة."},
+ {g:"الصور",n:"Copernicus Sentinel-2 · EOX",d:"صور أقمار أوروبية مجانية (طبقة Sentinel-2 cloudless) للعرض عند التقريب."},
+ {g:"الجغرافيا",n:"OpenStreetMap · Natural Earth · AWS Terrain",d:"الحدود والمحافظات والطرق ونموذج الارتفاعات (التضاريس ومسار نهر الليطاني)."},
+ {g:"مناطق النفوذ",n:"مصادر متفرقة",d:"لا يوجد مصدر واحد يحدد مناطق النفوذ؛ الخريطة تقديرية وتُذكر مصادرها في تنبيه المصداقية."},
+ {g:"مواقع الاحتلال وحالة الطرق",n:"تُدخل يدوياً بمصدر مسمّى",d:"لا يُنشر موقع أو حالة طريق بلا مصدر وتاريخ."}];""")
+
 open(OUT, "w", encoding="utf-8").write(s)
 left = sorted(set(re.findall(r"[^\s\"'<>`]{0,12}(?:اليمن|صنعاء|الحوثي|عدن|مأرب|باب المندب)[^\s\"'<>`]{0,12}", s)))
 print("wrote", OUT, len(s.encode()) // 1024, "KB")

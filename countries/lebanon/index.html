@@ -944,6 +944,7 @@ let NEWS=[
  {u:0,s:"أمم متحدة",m:38,h:"عيّنة: اليونيفيل تدعو إلى الالتزام بالقرار 1701"},
  {u:0,s:"قناة إخبارية",m:75,h:"عيّنة: تقرير عن حركة النزوح والعودة في قرى الجنوب"},
  {u:0,s:"قناة إخبارية",m:160,h:"عيّنة: تحليل حول مسار المفاوضات وترتيبات الحدود"}];
+if(EMBED)NEWS=[];
 let TKQ=[],tkI=-1,tkT=0;
 const nwM=n=>n.t?Math.max(0,Math.round((Date.now()-new Date(n.t))/6e4)):n.m;
 const BRKM=30;let SARE=null;const SAW=/(السعودي|سعودي|المملكة|مملكة)/;
@@ -1007,17 +1008,14 @@ const VK={tanker:{n:"ناقلة نفط",c:"#f87171"},container:{n:"حاويات"
 const AK={civ:"تجاري",cargo:"شحن جوي",mil:"عسكري / دورية"};
 const SOURCES=[
  {g:"الأخبار",n:"قائمة المصادر المعتمدة",d:"الحدث، العربية، الجزيرة، الشرق · قائمة مغلقة مع مرشحات سلامة الصياغة."},
- {g:"الاتصالات والإنترنت",n:"IODA · Georgia Tech",d:"رصد انقطاعات الإنترنت لكل دولة ومزوّد خدمة، شبه لحظي وواجهته مجانية."},
- {g:"الاتصالات والإنترنت",n:"Cloudflare Radar",d:"حركة الإنترنت والانقطاعات من شبكة Cloudflare العالمية."},
- {g:"الرصد الفضائي",n:"NASA FIRMS",d:"نقاط الحرائق والحرارة من أقمار VIIRS وMODIS خلال ساعات من الرصد."},
- {g:"الرصد الفضائي",n:"NASA Black Marble",d:"الإضاءة الليلية اليومية، تكشف انقطاع الكهرباء والنزوح."},
- {g:"الرصد الفضائي",n:"CelesTrak",d:"بيانات مدارات الأقمار الصناعية لحساب المرور فوق لبنان."},
- {g:"الرصد الفضائي",n:"Copernicus Sentinel",d:"صور أقمار أوروبية مجانية، بصرية ورادارية، كل بضعة أيام."},
- {g:"الجغرافيا",n:"OpenStreetMap · Natural Earth · AWS Terrain",d:"الحدود والمحافظات والطرق ونموذج الارتفاعات (التضاريس ومسار نهر الليطاني)."}];
+ {g:"الصور",n:"Copernicus Sentinel-2 · EOX",d:"صور أقمار أوروبية مجانية (طبقة Sentinel-2 cloudless) للعرض عند التقريب."},
+ {g:"الجغرافيا",n:"OpenStreetMap · Natural Earth · AWS Terrain",d:"الحدود والمحافظات والطرق ونموذج الارتفاعات (التضاريس ومسار نهر الليطاني)."},
+ {g:"مناطق النفوذ",n:"مصادر متفرقة",d:"لا يوجد مصدر واحد يحدد مناطق النفوذ؛ الخريطة تقديرية وتُذكر مصادرها في تنبيه المصداقية."},
+ {g:"مواقع الاحتلال وحالة الطرق",n:"تُدخل يدوياً بمصدر مسمّى",d:"لا يُنشر موقع أو حالة طريق بلا مصدر وتاريخ."}];
 const SNR=[];
 const SN=[];{let cur={};SNR.forEach(s=>{cur={...cur};for(const [f,list] of Object.entries(s.ch))list.forEach(g=>cur[g]=f);SN.push({...s,ctl:cur})})}
 const JAM=[];
-const FIRES=[[35.45,33.2],[35.55,33.25],[35.3,33.15],[36.2,34.0]];let FIRELIVE=false,FIREU='',FIRETOP='النبطية · الجنوب';
+const FIRES=[];let FIRELIVE=false,FIREU='',FIRETOP='النبطية · الجنوب';
 async function fireLoad(){if(!EMBED)return;try{const r=await fetch('data/fires.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();if(!Array.isArray(j.pts))throw 0;
  FIRES.length=0;j.pts.forEach(p=>{if(GEO.lb.some(g=>inside({lon:p.lon,lat:p.lat},g)))FIRES.push([p.lon,p.lat,p.frp,p.t,p.sat,p.sc,p.tk,p.cf,p.ob,p.dn])});FIRELIVE=true;FIREU=j.updated;
  const c={};FIRES.forEach(f=>{const g=GEO.lb.find(g=>inside({lon:f[0],lat:f[1]},g));if(g){const n=AR[g.n]||g.n;c[n]=(c[n]||0)+1}});
@@ -1045,7 +1043,7 @@ const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const ring=r=>'M'+r.map(p=>P(p[0],p[1]).join(',')).join('L')+'Z';
 const path=f=>(f.t==='Polygon'?[f.c]:f.c).map(poly=>poly.map(ring).join('')).join('');
 let data=JSON.parse(JSON.stringify(SAMPLE));
-const lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:false,sats:true,rings:false,track:true,cities:true,lane:false,flights:false,ships:false,ukmto:false,airports:false,hires:true};
+const lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:false,fires:false,cables:false,sats:false,rings:false,track:true,cities:true,lane:false,flights:false,ships:false,ukmto:false,airports:false,hires:true};
 let tab='brief',selT=null,follow=false;
 const on=Object.fromEntries(Object.keys(TYP).map(k=>[k,true]));
 let sel=null;
@@ -1121,13 +1119,13 @@ const ago=h=>h<1/60?'الآن':h<1?`قبل ${Math.round(h*60)} د`:h<24?`قبل 
 
 function side(){
  const used=new Set(Object.values(C()));if(!$('lgx').hidden)lgBuild();
- const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',sats:'أقمار صناعية',rings:'المسافات',hires:'صورة عالية الدقة',cities:'المدن'};
+ const L={roads:'الطرق',zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',rings:'المسافات',hires:'صورة عالية الدقة',cities:'المدن'};
  $('layers').innerHTML=Object.keys(L).map(k=>`<button class="chip" data-l="${k}" aria-pressed="${lay[k]}">${L[k]}</button>`).join('');
  const E=evs(),d1=E.filter(e=>e.h<24).length;
  const now=new Date(),sn=sun(now),aS=alt(33.89,35.5,sn),mo=moon(now);
- const CD=[[E.length,EVLIVE?'حدث · 24 ساعة':'حدث',EVLIVE?1:0],[NET.now+'%','الإنترنت',NETLIVE?1:0],(UK.some(u=>u.gnss&&Date.now()-u.ts<14*864e5)?['تحذير','تشويش GPS · UKMTO',1]:['—','تشويش GPS',2]),[FIRES.length,'نقاط حرارية',FIRELIVE?1:0],[ORB.length,'قمر مرصود',ORB.some(o=>o.real)?1:0],[aS>0?'نهار':aS>-6?'شفق':'ليل','بيروت الآن',1],[Math.round(mo.il*100)+'%','إضاءة القمر',1]];
+ const CD=[[E.length,EVLIVE?'حدث · 24 ساعة':'حدث',EVLIVE?1:0],[aS>0?'نهار':aS>-6?'شفق':'ليل','بيروت الآن',1],[Math.round(mo.il*100)+'%','إضاءة القمر',1]];
  const SI={ev:['#ff6b5a','<circle cx="12" cy="12" r="2.6"/><circle cx="12" cy="12" r="7.5"/><path d="M12 1.5v4M12 18.5v4M1.5 12h4M18.5 12h4"/>'],net:['#38bdf8','<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/>'],gps:['#fbbf24','<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2"/>'],fire:['#fb923c','<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2 0-3 0-5z"/>'],fl:['#7dd3fc','<path d="M12 3l1.5 6 7 3.5v1.5l-7-1.5-.5 5 2.5 2v1l-3.5-1-3.5 1v-1l2.5-2-.5-5-7 1.5V12.5l7-3.5z"/>'],sat:['#a78bfa','<path d="M9 9l6 6M7 11l4-4 6 6-4 4z"/><path d="M4 4l4 4M16 16l4 4M18 4a6 6 0 0 1 2 4"/>'],st:['#2dd4bf','<path d="M3 17c2 0 2-1.5 4.5-1.5S10 17 12 17s2.5-1.5 4.5-1.5S19 17 21 17"/><path d="M5 14l1.5-5h11L19 14M12 9V4h4"/>'],sun:['#fcd34d','<circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2"/>'],tw:['#fb923c','<path d="M3 17h18M6 17a6 6 0 0 1 12 0M12 5v3M4.5 9.5l2 2M19.5 9.5l-2 2"/>'],nt:['#818cf8','<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>'],mn:['#e2e8f0','<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17z" fill="currentColor" fill-opacity=".5"/>']};
- const CI=['ev','net','gps','fire','sat',aS>0?'sun':aS>-6?'tw':'nt','mn'];
+ const CI=['ev',aS>0?'sun':aS>-6?'tw':'nt','mn'];
  $('stats').innerHTML=CD.map((c,i)=>{const [col,ic]=SI[CI[i]],st=c[2]===1?'rl':c[2]===2?'na':'dm';return `<div class="cd" style="--a:${col}"><i class="cdi"><svg viewBox="0 0 24 24">${ic}</svg></i><em class="${st}"><u></u>${c[2]===1?'LIVE':c[2]===2?'N/A':'DEMO'}</em><strong>${c[0]}</strong><span>${c[1]}</span></div>`}).join('');
  const EW={air:1.5,drone:2,sea:2,clash:1,hum:0},E24=E.filter(e=>e.h<24),ESC=E24.reduce((a,e)=>a+(EW[e.t]??1)*(e.tr===5?.5:1)*(1+Math.min(3,(e.srcs?.length||1)-1)*.15),0)+(NETLIVE&&NET.now<60?2:NETLIVE&&NET.now<80?1:0)+UK.filter(u=>UKH.test(u.type)&&Date.now()-u.ts<864e5).length*2.5;
  const lvl=EVLIVE?Math.min(10,Math.round(10*(1-Math.exp(-ESC/25)))):Math.min(10,Math.round(d1*.75)),LV=lvl>=8?['حرج','#ff4d4d']:lvl>=6?['مرتفع','#ff9b2f']:lvl>=3?['متوسط','#f5d142']:['منخفض','#3dff9a'];
@@ -1158,6 +1156,7 @@ function side(){
   <div class="srcn">تنبيه تلقائي عند مرور أي قمر فوق لبنان · المرجع: CelesTrak</div></div></div>`;
  }
  if(tab==='src'){let g0='';h=SOURCES.map(s=>{let x='';if(s.g!==g0){g0=s.g;x=`<div class="gh">${s.g}</div>`}return x+`<div class="srcl"><h3>${esc(s.n)}<span class="st">لم يُربط بعد</span></h3><p>${esc(s.d)}</p></div>`}).join('')}
+ {const d=document.createElement('div');d.innerHTML=h;d.querySelectorAll('.mod').forEach(m=>{const t=(m.querySelector('h3')||{}).textContent||'';if(/^(الإنترنت|تشويش GPS|الرصد الحراري|رصد الأقمار)/.test(t.trim()))m.remove()});h=d.innerHTML}
  $('pane').innerHTML=h;
  if(tab==='brief')briefBind();
  tkSet();
@@ -1219,7 +1218,7 @@ const LGS={
  cdc:()=>`<circle cx="20" cy="12" r="8" fill="#16a34a"/><path d="M16 12l3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/>`,
  shade:()=>`<defs><linearGradient id="lgsh" x1="0" x2="1"><stop offset="0" stop-color="#0b1a14"/><stop offset=".5" stop-color="#0b1a14"/><stop offset="1" stop-color="#000" stop-opacity=".9"/></linearGradient></defs><rect x="3" y="3" width="34" height="18" rx="2" fill="url(#lgsh)" stroke="rgba(255,255,255,.15)"/><path d="M24 3c-3 6-3 12 0 18" stroke="#3dff9a" stroke-opacity=".5" fill="none"/>`};
 function lgItem(sym,name,desc,k,hl,cnt,live){const on=!k||lay[k];return `<button class="lgi${on?'':' off'}" type="button" data-k="${k||''}" data-hl="${esc(hl||'')}"><svg viewBox="0 0 40 24" class="lgs">${sym}</svg><span class="lgt"><span class="lgn">${name}</span>${desc?`<small>${desc}</small>`:''}</span>${cnt!=null&&cnt!==''?`<em class="lgc${live?' lv':''}">${cnt}</em>`:''}${on?'':'<em class="lgh">مخفية · اضغط</em>'}</button>`}
-function lgSec(ic,title,body){return body?`<section class="lgsec"><h4><span>${ic}</span>${title}</h4>${body}</section>`:''}
+function lgSec(ic,title,body){return body&&!/^(الفضاء|الرصد من الفضاء)$/.test(title)?`<section class="lgsec"><h4><span>${ic}</span>${title}</h4>${body}</section>`:''}
 function lgBuild(){const E=evs(),ec=t=>E.filter(e=>e.t===t).length,AR_=E.filter(e=>e.fl).length,fl=k=>FLIGHTS.filter(f=>f.k===k).length,DEMO='<i class="lgd">DEMO</i>',LIVE='<i class="lgl">LIVE</i>';
  let h='';
  h+=lgSec('◩','مناطق السيطرة',lgItem(LGS.zone(FAC.gov.c),FAC.gov.n,'صاحب الأرض والسيادة','zones','.cz')+lgItem(LGS.zone(FAC.hou.c),FAC.hou.n+' (تقريبي)','لا يوجد مصدر واحد يحدد هذه المناطق · مبنية على مصادر متفرقة: معهد واشنطن، مجلس العلاقات الخارجية، مركز ألما · الضاحية الجنوبية والجنوب وبعلبك الهرمل','zones','.cz')+lgItem(LGS.zone(FAC.idf.c),FAC.idf.n+' (لم تُضف بعد)','تُضاف المواقع من لوحة التحكم بتاريخ ومصدر · المصادر تختلف بين خمس نقاط (2025) و«منطقة عازلة» (2026)','zones','.zi')+lgItem('<path d=\"M3 16C10 6 18 18 26 9S36 6 38 6\" fill=\"none\" stroke=\"#7dd3fc\" stroke-width=\"2\"/>','نهر الليطاني','مستخرج من نموذج الارتفاعات','','.litani'));
@@ -1936,8 +1935,9 @@ function sheet(s){if(!mq.matches)return;sst=s;const y=sheetY(s);as.style.transfo
  const IC={terrain:'<path d="M2 20l7-12 4 6 3-4 6 10z"/><path d="M7.5 10.5l1.5 1.5 1.5-1.5"/>',zones:'<path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/>',events:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8"/>',fires:'<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-7 1 1 2 2 3 2 0-2 0-3 0-5z"/>',cities:'<path d="M4 20V9l5-3v14M9 20V4l6 3v13M15 20v-8l5 2v6M3 20h18"/>',rings:'<circle cx="12" cy="12" r="2"/><circle cx="12" cy="12" r="6" stroke-dasharray="2 2"/><circle cx="12" cy="12" r="10" stroke-dasharray="2 3"/>',
   flights:'<path d="M12 3l1.5 6 7 3.5v1.5l-7-1.5-.5 5 2.5 2v1l-3.5-1-3.5 1v-1l2.5-2-.5-5-7 1.5V12.5l7-3.5z"/>',ships:'<path d="M4 15l2 4h12l2-4zM7 15V9h10v6M12 9V4M9 6h6"/>',lane:'<path d="M3 17c4-6 8 2 12-4s5-6 6-6" stroke-dasharray="3 2.5"/>',sats:'<path d="M9 9l6 6M7 11l4-4 6 6-4 4z"/><path d="M4 4l4 4M16 16l4 4M18 4a6 6 0 0 1 2 4"/>',
   night:'<path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"/>',nlight:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',tcolor:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',gps:'<path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><path d="M4 4l16 16"/>',cables:'<path d="M3 8c3 0 3 8 6 8s3-8 6-8 3 8 6 8"/><circle cx="3" cy="8" r="1.5"/><circle cx="21" cy="16" r="1.5"/>',ukmto:'<path d="M12 3l9 9-9 9-9-9z"/><path d="M12 8v5M12 16v.5"/>',airports:'<path d="M3 20h18M6 20V10l6-6 6 6v10"/><path d="M10 20v-5h4v5"/>',track:'<circle cx="12" cy="12" r="2.2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="7" stroke-dasharray="2 2.5"/>',hires:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8" r="1.6"/><path d="M14 3v4M3 9h4" stroke-dasharray="1.5 1.5"/>'};
- const NM={nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية يومية',zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري',cities:'المدن',track:'تتبّع الإنذارات',rings:'المسافات',flights:'الطيران',ships:'السفن',lane:'ممر الملاحة',sats:'أقمار صناعية',night:'الليل والنهار',gps:'تشويش GPS',cables:'كابلات بحرية',ukmto:'حوادث بحرية · UKMTO',airports:'المطارات',hires:'صورة عالية الدقة عند التقريب'};
- const GR=[['من الفضاء',['hires','nlight','tcolor']],['الميدان',['zones','terrain','roads','events','track','fires','cities','rings']],['الفضاء',['sats']],['البيئة والاتصالات',['night','gps']]];
+ const NM={zones:'مناطق السيطرة',terrain:'التضاريس',roads:'الطرق',events:'الأحداث',track:'تتبّع الإنذارات',cities:'المدن',rings:'المسافات',night:'الليل والنهار',hires:'صورة عالية الدقة عند التقريب'};
+ const GR=[['من الفضاء',['hires']],['الميدان',['zones','terrain','roads','events','track','cities','rings']],['البيئة',['night']]];
+ IC.roads='<path d="M5 21L9 3M19 21L15 3M12 5v3M12 11v3M12 17v3"/>';
  const cnt=()=>Object.keys(NM).filter(k=>lay[k]).length;
  function badge(){db.querySelector('b').textContent=cnt();const s=dl.querySelector('.dh span');if(s)s.textContent=cnt()+'/'+Object.keys(NM).length+' ACTIVE'}
  function build(){let i=0;dl.innerHTML='<div class="dh"><h3>طبقات العرض</h3><div><span></span><button class="dx" aria-label="إغلاق">✕</button></div></div>'+GR.map(([g,ks])=>`<div class="dg">${g}</div><div class="gr">${ks.map(k=>`<button data-dk="${k}" aria-pressed="${lay[k]}" style="transition-delay:${(i++)*18}ms"><svg viewBox="0 0 24 24">${IC[k]}</svg>${NM[k]}</button>`).join('')}</div>`).join('');badge()}
