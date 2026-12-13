@@ -39,8 +39,55 @@ def dp(pts, tol):
         if md > tol: keep[mi] = True; st += [(a, mi), (mi, b)]
     return [p for p, k in zip(pts, keep) if k]
 
+_G = None
+def _geo():
+    global _G
+    if _G is None:
+        raw = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gov.json")))
+        _G = []
+        for mp in raw.values():
+            for poly in mp:
+                o = poly[0]; xs = [q[0] for q in o]; ys = [q[1] for q in o]
+                _G.append((min(xs), max(xs), min(ys), max(ys), poly))
+    return _G
+
+def _ring(x, y, r):
+    ins = False; j = len(r) - 1
+    for i in range(len(r)):
+        xi, yi = r[i]; xj, yj = r[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi + 1e-12) + xi: ins = not ins
+        j = i
+    return ins
+
+def _in1(x, y):
+    for x0, x1, y0, y1, poly in _geo():
+        if x0 <= x <= x1 and y0 <= y <= y1 and _ring(x, y, poly[0]) and not any(_ring(x, y, h) for h in poly[1:]): return True
+    return False
+
+def inside(x, y, tol=0.012):
+    """inside Yemen's borders; a ~1 km tolerance keeps coastal roads whose simplified line grazes the coastline"""
+    return _in1(x, y) or any(_in1(x + dx, y + dy) for dx, dy in ((tol, 0), (-tol, 0), (0, tol), (0, -tol)))
+
+def clip(roads):
+    """keep only the parts of each road that lie inside Yemen (a road crossing the border is cut at the border)"""
+    out = []
+    for r in roads:
+        cur = []
+        for pt in r["p"] + [None]:
+            if pt is not None and inside(pt[0], pt[1]): cur.append(pt)
+            else:
+                if len(cur) >= 2: out.append(dict(r, p=cur))
+                cur = []
+    return out
+
 def main():
     if os.path.isfile(OUT) and time.time() - os.path.getmtime(OUT) < 90 * 86400:
+        try: d = json.load(open(OUT, encoding="utf-8"))
+        except Exception: d = None
+        if d and not d.get("clipped"):  # file built before border clipping existed: clip it in place, no re-download
+            n0 = len(d.get("roads", [])); d["roads"] = clip(d["roads"]); d["clipped"] = "Yemen"
+            json.dump(d, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            print("clipped to Yemen: %d -> %d roads" % (n0, len(d["roads"]))); return
         print("roads present; nothing to do"); return
     roads, seen, ok = [], set(), 0
     part = {}
@@ -64,7 +111,8 @@ def main():
     if ok < len(BANDS) or len(roads) < 50:
         json.dump({"ok": False, "bands": ok, "of": len(BANDS), "roads": len(roads), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, open(STATUS, "w"))
         print("incomplete (%d/%d bands, %d roads); keep previous file" % (ok, len(BANDS), len(roads))); return
-    json.dump({"updated": time.strftime("%Y-%m-%d", time.gmtime()), "source": "OpenStreetMap", "roads": roads}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    roads = clip(roads)
+    json.dump({"updated": time.strftime("%Y-%m-%d", time.gmtime()), "source": "OpenStreetMap", "clipped": "Yemen", "roads": roads}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     json.dump({"ok": True, "roads": len(roads), "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}, open(STATUS, "w"))
     try: os.remove(PART)
     except Exception: pass
