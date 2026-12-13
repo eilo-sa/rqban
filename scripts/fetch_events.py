@@ -724,13 +724,17 @@ def main():
     except Exception: old = []
     try: merged = json.load(open(OUT, encoding="utf-8")).get("merged", {})
     except Exception: merged = {}
+    purged = False
     old = [e for e in old if e.get("tr") != 5 and not BAN.search(e.get("title", ""))]  # purge any previously-ingested Houthi/hostile items
     try:
         from fetch_ticker import channels as _channels
         allowed = {c["name"] for c in _channels()}
         try: allowed |= {x.get("s") for x in json.load(open("news.json", encoding="utf-8")).get("items", []) if x.get("s")}
         except Exception: pass
-        if allowed: old = purge_disabled(old, src, allowed)
+        if allowed:
+            sig0 = [(e["id"], tuple(e.get("srcs") or []), e.get("src")) for e in old]
+            old = purge_disabled(old, src, allowed)
+            purged = sig0 != [(e["id"], tuple(e.get("srcs") or []), e.get("src")) for e in old]
     except Exception as ex: print("purge skipped:", ex)
     old0 = [e["id"] for e in old]
     old = [e for e in old if kind(e["title"])]
@@ -793,7 +797,7 @@ def main():
     if nm: print("merged duplicate reports of the same incident:", nm)
     merged = {k: v for k, v in list(merged.items())[-400:]}
     items = sorted(ev.values(), key=lambda e: e["t"], reverse=True)[:120]
-    if not fixed and old0 == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
+    if not fixed and not purged and old0 == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
         print("no change", len(items)); return
     json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "checked": len(items), "corrected_last_run": fixed}, "merged": merged, "items": items},
               open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
