@@ -14,8 +14,10 @@ def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 TALK = re.compile(norm(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|يرحب|ترحب|تنفي|ينفي|نفى|يزعم|تزعم|مزاعم"))
 NOT_DRONE = re.compile(norm(r"مسيرة (?:حاشدة|جماهيرية|سلمية|احتجاجية)|مسيرات (?:حاشدة|احتجاجية)"))
 RULES = [  # (type, regex): first match wins
+    ("road",  re.compile(norm(r"(?:قطع|يقطع\w*|قطعوا|قطعت|اغلاق|إغلاق|غلق|يغلق\w*|اغلق\w*|أغلق\w*|مغلق\w*|مقطوع\w*|سد|يسد\w*)\s+(?:\S+\s+){0,6}?(?:طريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|مسلك|شارع|شوارع)|(?:طريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|شارع)\s+(?:\S+\s+){0,6}?(?:مقطوع\w*|مغلق\w*|قطع|اغلاق|إغلاق)"))),
     ("air",   re.compile(norm(r"غارة|غارات|الطيران الحربي|قصف جوي|ضربة جوية|بغارة"))),
     ("drone", re.compile(norm(r"مسير|درون|صاروخ|صواريخ|اعتراض|اعترض"))),
+    ("unrest", re.compile(norm(r"(?:اتباع|مناصر\w*|انصار|أتباع|أنصار)[^.\n]{0,40}(?:يتوافدون|توافد|يتجمعون|يحتشدون|يتوجهون|التوجه|تجمع)"))),
     ("unrest", re.compile(norm(r"احتجاج|احتجاجات|محتج|مسيرة (?:حاشدة|احتجاجية|جماهيرية)|مسيرات احتجاجية|متظاهر|تظاهر|مظاهرة|مظاهرات|اعتصام|مفرقعات|رصاص عشوائي|ألعاب نارية|العاب نارية|قطع (?:ال)?طر|يقطعون|قطعوا|قطع الطريق|مسيلة للدموع|مسيل للدموع|شغب|حرق (?:ال)?إطارات|احراق (?:ال)?اطارات|إحراق (?:ال)?إطارات|مواجهات"))),
     ("clash", re.compile(norm(r"اشتباك|قصف مدفعي|مدفعي|قذائف|قذيفة|توغل|إطلاق نار|نسف|تفجير|إطلاق قذائف|انفجار|استهدف|يستهدف|تستهدف|استهداف"))),
     ("hum",   re.compile(norm(r"مساعدات|إغاثة|نزوح|نازحين|إجلاء|إخلاء"))),
@@ -69,7 +71,7 @@ def km(a, b):
 STOP = set(norm(w) for w in "لبنان اللبناني الجنوب الشمال الشرق الغرب البقاع المدينة المنطقة الحدود الجيش القوات الدولة الحكومة الطريق الميناء المطار المستشفى الجامعة الجبل الوادي النهر السهل المركز الساحل البحر البلدة القرية الحي الشارع الضاحية".split())
 ZERO = {"kind": ""}
 SKIPPED = []
-DISP = {"سراي الحكومي": "السراي الحكومي", "سرايا الحكومي": "السراي الحكومي", "السراي الكبير": "السراي الحكومي"}   # landmark spellings -> one display name
+DISP = {"جسر الرينج": "جسر الرينغ", "الرينغ": "جسر الرينغ", "الرينج": "جسر الرينغ", "جسر فؤاد شهاب": "جسر الرينغ", "سليم سلام": "طريق سليم سلام", "جسر سليم سلام": "طريق سليم سلام", "بشارة الخوري": "طريق بشارة الخوري", "اوتوستراد المطار": "طريق المطار", "طرق المطار": "طريق المطار", "سراي الحكومي": "السراي الحكومي", "سرايا الحكومي": "السراي الحكومي", "السراي الكبير": "السراي الحكومي"}   # landmark spellings -> one display name
 def load_places():
     P = {}
     def add(nm, la, lo, kd):
@@ -96,13 +98,23 @@ PL_RX = _rx(list(PL))
 TYRE_RX = re.compile(norm(r"(?<![\w])(?:مدينة|قضاء|منطقة|بلدة|ميناء)\s+صور(?![\w])"))
 GOVN = {norm(n): n for n in GOV}; GOVN.update({norm("محافظة " + n): n for n in GOV})
 GOV_ALIAS = {norm("جنوب لبنان"): "الجنوب", norm("شمال لبنان"): "الشمال", norm("النبطيه"): "النبطية", norm("بعلبك"): "البقاع", norm("الهرمل"): "البقاع"}
-APPROX = {"landmark": 1.2, "city": 5, "town": 4, "seed": 4, "village": 2, "hamlet": 1.5, "suburb": 2.5, "locality": 2, "neighbourhood": 2}
+APPROX = {"road": 1.5, "landmark": 1.2, "city": 5, "town": 4, "seed": 4, "village": 2, "hamlet": 1.5, "suburb": 2.5, "locality": 2, "neighbourhood": 2}
 def gov_centre(name):
     g = GOV[name]; ring = max(_rings(g), key=lambda p: len(p[0]))[0]
     xs = [p[0] for p in ring]; ys = [p[1] for p in ring]
     c = ((min(ys) + max(ys)) / 2, (min(xs) + max(xs)) / 2)
     return c if pip(c[1], c[0], g) else None
 
+def roads_in(text):
+    """every named road / bridge in the text (kind 'road'), one position each, in order of appearance"""
+    t = norm(text); out = []
+    if PL_RX:
+        for m in PL_RX.finditer(t):
+            cand = [c for c in PL.get(m.group(1), []) if c[3] == "road"]
+            if cand and not any(o["place"] == cand[0][0] for o in out):
+                g = gov_of(cand[0][1], cand[0][2])
+                out.append({"place": cand[0][0], "lat": round(cand[0][1], 5), "lon": round(cand[0][2], 5), "prec": 2, "approx": APPROX["road"], "gov": g or "بيروت", "also": []})
+    return out
 def locate(text):
     """-> dict(place, lat, lon, prec, approx, gov, also) or None"""
     t = norm(text); hits = []
@@ -143,16 +155,21 @@ def build(items, now):
     for x in sorted(items, key=lambda i: i["t"]):
         h = x["h"]; k = kind(h)
         if not k: nokind += 1; SKIPPED.append({"t": x["t"], "s": x["s"], "h": h[:140], "why": "no_kind"}); continue
-        p = locate(h)
-        if not p: unplaced += 1; SKIPPED.append({"t": x["t"], "s": x["s"], "h": h[:140], "why": "no_place", "kind": k}); continue
-        ev = {"id": x["id"], "t": x["t"], "type": k, "lat": p["lat"], "lon": p["lon"], "place": p["place"], "prec": p["prec"], "role": None,
-              "side": None, "gv": GV, "title": h, "src": x["s"], "tr": x.get("tr", 2), "srcs": [x["s"]], "url": x.get("url"), "approx": p["approx"], "gov": p["gov"]}
-        for e in out:   # the same incident reported by several outlets = ONE event (same kind + same place within 6 h)
-            dt = abs((datetime.fromisoformat(ev["t"].replace("Z", "+00:00")) - datetime.fromisoformat(e["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
-            if e["type"] == ev["type"] and dt < 6 and (e["place"] == ev["place"] or km((e["lat"], e["lon"]), (ev["lat"], ev["lon"])) < 3):
-                if ev["src"] not in e["srcs"]: e["srcs"].append(ev["src"])
-                break
-        else: out.append(ev)
+        plist = roads_in(h) if k == "road" else []   # a closure naming several roads = one marker on each road
+        if not plist:
+            p = locate(h)
+            if not p: unplaced += 1; SKIPPED.append({"t": x["t"], "s": x["s"], "h": h[:140], "why": "no_place", "kind": k}); continue
+            plist = [p]
+        for n, p in enumerate(plist):
+            ev = {"id": x["id"] + ("-%d" % n if n else ""), "t": x["t"], "type": k, "lat": p["lat"], "lon": p["lon"], "place": p["place"], "prec": p["prec"], "role": None,
+                  "side": None, "gv": GV, "title": h, "src": x["s"], "tr": x.get("tr", 2), "srcs": [x["s"]], "url": x.get("url"), "approx": p["approx"], "gov": p["gov"]}
+            for e in out:   # the same incident reported by several outlets = ONE event (same kind + same place within 6 h); roads merge only on the same road
+                dt = abs((datetime.fromisoformat(ev["t"].replace("Z", "+00:00")) - datetime.fromisoformat(e["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
+                same = e["place"] == ev["place"] or (k != "road" and km((e["lat"], e["lon"]), (ev["lat"], ev["lon"])) < 3)
+                if e["type"] == ev["type"] and dt < 6 and same:
+                    if ev["src"] not in e["srcs"]: e["srcs"].append(ev["src"])
+                    break
+            else: out.append(ev)
     return out, unplaced, nokind
 
 def main():

@@ -23,6 +23,12 @@ GOLD = [  # (text, type, place, governorate)
 ]
 for t, k, p, g in GOLD:
     r = E.locate(t); chk("kind " + t, E.kind(t) == k); chk("place " + t, bool(r) and r["place"] == p); chk("gov " + t, bool(r) and r["gov"] == g)
+for t, pl in [("مراسل الجزيرة: مناصرو حزب الله يغلقون جسر الرينغ وطريق سليم سلام في بيروت", ["جسر الرينغ", "طريق سليم سلام"]),
+              ("قطع أنصار لـ\"حزب الله\" عددا من الطرق في بيروت ومحيطها، بينها جسر الرينج وطريق بشارة الخوري", ["جسر الرينغ", "طريق بشارة الخوري"]),
+              ("مناصرو حزب الله يغلقون طرق المطار وسليم سلام والرينغ في بيروت", ["طريق المطار", "طريق سليم سلام", "جسر الرينغ"])]:
+    chk("road kind " + t[:30], E.kind(t) == "road"); chk("roads " + t[:30], [r["place"] for r in E.roads_in(t)] == pl)
+chk("gathering is unrest", E.kind("أتباع حزب الله يتوافدون إلى شارع الحمرا في بيروت") == "unrest")
+chk("road reopening news is not a closure verb miss", E.kind("فتح طريق المطار بعد ساعات") != "road")
 chk("talk is not an event", E.kind("الرئيس عون يستقبل السفير الفرنسي ويبحث معه الوضع في الجنوب") is None)
 chk("no place -> not placed", E.locate("غارة على إحدى القرى الحدودية") is None)
 chk("area fallback", (E.locate("غارات في محافظة البقاع") or {}).get("prec") == 1)
