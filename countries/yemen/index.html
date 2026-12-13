@@ -2180,7 +2180,8 @@ if(FAST){showDark(R,0);R.classList.add('tour')}
   q('.card').classList.remove('on');q('.ret').classList.remove('on');R.querySelectorAll('.pr,.zn').forEach(e=>e.classList.remove('on'));
   const kk=NL?Math.min(kMax(),base*1.15):Math.min(kMax(),base*3.4),off=NL?0:Math.min(110,viewH()*.22);flyTo(mx,my-off/kk,kk,1700,1);await sl(1750);if(skip)break;showSfx('lock');if(!NL){q('.ret').classList.add('on');R.querySelectorAll('.pr,.zn').forEach(e=>e.classList.add('on'))}const rg=NL?null:showRegion(R,aim,[mx,my]);
   const cd=q('.card');cd.innerHTML=showCard(it,i,L.length);cd.classList.add('on');const pg=cd.querySelector('.pg'),tc=cd.querySelector('.tc');let dur=FAST?3200:(it.dur||8)*1000+700;
-  const v=cd.querySelector('video');stopFake=null;let needTap=false;
+  let v=cd.querySelector('video');stopFake=null;let needTap=false;
+  if(v){if(SHOW.vel){const ph=v;v=SHOW.vel;try{v.pause()}catch(_){}v.muted=true;v.src=ph.getAttribute('src');ph.replaceWith(v);try{v.load()}catch(_){}}else SHOW.vel=v}   /* one reusable <video>: iOS (low-power mode) lets an element that the user tapped once play the next clips without another tap */
   if(v){await Promise.race([new Promise(r=>v.addEventListener('loadedmetadata',r,{once:true})),sl(1500)]);if(!FAST&&v.duration>1)dur=v.duration*1000+400;v.play().catch(()=>{needTap=true;const vf=v.parentNode;if(vf&&!vf.querySelector('.plb')){const b=document.createElement('button');b.className='plb';b.textContent='▶ اضغط لتشغيل الفيديو';const go=e=>{e.stopPropagation();v.play().then(()=>b.remove()).catch(()=>{})};b.addEventListener('click',go);b.addEventListener('touchend',go);vf.appendChild(b)}})}else{stopFake=showFake(cd.querySelector('canvas'));dur=7000}
   const kk2=Math.min(kMax(),kk*(NL?1.06:1.3));flyTo(mx,my-off/kk2,kk2,Math.max(4000,dur*.9),1);
   let vend=false,pl=false;if(v){v.addEventListener('ended',()=>{vend=true},{once:true});v.addEventListener('playing',()=>{pl=true},{once:true})}
