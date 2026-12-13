@@ -62,5 +62,8 @@
   "fetch_fires.py": "fires",
   "fetch_sats.py": "sats",
   "fetch_gibs.py": "gibs"
- }
+ },
+ "exclude_channels": [
+  "almasdaronline"
+ ]
 }

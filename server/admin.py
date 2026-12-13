@@ -77,6 +77,18 @@ def _regex_list(v):
         out.append(x)
     return out
 
+def _channels(v):
+    seen, out = set(), []
+    for e in (v or [])[:60]:
+        ch = _s(e.get("ch"), 64).lstrip("@")
+        if not CH_RE.match(ch): raise ValueError("معرّف قناة غير صالح: " + ch)
+        if ch.lower() in seen: continue
+        seen.add(ch.lower()); nm = _s(e.get("name"), 40)
+        if not nm: raise ValueError("اسم المصدر مطلوب للقناة " + ch)
+        tier = int(e.get("tier", 2)); tier = tier if tier in (1, 2, 3) else 2
+        out.append({"ch": ch, "name": nm, "tier": tier, "breaking_only": bool(e.get("breaking_only")), "enabled": bool(e.get("enabled", True))})
+    return out
+
 def validate(body):
     """Return a clean overrides dict from untrusted input, or raise ValueError(message in Arabic)."""
     if not isinstance(body, dict): raise ValueError("بيانات غير صالحة")
@@ -89,12 +101,20 @@ def validate(body):
     if "intervals" in body:
         iv = {}
         for k, v in (body["intervals"] or {}).items():
-            if k in _ctx["scripts"]() and SCRIPT_RE.match(k):
+            if (k in _ctx["scripts"]() and SCRIPT_RE.match(k)) or k in _country_scripts():
                 n = int(v)
                 if not 10 <= n <= 86400: raise ValueError("الفاصل الزمني بين 10 ثوانٍ و24 ساعة")
                 iv[k] = n
         ov["intervals"] = iv
     if "paused" in body: ov["paused"] = bool(body["paused"])
+    if "country_cfg" in body:
+        cc = body["country_cfg"] or {}; slug = _s(cc.get("slug"), 20)
+        if slug not in _countries(): raise ValueError("دولة غير معروفة")
+        d = {}
+        if "channels" in cc: d["channels"] = _channels(cc["channels"])
+        if "ban_phrases_extra" in cc: d["ban_phrases_extra"] = _regex_list(cc["ban_phrases_extra"])
+        if "reject_sources_extra" in cc: d["reject_sources_extra"] = _regex_list(cc["reject_sources_extra"])
+        ov["countries"] = {slug: d}
     if "lebanon_occ" in body:
         out = []
         for e in (body["lebanon_occ"] or [])[:60]:
@@ -127,17 +147,7 @@ def validate(body):
             if until and not re.match(r"^\d{4}-\d{2}-\d{2}$", until): raise ValueError("تاريخ انتهاء غير صالح: " + n)
             out.append({"n": n, "st": st, "lat": round(la, 4), "lon": round(lo, 4), "d": d, "s": src, "u": u, "until": until})
         ov["lebanon_roads"] = out
-    if "channels" in body:
-        seen, out = set(), []
-        for e in (body["channels"] or [])[:60]:
-            ch = _s(e.get("ch"), 64).lstrip("@")
-            if not CH_RE.match(ch): raise ValueError("معرّف قناة غير صالح: " + ch)
-            if ch.lower() in seen: continue
-            seen.add(ch.lower()); nm = _s(e.get("name"), 40)
-            if not nm: raise ValueError("اسم المصدر مطلوب للقناة " + ch)
-            tier = int(e.get("tier", 2)); tier = tier if tier in (1, 2, 3) else 2
-            out.append({"ch": ch, "name": nm, "tier": tier, "breaking_only": bool(e.get("breaking_only")), "enabled": bool(e.get("enabled", True))})
-        ov["channels"] = out
+    if "channels" in body: ov["channels"] = _channels(body["channels"])
     if "ban_phrases_extra" in body: ov["ban_phrases_extra"] = _regex_list(body["ban_phrases_extra"])
     if "reject_sources_extra" in body: ov["reject_sources_extra"] = _regex_list(body["reject_sources_extra"])
     if "budget" in body:
@@ -167,6 +177,8 @@ def merge_save(patch, who):
     ov = load_overrides(); clean = validate(patch)
     if "site" in clean and "pin_hash" not in clean["site"] and (ov.get("site") or {}).get("pin_hash"):
         clean["site"]["pin_hash"] = ov["site"]["pin_hash"]
+    cc = clean.pop("countries", None)
+    if cc: ov.setdefault("countries", {}).update(cc)
     ov.update(clean); save_overrides(ov, who)
     audit(who, "save", ",".join(sorted(clean)))
     return ov
@@ -375,7 +387,7 @@ def show_upload(handler, who, kind, orig):
 
 # ---------------------------------------------------------------- event kinds (icon + rule), managed from the dashboard
 SHAPES = ("oc", "tr", "hx", "sq", "dm", "sh", "ci")
-def kinds_path(): return os.path.join(adir(), "kinds.json")
+def kinds_path(slug=None): return os.path.join(adir(), "kinds.json") if not slug else kinds_path_c(slug)
 def kinds_load():
     d = _read(kinds_path(), None)
     if d is None: d = _read(os.path.join(os.environ.get("RQ_SRC", "/opt/rqban"), "scripts", "eventkinds.json"), {"kinds": []})
@@ -406,11 +418,13 @@ def kinds_validate(body):
                     "shape": k.get("shape") if k.get("shape") in SHAPES else "ci", "glyph": _clean_glyph(k.get("glyph")), "rx": rx, "need": need, "not": no, "on": bool(k.get("on", True))})
     return {"version": 1, "kinds": out}
 def kinds_save(body, who):
-    d = kinds_validate(body)
+    d = kinds_validate(body); slug = _s(body.get("country"), 20) or None
+    if slug and slug not in _countries(): raise ValueError("دولة غير معروفة")
+    kp = kinds_path(slug)
     with _lock:
-        open(kinds_path() + ".tmp", "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1)); os.replace(kinds_path() + ".tmp", kinds_path())
-    audit(who, "kinds_save", "%d kinds" % len(d["kinds"])); _ctx["apply"]()
-    try: _ctx["runnow"]("fetch_events.py")
+        open(kp + ".tmp", "w", encoding="utf-8").write(json.dumps(d, ensure_ascii=False, indent=1)); os.replace(kp + ".tmp", kp)
+    audit(who, "kinds_save", "%s%d kinds" % (slug + " " if slug else "", len(d["kinds"]))); _ctx["apply"]()
+    try: _ctx["runnow"]((slug + "/" if slug else "") + "fetch_events.py")
     except Exception: pass
 
 # ---------------------------------------------------------------- visitor statistics (anonymous, first-party, aggregated)
@@ -489,6 +503,25 @@ def _country_keys():
         out += [slug + "." + f for f in sorted(set((c.get("feeds") or {}).values()))]
     return out
 
+def _country_scripts():
+    """{ 'lebanon/fetch_events.py': {...} } for every lane script of the other countries (key = slug/script)"""
+    out = {}
+    for slug, c in _countries().items():
+        for lane, its in (c.get("lanes") or {}).items():
+            for it in its: out[slug + "/" + it[0]] = {"lane": lane, "every": it[1], "feed": (c.get("feeds") or {}).get(it[0]), "slug": slug}
+    return out
+
+def _feed_info(wd, fname):
+    p = os.path.join(wd, fname)
+    try: m = os.path.getmtime(p)
+    except OSError: return {"items": None, "age_min": None}
+    d = _read(p, {}) or {}
+    n = None
+    for k in ("items", "roads", "pts", "sats"):
+        if isinstance(d.get(k), list): n = len(d[k]); break
+    if n is None and "now" in d: n = 1
+    return {"items": n, "age_min": int((time.time() - m) / 60), "updated": d.get("updated")}
+
 def occ_public():
     """occupation positions entered in the dashboard (each has a named source); expired ones are dropped"""
     today = time.strftime("%Y-%m-%d", time.gmtime())
@@ -501,15 +534,36 @@ def roads_public():
     return {"items": [{"n": e["n"], "st": e["st"], "p": [e["lon"], e["lat"]], "d": e["d"], "s": e["s"], "u": e.get("u", "")}
                       for e in (load_overrides().get("lebanon_roads") or []) if not e.get("until") or e["until"] >= today]}
 
-def _country_state(work, eff):
-    out = {}
+def kinds_path_c(slug): return os.path.join(adir(), "kinds_%s.json" % slug)
+
+def _country_state(work, eff, chans):
+    out = {}; ov = load_overrides()
     for slug, c in _countries().items():
         wd = os.path.join(work, slug); ev = _read(os.path.join(wd, "events.json"), {}) or {}
+        files = c.get("files") or {}
         fk = sorted(set((c.get("feeds") or {}).values()))
+        cfg = (ov.get("countries") or {}).get(slug) or {}
+        seed = _read(os.path.join(os.environ.get("RQ_SRC", "/opt/rqban"), "countries", slug, "scripts", "eventkinds.json"), {"kinds": []})
         out[slug] = {"name": c.get("name") or slug, "on": bool((eff.get("feeds") or {}).get("country." + slug, False)),
-                     "feeds": fk, "updated": ev.get("updated"),
+                     "feeds": fk, "updated": ev.get("updated"), "files": {f: _feed_info(wd, files.get(f) or (f + ".json")) for f in fk},
+                     "scripts": {k: v for k, v in _country_scripts().items() if v["slug"] == slug},
+                     "audit": ev.get("audit") or {},
+                     "cfg": {"channels": cfg.get("channels") if "channels" in cfg else [dict(x) for x in chans if x.get("ch") not in (c.get("exclude_channels") or [])],
+                             "ban_phrases_extra": cfg.get("ban_phrases_extra", []), "reject_sources_extra": cfg.get("reject_sources_extra", [])},
+                     "kinds": _read(kinds_path_c(slug), None) or seed,
                      "events": [{k: e.get(k) for k in ("id", "t", "type", "place", "title", "approx", "src", "srcs", "gv", "url")} for e in (ev.get("items") or [])[:120]]}
     return out
+
+def write_country_controls(base):
+    """each country's scripts get their own effective control file: global policy + that country's sources and extra filters (never weaker)"""
+    ov = load_overrides()
+    for slug in _countries():
+        c = effective_control(base); np = c.setdefault("news_policy", {}); cfg = (ov.get("countries") or {}).get(slug) or {}
+        if "channels" in cfg: np["telegram_channels"] = [{k: v for k, v in e.items() if k != "enabled"} for e in cfg["channels"] if e.get("enabled", True)]
+        for key in ("ban_phrases_extra", "reject_sources_extra"):
+            if key in cfg: np[key] = list(dict.fromkeys(list(np.get(key) or []) + cfg[key]))
+        tmp = os.path.join(adir(), "control_eff_%s.json.tmp" % slug)
+        json.dump(c, open(tmp, "w", encoding="utf-8"), ensure_ascii=False); os.replace(tmp, os.path.join(adir(), "control_eff_%s.json" % slug))
 
 def build_state():
     ov = load_overrides(); ctx = _ctx; ctx["write_status"]()
@@ -531,7 +585,7 @@ def build_state():
         "version": ctx["version"](), "uptime": int(time.time() - ctx["started"]), "now": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "audit": audit_tail(), "log": list(ctx["logs"]())[-120:],
         "history": sorted(os.listdir(os.path.join(adir(), "history")))[::-1][:30],
-        "countries": _country_state(ctx["work"], eff), "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM),
+        "countries": _country_state(ctx["work"], eff, chans), "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM),
     }
 
 # ---------------------------------------------------------------- backup (downloadable snapshot)
@@ -672,10 +726,10 @@ def _action(b, who):
     if a == "restart": audit(who, "restart"); threading.Timer(1.0, c["restart"]).start(); return {"ok": True, "msg": "سيعاد تشغيل الخدمة خلال ثوانٍ"}
     if a == "pull": audit(who, "pull"); return {"ok": True, "msg": c["pull"]()}
     if a == "runnow":
-        if arg not in c["scripts"](): raise ValueError("سكربت غير معروف")
+        if arg not in c["scripts"]() and arg not in _country_scripts(): raise ValueError("سكربت غير معروف")
         c["runnow"](arg); audit(who, "runnow", arg); return {"ok": True, "msg": "تم طلب التشغيل الآن: " + arg}
     if a == "clear":
-        if arg not in c["feeds"]() and arg not in ("news", "breaking", "events"): raise ValueError("مصدر غير معروف")
+        if arg not in c["feeds"]() and arg not in ("news", "breaking", "events") and arg not in _country_keys(): raise ValueError("مصدر غير معروف")
         c["clear"](arg); audit(who, "clear", arg); return {"ok": True, "msg": "تم تفريغ " + arg}
     if a == "reset":
         save_overrides({}, who); audit(who, "reset_overrides"); return {"ok": True, "msg": "أُعيدت كل الإعدادات للأصل"}

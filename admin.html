@@ -133,6 +133,8 @@ TIPS['فلاتر إضافية']='عبارات (regex) تُرفض إن ظهرت �
 $('save').onclick=async()=>{
   const b={};
   if(dirty.has('feeds')){b.feeds=M.effective_feeds;b.paused=M.paused;b.intervals=M.overrides.intervals||{}}
+  if(dirty.has('lcfg')){const c=LC();b.country_cfg={slug:'lebanon',channels:c.channels,ban_phrases_extra:c.ban_phrases_extra,reject_sources_extra:c.reject_sources_extra}}
+  if(dirty.has('lkinds')){try{await api('kinds',{country:'lebanon',kinds:LK().kinds})}catch(e){return toast(e.message,1)}}
   if(dirty.has('roads'))b.lebanon_roads=M.overrides.lebanon_roads||[];
   if(dirty.has('occ'))b.lebanon_occ=M.overrides.lebanon_occ||[];
   if(dirty.has('channels'))b.channels=M.channels;
@@ -150,13 +152,13 @@ $('discard').onclick=()=>{M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar')
 /* ---------- tabs ---------- */
 const SCOPES={
  yemen:{name:'اليمن',ic:'🇾🇪',d:'غرفة عمليات اليمن: الأحداث والأخبار والمصادر والعرض',grp:[['العمليات',[['home','نظرة عامة','🏠'],['acc','الدقة والتدقيق','🎯'],['evs','الأحداث والخريطة','📍'],['kn','أيقونات الأحداث','🧩'],['civ','الإنذار المبكر','🚨'],['rev','مراجعات الذكاء','🧠']]],['المحتوى',[['shw','العرض والفيديوهات','🎬'],['news','الأخبار والفلاتر','📰'],['feeds','المصادر والجلب','📡']]]]},
- lebanon:{name:'لبنان',ic:'🇱🇧',d:'غرفة عمليات لبنان (مسار مستقل، تجريبي)',grp:[['العمليات',[['lhome','نظرة عامة','🏠'],['levs','الأحداث','📍'],['locc','مواقع الاحتلال','🔷'],['lroads','حالة الطرق','🚧'],['lfeeds','المصادر والجلب','📡']]]]},
+ lebanon:{name:'لبنان',ic:'🇱🇧',d:'غرفة عمليات لبنان (مسار مستقل، تجريبي)',grp:[['العمليات',[['lhome','نظرة عامة','🏠'],['lacc','الدقة والتدقيق','🎯'],['levs','الأحداث والخريطة','📍'],['lkn','أيقونات الأحداث','🧩']]],['المحتوى',[['lnews','الأخبار والفلاتر','📰'],['lfeeds','المصادر والجلب','📡']]],['الميدان',[['locc','مواقع الاحتلال','🔷'],['lroads','حالة الطرق','🚧']]]]},
  platform:{name:'المنصة',ic:'🛠',d:'ما يخص المنصة كاملة: الصيانة والبوابة والإعلان والزوار والميزانية والسجل',grp:[['المنصة',[['phome','نظرة عامة','🏠'],['site','الموقع والصيانة','🛠'],['vs','الزوار والاستخدام','👥'],['budget','الميزانية','💳'],['ops','العمليات والسجل','📜'],['gd','دليل المنصة والأيقونات','📖']]]]}};
 if(scope&&SCOPES[scope])tab=SCOPES[scope].grp[0][1][0][0];else scope='';
 function setScope(k){if(dirty.size&&!confirm('لديك تغييرات غير محفوظة، تجاهلها؟'))return;M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar').classList.remove('on');scope=k;if(k)sessionStorage.setItem('rq_scope',k);else sessionStorage.removeItem('rq_scope');tab=k?SCOPES[k].grp[0][1][0][0]:'';top_();nav();render();scrollTo(0,0)}
 function top_(){const b=$('back'),t=$('scn');b.hidden=!scope;t.textContent=scope?SCOPES[scope].ic+' '+SCOPES[scope].name:''}
 function nav(){const n=$('nav');n.textContent='';n.hidden=!scope;if(!scope)return;for(const[g,L]of SCOPES[scope].grp){const d=el('div',{class:'grp'},el('small',{},g));for(const[k,l,ic]of L)d.append(el('button',{class:k===tab?'on':'',title:l,onclick:()=>{tab=k;nav();render();scrollTo(0,0)}},el('i',{},ic),l));n.append(d)}}
-function render(){const m=$('main');m.textContent='';if(!scope||!SCOPES[scope]){scope='';m.append(...picker().filter(Boolean));return}const f=({home,phome,lhome,levs,locc,lroads,lfeeds,vs,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab]||home;m.append(...f())}
+function render(){const m=$('main');m.textContent='';if(!scope||!SCOPES[scope]){scope='';m.append(...picker().filter(Boolean));return}const f=({home,phome,lhome,lacc,levs,lkn,lnews,locc,lroads,lfeeds,vs,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab]||home;m.append(...f())}
 
 function home(){
   const mt=S.maintenance.on;const st=S.status||{};
@@ -194,22 +196,86 @@ function phome(){
        card('تحكم سريع',null,el('div',{class:'row'},el('button',{class:'btn dng',onclick:()=>{M.maintenance={...M.maintenance,on:true};mark('maintenance');$('save').click()}},'🛠 تفعيل وضع الصيانة'),el('button',{class:'btn',onclick:()=>{M.paused=!M.paused;mark('feeds');$('save').click()}},S.paused?'▶ استئناف الجلب':'⏸ إيقاف الجلب (كل الخرائط)'))),
     card('الحالة',null,g)];
 }
-function lhome(){
-  const c=(S.countries||{}).lebanon;if(!c)return[card('لبنان',null,el('p',{},'المسار غير مسجّل على الخادم.'))];
-  const st=S.status||{};
-  const rows=c.feeds.map(k=>{const key='lebanon.'+k;const on=M.effective_feeds[key]!==false;return el('tr',{},el('td',{},'لبنان: '+({breaking:'الأخبار العاجلة',events:'الأحداث',roads:'شبكة الطرق (OpenStreetMap)',net:'الإنترنت (IODA)',fires:'الرصد الحراري (NASA FIRMS)',sats:'الأقمار الصناعية (CelesTrak)',gibs:'صور NASA اليومية'}[k]||k)),el('td',{},sw(on,v=>{M.effective_feeds[key]=v;mark('feeds')})))});
-  return[
-    card('تشغيل خريطة لبنان','مطفأة افتراضياً: لا يُجلب شيء ولا تُنشر صفحتها حتى تُفعَّل هنا. لا تأثير على اليمن.',el('div',{class:'row'},sw(M.effective_feeds['country.lebanon']===true,v=>{M.effective_feeds['country.lebanon']=v;mark('feeds')}),el('span',{},M.effective_feeds['country.lebanon']===true?' مفعّلة':' مطفأة'))),
-    card('الحالة',null,el('div',{class:'grid'},
-      el('div',{class:'k'},el('b',{},c.on&&!S.paused?'▶ تعمل':'⏸ متوقفة'),el('span',{},'مسار لبنان')),
-      el('div',{class:'k'},el('b',{},(c.events||[]).length),el('span',{},'أحداث حالية')),
-      el('div',{class:'k'},el('b',{},c.updated?c.updated.slice(11,16)+'Z':'—'),el('span',{},'آخر تحديث للأحداث')))),
-    card('تنبيه المصداقية',null,el('p',{class:'h'},'لا يوجد مصدر موحّد لمناطق نفوذ حزب الله أو لمواقع الاحتلال؛ الخريطة مبنية على مصادر متفرقة وتُذكر بوضوح، ولا يُرسم موقع بلا مصدر.'))];
-}
 function levs(){
   const c=(S.countries||{}).lebanon;const L=(c&&c.events)||[];
   if(!L.length)return[card('أحداث لبنان',null,el('p',{class:'h'},c&&c.on?'لا أحداث حالياً.':'الخريطة مطفأة، لا أحداث.'))];
   return[card('أحداث لبنان','آخر '+L.length+' حدثاً (تقريبية الموقع حسب عمود الدقة)',el('table',{},el('tr',{},el('th',{},'المكان'),el('th',{},'الحدث'),el('th',{class:'h1'},'المصدر')),...L.map(e=>el('tr',{},el('td',{},e.place||'—'),el('td',{},e.title||''),el('td',{class:'h1'},(e.srcs||[e.src]).filter(Boolean).join('، '))))))];
+}
+const LC=()=>M.countries.lebanon.cfg, LK=()=>M.countries.lebanon.kinds;
+const LFN={breaking:'الأخبار العاجلة',events:'الأحداث على الخريطة',roads:'شبكة الطرق (OpenStreetMap)',net:'الإنترنت (IODA)',fires:'الرصد الحراري (NASA FIRMS)',sats:'الأقمار الصناعية (CelesTrak)',gibs:'صور NASA اليومية'};
+function lhome(){
+  const c=(S.countries||{}).lebanon;if(!c)return[card('لبنان',null,el('p',{},'المسار غير مسجّل على الخادم.'))];
+  const on=M.effective_feeds['country.lebanon']===true;
+  const rows=c.feeds.map(k=>{const f=(c.files||{})[k]||{};const fon=M.effective_feeds['lebanon.'+k]!==false&&on&&!S.paused;
+    return el('tr',{},el('td',{},LFN[k]||k),el('td',{},el('span',{class:'tag '+(fon?'ok':'bad')},fon?'يعمل':'موقوف')),el('td',{class:'h1'},f.items==null?'—':f.items),el('td',{},ago(f.age_min)))});
+  return[
+    card('تشغيل خريطة لبنان','مطفأة افتراضياً: لا يُجلب شيء ولا تُنشر صفحتها حتى تُفعَّل هنا. لا تأثير على اليمن. بعد التفعيل اضغط «حفظ وتطبيق».',el('div',{class:'row'},sw(on,v=>{M.effective_feeds['country.lebanon']=v;mark('feeds')}),el('span',{},on?' مفعّلة':' مطفأة'))),
+    card('الحالة',null,el('div',{class:'grid'},
+      el('div',{class:'k'},el('b',{},on&&!S.paused?'▶ تعمل':'⏸ متوقفة'),el('span',{},'مسار لبنان')),
+      el('div',{class:'k'},el('b',{},(c.events||[]).length),el('span',{},'أحداث على الخريطة')),
+      el('div',{class:'k'},el('b',{},c.updated?c.updated.slice(11,16)+'Z':'—'),el('span',{},'آخر تحديث للأحداث')),
+      el('div',{class:'k'},el('b',{},S.version||'—'),el('span',{},'إصدار الكود')))),
+    card('المصادر',null,el('table',{},el('tr',{},el('th',{},'المصدر'),el('th',{},'الحالة'),el('th',{class:'h1'},'العناصر'),el('th',{},'آخر تحديث')),...rows)),
+    card('تنبيه المصداقية',null,el('p',{class:'h'},'لا يوجد مصدر موحّد لمناطق نفوذ حزب الله أو لمواقع الاحتلال؛ الخريطة مبنية على مصادر متفرقة وتُذكر بوضوح، ولا يُرسم موقع بلا مصدر.'))];
+}
+function lacc(){
+  const c=(S.countries||{}).lebanon;if(!c)return[];const a=c.audit||{};const why={no_kind:'خبر عام/سياسي، ليس حدثاً ميدانياً',no_place:'حدث ميداني لكن المكان غير معروف أو غامض'};
+  const sk=a.skipped||[];
+  return[card('الدقة والتدقيق','الخريطة لا تضع حدثاً إلا إذا سمّى النص مكاناً معروفاً داخل لبنان، ولا يُخمَّن مكان غامض. هنا ما حدث لآخر الأخبار.',el('div',{class:'grid'},
+      el('div',{class:'k'},el('b',{},a.input??'—'),el('span',{},'أخبار عاجلة مدخلة')),
+      el('div',{class:'k'},el('b',{},(c.events||[]).length),el('span',{},'وُضعت على الخريطة')),
+      el('div',{class:'k'},el('b',{},a.no_kind??'—'),el('span',{},'ليست حدثاً ميدانياً')),
+      el('div',{class:'k'},el('b',{},a.unplaced??'—'),el('span',{},'بلا مكان معروف')),
+      el('div',{class:'k'},el('b',{},a.places??'—'),el('span',{},'أماكن في القاموس')))),
+    card('آخر الأخبار التي لم تُوضع على الخريطة',sk.length?null:'لا شيء مستبعد حالياً.',sk.length?el('table',{},el('tr',{},el('th',{},'الخبر'),el('th',{class:'h1'},'المصدر'),el('th',{},'السبب')),...sk.map(x=>el('tr',{},el('td',{},x.h),el('td',{class:'h1'},x.s),el('td',{},why[x.why]||x.why)))):null)];
+}
+function lfeeds(){
+  const c=(S.countries||{}).lebanon;if(!c)return[];
+  const rows=c.feeds.map(k=>{const sc=Object.entries(c.scripts||{}).filter(([,v])=>v.feed===k);
+    const iv=sc.map(([s,v])=>{const cur=(M.overrides.intervals||{})[s]??v.every;const i=txt(cur,x=>{M.overrides.intervals=M.overrides.intervals||{};const n=parseInt(x);if(n>0)M.overrides.intervals[s]=n;mark('feeds')},'','number');i.style.width='88px';return el('div',{style:'display:flex;gap:6px;align-items:center;margin:2px 0'},i,el('span',{style:'font-size:12px;color:var(--mu)'},'ث'),el('button',{class:'btn sm',title:s,onclick:()=>act('runnow',s)},'شغّل الآن'))});
+    const f=(c.files||{})[k]||{};
+    return el('tr',{},el('td',{},LFN[k]||k),el('td',{},sw(M.effective_feeds['lebanon.'+k]!==false,v=>{M.effective_feeds['lebanon.'+k]=v;mark('feeds')})),el('td',{},iv.length?iv:'—'),el('td',{class:'h1'},f.items==null?'—':f.items+' · '+ago(f.age_min)),
+      el('td',{},['breaking','events'].includes(k)?el('button',{class:'btn sm dng',onclick:()=>act('clear','lebanon.'+k,'تفريغ بيانات «'+(LFN[k]||k)+'» الآن؟')},'تفريغ'):''))});
+  return[card('إيقاف / تشغيل مصادر لبنان','المصدر الموقوف لا يُجلب. «الفاصل» بالثواني بين كل جلب. «شغّل الآن» يطلب جلباً فورياً. يلزم تفعيل خريطة لبنان من «نظرة عامة» أولاً.',
+    el('div',{style:'overflow-x:auto'},el('table',{},el('tr',{},el('th',{},'المصدر'),el('th',{},'تشغيل'),el('th',{},'فاصل الجلب'),el('th',{class:'h1'},'العناصر · العمر'),el('th',{},'')),...rows)))];
+}
+function lkn(){
+  const K=LK().kinds;
+  const core=card('الأنواع الأساسية (ثابتة)','هذه الأيقونات مدمجة في المنصة ولا تُحذف.',hp('كل خبر يُصنَّف تلقائياً حسب كلماته: «غارة»، «صاروخ»، «مسيّرة»… ثم يأخذ الأيقونة المناسبة. هذه الأنواع الأساسية؛ أما الأنواع الإضافية في الأسفل فأنت تنشئها.'),
+    el('div',{class:'lg'},...CORE.map(c=>el('div',{class:'it',style:'display:flex;gap:10px;align-items:center'},(()=>{const d=el('div',{style:'width:44px;height:44px;border-radius:50%;border:2px solid '+c[2]+';flex:none;background:'+c[2]+'33'});return d})(),el('div',{},el('b',{},c[1]),el('span',{},c[4]))))));
+  const cards=K.map((k,i)=>{
+    const prev=el('div',{});const draw=()=>{prev.textContent='';prev.append(badge(k.shape,k.color,k.glyph,64))};draw();
+    const sh=el('select',{},...Object.keys(SHP).map(x=>el('option',{value:x},SHN[x])));sh.value=k.shape;sh.onchange=()=>{k.shape=sh.value;mark('lkinds');draw()};
+    const gl=el('select',{},el('option',{value:''},'— اختر رمزاً —'),...Object.keys(GL).map(x=>el('option',{value:x},x)));gl.onchange=()=>{if(gl.value){k.glyph=GL[gl.value];mark('lkinds');draw()}};
+    const col=el('input',{type:'color'});col.value=k.color;col.oninput=()=>{k.color=col.value;mark('lkinds');draw()};
+    const tst=txt('',()=>{},'جرّب عنواناً هنا لترى هل يُصنَّف بهذا النوع'),res=el('span',{class:'tag'},'—');
+    tst.oninput=()=>{let m=false;try{const t=tst.value;m=!!t&&new RegExp(k.rx).test(t)&&(!k.need||new RegExp(k.need).test(t))&&!(k.not&&new RegExp(k.not).test(t))}catch(_){}res.textContent=m?'✓ يطابق':'لا يطابق';res.className='tag '+(m?'ok':'')};
+    return el('div',{class:'card vcard'+(k.on?'':' off'),style:'grid-template-columns:90px 1fr'},el('div',{},prev,el('button',{class:'btn sm dng',style:'margin-top:8px',onclick:()=>{if(confirm('حذف نوع «'+k.name+'»؟')){K.splice(i,1);mark('lkinds');render()}}},'🗑 حذف')),
+      el('div',{},row('مفعّل',sw(k.on,v=>{k.on=v;mark('lkinds');render()})),row('الاسم',txt(k.name,v=>{k.name=v;mark('lkinds')})),row('الوصف',txt(k.desc,v=>{k.desc=v;mark('lkinds')})),
+        row('الشكل واللون',el('div',{class:'row',style:'margin:0'},sh,col,gl)),
+        row('كلمات التصنيف',txt(k.rx,v=>{k.rx=v;mark('lkinds')},'كلمة|كلمة أخرى')),row('وشرط وجود',txt(k.need,v=>{k.need=v;mark('lkinds')},'اختياري')),row('واستثناء',txt(k.not,v=>{k.not=v;mark('lkinds')},'اختياري')),
+        row('اختبار',el('div',{class:'row',style:'margin:0'},tst,res)),
+        hp('«كلمات التصنيف»: إن وُجدت أي كلمة منها في عنوان الخبر يأخذ هذه الأيقونة (افصل بينها بـ |). «شرط وجود»: لا يُصنَّف إلا إن وُجدت أيضاً إحدى هذه الكلمات (مثلاً للمناشدة: جهة أممية + فعل مناشدة). «استثناء»: كلمات تمنع التصنيف. الشكل يميّز الفئة والرمز يدل على المعنى واللون على الهوية. الأنواع الإضافية تُفحص قبل الأساسية، وتظهر في دليل الخريطة تلقائياً.')))});
+  const add=card('➕ إنشاء نوع جديد','يظهر في الخريطة ودليلها فور الحفظ.',hp('اختر الاسم والكلمات والرمز والشكل واللون. الخبر الجديد لا يُعرض على الخريطة إلا إذا عُرف مكانه بدقة، فالنوع لا يضع أيقونة في مكان مجهول.'),
+    el('button',{class:'btn pri',onclick:()=>{let n=1;while(K.some(x=>x.key==='k'+n))n++;K.unshift({key:'k'+n,name:'نوع جديد',desc:'',color:'#38bdf8',shape:'ci',glyph:GL['عين / مراقبة'],rx:'',need:'',not:'',on:true});mark('lkinds');render()}},'➕ نوع جديد'));
+  return[add,...cards,core];
+}
+function lnews(){
+  const rows=LC().channels.map((c,i)=>el('tr',{},
+    el('td',{},sw(c.enabled!==false,v=>{c.enabled=v;mark('lcfg')})),
+    el('td',{style:'direction:ltr;text-align:left'},'@'+c.ch),
+    el('td',{},txt(c.name,v=>{c.name=v;mark('lcfg')})),
+    el('td',{},(()=>{const s=el('select',{},...[1,2,3].map(n=>el('option',{value:n},n)));s.value=c.tier||2;s.onchange=()=>{c.tier=+s.value;mark('lcfg')};return s})()),
+    el('td',{},sw(c.breaking_only,v=>{c.breaking_only=v;mark('lcfg')})),
+    el('td',{},el('button',{class:'btn sm dng',onclick:()=>{if(confirm('حذف المصدر @'+c.ch+'؟')){LC().channels.splice(i,1);mark('lcfg');render()}}},'حذف'))));
+  const nch=txt('',()=>{},'معرّف القناة بدون @ مثل AlArabiya'),nnm=txt('',()=>{},'الاسم المعروض');
+  return[card('مصادر الأخبار (قنوات تيليجرام)','هذه القائمة المغلقة هي المصدر الوحيد للأخبار. الفلاتر الأساسية ضد الصياغة المعادية تبقى فعّالة دائماً مهما أضفت.',
+    el('table',{},el('tr',{},el('th',{},'مفعّل'),el('th',{},'القناة'),el('th',{},'الاسم'),el('th',{},'الثقة'),el('th',{},'عاجل فقط'),el('th',{},'')),...rows)),
+    card('إضافة مصدر',null,row('القناة',nch),row('الاسم',nnm),el('button',{class:'btn pri',onclick:()=>{const ch=nch.value.trim().replace(/^@/,'');const nm=nnm.value.trim();if(!/^[A-Za-z0-9_]{4,64}$/.test(ch))return toast('معرّف القناة غير صالح',1);if(!nm)return toast('اكتب الاسم',1);if(LC().channels.some(c=>c.ch.toLowerCase()===ch.toLowerCase()))return toast('موجود مسبقاً',1);LC().channels.push({ch,name:nm,tier:2,breaking_only:false,enabled:true});mark('lcfg');render()}},'إضافة')),
+    card('فلاتر إضافية','تعبيرات نمطية (regex)، واحد في كل سطر. تُضاف فوق الفلاتر الثابتة ولا تُضعفها.',
+      row('عبارات تُرفض في العنوان',(()=>{const t=el('textarea');t.value=LC().ban_phrases_extra.join('\n');t.oninput=()=>{LC().ban_phrases_extra=t.value.split('\n').map(x=>x.trim()).filter(Boolean);mark('lcfg')};return t})()),
+      row('مصادر تُرفض بالاسم',(()=>{const t=el('textarea');t.value=LC().reject_sources_extra.join('\n');t.oninput=()=>{LC().reject_sources_extra=t.value.split('\n').map(x=>x.trim()).filter(Boolean);mark('lcfg')};return t})()),
+      null)];
 }
 function locc(){
   const L=M.overrides.lebanon_occ=M.overrides.lebanon_occ||[];
@@ -232,11 +298,6 @@ function lroads(){
     el('div',{class:'row'},el('span',{class:'h'},'التاريخ'),inp(e,'d','','date'),el('span',{class:'h'},'ينتهي (اختياري)'),inp(e,'until','','date'),el('button',{class:'btn sm dng',onclick:()=>{L.splice(ix,1);mark('roads');render()}},'حذف')))});
   return[card('حالة الطرق','مقطوع / بطيء / أُعيد فتحه. لكل طريق مصدر مسمّى وتاريخ، ويظهر ذلك عند الضغط عليه في الخريطة. عند إعادة فتح الطريق غيّر حالته إلى «أُعيد فتحه» أو احذفه. لا سحب آلي من أي موقع لا يسمح بذلك.',
     ...rows,el('button',{class:'btn pri',onclick:()=>{L.push({n:'',st:'closed',lat:'',lon:'',d:new Date().toISOString().slice(0,10),s:'',u:'',until:''});mark('roads');render()}},'+ إضافة طريق'))];
-}
-function lfeeds(){
-  const c=(S.countries||{}).lebanon;if(!c)return[];
-  const rows=c.feeds.map(k=>{const key='lebanon.'+k;return el('tr',{},el('td',{},({breaking:'الأخبار العاجلة',events:'الأحداث',roads:'شبكة الطرق (OpenStreetMap)',net:'الإنترنت (IODA)',fires:'الرصد الحراري (NASA FIRMS)',sats:'الأقمار الصناعية (CelesTrak)',gibs:'صور NASA اليومية'}[k]||k)),el('td',{},sw(M.effective_feeds[key]!==false,v=>{M.effective_feeds[key]=v;mark('feeds')})))});
-  return[card('مصادر لبنان','المصادر المعتمدة: الحدث، العربية، الجزيرة، الشرق. قائمة مغلقة في الكود.',el('table',{},el('tr',{},el('th',{},'المسار'),el('th',{},'التشغيل')),...rows))];
 }
 
 function feeds(){

@@ -138,6 +138,14 @@ def country_feed_on(slug, feed):
 def cmtimes(wd):
     return {f: os.path.getmtime(f) for f in glob.glob(os.path.join(wd, "*.json"))}
 
+def _cenv(slug):
+    """each country's scripts read their own effective control (sources + filters) and event kinds, never Yemen's"""
+    d = os.path.join(WORK, "admin"); e = {}
+    c = os.path.join(d, "control_eff_%s.json" % slug); k = os.path.join(d, "kinds_%s.json" % slug)
+    if os.path.isfile(c): e["RQ_CONTROL"] = c
+    if os.path.isfile(k): e["RQ_KINDS"] = k
+    return e
+
 def run_country(slug, script, timeout):
     c = NEW_COUNTRIES[slug]; feed = (c.get("feeds") or {}).get(script)
     if not country_on(slug) or (feed and not country_feed_on(slug, feed)): return 0
@@ -145,7 +153,7 @@ def run_country(slug, script, timeout):
     sd = os.path.join(SRC, "countries", slug, "scripts"); before = cmtimes(wd); t = time.time()
     try:
         r = subprocess.run([sys.executable, os.path.join(sd, script)], cwd=wd, capture_output=True, text=True, timeout=timeout,
-                           env=dict(os.environ, PYTHONPATH=sd + os.pathsep + os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1", RQ_COUNTRY=slug))
+                           env=dict(os.environ, PYTHONPATH=sd + os.pathsep + os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1", RQ_COUNTRY=slug, **_cenv(slug)))
         out = (r.stdout + r.stderr).strip().splitlines()
         if r.returncode or out: log(slug + "/" + script, "rc=%d" % r.returncode, (out[-1] if out else "")[:200])
     except subprocess.TimeoutExpired:
@@ -162,8 +170,10 @@ def country_lane(slug, name, items):
     while True:
         now = time.time()
         for s, every, to in items:
+            k = slug + "/" + s
+            if k in RUNNOW: RUNNOW.discard(k); nxt[s] = 0
             if now >= nxt[s]:
-                run_country(slug, s, to); nxt[s] = time.time() + max(10, int(every))
+                run_country(slug, s, to); nxt[s] = time.time() + max(10, int(CONTROL.get("intervals", {}).get(k, every)))
         ev.clear(); ev.wait(max(1, min(min(nxt.values()) - time.time(), 60)))
 
 def lane(name, items):
@@ -250,6 +260,7 @@ def apply_control():
             d = os.path.join(WORK, "admin"); os.makedirs(d, exist_ok=True)
             tmp = os.path.join(d, "control_eff.json.tmp"); json.dump(c, open(tmp, "w", encoding="utf-8"), ensure_ascii=False); os.replace(tmp, os.path.join(d, "control_eff.json"))
             os.environ["RQ_CONTROL"] = os.path.join(d, "control_eff.json")
+            admin.write_country_controls(base_control())
             if os.path.isfile(os.path.join(d, "kinds.json")): os.environ["RQ_KINDS"] = os.path.join(d, "kinds.json")  # the fetch scripts read this
             n = (c.get("budget") or {}).get("fr24_monthly_credits")
             if n: os.environ["FR24_MONTHLY_CREDITS"] = str(int(n))
@@ -329,11 +340,18 @@ def admin_apply():
     apply_control(); sync_site(); write_status()
 
 def admin_clear(feed):
+    if "." in feed and feed.split(".")[0] in NEW_COUNTRIES:   # <slug>.<feed>: blank that country's own file
+        slug, f = feed.split(".", 1); fn = ((NEW_COUNTRIES[slug].get("files") or {}).get(f)) or (f + ".json")
+        if f in ("breaking", "events") and os.path.isfile(os.path.join(WORK, slug, fn)):
+            json.dump({"items": [], "cleared": True}, open(os.path.join(WORK, slug, fn), "w", encoding="utf-8"), ensure_ascii=False)
+            dd = os.path.join(WWW, slug, "data"); os.makedirs(dd, exist_ok=True)
+            shutil.copyfile(os.path.join(WORK, slug, fn), os.path.join(dd, fn)); log("blanked", slug + "/" + fn)
+        return
     fn = {"news": "news.json", "breaking": "breaking.json", "events": "events.json"}.get(feed, feed + ".json")
     if os.path.isfile(os.path.join(WORK, fn)): blank(fn)
 
 def admin_runnow(script):
-    RUNNOW.add(script)
+    RUNNOW.add(script)  # "slug/script" for a country lane
     for ev in LANE_EV.values(): ev.set()
 
 def updater():

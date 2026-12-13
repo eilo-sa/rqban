@@ -20,8 +20,26 @@ RULES = [  # (type, regex): first match wins
     ("clash", re.compile(norm(r"اشتباك|قصف مدفعي|مدفعي|قذائف|قذيفة|توغل|إطلاق نار|نسف|تفجير|إطلاق قذائف|انفجار|استهدف|يستهدف|تستهدف|استهداف"))),
     ("hum",   re.compile(norm(r"مساعدات|إغاثة|نزوح|نازحين|إجلاء|إخلاء"))),
 ]
+def _load_kinds():
+    """extra event kinds (icon + rule) managed from the Lebanon dashboard (RQ_KINDS); also published for the map"""
+    out = []
+    try: reg = json.load(open(os.environ.get("RQ_KINDS") or os.path.join(HERE, "eventkinds.json"), encoding="utf-8"))
+    except Exception: reg = {"kinds": []}
+    for k in reg.get("kinds", []):
+        try:
+            if k.get("on", True) and k.get("key") and k.get("rx"):
+                out.append((k["key"], re.compile(k["rx"]), re.compile(k["need"]) if k.get("need") else None, re.compile(k["not"]) if k.get("not") else None))
+        except re.error: pass
+    try:
+        data = json.dumps(reg, ensure_ascii=False, indent=1)
+        if not os.path.isfile("eventkinds.json") or open("eventkinds.json", encoding="utf-8").read() != data: open("eventkinds.json", "w", encoding="utf-8").write(data)
+    except OSError: pass
+    return out
+EXT_KINDS = _load_kinds()
 def kind(t):
-    t = norm(t)
+    raw = t; t = norm(t)
+    for key, rx, need, no in EXT_KINDS:   # dashboard-defined kinds first
+        if rx.search(raw) and (not need or need.search(raw)) and not (no and no.search(raw)): return key
     if TALK.search(t): return None
     for k, rx in RULES:
         if rx.search(t):
@@ -50,6 +68,7 @@ def km(a, b):
 
 STOP = set(norm(w) for w in "لبنان اللبناني الجنوب الشمال الشرق الغرب البقاع المدينة المنطقة الحدود الجيش القوات الدولة الحكومة الطريق الميناء المطار المستشفى الجامعة الجبل الوادي النهر السهل المركز الساحل البحر البلدة القرية الحي الشارع الضاحية".split())
 ZERO = {"kind": ""}
+SKIPPED = []
 DISP = {"سراي الحكومي": "السراي الحكومي", "سرايا الحكومي": "السراي الحكومي", "السراي الكبير": "السراي الحكومي"}   # landmark spellings -> one display name
 def load_places():
     P = {}
@@ -120,11 +139,12 @@ def locate(text):
 # ---- pipeline ----------------------------------------------------------------------------------------------------
 def build(items, now):
     out, unplaced, nokind = [], 0, 0
+    global SKIPPED; SKIPPED = []
     for x in sorted(items, key=lambda i: i["t"]):
         h = x["h"]; k = kind(h)
-        if not k: nokind += 1; continue
+        if not k: nokind += 1; SKIPPED.append({"t": x["t"], "s": x["s"], "h": h[:140], "why": "no_kind"}); continue
         p = locate(h)
-        if not p: unplaced += 1; continue
+        if not p: unplaced += 1; SKIPPED.append({"t": x["t"], "s": x["s"], "h": h[:140], "why": "no_place", "kind": k}); continue
         ev = {"id": x["id"], "t": x["t"], "type": k, "lat": p["lat"], "lon": p["lon"], "place": p["place"], "prec": p["prec"], "role": None,
               "side": None, "gv": GV, "title": h, "src": x["s"], "tr": x.get("tr", 2), "srcs": [x["s"]], "url": x.get("url"), "approx": p["approx"], "gov": p["gov"]}
         for e in out:   # the same incident reported by several outlets = ONE event (same kind + same place within 6 h)
@@ -148,11 +168,11 @@ def main():
         except Exception: continue
         if e["id"] not in have and age < KEEP_H and e.get("gv") == GV: ev.append(e)
     ev.sort(key=lambda e: e["t"], reverse=True)
-    doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "places": len(PL), "unplaced": unplaced, "no_kind": nokind}, "items": ev[:80]}
+    doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "places": len(PL), "unplaced": unplaced, "no_kind": nokind, "input": len(items), "skipped": SKIPPED[-30:][::-1]}, "items": ev[:80]}
     prev = {}
     try: prev = json.load(open("events.json", encoding="utf-8"))
     except Exception: pass
-    if prev.get("items") == doc["items"]: print("no change"); return
+    if prev.get("items") == doc["items"] and prev.get("audit") == doc["audit"]: print("no change"); return
     json.dump(doc, open("events.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("saved", len(ev), "events; unplaced", unplaced)
 if __name__ == "__main__": main()
