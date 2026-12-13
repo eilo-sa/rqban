@@ -1,0 +1,153 @@
+#!/usr/bin/env python3
+"""Lebanon events: turns the trusted breaking news (breaking.json) into map events.
+Honest by construction: an event is placed ONLY when the text names a place found in the gazetteer
+(seed cities + the frozen OpenStreetMap list geo_lb.tsv) and that place lies inside Lebanon; an ambiguous
+name (several distant places) is skipped, never guessed. Every position is a place centre with an uncertainty
+ring (approx, km); nothing is drawn as a precise strike point. Unplaced items are only counted (audit)."""
+import json, os, re, hashlib, math, sys
+from datetime import datetime, timezone, timedelta
+HERE = os.path.dirname(os.path.abspath(__file__))
+KEEP_H, GV = 72, 1
+_NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
+def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
+
+TALK = re.compile(norm(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|يرحب|ترحب|تنفي|ينفي|نفى|يزعم|تزعم|مزاعم"))
+NOT_DRONE = re.compile(norm(r"مسيرة (?:حاشدة|جماهيرية|سلمية|احتجاجية)|مسيرات (?:حاشدة|احتجاجية)"))
+RULES = [  # (type, regex): first match wins
+    ("air",   re.compile(norm(r"غارة|غارات|الطيران الحربي|قصف جوي|ضربة جوية|بغارة"))),
+    ("drone", re.compile(norm(r"مسير|درون|صاروخ|صواريخ|اعتراض|اعترض"))),
+    ("clash", re.compile(norm(r"اشتباك|قصف مدفعي|مدفعي|قذائف|قذيفة|توغل|إطلاق نار|نسف|تفجير|إطلاق قذائف|انفجار|استهدف|يستهدف|تستهدف|استهداف"))),
+    ("hum",   re.compile(norm(r"مساعدات|إغاثة|نزوح|نازحين|إجلاء|إخلاء"))),
+]
+def kind(t):
+    t = norm(t)
+    if TALK.search(t): return None
+    for k, rx in RULES:
+        if rx.search(t):
+            if k == "drone" and NOT_DRONE.search(t) and not re.search(r"صاروخ|صواريخ", t): continue
+            return k
+    return None
+
+# ---- geography -------------------------------------------------------------------------------------------------
+def _rings(g): return [g["c"]] if g["t"] == "Polygon" else g["c"]
+def pip(lon, lat, g):
+    for poly in _rings(g):
+        r = poly[0]; c = False; j = len(r) - 1
+        for i in range(len(r)):
+            xi, yi = r[i]; xj, yj = r[j]
+            if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi: c = not c
+            j = i
+        if c: return True
+    return False
+GOV = json.load(open(os.path.join(HERE, "gov.json"), encoding="utf-8"))
+def gov_of(lat, lon):
+    for n, g in GOV.items():
+        if pip(lon, lat, g): return n
+    return None
+def km(a, b):
+    return 111.2 * math.hypot((a[0] - b[0]), (a[1] - b[1]) * math.cos(math.radians((a[0] + b[0]) / 2)))
+
+STOP = set(norm(w) for w in "لبنان اللبناني الجنوب الشمال الشرق الغرب البقاع المدينة المنطقة الحدود الجيش القوات الدولة الحكومة الطريق الميناء المطار المستشفى الجامعة الجبل الوادي النهر السهل المركز الساحل البحر البلدة القرية الحي الشارع الضاحية".split())
+ZERO = {"kind": ""}
+def load_places():
+    P = {}
+    def add(nm, la, lo, kd):
+        k = norm(nm).strip()
+        if len(k) < 3 or k in STOP or k == norm("صور"): return
+        P.setdefault(k, []).append((nm, float(la), float(lo), kd))
+    try:
+        for nm, la, lo, kd in json.load(open(os.path.join(HERE, "seed_places.json"), encoding="utf-8")): add(nm, la, lo, kd)
+    except OSError: pass
+    tsv = "geo_lb.tsv"
+    if os.path.isfile(tsv):
+        for ln in open(tsv, encoding="utf-8"):
+            f = ln.rstrip("\n").split("\t")
+            if len(f) == 4 and f[3] != "district": add(f[0], f[1], f[2], f[3])
+    return P
+PL = load_places()
+TYRE = ("صور", 33.271, 35.196, "seed")
+PFX = r"(?<![\w])(?:و|ف)?(?:ب|ل|لل|ك)?(?:ال)?"
+def _rx(names): return re.compile(PFX + "(" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + r")(?![\w])") if names else None
+PL_RX = _rx(list(PL))
+TYRE_RX = re.compile(norm(r"(?<![\w])(?:مدينة|قضاء|منطقة|بلدة|ميناء)\s+صور(?![\w])"))
+GOVN = {norm(n): n for n in GOV}; GOVN.update({norm("محافظة " + n): n for n in GOV})
+GOV_ALIAS = {norm("جنوب لبنان"): "الجنوب", norm("شمال لبنان"): "الشمال", norm("النبطيه"): "النبطية", norm("بعلبك"): "البقاع", norm("الهرمل"): "البقاع"}
+APPROX = {"city": 5, "town": 4, "seed": 4, "village": 2, "hamlet": 1.5, "suburb": 2.5, "locality": 2, "neighbourhood": 2}
+def gov_centre(name):
+    g = GOV[name]; ring = max(_rings(g), key=lambda p: len(p[0]))[0]
+    xs = [p[0] for p in ring]; ys = [p[1] for p in ring]
+    c = ((min(ys) + max(ys)) / 2, (min(xs) + max(xs)) / 2)
+    return c if pip(c[1], c[0], g) else None
+
+def locate(text):
+    """-> dict(place, lat, lon, prec, approx, gov, also) or None"""
+    t = norm(text); hits = []
+    if PL_RX:
+        for m in PL_RX.finditer(t): hits.append((m.start(1), m.group(1)))
+    mt = TYRE_RX.search(t)
+    if mt: hits.append((mt.start(), "صور"))
+    hits.sort()
+    found = []
+    for pos, nm in hits:
+        if nm == "صور": cand = [TYRE]
+        else: cand = PL.get(nm, [])
+        if not cand: continue
+        if len(cand) > 1:   # same name in several places: only if all are close; otherwise ambiguous -> skip, never guess
+            c0 = (cand[0][1], cand[0][2])
+            if any(km(c0, (c[1], c[2])) > 4 for c in cand): continue
+        la = sum(c[1] for c in cand) / len(cand); lo = sum(c[2] for c in cand) / len(cand)
+        if not any(n == cand[0][0] for n, *_ in found): found.append((cand[0][0], la, lo, cand[0][3]))
+    if found:
+        n, la, lo, kd = found[0]
+        g = gov_of(la, lo)
+        if not g: return None
+        ap = APPROX.get(kd, 2)
+        also = [x[0] for x in found[1:4]]
+        if also and any(km((la, lo), (x[1], x[2])) > 3 for x in found[1:]): ap = max(ap, 6)   # several places named: honest wider ring
+        return {"place": n, "lat": round(la, 5), "lon": round(lo, 5), "prec": 2, "approx": ap, "gov": g, "also": also}
+    for k, v in list(GOVN.items()) + list(GOV_ALIAS.items()):   # area-level fallback: governorate named, no finer place
+        if re.search(PFX + re.escape(k) + r"(?![\w])", t):
+            v = GOV_ALIAS.get(k, v) if k in GOV_ALIAS else v
+            c = gov_centre(v) if v in GOV else None
+            if c: return {"place": v, "lat": round(c[0], 4), "lon": round(c[1], 4), "prec": 1, "approx": 18, "gov": v, "also": []}
+    return None
+
+# ---- pipeline ----------------------------------------------------------------------------------------------------
+def build(items, now):
+    out, unplaced, nokind = [], 0, 0
+    for x in sorted(items, key=lambda i: i["t"]):
+        h = x["h"]; k = kind(h)
+        if not k: nokind += 1; continue
+        p = locate(h)
+        if not p: unplaced += 1; continue
+        ev = {"id": x["id"], "t": x["t"], "type": k, "lat": p["lat"], "lon": p["lon"], "place": p["place"], "prec": p["prec"], "role": None,
+              "side": None, "gv": GV, "title": h, "src": x["s"], "tr": x.get("tr", 2), "srcs": [x["s"]], "url": x.get("url"), "approx": p["approx"], "gov": p["gov"]}
+        for e in out:   # the same incident reported by several outlets = ONE event (same kind + same place within 6 h)
+            dt = abs((datetime.fromisoformat(ev["t"].replace("Z", "+00:00")) - datetime.fromisoformat(e["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
+            if e["type"] == ev["type"] and dt < 6 and (e["place"] == ev["place"] or km((e["lat"], e["lon"]), (ev["lat"], ev["lon"])) < 3):
+                if ev["src"] not in e["srcs"]: e["srcs"].append(ev["src"])
+                break
+        else: out.append(ev)
+    return out, unplaced, nokind
+
+def main():
+    now = datetime.now(timezone.utc)
+    try: items = json.load(open("breaking.json", encoding="utf-8")).get("items", [])
+    except Exception: items = []
+    try: old = json.load(open("events.json", encoding="utf-8")).get("items", [])
+    except Exception: old = []
+    ev, unplaced, nokind = build(items, now)
+    have = {e["id"] for e in ev}
+    for e in old:   # keep what was already placed for 72 h, unless regenerated or the geocoder version changed
+        try: age = (now - datetime.fromisoformat(e["t"].replace("Z", "+00:00"))).total_seconds() / 3600
+        except Exception: continue
+        if e["id"] not in have and age < KEEP_H and e.get("gv") == GV: ev.append(e)
+    ev.sort(key=lambda e: e["t"], reverse=True)
+    doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "places": len(PL), "unplaced": unplaced, "no_kind": nokind}, "items": ev[:80]}
+    prev = {}
+    try: prev = json.load(open("events.json", encoding="utf-8"))
+    except Exception: pass
+    if prev.get("items") == doc["items"]: print("no change"); return
+    json.dump(doc, open("events.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print("saved", len(ev), "events; unplaced", unplaced)
+if __name__ == "__main__": main()

@@ -279,3 +279,12 @@ json.dump({"src": SRC, "frame": {"X0": X0, "X1": X1, "Y1": Y1, "YB": YB, "LAT0d"
            "CTRL": CTRL, "ZONE": { "litani": lit_c, "idf": idf}, "CITIES": CITIES},
           open(OUT, "w"), ensure_ascii=False, separators=(",", ":"))
 print("wrote", OUT, os.path.getsize(OUT) // 1024, "KB; boundaries:", SRC)
+
+# ---- files for the server-side geocoder (countries/lebanon/scripts): governorate polygons + seed places
+SCR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts")
+gj = {}
+for n, g in GOV:
+    t, c = rnd(g.simplify(0.002), 3); gj[AR.get(n, n)] = {"t": t, "c": c}
+json.dump(gj, open(os.path.join(SCR, "gov.json"), "w"), ensure_ascii=False, separators=(",", ":"))
+json.dump([[c[0], c[2], c[1], "seed"] for c in CITIES], open(os.path.join(SCR, "seed_places.json"), "w"), ensure_ascii=False)
+print("wrote gov.json / seed_places.json")

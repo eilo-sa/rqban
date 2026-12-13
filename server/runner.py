@@ -20,6 +20,17 @@ PRIVATE = {"usage.json", "audit.json"}
 # Feeds of a country are written to WWW/<slug>/data/; the legacy root copies are still written during the transition.
 COUNTRIES = {"yemen": {"page": "countries/yemen/index.html"}}
 LEGACY_ROOT = True
+# Other countries live fully in their own folder (countries/<slug>/: country.json registry, page, scripts), run in their own
+# work dir (WORK/<slug>), publish only to WWW/<slug>/data, and stay OFF until control feeds["country.<slug>"] is true.
+# They never touch Yemen's work dir, lanes, usage.json or root files.
+def load_countries():
+    out = {}
+    for f in glob.glob(os.path.join(SRC, "countries", "*", "country.json")):
+        try: c = json.load(open(f, encoding="utf-8"))
+        except Exception as e: print("bad country registry", f, e, flush=True); continue
+        if isinstance(c, dict) and c.get("slug") and c["slug"] != "yemen" and isinstance(c.get("lanes"), dict): out[c["slug"]] = c
+    return out
+NEW_COUNTRIES = load_countries()
 NOT_DATA = {"status.json", "site.json"}
 POLL = 120  # seconds between git pulls / control refreshes
 
@@ -118,6 +129,43 @@ def run(script, timeout):
         if before.get(f) != m: publish(os.path.basename(f))
     return time.time() - t
 
+def country_on(slug):
+    return (not CONTROL.get("paused")) and bool(CONTROL.get("feeds", {}).get("country." + slug, False))
+
+def country_feed_on(slug, feed):
+    return CONTROL.get("feeds", {}).get(slug + "." + feed, True)
+
+def cmtimes(wd):
+    return {f: os.path.getmtime(f) for f in glob.glob(os.path.join(wd, "*.json"))}
+
+def run_country(slug, script, timeout):
+    c = NEW_COUNTRIES[slug]; feed = (c.get("feeds") or {}).get(script)
+    if not country_on(slug) or (feed and not country_feed_on(slug, feed)): return 0
+    wd = os.path.join(WORK, slug); os.makedirs(wd, exist_ok=True)
+    sd = os.path.join(SRC, "countries", slug, "scripts"); before = cmtimes(wd); t = time.time()
+    try:
+        r = subprocess.run([sys.executable, os.path.join(sd, script)], cwd=wd, capture_output=True, text=True, timeout=timeout,
+                           env=dict(os.environ, PYTHONPATH=sd + os.pathsep + os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1", RQ_COUNTRY=slug))
+        out = (r.stdout + r.stderr).strip().splitlines()
+        if r.returncode or out: log(slug + "/" + script, "rc=%d" % r.returncode, (out[-1] if out else "")[:200])
+    except subprocess.TimeoutExpired:
+        log(slug + "/" + script, "timeout")
+    for f, m in cmtimes(wd).items():
+        name = os.path.basename(f)
+        if before.get(f) != m and name not in PRIVATE and name not in NOT_DATA:
+            dd = os.path.join(WWW, slug, "data"); os.makedirs(dd, exist_ok=True)
+            tmp = os.path.join(dd, "." + name + ".tmp"); shutil.copyfile(f, tmp); os.replace(tmp, os.path.join(dd, name))
+    return time.time() - t
+
+def country_lane(slug, name, items):
+    nxt = {s: 0 for s, _, _ in items}; ev = LANE_EV.setdefault(slug + "/" + name, threading.Event())
+    while True:
+        now = time.time()
+        for s, every, to in items:
+            if now >= nxt[s]:
+                run_country(slug, s, to); nxt[s] = time.time() + max(10, int(every))
+        ev.clear(); ev.wait(max(1, min(min(nxt.values()) - time.time(), 60)))
+
 def lane(name, items):
     nxt = {s: 0 for s, _, _ in items}; ev = LANE_EV.setdefault(name, threading.Event())
     while True:
@@ -161,6 +209,10 @@ def sync_site():
     for slug, cfg in COUNTRIES.items():  # each country page is published into its own folder
         p = os.path.join(SRC, cfg["page"])
         if os.path.isfile(p):
+            os.makedirs(os.path.join(WWW, slug), exist_ok=True); put_file(os.path.join(WWW, slug, "index.html"), open(p, "rb").read())
+    for slug, c in NEW_COUNTRIES.items():  # other countries: page is published only while the country is switched on
+        p = os.path.join(SRC, c.get("page", ""))
+        if country_on(slug) and os.path.isfile(p):
             os.makedirs(os.path.join(WWW, slug), exist_ok=True); put_file(os.path.join(WWW, slug, "index.html"), open(p, "rb").read())
     for slug in COUNTRIES:  # backfill: any feed already published at the root but missing in the country's own data folder
         dd = os.path.join(WWW, slug, "data"); os.makedirs(dd, exist_ok=True)
@@ -307,4 +359,8 @@ if __name__ == "__main__":
     log("runner started; paused=%s poll=%s feeds=%s" % (CONTROL.get("paused"), CONTROL.get("poll"), CONTROL.get("feeds")))
     for n, items in LANES.items():
         threading.Thread(target=lane, args=(n, items), daemon=True, name=n).start()
+    for slug, c in NEW_COUNTRIES.items():
+        for n, its in c["lanes"].items():
+            threading.Thread(target=country_lane, args=(slug, n, [(a, int(b), int(d)) for a, b, d in its]), daemon=True, name=slug + "-" + n).start()
+        log("country registered:", slug, "(on)" if country_on(slug) else "(off)")
     updater()

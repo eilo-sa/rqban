@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Golden tests for the Lebanon geocoder/filters. Run: python3 countries/lebanon/scripts/test_events.py (from the repo root).
+Run after any change to fetch_events.py, lb_common.py, gov.json or seed_places.json."""
+import os, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "..", "scripts")]
+import fetch_events as E
+from lb_common import KEY, banned
+ok = bad = 0
+def chk(name, cond):
+    global ok, bad
+    if cond: ok += 1
+    else: bad += 1; print("FAIL", name)
+GOLD = [  # (text, type, place, governorate)
+ ("غارة إسرائيلية تستهدف بلدة الخيام في جنوب لبنان", "air", "الخيام", "النبطية"),
+ ("مسيّرة إسرائيلية تستهدف سيارة قرب مدينة صور", "drone", "صور", "الجنوب"),
+ ("قصف مدفعي على أطراف بنت جبيل", "clash", "بنت جبيل", "النبطية"),
+ ("غارات على بعلبك في البقاع", "air", "بعلبك", "البقاع"),
+ ("وصول قافلة مساعدات إلى صيدا", "hum", "صيدا", "الجنوب"),
+ ("انفجار في الضاحية الجنوبية لبيروت", "clash", "بيروت", "بيروت"),
+]
+for t, k, p, g in GOLD:
+    r = E.locate(t); chk("kind " + t, E.kind(t) == k); chk("place " + t, bool(r) and r["place"] == p); chk("gov " + t, bool(r) and r["gov"] == g)
+chk("talk is not an event", E.kind("الرئيس عون يستقبل السفير الفرنسي ويبحث معه الوضع في الجنوب") is None)
+chk("no place -> not placed", E.locate("غارة على إحدى القرى الحدودية") is None)
+chk("area fallback", (E.locate("غارات في محافظة البقاع") or {}).get("prec") == 1)
+chk("demonstration is not a drone", E.kind("مسيرة حاشدة في بيروت") is None)
+chk("yemen news not relevant", not KEY.search("غارات على الحديدة وصنعاء وباب المندب"))
+chk("lebanon news relevant", bool(KEY.search("غارة على جنوب لبنان")))
+chk("houthi wording banned", banned("العدو السعودي والعدوان الغاشم"))
+chk("hezbollah outlet wording banned", banned("نقلت قناة المنار أن المقاومة الإسلامية استهدفت"))
+chk("neutral text passes", not banned("الجيش اللبناني يعلن انتشاراً جديداً"))
+chk("every seed place inside Lebanon", all(E.gov_of(la, lo) for _, la, lo, _ in [tuple(x) for x in __import__("json").load(open(os.path.join(HERE, "seed_places.json"), encoding="utf-8"))]))
+print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

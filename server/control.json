@@ -20,7 +20,9 @@
     "fires": true,
     "sats": true,
     "transits": true,
-    "gibs": true
+    "gibs": true,
+    "_country": "الدول الأخرى: country.<slug>=true يشغّل مساراتها ويعرض صفحتها. مطفأة افتراضياً حتى تعتمدها.",
+    "country.lebanon": false
   },
 
   "news_policy": {
