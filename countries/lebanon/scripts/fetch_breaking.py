@@ -9,7 +9,11 @@ CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in lb_channels()}
 URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|يستهدف|اعتراض|قتلى|مقتل|معارك|توغل|ضربة|ضربات|تصعيد")
 def tidy(x):
     x = re.sub(r"\s*[—–-]\s*[A-Z][a-z]+ \d{1,2}, \d{4} at \d{1,2}:\d{2}\s?[AP]M", "", x)   # LBCI appends an English timestamp line
-    return re.sub(r"\s*(?:LBCINews|LBCI News)\s*$", "", x).strip()
+    x = re.sub(r"\s*(?:LBCINews|LBCI News)\s*$", "", x)
+    x = re.sub(r"[ً-ْٰـ]", "", x)                                  # MTV writes with full vowel marks: they break keyword matching
+    x = re.sub(r"\s*(?:للتفاصيل|[أا]خبار\s*الجديد|بالفيديو\s*:?\s*$).*$", "", x)            # Al Jadeed / MTV link teasers and trailing tags
+    x = re.sub(r"\s*@\w+|\s*⏬", "", x)
+    return x.strip()
 def clean(t):
     t = re.sub(r"https?://\S+", " ", t)
     t = re.sub(r"#(\w+)", lambda m: m.group(1).replace("_", " "), t)

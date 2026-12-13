@@ -71,6 +71,16 @@
    "ch": "LBCI_NEWS",
    "name": "LBCI",
    "tier": 2
+  },
+  {
+   "ch": "aljadeed_news",
+   "name": "الجديد",
+   "tier": 2
+  },
+  {
+   "ch": "MTVLebanonNews",
+   "name": "MTV لبنان",
+   "tier": 2
   }
  ]
 }
