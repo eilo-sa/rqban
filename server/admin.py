@@ -201,7 +201,7 @@ def effective_control(base):
 
 def site_public(ov=None):
     ov = ov if ov is not None else load_overrides(); s = ov.get("site") or {}; m = ov.get("maintenance") or {}
-    return {"pin_on": s.get("pin_on", True), "pin_hash": s.get("pin_hash") or "",
+    return {"pin_on": s.get("pin_on", True),   # the PIN hash is NEVER published: it is verified on the server only (see gate_login)
             "show_on": s.get("show_on", True), "banner": s.get("banner") or {"on": False},
             "maint": {"on": bool(m.get("on")), "title": m.get("title", ""), "message": m.get("message", ""), "eta": m.get("eta", "")}}
 
@@ -218,6 +218,24 @@ def maint_html(m):
             '.b{margin:26px auto 0;width:46px;height:46px;border:3px solid #123;border-top-color:#3dff9a;border-radius:50%;animation:s 1.1s linear infinite}'
             '@keyframes s{to{transform:rotate(360deg)}}</style></head><body><div class="c"><div class="l">RQBAN</div><h1>' + t + '</h1><p>' + msg + '</p>' + eta +
             '<div class="b"></div></div></body></html>')
+
+# ---------------------------------------------------------------- site gate (entry PIN, verified server-side)
+_DEF_PIN_HASH = "86be9aea253bb2e37bb965031ce8b18f870ebdf05f071cee6a8f54c9f789a859"   # the pre-dashboard default; used only while no PIN was set in the dashboard
+_GATE_TTL = 6 * 3600; _gate_fail = {}
+def _gate_hash():
+    s = (load_overrides().get("site") or {}); return (s.get("pin_hash") or _DEF_PIN_HASH), bool(s.get("pin_on", True))
+def gate_login(pin, ip):
+    now = time.time(); f = [t for t in _gate_fail.get(ip, []) if now - t < 900]
+    if len(f) >= 6: raise ValueError("محاولات كثيرة. حاول بعد 15 دقيقة")
+    h, on = _gate_hash()
+    if on and not hmac.compare_digest(hashlib.sha256(_s(pin, 64).encode("utf-8")).hexdigest(), h):
+        f.append(now); _gate_fail[ip] = f; time.sleep(0.6); raise ValueError("رمز غير صحيح")
+    return _sign({"k": "gate", "h": h[:12], "exp": int(now + _GATE_TTL)})
+def gate_check(tok):
+    h, on = _gate_hash()
+    if not on: return True
+    p = _unsign(_s(tok, 400))
+    return bool(p and p.get("k") == "gate" and p.get("h") == h[:12])   # changing the PIN in the dashboard invalidates every issued token
 
 # ---------------------------------------------------------------- auth
 def _sign(payload):
@@ -889,6 +907,10 @@ class H(BaseHTTPRequestHandler):
             if n > 400_000: return self._send(413, {"error": "big"})
             body = json.loads(self.rfile.read(n) or b"{}")
         except Exception: return self._send(400, {"error": "json"})
+        if p == "/api/admin/gate/login":
+            try: return self._send(200, {"ok": True, "tok": gate_login(body.get("pin"), self._ip()), "ttl": _GATE_TTL})
+            except ValueError as e: return self._send(403, {"error": str(e)})
+        if p == "/api/admin/gate/check": return self._send(200, {"ok": gate_check(body.get("tok"))})
         if p == "/api/admin/push/selftest":
             try: return self._send(200, {"ok": True, "st": push_selftest(body, self._ip())})
             except ValueError as e: return self._send(400, {"error": str(e)})
