@@ -2088,6 +2088,7 @@ function showCss(){if(document.getElementById('shcss'))return;const s=document.c
 #shw .ch{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;font:700 11px ui-monospace,monospace;color:#3dff9a;letter-spacing:.12em;border-bottom:1px solid rgba(61,255,154,.4)}
 #shw .ch em{font-style:normal;color:#ff4d4d}
 #shw .vf{position:relative;aspect-ratio:16/9;background:#020;overflow:hidden}
+#shw .plb{position:absolute;inset:auto 0 12% 0;margin:0 auto;width:max-content;max-width:90%;z-index:5;background:rgba(0,20,10,.85);color:#3dff9a;border:1px solid #3dff9a;border-radius:10px;padding:10px 18px;font:700 15px inherit;font-family:inherit;box-shadow:0 0 18px rgba(61,255,154,.4)}
 #shw .vf video,#shw .vf canvas{width:100%;height:100%;object-fit:contain;background:#000;display:block}
 #shw .vf:after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.25) 0 1px,transparent 1px 3px);pointer-events:none}
 #shw .ct{padding:8px 11px;font-size:14px;font-weight:700}
@@ -2179,12 +2180,12 @@ if(FAST){showDark(R,0);R.classList.add('tour')}
   q('.card').classList.remove('on');q('.ret').classList.remove('on');R.querySelectorAll('.pr,.zn').forEach(e=>e.classList.remove('on'));
   const kk=NL?Math.min(kMax(),base*1.15):Math.min(kMax(),base*3.4),off=NL?0:Math.min(110,viewH()*.22);flyTo(mx,my-off/kk,kk,1700,1);await sl(1750);if(skip)break;showSfx('lock');if(!NL){q('.ret').classList.add('on');R.querySelectorAll('.pr,.zn').forEach(e=>e.classList.add('on'))}const rg=NL?null:showRegion(R,aim,[mx,my]);
   const cd=q('.card');cd.innerHTML=showCard(it,i,L.length);cd.classList.add('on');const pg=cd.querySelector('.pg'),tc=cd.querySelector('.tc');let dur=FAST?3200:(it.dur||8)*1000+700;
-  const v=cd.querySelector('video');stopFake=null;
-  if(v){await Promise.race([new Promise(r=>v.addEventListener('loadedmetadata',r,{once:true})),sl(1500)]);if(!FAST&&v.duration>1)dur=v.duration*1000+400;v.play().catch(()=>{})}else{stopFake=showFake(cd.querySelector('canvas'));dur=7000}
+  const v=cd.querySelector('video');stopFake=null;let needTap=false;
+  if(v){await Promise.race([new Promise(r=>v.addEventListener('loadedmetadata',r,{once:true})),sl(1500)]);if(!FAST&&v.duration>1)dur=v.duration*1000+400;v.play().catch(()=>{needTap=true;const vf=v.parentNode;if(vf&&!vf.querySelector('.plb')){const b=document.createElement('button');b.className='plb';b.textContent='▶ اضغط لتشغيل الفيديو';const go=e=>{e.stopPropagation();v.play().then(()=>b.remove()).catch(()=>{})};b.addEventListener('click',go);b.addEventListener('touchend',go);vf.appendChild(b)}})}else{stopFake=showFake(cd.querySelector('canvas'));dur=7000}
   const kk2=Math.min(kMax(),kk*(NL?1.06:1.3));flyTo(mx,my-off/kk2,kk2,Math.max(4000,dur*.9),1);
   let vend=false,pl=false;if(v){v.addEventListener('ended',()=>{vend=true},{once:true});v.addEventListener('playing',()=>{pl=true},{once:true})}
   const t0=Date.now(),vd=v&&v.duration>1?v.duration:(it.dur||8),lim=FAST?dur:vd*1600+6000;
-  while(!skip&&(FAST||!vend)&&Date.now()-t0<lim){const e=Date.now()-t0;if(!FAST&&(navigator.onLine===false||(v&&v.error))){skip=true;break}if(v&&!FAST&&!pl&&e>6000)break;try{if(AC&&AC.state!=='running')AC.resume()}catch(_){}
+  while(!skip&&(FAST||!vend)&&Date.now()-t0<lim){const e=Date.now()-t0;if(!FAST&&(navigator.onLine===false||(v&&v.error))){skip=true;break}if(v&&!FAST&&!pl&&e>(needTap?25000:6000))break;try{if(AC&&AC.state!=='running')AC.resume()}catch(_){}
    const cur=v&&!FAST&&v.duration>1?v.currentTime:e/1000,u=Math.min(1,FAST?e/dur:(v&&v.duration>1?v.currentTime/v.duration:e/dur));pg.style.width=(u*100)+'%';segs[i].style.width=(u*100)+'%';const em=cd.querySelector('.ch em');if(em){const st=cur<2.5?'ARMED':'LOCKED';if(em.textContent!==st){em.textContent=st;em.style.color=cur<2.5?'#ffb020':'#ff4d4d'}}const sec=cur|0;tc.textContent='T+'+String(sec/60|0).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');await sl(100)}
   if(rg)rg.stop();segs[i].style.width='100%';if(stopFake){stopFake();stopFake=null}if(v)v.pause();
   if(i<L.length-1&&!skip){q('.card').classList.remove('on');q('.ret').classList.remove('on');R.querySelectorAll('.pr,.zn').forEach(e=>e.classList.remove('on'));showSfx(JETBUF?'jetmini':'jet');showPass(R,36+Math.random()*22,.45);await sl(300)}}
