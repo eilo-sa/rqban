@@ -20,7 +20,8 @@ try:   # deploy gate: a freshly deployed commit that keeps crashing the runner i
 except Exception as _e:
     gate = None; print("gate unavailable:", _e, flush=True)
 SITE = ["index.html", "panel.html", "admin.html", "sw.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "favicon-16.png", "favicon-32.png"]
-PRIVATE = {"usage.json", "audit.json", "show_audit.json", "findings.json", "autofix.json"}
+PRIVATE = {"usage.json", "audit.json", "show_audit.json", "findings.json", "autofix.json",
+           "places_queue.json", "gazetteer_status.json", "ocha_status.json", "geo_ye.partial.json"}   # places unit: research queue + build state stay private
 # Countries: each one is a fully separate page + data folder (WWW/<slug>/index.html, WWW/<slug>/data/*.json,
 # WWW/<slug>/show/). The root index.html is only the world landing page and holds no country data.
 # Feeds of a country are written to WWW/<slug>/data/; the legacy root copies are still written during the transition.
@@ -45,7 +46,7 @@ LANES = {
     "civil":    [("fetch_civil.py", 1, 40)],
     "breaking": [("fetch_breaking.py", 1, 60)],
     "news":     [("fetch_news.py", 1, 90), ("fetch_ticker.py", 1, 60), ("fetch_events.py", 1, 90)],
-    "geo":      [("fetch_gazetteer.py", 21600, 900), ("fetch_overture.py", 21600, 1800)],  # one-time frozen place-name gazetteer: re-checks until it is built, then does nothing
+    "geo":      [("fetch_gazetteer.py", 900, 900), ("fetch_overture.py", 21600, 1800), ("fetch_ocha.py", 21600, 900)],   # gazetteer builds in resumable chunks every 15 min until done  # one-time frozen place-name gazetteer: re-checks until it is built, then does nothing
     "roads":    [("fetch_roads.py", 1800, 1500)],  # own lane so a slow gazetteer/overture never blocks it; retries every 30 min until built
     "ais":      [("fetch_ais.py", 1200, 150)],  # listens ~75s per run, so it gets its own lane
     "paid":     [("fetch_flights.py", 60, 120), ("fetch_airports.py", 300, 180), ("fetch_mst.py", 300, 120)],
@@ -60,7 +61,7 @@ SCRIPT_FEED = {
     "fetch_airports.py": "airports", "fetch_mst.py": "ships", "fetch_ais.py": "ships", "fetch_ukmto.py": "ukmto",
     "fetch_net.py": "net", "fetch_fires.py": "fires", "fetch_sats.py": "sats",
     "fetch_transits.py": "transits", "fetch_gibs.py": "gibs",
-    "fetch_gazetteer.py": "events", "fetch_overture.py": "events", "fetch_roads.py": "events",
+    "fetch_gazetteer.py": "events", "fetch_overture.py": "events", "fetch_ocha.py": "events", "fetch_roads.py": "events",
 }
 # feeds whose output must be emptied while the feed is OFF, so nothing stale/unvetted is served
 BLANK_WHEN_OFF = {"breaking": "breaking.json", "news": "news.json", "events": "events.json"}
@@ -330,6 +331,17 @@ def write_status():
     for slug in NEW_COUNTRIES:   # every room's map audit (numbers only, never the texts)
         a2 = read_json(os.path.join(WORK, slug, "audit.json"), None)
         if a2: st["audits"][slug] = pick(a2)
+    try:   # places unit: build state of the place lists + research-queue counts (numbers only, never names)
+        sys.path.insert(0, os.path.join(SRC, "scripts")) if os.path.join(SRC, "scripts") not in sys.path else None
+        import placeq
+        gz = read_json(os.path.join(WORK, "gazetteer_status.json"), None) or {}
+        oc = read_json(os.path.join(WORK, "ocha_status.json"), None) or {}
+        st["places"] = {"yemen": {"osm": {k: gz.get(k) for k in ("state", "chunks_done", "chunks", "names", "at", "last_error")},
+                                  "ocha": {k: oc.get(k) for k in ("state", "names", "at")},
+                                  "queue": placeq.summary(os.path.join(WORK, "places_queue.json"))}}
+        for slug in NEW_COUNTRIES:
+            st["places"][slug] = {"queue": placeq.summary(os.path.join(WORK, slug, "places_queue.json"))}
+    except Exception as ex: st["places"] = {"error": str(ex)[:80]}
     p = os.path.join(WORK, "status.json")
     json.dump(st, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     publish("status.json")

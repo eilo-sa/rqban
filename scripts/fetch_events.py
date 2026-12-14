@@ -23,7 +23,7 @@ G = [
  (r"الشقب", "الشقب · تعز", 13.52, 44.04, 2), (r"وادي حنش|حنش", "وادي حنش · تعز", 13.575, 44.008, 2),
  (r"مدرات", "مدرات · تعز", 13.575, 44.008, 2), (r"سوفتيل", "تبة سوفتيل · تعز", 13.582, 44.035, 2), (r"وادي أمان|وادي امان", "وادي أمان · تعز", 13.5789, 44.0178, 2),
  # Taiz fronts
- (r"الصراري", "الصراري · تعز", 13.43, 44.13, 2), (r"صبر الموادم|صبر موادم", "صبر الموادم · تعز", 13.52, 44.04, 2), (r"العاوات|السينة|السينه", "صبر الموادم · تعز", 13.52, 44.04, 2), (r"الأقروض|الاقروض", "الأقروض · تعز", 13.42, 44.0, 2), (r"جبل صبر|صبر(?!\s*(?:ال)?موادم)", "جبل صبر", 13.52, 44.03, 2), (r"الحوبان", "الحوبان · تعز", 13.59, 44.08, 2),
+ (r"الصراري", "الصراري · تعز", 13.43, 44.13, 2), (r"صبر الموادم|صبر موادم", "صبر الموادم · تعز", 13.52, 44.04, 2), (r"العاوات|السينة|السينه", "صبر الموادم · تعز", 13.52, 44.04, 2), (r"الأقروض|الاقروض", "الأقروض · تعز", 13.435, 44.051, 2), (r"(?:تبة |جبل )?(?:ال)?[أا]فحام", "الأفحام · الأقروض · تعز", 13.435, 44.051, 2), (r"(?:ال)?كريفات", "الكريفات · شرق مدينة تعز", 13.59, 44.06, 2), (r"جبل صبر|صبر(?!\s*(?:ال)?موادم)", "جبل صبر", 13.52, 44.03, 2), (r"الحوبان", "الحوبان · تعز", 13.59, 44.08, 2),
  (r"مقبنة", "مقبنة · تعز", 13.53, 43.73, 2), (r"الوازعية", "الوازعية · تعز", 13.36, 43.61, 2), (r"المخا", "المخا", 13.32, 43.25, 2),
  (r"ذباب", "ذباب", 12.95, 43.42, 2), (r"الكدحة", "الكدحة · تعز", 13.46, 43.85, 2), (r"حيفان", "حيفان · تعز", 13.22, 44.28, 2),
  (r"المسراخ", "المسراخ · تعز", 13.43, 44.0, 2), (r"جبل حبشي", "جبل حبشي · تعز", 13.57, 43.9, 2), (r"الضباب", "الضباب · تعز", 13.53, 43.95, 2),
@@ -77,7 +77,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 14  # geocoder version: bump to re-validate every stored event on the next run
+GV = 15  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -259,7 +259,7 @@ def on_hou(n, la, lo, text, k, rmax=.05):
 SIEGE_TAIZ = re.compile(r"محيط\s+(?:مدينة\s+)?تعز|حصار\s+(?:ال)?مدينة|حصار\s+تعز|منذ\s+(?:بدء\s+)?(?:ال)?حصار")   # centre of Taiz city (district centres list; matches the hospital/old-city area)
 CITY_TAIZ = re.compile(r"(?<![\w])(?:ال)?مدينة\s+(?:ال)?تعز(?![\w])")
 INFER = {}   # (name, lat, lon) -> km: positions that were INFERRED from the text's constraints (area + compass + side + terrain), not looked up
-TAIZ_APPROX = {("الشقب · تعز", 13.52, 44.04): 12, ("وادي حنش · تعز", 13.575, 44.008): 15, ("مدرات · تعز", 13.575, 44.008): 15, ("تبة سوفتيل · تعز", 13.582, 44.035): 8, ("وادي أمان · تعز", 13.5789, 44.0178): 15, ("صبر الموادم · تعز", 13.52, 44.04): 12, ("الأقروض · تعز", 13.42, 44.0): 12}
+TAIZ_APPROX = {("الشقب · تعز", 13.52, 44.04): 12, ("وادي حنش · تعز", 13.575, 44.008): 15, ("مدرات · تعز", 13.575, 44.008): 15, ("تبة سوفتيل · تعز", 13.582, 44.035): 8, ("وادي أمان · تعز", 13.5789, 44.0178): 15, ("صبر الموادم · تعز", 13.52, 44.04): 12, ("الأقروض · تعز", 13.435, 44.051): 8, ("الأفحام · الأقروض · تعز", 13.435, 44.051): 8, ("الكريفات · شرق مدينة تعز", 13.59, 44.06): 8}   # see places_ye.json for the research behind each
 INFER.update(TAIZ_APPROX)   # centre of the described district/side, not a surveyed spot: always drawn with an uncertainty ring
 MOUNT = re.compile(r"(?<![\w])(?:جبل|جبال|جبلي|عقبة|تلال|قمة|قمم|سلسلة)")
 _POOL = {}
@@ -335,24 +335,82 @@ STOP = set(norm(w) for w in "الجبل المدينة المحافظة المد
 _GI = None
 _POI = []
 def geo_index():
-    """OpenStreetMap place names (geo_ye.tsv, refreshed daily by fetch_gazetteer.py) indexed by normalised name"""
+    """every known small place, indexed by normalised name -> [(name, lat, lon, governorate, district, source, ring)]:
+    OpenStreetMap (geo_ye.tsv) + Overture facilities (ov_ye.tsv) + OCHA settlements (ocha_ye.tsv: official village list with its
+    district) + curated researched places (places_ye.json, with a confidence ring). The same name may have several rows: places
+    that share a name are told apart by the clues of the text (see pick_place); never guessed."""
     global _GI
     if _GI is not None: return _GI
     _GI = {}
-    for path in ("geo_ye.tsv", "ov_ye.tsv"):   # OpenStreetMap names + Overture Maps facilities (both frozen, private)
+    def add(nm, la, lo, g, dist, src, ring):
+        key = re.sub(r"^ال", "", norm(nm).strip())
+        if len(key) < 4 or key in STOP or key.replace(" ", "") in STOP: return
+        rows = _GI.setdefault(key, [])
+        if src != "curated" and any(abs(r[1] - la) + abs(r[2] - lo) < .01 for r in rows): return   # same place from two lists
+        rows.append((nm, la, lo, g, dist, src, ring))
+    for path in ("geo_ye.tsv", "ov_ye.tsv", "ocha_ye.tsv"):   # OpenStreetMap names + Overture Maps facilities + OCHA settlements (frozen, private)
         try:
             for line in open(path, encoding="utf-8"):
                 f = line.rstrip("\n").split("\t")
                 if len(f) < 3: continue
-                key = re.sub(r"^ال", "", norm(f[0]).strip())
                 la, lo = float(f[1]), float(f[2]); g = gov_of(la, lo)
                 if f[3:4] and f[3].startswith("poi:"):
                     if g: _POI.append((norm(f[0]), f[0], la, lo, g))
                     continue
-                if len(key) < 4 or key in STOP or key.replace(" ", "") in STOP: continue
-                if g: _GI.setdefault(key, []).append((f[0], la, lo, g))
-        except OSError: continue
+                if g: add(f[0], la, lo, g, (f[5] if len(f) > 5 else ""), path.split("_")[0], None)
+        except (OSError, ValueError): continue
+    for c in curated():
+        for nm in [c["name"]] + c.get("alt", []):
+            add(nm, c["lat"], c["lon"], c.get("gov") or gov_of(c["lat"], c["lon"]) or "", c.get("district", ""), "curated", CONF_RING.get(c.get("conf"), c.get("ring")) if c.get("conf") != "inferred" else c.get("ring", 12))
     return _GI
+
+CONF_RING = {"verified": None, "probable": 3}
+_CUR = None
+def curated():
+    global _CUR
+    if _CUR is None:
+        try: _CUR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "places_ye.json"), encoding="utf-8")).get("places", [])
+        except (OSError, ValueError): _CUR = []
+    return _CUR
+
+def near_district(la, lo, g):
+    """district a point most likely lies in: the nearest district centre of the same governorate (approximate, for clue matching only)"""
+    best = None
+    for rows in dist_index().values():
+        for n, dla, dlo, dg in rows:
+            if dg != g: continue
+            d = abs(dla - la) + abs(dlo - lo)
+            if best is None or d < best[0]: best = (d, n)
+    return best[1] if best and best[0] < .5 else ""
+
+def districts_named(text):
+    """district names the text itself mentions ('مديرية المسراخ', 'بالمسراخ')"""
+    out = set(); t = norm(text)
+    for key, rows in dist_index().items():
+        if len(key) >= 4 and re.search(r"(?<![\w])(?:و|ب|ل|في )?(?:ال)?" + re.escape(key) + r"(?![\w])", t):
+            out.update(r[0] for r in rows)
+    return out
+
+def pick_place(name, hits, text, ctx):
+    """one place among same-named ones, by the text's clues; None if the clues cannot single one out (never guess).
+    Clue order: a curated researched entry > the governorate the text names > the district it names > all close together."""
+    cur = [h for h in hits if h[5] == "curated"]
+    c = cur or hits
+    if ctx:
+        c = [h for h in c if h[3] in ctx]
+        if not c: return None
+    spread = lambda L: max(abs(h[1] - L[0][1]) + abs(h[2] - L[0][2]) for h in L)
+    if len(c) > 1 and spread(c) > .1:
+        dn = districts_named(text)
+        if dn:
+            dc = [h for h in c if (h[4] or near_district(h[1], h[2], h[3])) in dn]
+            if dc: c = dc
+    if len(c) > 1 and spread(c) > (.1 if ctx else .25):
+        import placeq
+        placeq.note(name, "ambiguous", text, [h[3] for h in c], {"candidates": [[h[0], round(h[1], 3), round(h[2], 3), h[3], h[4], h[5]] for h in c[:6]]})
+        return None
+    la = sum(h[1] for h in c) / len(c); lo = sum(h[2] for h in c) / len(c)
+    return (c[0][0], la, lo, c[0][3], c[0][6])
 
 _DI = None
 DIST_KM = 12   # a district centre is not an event position: it is always drawn as an uncertainty ring
@@ -397,13 +455,31 @@ def geo_places(text, taken, ctx):
                 out.append((nm + " · " + g, la, lo, 2, st)); used.update(range(i, i + n))
                 if len(out) >= 3: return out
                 continue
-            c = [h for h in hit if h[3] in ctx] if ctx else hit
-            if not c: continue
-            if not ctx and max(abs(h[1] - c[0][1]) + abs(h[2] - c[0][2]) for h in c) > .25: continue   # ambiguous name, no context: do not guess
-            nm, la, lo, g = c[0]
+            pk = pick_place(ph, hit, text, ctx)
+            if not pk: continue
+            nm, la, lo, g, ring = pk
+            if ring: INFER[(nm + " · " + g, round(la, 4), round(lo, 4))] = ring
             out.append((nm + " · " + g, la, lo, 2, st)); used.update(range(i, i + n))
             if len(out) >= 3: return out
     return out
+
+def queue_names(h, why, p):
+    """places research queue: local names the news uses that the map could not pin (unresolved), or pinned only by
+    inference (approx); a name later pinned by a gazetteer or the curated list is closed as resolved"""
+    try:
+        import placeq
+        names = placeq.names_in(h)
+        if not names: return
+        govs = [g for g in GOVN if g in h]
+        if why in ("no_place", "weak_place"):
+            for n in names: placeq.note(n, "unresolved", h, govs)
+        elif p:
+            core = lambda n: re.sub(r"^ال", "", norm(n.split()[-1]))
+            disp = norm(p[0])
+            for n in names:
+                if core(n) in disp and p[3] >= 2 and not uncertainty(h, p): placeq.resolved(n, p[0])
+                elif core(n) not in disp: placeq.note(n, "approx" if p[3] >= 1 else "unresolved", h, govs, {"placed_at": p[0]})
+    except Exception as ex: print("places queue:", ex)
 
 def places(text):
     """every gazetteer mention with its role (origin / target / other), chained through 'and'"""
@@ -901,6 +977,7 @@ def main():
         if not h or not KEY.search(h + " ") or BAN.search(h): continue
         k = kind(h); p, fl, frm = resolve(h, k) if k else (None, None, None)
         why = "no_kind" if not k else "no_place" if not p else "weak_place" if (p[3] == 0 and k not in ("sea", "drone", "air")) else "low_tier" if (it.get("tr", 9) == 5 and k != "air") else None
+        if k: queue_names(h, why, p)
         if why:
             if re.search(r"غار[ةا]|قصف|استهداف|صاروخ|مسير|هجوم|انفجار|اشتباك", h): SKIPPED.append({"t": it.get("t"), "why": why, "kind": k, "h": h[:110]})
             continue

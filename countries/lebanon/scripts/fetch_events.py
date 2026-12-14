@@ -182,7 +182,13 @@ def build(items, now):
         plist = roads_in(h) if k == "road" else []   # a closure naming several roads = one marker on each road
         if not plist:
             p = locate(h)
-            if not p: unplaced += 1; SKIPPED.append({"t": x["t"], "s": x["s"], "h": h[:140], "why": "no_place", "kind": k}); continue
+            if not p:
+                unplaced += 1; SKIPPED.append({"t": x["t"], "s": x["s"], "h": h[:140], "why": "no_place", "kind": k})
+                try:
+                    import placeq
+                    for n in placeq.names_in(h): placeq.note(n, "unresolved", h)
+                except Exception as ex: print("places queue:", ex)
+                continue
             plist = [p]
         for n, p in enumerate(plist):
             ev = {"id": x["id"] + ("-%d" % n if n else ""), "t": x["t"], "type": k, "lat": p["lat"], "lon": p["lon"], "place": p["place"], "prec": p["prec"], "role": None,

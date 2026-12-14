@@ -118,7 +118,31 @@ def week_due(now, last_sent):
 
 MAP_AREAS = ("location", "icons", "dupes", "events", "unresolved", "safety")
 
-def build_week(leds, end, fixes=None):
+def queues(work, countries):
+    out = {}
+    y = load(os.path.join(work, "places_queue.json"))
+    if y: out["yemen"] = y
+    for c in countries:
+        d = load(os.path.join(work, c, "places_queue.json"))
+        if d: out[c] = d
+    return out
+
+def places_section(qs, t0, t1):
+    """places unit: names the map could not pin this week (most-reported first), names shared by several places, names resolved"""
+    L = []
+    for c, q in (qs or {}).items():
+        act = [(n, r) for n, r in q.items() if t0 <= (r.get("last") or 0) < t1 and r.get("status") != "resolved"]
+        res = [n for n, r in q.items() if r.get("status") == "resolved" and t0 <= (r.get("resolved_at") or 0) < t1]
+        if not act and not res: continue
+        L += ["", "🧭 الأماكن · %s" % NAMES.get(c, c)]
+        top = sorted((x for x in act if x[1].get("reason") != "ambiguous"), key=lambda x: -x[1].get("count", 0))[:8]
+        amb = sorted((x for x in act if x[1].get("reason") == "ambiguous"), key=lambda x: -x[1].get("count", 0))[:5]
+        if top: L.append("أسماء تنتظر البحث: " + "، ".join("%s (%d%s)" % (n, r.get("count", 0), "، تقريبي" if r.get("reason") == "approx" else "") for n, r in top))
+        if amb: L.append("أسماء مشتركة بين أكثر من مكان ولم يحسمها النص: " + "، ".join("%s (%s)" % (n, "/".join(r.get("govs", [])[:3]) or "؟") for n, r in amb))
+        if res: L.append("حُسمت هذا الأسبوع: %d (%s)" % (len(res), "، ".join(res[:6])))
+    return L
+
+def build_week(leds, end, fixes=None, qs=None):
     e = datetime.strptime(end, "%Y-%m-%d")
     days = [(e - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(6, -1, -1)]
     pdays = [(e - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(13, 6, -1)]
@@ -173,6 +197,7 @@ def build_week(leds, end, fixes=None):
         if acc is not None and pacc is not None and acc < pacc - 2: rec.append("الدقة انخفضت عن الأسبوع السابق: راجع آخر التعديلات على القواعد")
         if rec: L += ["توصيات:"] + ["• " + x for x in rec[:6]]
         else: L.append("لا توجد أنماط تستدعي تدخلا هذا الأسبوع")
+    L += places_section(qs, t0, t1)
     return "\n".join(L)
 
 def loop(work, countries, send):
@@ -188,7 +213,7 @@ def loop(work, countries, send):
                     open(mark, "w").write(day)
             wk = week_due(now, open(wmark).read().strip() if os.path.isfile(wmark) else "")
             if wk:
-                if send(build_week(ledgers(work, countries()), wk, fixlogs(work, countries()))) is not False:
+                if send(build_week(ledgers(work, countries()), wk, fixlogs(work, countries()), queues(work, countries()))) is not False:
                     open(wmark, "w").write(wk)
         except Exception as e: print("daily_report error:", type(e).__name__, e, flush=True)
         time.sleep(120)

@@ -1,0 +1,80 @@
+{
+ "_": "Curated Yemen places researched by hand, with how sure we are. conf: verified = two independent sources agree within 3 km and the clues fit (drawn as a point); probable = one source + clues fit (ring 3 km); inferred = from clues only (district / bearing / front), drawn with its own ring. A name may appear several times (same name, different places): each entry keeps its governorate and district so the text's clues can pick the right one; if they cannot, the name is not guessed. alt = other spellings. Sources are kept so every position can be re-checked.",
+ "places": [
+  {
+   "name": "الأقروض",
+   "alt": [
+    "الاقروض",
+    "عزلة الأقروض"
+   ],
+   "lat": 13.435,
+   "lon": 44.051,
+   "gov": "تعز",
+   "district": "المسراخ",
+   "kind": "عزلة",
+   "conf": "probable",
+   "ring": 8,
+   "sources": [
+    "Wikidata Q12225191 (13°26'06\"N 44°03'04\"E, عزلة في مديرية المسراخ)",
+    "ويكيبيديا العربية: عزلة الاقروض (تعز) - مديرية المسراخ",
+    "يمن مونيتور / الساحل: جبهة الأقروض جنوب مدينة تعز"
+   ],
+   "note": "مصدر إحداثيات واحد (Wikidata) والنصوص متسقة معه (جنوب المدينة، المسراخ)؛ يبقى probable حتى مصدر إحداثيات ثانٍ مستقل ضمن 3 كم"
+  },
+  {
+   "name": "الأفحام",
+   "alt": [
+    "تبة الأفحام",
+    "جبل الأفحام"
+   ],
+   "lat": 13.435,
+   "lon": 44.051,
+   "gov": "تعز",
+   "district": "المسراخ",
+   "kind": "تبة",
+   "conf": "inferred",
+   "ring": 8,
+   "sources": [
+    "يمن مونيتور: قصف تجمعات حوثية في منطقة الأفحام (المركز الإعلامي لمحور تعز)",
+    "تقارير متعددة: تبة الأفحام في الأقروض جنوب مدينة تعز"
+   ],
+   "note": "مصدران نصيان مستقلان يضعانها داخل الأقروض، دون إحداثيات منشورة: موضوعة على مركز الأقروض بنطاق 8 كم"
+  },
+  {
+   "name": "الكريفات",
+   "alt": [
+    "جبهة الكريفات"
+   ],
+   "lat": 13.59,
+   "lon": 44.06,
+   "gov": "تعز",
+   "district": "صالة",
+   "kind": "جبهة",
+   "conf": "inferred",
+   "ring": 8,
+   "sources": [
+    "اليمني الجديد: غارات على مواقع الحوثيين في جبهة الكريفات شرقي المدينة",
+    "يمن مونيتور: غارات على الكريفات في الجبهة الشرقية لمدينة تعز"
+   ],
+   "note": "الجبهة الشرقية لمدينة تعز بحسب مصدرين؛ الموقع الدقيق غير منشور"
+  },
+  {
+   "name": "العاوات",
+   "alt": [
+    "قرية العاوات"
+   ],
+   "lat": 13.52,
+   "lon": 44.04,
+   "gov": "تعز",
+   "district": "صبر الموادم",
+   "kind": "قرية",
+   "conf": "inferred",
+   "ring": 12,
+   "sources": [
+    "الساحل: قصف على قرى العاوات والنجادة بمديرية صبر الموادم",
+    "يمن مونيتور: القصف طال العاوات في صبر الموادم (مكتب شؤون الحصار)"
+   ],
+   "note": "قرية في صبر الموادم قرب الشقب بحسب مصدرين؛ إحداثياتها الدقيقة غير منشورة"
+  }
+ ]
+}

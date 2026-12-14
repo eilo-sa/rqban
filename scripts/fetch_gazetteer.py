@@ -5,39 +5,48 @@ a private working file that is never published. Place names hardly ever change, 
 is only rebuilt when missing or older than 180 days (delete geo_ye.tsv to force a rebuild). On failure nothing is overwritten."""
 import json, os, re, sys, time, urllib.request, urllib.parse
 OUT = "geo_ye.tsv"
-MIRRORS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
-BANDS = [(11.5, 13.2), (13.2, 14.4), (14.4, 15.6), (15.6, 17.2), (17.2, 19.2)]   # south, north: keeps every reply small
+MIRRORS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter",
+           "https://overpass.private.coffee/api/interpreter", "https://maps.mail.ru/osm/tools/overpass/api/interpreter"]
+PART = "geo_ye.partial.json"; STATUS = "gazetteer_status.json"   # resume state + a status the runner publishes (numbers only)
+BANDS = [(11.5, 12.6), (12.6, 13.2), (13.2, 13.8), (13.8, 14.4), (14.4, 15.0), (15.0, 15.6), (15.6, 16.4), (16.4, 17.2), (17.2, 19.2)]   # small chunks: a busy public server answers small queries
+LONS = [(41.4, 46.0), (46.0, 54.9)]   # west (dense) / east
 AR = re.compile(r"[؀-ۿ]{3,}")
 
-def query(s, n):
+def query(s, n, w=41.4, e=54.9):
     return f"""[out:json][timeout:90];
-(node["place"~"^(city|town|village|hamlet|suburb|locality|neighbourhood|isolated_dwelling)$"]({s},41.4,{n},54.9);
- node["natural"~"^(peak|valley|wadi|bay|cape)$"]["name:ar"]({s},41.4,{n},54.9);
- rel["boundary"="administrative"]["admin_level"~"^(4|5|6|7)$"]["name:ar"]({s},41.4,{n},54.9););
+(node["place"~"^(city|town|village|hamlet|suburb|locality|neighbourhood|isolated_dwelling)$"]({s},{w},{n},{e});
+ node["natural"~"^(peak|valley|wadi|bay|cape)$"]["name:ar"]({s},{w},{n},{e});
+ rel["boundary"="administrative"]["admin_level"~"^(4|5|6|7)$"]["name:ar"]({s},{w},{n},{e}););
 out center;"""
 
-def query_poi(s, n):
+def query_poi(s, n, w=41.4, e=54.9):
     """named institutions and facilities (coast guard, ports, airports, hospitals, police, camps, ministries...) for landmark matching"""
     return f"""[out:json][timeout:90];
-(nwr["name:ar"]["amenity"~"^(police|hospital|clinic|courthouse|townhall|prison|university|college|fire_station|fuel|bank|school)$"]({s},41.4,{n},54.9);
- nwr["name:ar"]["military"]({s},41.4,{n},54.9);
- nwr["name:ar"]["landuse"="military"]({s},41.4,{n},54.9);
- nwr["name:ar"]["aeroway"~"^(aerodrome|airport|heliport)$"]({s},41.4,{n},54.9);
- nwr["name:ar"]["harbour"]({s},41.4,{n},54.9);
- nwr["name:ar"]["man_made"~"^(pier|lighthouse|port)$"]({s},41.4,{n},54.9);
- nwr["name:ar"]["office"~"^(government|coast_guard)$"]({s},41.4,{n},54.9);
- nwr["name:ar"]["building"~"^(government|civic|military)$"]({s},41.4,{n},54.9););
+(nwr["name:ar"]["amenity"~"^(police|hospital|clinic|courthouse|townhall|prison|university|college|fire_station|fuel|bank|school)$"]({s},{w},{n},{e});
+ nwr["name:ar"]["military"]({s},{w},{n},{e});
+ nwr["name:ar"]["landuse"="military"]({s},{w},{n},{e});
+ nwr["name:ar"]["aeroway"~"^(aerodrome|airport|heliport)$"]({s},{w},{n},{e});
+ nwr["name:ar"]["harbour"]({s},{w},{n},{e});
+ nwr["name:ar"]["man_made"~"^(pier|lighthouse|port)$"]({s},{w},{n},{e});
+ nwr["name:ar"]["office"~"^(government|coast_guard)$"]({s},{w},{n},{e});
+ nwr["name:ar"]["building"~"^(government|civic|military)$"]({s},{w},{n},{e}););
 out center;"""
 
+ERR = []
 def fetch(q):
     for attempt in range(2):
         for m in MIRRORS:
             try:
                 req = urllib.request.Request(m, data=urllib.parse.urlencode({"data": q}).encode(), headers={"User-Agent": "rqban-feed/1.0"})
-                return json.loads(urllib.request.urlopen(req, timeout=120).read().decode())
+                return json.loads(urllib.request.urlopen(req, timeout=150).read().decode())
             except Exception as e:
-                print("overpass fail", m.split("/")[2], str(e)[:80]); time.sleep(5)
+                ERR.append("%s: %s" % (m.split("/")[2], str(e)[:80])); print("overpass fail", ERR[-1]); time.sleep(5)
     return None
+
+def status(**kw):
+    kw["at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    try: json.dump(kw, open(STATUS, "w", encoding="utf-8"), ensure_ascii=False)
+    except OSError: pass
 
 def take(j, rows, seen, pre):
     for e in j.get("elements", []):
@@ -52,20 +61,34 @@ def take(j, rows, seen, pre):
 
 def main():
     if os.path.isfile(OUT) and time.time() - os.path.getmtime(OUT) < 180 * 86400:
-        print("frozen gazetteer present; nothing to do"); return
-    rows, seen, ok = [], set(), 0
-    for s, n in BANDS:
-        j = fetch(query(s, n))
+        n = sum(1 for _ in open(OUT, encoding="utf-8"))
+        status(state="ready", names=n, built=time.strftime("%Y-%m-%d", time.gmtime(os.path.getmtime(OUT)))); print("frozen gazetteer present; nothing to do"); return
+    # resumable: every chunk that answered is kept, so a busy Overpass server only delays the build, it never restarts it
+    try: part = json.load(open(PART, encoding="utf-8"))
+    except Exception: part = {"done": [], "rows": []}
+    rows = [tuple(r) for r in part["rows"]]; seen = {(r[0], round(r[1], 2), round(r[2], 2)) for r in rows}
+    chunks = [(s, n, w, e) for s, n in BANDS for w, e in LONS]
+    todo = [c for c in chunks if "%s,%s,%s,%s" % c not in part["done"]]
+    t0 = time.time()
+    for c in todo:
+        if time.time() - t0 > 700: break   # one lane run stays short; the next run continues
+        j = fetch(query(*c))
         if not j: continue
-        ok += 1
-        take(j, rows, seen, "")
+        jp = fetch(query_poi(*c))
+        if jp is None: continue
+        take(j, rows, seen, ""); take(jp, rows, seen, "poi:")
+        part["done"].append("%s,%s,%s,%s" % c); part["rows"] = rows
+        json.dump(part, open(PART, "w", encoding="utf-8"), ensure_ascii=False)
         time.sleep(3)
-        take(fetch(query_poi(s, n)) or {}, rows, seen, "poi:")
-        time.sleep(3)
-    if ok < len(BANDS) or len(rows) < 500:
-        print("incomplete (%d/%d bands, %d names); keep previous file" % (ok, len(BANDS), len(rows))); return
+    left = len(chunks) - len(part["done"])
+    if left or len(rows) < 500:
+        status(state="building" if not ERR or len(part["done"]) else "failing", chunks_done=len(part["done"]), chunks=len(chunks), names=len(rows), last_error=(ERR[-1] if ERR else None))
+        print("incomplete (%d/%d chunks, %d names); continuing next run" % (len(part["done"]), len(chunks), len(rows))); return
     with open(OUT, "w", encoding="utf-8") as f:
-        for r in rows: f.write("%s\t%s\t%s\t%s\n" % r)
+        for r in rows: f.write("%s\t%s\t%s\t%s\n" % tuple(r))
+    try: os.remove(PART)
+    except OSError: pass
+    status(state="ready", names=len(rows), built=time.strftime("%Y-%m-%d", time.gmtime()))
     print("saved", len(rows), "place names")
 
 if __name__ == "__main__":

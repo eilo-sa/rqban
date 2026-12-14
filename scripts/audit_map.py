@@ -100,6 +100,13 @@ def _ind_checks(e):
             moved = fe.hou_struck(t, e.get("type")) and fe.side_at(lo, la) == "hou"   # pushed onto Houthi ground by the basic rule: up to ~8 km is expected
             if d > ring + (8 if moved else 3) and not fe.CITY_DIR.search(t): out.append(("high", "location", "pin is %.0f km from the named place «%s»" % (d, n)))
             break
+    # (4) homonym: the pinned name also exists far away and the text names no governorate that tells them apart
+    if " · " in (e.get("place") or "") and HAVE_INDEX:
+        base = re.sub(r"^ال", "", fe.norm(e["place"].split(" · ")[0]).strip())
+        rows = fe.geo_index().get(base, [])
+        far = [r for r in rows if fe.km_between(la, lo, r[1], r[2]) > 15]
+        if far and not any(g in t for g in fe.GOVN) and not any(r[5] == "curated" for r in rows):
+            out.append(("low", "location", "«%s» also exists in %s and the text names no governorate" % (e["place"].split(" · ")[0], "، ".join(sorted({r[3] for r in far})[:3]))))
     # (3) the basic rule: strikes ON Houthi positions are never drawn on government-held ground
     if fe.hou_struck(t, e.get("type")) and fe.side_at(lo, la) != "hou": out.append(("high", "location", "strike on Houthi positions is pinned on government-held ground"))
     return out

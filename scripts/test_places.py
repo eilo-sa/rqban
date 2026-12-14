@@ -1,0 +1,61 @@
+"""places unit: homonym disambiguation, curated priority, research queue, OCHA column detection, gazetteer resume."""
+import os, sys, json, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+os.environ["RQ_OFFLINE"] = "1"
+tmp = tempfile.mkdtemp(); os.chdir(tmp)
+import fetch_events as fe, placeq
+ok = 0; bad = 0
+def check(c, msg):
+    global ok, bad
+    if c: ok += 1
+    else: bad += 1; print("FAIL", msg)
+
+# a fake index: the same village name in Taiz and in Hajjah, another in two Taiz districts
+fe._GI = {
+  "الحصن": [("الحصن", 13.45, 43.95, "تعز", "المسراخ", "geo", None), ("الحصن", 15.70, 43.40, "حجة", "عبس", "geo", None)],
+  "المدرجة": [("المدرجة", 13.30, 43.70, "تعز", "الوازعية", "ocha", None), ("المدرجة", 13.65, 44.20, "تعز", "التعزية", "ocha", None)],
+  "الشقيرة": [("الشقيرة", 13.50, 44.10, "تعز", "", "geo", None), ("الشقيرة", 13.52, 44.12, "تعز", "صبر الموادم", "curated", 3), ("الشقيرة", 15.0, 44.0, "صنعاء", "", "geo", None)],
+}
+pk = lambda n, text, ctx: fe.pick_place(n, fe._GI[n], text, ctx)
+# 1 governorate named -> the right twin
+r = pk("الحصن", "قصف على قرية الحصن في تعز", {"تعز"}); check(r and r[3] == "تعز" and abs(r[1] - 13.45) < .01, "gov picks Taiz twin")
+r = pk("الحصن", "قصف على قرية الحصن بحجة", {"حجة"}); check(r and r[3] == "حجة", "gov picks Hajjah twin")
+# 2 no clue -> never guess, queued as ambiguous
+placeq._BUF.clear()
+r = pk("الحصن", "قصف على قرية الحصن", set()); check(r is None, "no clue -> no pin")
+check(placeq._BUF.get("الحصن", {}).get("reason") == "ambiguous", "queued as ambiguous")
+# 3 same governorate, far apart, no district -> ambiguous
+r = pk("المدرجة", "اشتباكات في المدرجة بتعز", {"تعز"}); check(r is None, "two Taiz twins, no district -> no pin")
+# 4 curated wins over the gazetteer
+r = pk("الشقيرة", "قصف الشقيرة", set()); check(r and r[4] == 3 and abs(r[1] - 13.52) < .01, "curated entry preferred, ring kept")
+# 5 district clue (district index faked)
+import re
+fe._DI = {re.sub(r"^ال", "", fe.norm(n)): [(n, la, lo, "تعز")] for n, la, lo in (("الوازعية", 13.3, 43.6), ("التعزية", 13.66, 44.2))}
+r = pk("المدرجة", "اشتباكات في المدرجة بمديرية الوازعية في تعز", {"تعز"}); check(r and abs(r[2] - 43.70) < .01, "district names the twin")
+# 6 queue: names_in, distinct-report counting, resolve
+placeq._BUF.clear()
+check("جبل الأفحام" in placeq.names_in("قصف حوثي على جبل الأفحام شرق المدينة"), "names_in finds جبل الأفحام")
+placeq.note("جبل الأفحام", "unresolved", "نص 1", ["تعز"]); placeq.flush(now=100)
+placeq.note("جبل الأفحام", "unresolved", "نص 1", ["تعز"]); placeq.flush(now=200)
+placeq.note("جبل الأفحام", "unresolved", "نص 2", ["تعز"]); placeq.flush(now=300)
+q = json.load(open("places_queue.json", encoding="utf-8"))
+check(q["جبل الأفحام"]["count"] == 2, "counts distinct reports, not runs (%s)" % q["جبل الأفحام"]["count"])
+placeq.resolved("جبل الأفحام", "curated"); placeq.flush(now=400)
+q = json.load(open("places_queue.json", encoding="utf-8")); check(q["جبل الأفحام"]["status"] == "resolved", "resolved closes it")
+s = placeq.summary(); check(s.get("resolved") == 1, "summary counts")
+# 7 curated file is valid and every entry has the required fields
+d = json.load(open(os.path.join(os.path.dirname(fe.__file__), "places_ye.json"), encoding="utf-8"))
+for p in d["places"]:
+    check(all(k in p for k in ("name", "lat", "lon", "conf", "sources")) and p["conf"] in ("verified", "probable", "inferred"), "curated entry fields: %s" % p.get("name"))
+    check(p["conf"] != "verified" or len(p["sources"]) >= 2, "verified needs 2 independent sources: %s" % p.get("name"))
+    check(12 < p["lat"] < 19 and 41 < p["lon"] < 55, "inside Yemen: %s" % p.get("name"))
+# 8 OCHA column detection
+import fetch_ocha as fo
+cols = fo.columns([{"Latitude": "13.5", "Longitude": "44.0", "PPL_NAME_AR": "قرية", "ADM1_AR": "تعز", "ADM2_AR": "المسراخ"}])
+check(cols[:3] == ("Latitude", "Longitude", "PPL_NAME_AR"), "ocha columns %s" % (cols,))
+# 9 weekly places section
+sys.path.insert(0, os.path.join(os.path.dirname(fe.__file__), "..", "server"))
+import daily_report as D
+L = D.places_section({"yemen": {"جبل X": {"status": "pending", "reason": "unresolved", "count": 3, "last": 150, "govs": ["تعز"]}}}, 100, 200)
+check(any("جبل X" in l for l in L), "weekly section lists pending names")
+print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
