@@ -51,6 +51,13 @@
     3600,
     120
    ]
+  ],
+  "audit": [
+   [
+    "audit_map.py",
+    600,
+    60
+   ]
   ]
  },
  "feeds": {
@@ -61,7 +68,8 @@
   "fetch_net.py": "net",
   "fetch_fires.py": "fires",
   "fetch_sats.py": "sats",
-  "fetch_gibs.py": "gibs"
+  "fetch_gibs.py": "gibs",
+  "audit_map.py": "events"
  },
  "exclude_channels": [
   "almasdaronline"

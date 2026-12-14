@@ -111,6 +111,8 @@ def blank(fname):
 def mtimes():
     return {f: os.path.getmtime(f) for f in glob.glob(os.path.join(WORK, "*.json"))}
 
+LAST_OK = {}   # feed -> time of the last run that finished without error (separate from 'file last changed')
+
 def run(script, timeout):
     feed = SCRIPT_FEED.get(script)
     if feed and not enabled(feed):
@@ -123,6 +125,7 @@ def run(script, timeout):
                            env=dict(os.environ, PYTHONPATH=os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1"))
         out = (r.stdout + r.stderr).strip().splitlines()
         if r.returncode or out: log(script, "rc=%d" % r.returncode, (out[-1] if out else "")[:200])
+        if not r.returncode and feed: LAST_OK[feed] = time.time()
     except subprocess.TimeoutExpired:
         log(script, "timeout")
     for f, m in mtimes().items():
@@ -292,6 +295,7 @@ def write_status():
             "cleared": bool(d.get("cleared")),
             "updated": d.get("updated"),
             "age_min": int((time.time() - os.path.getmtime(p)) / 60) if os.path.isfile(p) else None,
+            "last_ok_min": int((time.time() - LAST_OK[feed]) / 60) if feed in LAST_OK else None,   # fetcher ran fine this long ago (quiet source vs broken fetcher)
         }
     usage = read_json(os.path.join(WORK, "usage.json"), {}) or {}
     paid = {k: {"used": v.get("used"), "calls": v.get("calls"), "month": v.get("month")}

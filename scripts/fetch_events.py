@@ -739,6 +739,8 @@ def purge_disabled(old, src, allowed):
     if dropped or rewritten: print("sources switched off: removed %d events, re-based %d on allowed outlets" % (dropped, rewritten))
     return out
 
+SKIPPED = []   # military-looking reports that were dropped, with the reason (diagnosis only)
+
 def main():
     now = datetime.now(timezone.utc)
     src = []
@@ -780,14 +782,15 @@ def main():
         if ax: e["approx"] = ax
         else: e.pop("approx", None)
     if fixed: print("re-verified, corrected", fixed)
-    cand = []
+    cand = []; SKIPPED.clear()
     for it in src:
         h = re.sub(r"\s+", " ", it.get("h", "")).strip()
         if not h or not KEY.search(h + " ") or BAN.search(h): continue
         k = kind(h); p, fl, frm = resolve(h, k) if k else (None, None, None)
-        if not k or not p: continue
-        if p[3] == 0 and k not in ("sea", "drone", "air"): continue
-        if it.get("tr", 9) == 5 and k != "air": continue
+        why = "no_kind" if not k else "no_place" if not p else "weak_place" if (p[3] == 0 and k not in ("sea", "drone", "air")) else "low_tier" if (it.get("tr", 9) == 5 and k != "air") else None
+        if why:
+            if re.search(r"غار[ةا]|قصف|استهداف|صاروخ|مسير|هجوم|انفجار|اشتباك", h): SKIPPED.append({"t": it.get("t"), "why": why, "kind": k, "h": h[:110]})
+            continue
         cand.append({"t": it["t"], "k": k, "p": p, "fl": fl, "from": frm, "h": h, "s": it.get("s", ""), "tr": it.get("tr", 9), "url": it.get("url", "")})
     cand.sort(key=lambda c: (c["t"], -c["tr"]))
     ev = {e["id"]: e for e in old if now - datetime.fromisoformat(e["t"].replace("Z", "+00:00")) < timedelta(hours=KEEP_H)}
@@ -825,7 +828,7 @@ def main():
     items = sorted(ev.values(), key=lambda e: e["t"], reverse=True)[:120]
     if not fixed and not purged and old0 == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
         print("no change", len(items)); return
-    json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "checked": len(items), "corrected_last_run": fixed}, "merged": merged, "items": items},
+    json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "checked": len(items), "corrected_last_run": fixed, "skipped": SKIPPED[-40:]}, "merged": merged, "items": items},
               open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     from collections import Counter
     print("saved", len(items), dict(Counter(e["type"] for e in items)))
