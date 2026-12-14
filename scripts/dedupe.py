@@ -138,5 +138,7 @@ def merge_stories(items, places=frozenset(), hours=12):
 
 def numbers_conflict(a, b):
     """both headlines state a count and the counts differ ('بصاروخين' vs '4 صواريخ'): two different reports, never one story"""
+    if UPDATE_RX.search(a) or UPDATE_RX.search(b): return False   # 'ارتفاع عدد الغارات ... إلى 8': an updated count of the same incident
     A = {x for x in tokens(a) if x.isdigit()}; B = {x for x in tokens(b) if x.isdigit()}
     return bool(A and B and A != B)
+UPDATE_RX = __import__("re").compile(r"ارتفاع\s+(?:عدد|حصيلة)|ترتفع|يرتفع|ارتفعت|ارتفع\s+(?:عدد|حصيلة)|حصيلة\s+(?:جديدة|محدثة)")

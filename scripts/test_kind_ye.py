@@ -47,4 +47,13 @@ for _t in ["غارات على مواقع للحوثي في تعز.. \"الأعن
     _p, _f, _r = _pos(_t)
     chk("strike on Houthis on Houthi ground: " + _t[:40], F.side_at(_f[1], _f[0]) == "hou")
 chk("Houthi shelling OF the city is not a strike on Houthis", not F.hou_struck("الوكالة اليمنية: قصف حوثي على أحياء وقرى سكنية في مدينة تعز", "clash"))
+
+# hourly review 14 Dec: Al-Awat / Al-Sina are Sabr al-Mawadim fronts (not the governorate's west); Al-Aqroudh is in Al-Misrakh; an updated strike count is the same incident
+_p, _f, _r = _pos("القوات الحكومية اليمنية: نفذنا 10 غارات على مواقع للحوثيين في مخيط منطقة العاوات وفي السينة جنوبي تعز")
+chk("Al-Awat / Al-Sina strikes sit in Sabr al-Mawadim on Houthi ground", _p[0].startswith("صبر الموادم") and F.side_at(_f[1], _f[0]) == "hou" and _r == 12)
+_p, _f, _r = _pos("القوات الحكومية اليمنية: معارك عنيفة ضد الحوثيين في جبهة الأقروض جنوب شرقي تعز")
+chk("Al-Aqroudh front is in Al-Misrakh with a ring", _p[0].startswith("الأقروض") and _r == 12)
+from dedupe import numbers_conflict as _nc
+chk("'ارتفاع عدد الغارات إلى 8' updates '5 غارات', not a second incident", not _nc("نفذنا 5 غارات على مخازن أسلحة في تبة سوفتيل", "ارتفاع عدد الغارات على مخازن أسلحة للحوثيين في تبة سوفتيل إلى 8"))
+chk("different counts without update wording stay separate", _nc("صاروخان على مأرب 2", "4 صواريخ على مأرب"))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
