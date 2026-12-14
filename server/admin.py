@@ -627,7 +627,7 @@ def build_state():
         "version": ctx["version"](), "uptime": int(time.time() - ctx["started"]), "now": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "audit": audit_tail(), "log": list(ctx["logs"]())[-120:],
         "history": sorted(os.listdir(os.path.join(adir(), "history")))[::-1][:30],
-        "countries": _country_state(ctx["work"], eff, chans), "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM), "push": push_state_view(), "tg": tg_state_view(),
+        "countries": _country_state(ctx["work"], eff, chans), "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM), "push": push_state_view(),
     }
 
 # ---------------------------------------------------------------- mobile push (web app notifications)
@@ -784,91 +784,6 @@ def push_scan():
         if sent: push_deliver(); st["sent"] = st.get("sent", 0) + sent
     json.dump(st, open(_pf("push_state.json"), "w"))
     return sent
-# ---------------------------------------------------------------- Telegram reports (audit / digest / AI reviews → the owner's own chat)
-TG_DEF = {"on": False, "chat_id": "", "problems": True, "digest": True, "reviews": True}
-def tg_cfg():
-    c = dict(TG_DEF); c.update(_read(_pf("tg_cfg.json"), {}) or {}); return c
-def _tg_token():
-    try: return open(_pf("tg_token"), encoding="utf-8").read().strip()
-    except Exception: return ""
-def _tg_call(method, data):
-    t = _tg_token()
-    if not t: raise ValueError("لم يُحفظ رمز البوت بعد")
-    rq = urllib.request.Request("https://api.telegram.org/bot%s/%s" % (t, method), data=json.dumps(data).encode(), headers={"Content-Type": "application/json"})
-    try: return json.load(urllib.request.urlopen(rq, timeout=15))
-    except urllib.error.HTTPError as e:
-        try: msg = json.load(e).get("description", "")
-        except Exception: msg = ""
-        raise ValueError("تليجرام رفض الطلب: " + (msg or str(e.code)))
-    except Exception as e: raise ValueError("تعذر الوصول لتليجرام: " + type(e).__name__)
-def tg_send(text, chat=None):
-    cid = chat or tg_cfg().get("chat_id")
-    if not cid: raise ValueError("لم يُحدَّد معرّف المحادثة بعد")
-    return _tg_call("sendMessage", {"chat_id": cid, "text": text[:3900], "disable_web_page_preview": True})
-def tg_save(b, who):
-    c = tg_cfg(); tok = _s(b.get("token"), 120)
-    if tok:
-        if not re.fullmatch(r"\d{6,12}:[A-Za-z0-9_-]{30,50}", tok): raise ValueError("صيغة رمز البوت غير صحيحة")
-        fd = os.open(_pf("tg_token"), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w") as fh: fh.write(tok)
-    for k in ("on", "problems", "digest", "reviews"):
-        if k in b: c[k] = bool(b[k])
-    if "chat_id" in b: c["chat_id"] = _s(b.get("chat_id"), 40)
-    json.dump(c, open(_pf("tg_cfg.json"), "w", encoding="utf-8")); audit(who, "tg_save", "token" if tok else "cfg")
-def tg_find_chat(who):
-    """after the owner sends any message to the bot, the chat id is read from Telegram itself (never typed)"""
-    r = _tg_call("getUpdates", {"limit": 20, "timeout": 0}); best = None
-    for u in r.get("result") or []:
-        m = u.get("message") or u.get("channel_post") or {}
-        ch = m.get("chat") or {}
-        if ch.get("id") is not None and ch.get("type") == "private": best = ch
-    if not best: raise ValueError("لم أجد رسالة للبوت. افتح البوت في تليجرام واضغط Start ثم اكتب له أي كلمة، ثم أعد المحاولة")
-    c = tg_cfg(); c["chat_id"] = str(best["id"]); json.dump(c, open(_pf("tg_cfg.json"), "w", encoding="utf-8")); audit(who, "tg_find_chat")
-    return (best.get("first_name") or "") + (" @" + best["username"] if best.get("username") else "")
-def tg_test(who):
-    tg_send("✅ رقبان: اختبار تقارير تليجرام. إن وصلتك هذه الرسالة فكل شيء يعمل."); audit(who, "tg_test")
-def tg_state_view():
-    c = tg_cfg(); return {"cfg": c, "token_set": bool(_tg_token()), "chat_set": bool(c.get("chat_id"))}
-def tg_scan():
-    c = tg_cfg()
-    if not (c["on"] and c["chat_id"] and _tg_token()): return
-    work = _ctx["work"]; st = _read(_pf("tg_state.json"), {}) or {}; now = time.time()
-    au = _read(os.path.join(work, "audit.json"), {}) or {}
-    if c["problems"] and au:
-        cur = {}
-        for i in (au.get("issues") or au.get("top") or []):
-            if i.get("sev") in ("high", "med"): cur[(i.get("sev", "") + "|" + i.get("area", "") + "|" + (i.get("msg") or "")[:70] + "|" + str(i.get("ref", "")))] = i
-        seen = set(st.get("seen", [])); new = [(k, v) for k, v in cur.items() if k not in seen]
-        if new and "seen" in st:
-            ic = {"high": "🔴", "med": "🟠"}
-            lines = ["⚠️ رقبان — مشاكل جديدة في التدقيق (%d):" % len(new)] + ["%s [%s] %s %s" % (ic[v["sev"]], v.get("area", ""), (v.get("msg") or "")[:150], ("· " + str(v["ref"])) if v.get("ref") else "") for k, v in new[:8]]
-            if len(new) > 8: lines.append("… و%d أخرى" % (len(new) - 8))
-            tg_send("\n".join(lines))
-        st["seen"] = list(cur.keys())[:400]
-    if c["digest"]:
-        d = time.strftime("%Y-%m-%d", time.gmtime())
-        if time.gmtime().tm_hour >= 5 and st.get("digest") != d:     # 08:00 Riyadh
-            ct = au.get("counts") or {}
-            tg_send("📋 رقبان — ملخص يومي\nالتدقيق: %s · عالية %s · متوسطة %s · منخفضة %s\nأحداث اليمن: %s · الأجهزة المربوطة بالإشعارات: %s" % ("سليم ✅" if au.get("ok") else "فيه مشاكل ⚠️", ct.get("high", 0), ct.get("med", 0), ct.get("low", 0), len((_read(os.path.join(work, "events.json"), {}) or {}).get("items") or []), len(push_subs())))
-            st["digest"] = d
-    if c["reviews"]:
-        rd = os.path.join(os.environ.get("RQ_SRC", "/opt/rqban"), "reports"); done = set(st.get("rev", []))
-        try: names = sorted(n for n in os.listdir(rd) if n.startswith("review_") and n.endswith(".json"))
-        except Exception: names = []
-        for n in names:
-            if n in done: continue
-            r = _read(os.path.join(rd, n), {}) or {}; fnd = r.get("findings") or []
-            if "rev" in st: tg_send("🔎 مراجعة ذكية: %s\nالملاحظات: %d%s" % (r.get("summary", n), len(fnd), "".join("\n• %s — %s" % (x.get("event", ""), (x.get("reason") or "")[:110]) for x in fnd[:5])))
-            done.add(n)
-        st["rev"] = sorted(done)[-100:]
-    json.dump(st, open(_pf("tg_state.json"), "w"))
-def _tg_loop():
-    time.sleep(40)
-    while True:
-        try: tg_scan()
-        except Exception as e: print("tg scan:", type(e).__name__, str(e)[:100])
-        time.sleep(60)
-
 def _push_loop():
     time.sleep(20)
     while True:
@@ -1051,9 +966,6 @@ def _action(b, who):
         p = os.path.join(adir(), "history", arg)
         if not os.path.isfile(p): raise ValueError("النسخة غير موجودة")
         save_overrides(_read(p, {}), who); audit(who, "restore", arg); return {"ok": True, "msg": "تمت الاستعادة"}
-    if a == "tg_save": tg_save(b, who); return {"ok": True, "msg": "حُفظت إعدادات تليجرام"}
-    if a == "tg_find_chat": return {"ok": True, "msg": "ربطتُ المحادثة مع: " + tg_find_chat(who)}
-    if a == "tg_test": tg_test(who); return {"ok": True, "msg": "أُرسلت رسالة تجريبية إلى تليجرام"}
     if a == "push_pair": return {"ok": True, "code": push_pair_new(who), "ttl": 600}
     if a == "push_test": n = push_test(who); return {"ok": True, "msg": "أُرسل الإشعار التجريبي إلى %d جهاز" % n}
     if a == "push_remove": push_remove(arg, who); return {"ok": True, "msg": "أُزيل الجهاز"}
@@ -1067,5 +979,4 @@ def start(ctx):
     threading.Thread(target=srv.serve_forever, daemon=True, name="admin").start()
     threading.Thread(target=_stats_loop, daemon=True, name="stats").start()
     threading.Thread(target=_push_loop, daemon=True, name="push").start()
-    threading.Thread(target=_tg_loop, daemon=True, name="tg").start()
     return srv

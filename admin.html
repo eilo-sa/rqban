@@ -153,12 +153,12 @@ $('discard').onclick=()=>{M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar')
 const SCOPES={
  yemen:{name:'اليمن',ic:'🇾🇪',d:'غرفة عمليات اليمن: الأحداث والأخبار والمصادر والعرض',grp:[['العمليات',[['home','نظرة عامة','🏠'],['yvs','الزوار','👥'],['acc','الدقة والتدقيق','🎯'],['evs','الأحداث والخريطة','📍'],['kn','أيقونات الأحداث','🧩'],['civ','الإنذار المبكر','🚨'],['rev','مراجعات الذكاء','🧠']]],['المحتوى',[['shw','العرض والفيديوهات','🎬'],['news','الأخبار والفلاتر','📰'],['feeds','المصادر والجلب','📡']]]]},
  lebanon:{name:'لبنان',ic:'🇱🇧',d:'غرفة عمليات لبنان (مسار مستقل، تجريبي)',grp:[['العمليات',[['lhome','نظرة عامة','🏠'],['lvs','الزوار','👥'],['lacc','الدقة والتدقيق','🎯'],['levs','الأحداث والخريطة','📍'],['lkn','أيقونات الأحداث','🧩']]],['المحتوى',[['lnews','الأخبار والفلاتر','📰'],['lfeeds','المصادر والجلب','📡']]],['الميدان',[['locc','مواقع الاحتلال','🔷'],['lroads','حالة الطرق','🚧']]]]},
- platform:{name:'المنصة',ic:'🛠',d:'ما يخص المنصة كاملة: الصيانة والبوابة والإعلان والزوار والميزانية والسجل',grp:[['المنصة',[['phome','نظرة عامة','🏠'],['push','إشعارات الجوال','🔔'],['tg','تقارير تليجرام','📨'],['site','الموقع والصيانة','🛠'],['vs','الزوار والاستخدام','👥'],['budget','الميزانية','💳'],['ops','العمليات والسجل','📜'],['gd','دليل المنصة والأيقونات','📖']]]]}};
+ platform:{name:'المنصة',ic:'🛠',d:'ما يخص المنصة كاملة: الصيانة والبوابة والإعلان والزوار والميزانية والسجل',grp:[['المنصة',[['phome','نظرة عامة','🏠'],['push','إشعارات الجوال','🔔'],['site','الموقع والصيانة','🛠'],['vs','الزوار والاستخدام','👥'],['budget','الميزانية','💳'],['ops','العمليات والسجل','📜'],['gd','دليل المنصة والأيقونات','📖']]]]}};
 if(scope&&SCOPES[scope])tab=SCOPES[scope].grp[0][1][0][0];else scope='';
 function setScope(k){if(dirty.size&&!confirm('لديك تغييرات غير محفوظة، تجاهلها؟'))return;M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar').classList.remove('on');scope=k;if(k)sessionStorage.setItem('rq_scope',k);else sessionStorage.removeItem('rq_scope');tab=k?SCOPES[k].grp[0][1][0][0]:'';top_();nav();render();scrollTo(0,0)}
 function top_(){const b=$('back'),t=$('scn');b.hidden=!scope;t.textContent=scope?SCOPES[scope].ic+' '+SCOPES[scope].name:''}
 function nav(){const n=$('nav');n.textContent='';n.hidden=!scope;if(!scope)return;for(const[g,L]of SCOPES[scope].grp){const d=el('div',{class:'grp'},el('small',{},g));for(const[k,l,ic]of L)d.append(el('button',{class:k===tab?'on':'',title:l,onclick:()=>{tab=k;nav();render();scrollTo(0,0)}},el('i',{},ic),l));n.append(d)}}
-function render(){const m=$('main');m.textContent='';if(!scope||!SCOPES[scope]){scope='';m.append(...picker().filter(Boolean));return}const f=({push:pushTab,tg:tgTab,home,yvs,phome,lhome,lvs,lacc,levs,lkn,lnews,locc,lroads,lfeeds,vs,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab]||home;m.append(...f())}
+function render(){const m=$('main');m.textContent='';if(!scope||!SCOPES[scope]){scope='';m.append(...picker().filter(Boolean));return}const f=({push:pushTab,home,yvs,phome,lhome,lvs,lacc,levs,lkn,lnews,locc,lroads,lfeeds,vs,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab]||home;m.append(...f())}
 
 function home(){
   const mt=S.maintenance.on;const st=S.status||{};
@@ -332,25 +332,6 @@ function news(){
 }
 
 let PCFG=null,PCODE=null,PCT=null;
-let TGC=null,TGTOK='';
-function tgTab(){
-  const T=M.tg||{cfg:{},token_set:false,chat_set:false};if(!TGC)TGC=JSON.parse(JSON.stringify(T.cfg||{}));const C=TGC;
-  const save=async(extra)=>{try{const r=await api('action',Object.assign({action:'tg_save',on:!!C.on,problems:!!C.problems,digest:!!C.digest,reviews:!!C.reviews,chat_id:C.chat_id||''},extra||{}));toast(r.msg||'حُفظ ✓');TGTOK='';TGC=null;await load();render()}catch(e){toast(e.message,1)}};
-  const tok=el('input',{type:'password',placeholder:T.token_set?'●●●●●● (محفوظ — اتركه فارغًا للإبقاء عليه)':'الصق رمز البوت هنا',autocomplete:'off',style:'width:100%;direction:ltr;margin:6px 0',oninput:e=>{TGTOK=e.target.value.trim()}});
-  return[
-    card('📨 تقارير تليجرام','تصلك على تليجرام: المشاكل الجديدة في التدقيق فور ظهورها، وملخص يومي الساعة 8 صباحًا بتوقيت الرياض، ونتائج المراجعة الذكية.',
-      hp('الخطوات: ١) في تليجرام ابحث عن @BotFather ← أرسل /newbot ← اختر اسمًا ← سيعطيك «رمزًا» طويلًا. ٢) الصق الرمز في الخانة أدناه واضغط «حفظ الرمز». ٣) افتح بوتك الجديد في تليجرام واضغط Start واكتب له أي كلمة. ٤) اضغط «ربط محادثتي تلقائيًا». ٥) اضغط «رسالة تجريبية». الرمز يُحفظ على الخادم فقط ولا يظهر هنا مرة أخرى.'),
-      tok,
-      el('div',{class:'row'},el('button',{class:'btn pri',onclick:()=>{if(!TGTOK)return toast('الصق الرمز أولًا',1);save({token:TGTOK})}},'🔑 حفظ الرمز'),el('button',{class:'btn',onclick:async()=>{try{const r=await api('action',{action:'tg_find_chat'});toast(r.msg);TGC=null;await load();render()}catch(e){toast(e.message,1)}}},'🔗 ربط محادثتي تلقائيًا'),el('button',{class:'btn',onclick:async()=>{try{const r=await api('action',{action:'tg_test'});toast(r.msg)}catch(e){toast(e.message,1)}}},'🧪 رسالة تجريبية')),
-      el('div',{class:'h'},'الرمز: '+(T.token_set?'محفوظ ✓':'غير محفوظ')+' · المحادثة: '+(T.chat_set?'مربوطة ✓':'غير مربوطة'))),
-    card('ما الذي يُرسَل',null,
-      row('تفعيل التقارير',sw(C.on,v=>{C.on=v;0})),
-      row('مشاكل التدقيق الجديدة (عالية ومتوسطة)',sw(C.problems,v=>{C.problems=v;0})),
-      row('ملخص يومي',sw(C.digest,v=>{C.digest=v;0})),
-      row('نتائج المراجعة الذكية',sw(C.reviews,v=>{C.reviews=v;0})),
-      el('div',{class:'row'},el('button',{class:'btn pri',onclick:()=>save()},'💾 حفظ الإعدادات')))
-  ]
-}
 function pushTab(){
   const P=M.push||{cfg:{},devices:[],kinds:[]};if(!PCFG)PCFG=JSON.parse(JSON.stringify(P.cfg||{}));const C=PCFG;C.kinds=C.kinds||[];
   const saveCfg=async()=>{try{const r=await api('action',{action:'push_cfg',cfg:C});toast(r.msg||'حُفظ ✓');PCFG=null;await load();render()}catch(e){toast(e.message,1)}};
