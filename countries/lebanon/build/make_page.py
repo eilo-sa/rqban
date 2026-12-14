@@ -90,6 +90,10 @@ def _zj(g):
 _C = G["CTRL"]; _hou, _gov = _g(_C["hou"]), _g(_C["gov"])
 _gv = [(x["n"], _g(x)) for x in G["GEO"]["lb"]]
 _LB = _un([g for _, g in _gv]).buffer(0)
+GEMZ = json.load(open(os.path.join(HERE, "gem_zones.json"), encoding="utf-8"))   # adopted by the owner: AI-prepared reference zones (estimates)
+OCCA = {"n": GEMZ["n"], "d": GEMZ["d"], "s": GEMZ["s"], "rings": GEMZ["idf"]}
+_hou = _un([_Pg(r).buffer(0) for r in GEMZ["hou"]]).intersection(_LB).buffer(0)
+_gov = _LB.difference(_hou).buffer(0)
 _idf = _un([_Pg(r).buffer(0) for r in OCCA["rings"]]).intersection(_LB).buffer(0)
 _hou2, _gov2 = _hou.difference(_idf).buffer(0), _gov.difference(_idf).buffer(0)
 _sh2 = {}
@@ -191,12 +195,12 @@ rep('if(lay.zones)g+=`<path class="cz" d="${path(CTRL.hou)}" fill="${FAC.hou.c}"
 rep('<h3>السيطرة حسب المحافظة <span class="tag rl">الخريطة المرجعية</span></h3>${govTable()}<div class="srcn">مرتبة من الأكبر مساحةً · النسبة من مساحة كل محافظة (المساحة بالكيلومتر المربع) · اضغط على أي محافظة لعرضها على الخريطة</div>',
     '<h3>المحافظات <span class="tag">تقريبي</span></h3>${govTable()}<div class="srcn" style="line-height:1.7"><b>تنبيه المصداقية:</b> لا يوجد مصدر واحد يحدد مناطق النفوذ. نسبة مناطق «ميليشيا حزب الله» تقدير مبني على مصادر متفرقة تصفه بالضاحية الجنوبية والجنوب والبقاع (بعلبك الهرمل)، دون حدود دقيقة. أما مواقع جيش الاحتلال فلا تُرسم إلا بمصدر وتاريخ، ولم يُدخل منها شيء بعد.<br>مرتبة من الأكبر مساحةً · النسب: <b style="color:#22c55e">الحكومة</b> · <b style="color:#facc15">ميليشيا حزب الله</b> · <b style="color:#60a5fa">الاحتلال</b> · اضغط على أي محافظة لعرضها على الخريطة</div>')
 rep("h+=lgSec('◩','السيطرة الميدانية',lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'حسب الخريطة المرجعية المعتمدة','zones','.cz')+lgItem(LGS.zone(FAC.gov.c),FAC.gov.n,'','zones','.cz'));",
-    "h+=lgSec('◩','مناطق السيطرة',lgItem(LGS.zone(FAC.gov.c),FAC.gov.n,'صاحب الأرض والسيادة','zones','.cz')+lgItem(LGS.zone(FAC.hou.c),FAC.hou.n+' (تقريبي)','لا يوجد مصدر واحد يحدد هذه المناطق · مبنية على مصادر متفرقة: معهد واشنطن، مجلس العلاقات الخارجية، مركز ألما · الضاحية الجنوبية والجنوب وبعلبك الهرمل','zones','.cz')+lgItem(LGS.zone(FAC.idf.c),FAC.idf.n+' (لم تُضف بعد)','تُضاف المواقع من لوحة التحكم بتاريخ ومصدر · المصادر تختلف بين خمس نقاط (2025) و«منطقة عازلة» (2026)','zones','.zi')"
+    "h+=lgSec('◩','مناطق السيطرة',lgItem(LGS.zone(FAC.gov.c),FAC.gov.n,'صاحب الأرض والسيادة','zones','.cz')+lgItem(LGS.zone(FAC.hou.c),FAC.hou.n+' (تقريبي)','لا يوجد مصدر واحد يحدد هذه المناطق · تقدير مبني على ملف مرجعي مُعدّ بالذكاء الاصطناعي (أواخر 2026) · غير موثق بمصدر ميداني منشور · الضاحية الجنوبية والجنوب وبعلبك الهرمل','zones','.cz')+lgItem(LGS.zone(FAC.idf.c),FAC.idf.n+' (لم تُضف بعد)','تُضاف المواقع من لوحة التحكم بتاريخ ومصدر · المصادر تختلف بين خمس نقاط (2025) و«منطقة عازلة» (2026)','zones','.zi')"
     "+lgItem('<path d=\\\"M3 16C10 6 18 18 26 9S36 6 38 6\\\" fill=\\\"none\\\" stroke=\\\"#7dd3fc\\\" stroke-width=\\\"2\\\"/>','نهر الليطاني','مستخرج من نموذج الارتفاعات','','.litani'));")
 rep("<h4>حسب جهة السيطرة</h4><div class=\"br\"><span class=\"bn\">مناطق الحوثي</span>", "<h4>حسب المنطقة</h4><div class=\"br\"><span class=\"bn\">ميليشيا حزب الله</span>")
 rep("<span class=\"bn\">مناطق الشرعية</span>", "<span class=\"bn\">الحكومة اللبنانية</span>")
 rep('<b class="mono" style="color:#ef4444">${B.side.hou}</b>', '<b class="mono" style="color:#facc15">${B.side.hou}</b>')
-rep("⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة.", "⚠ مناطق ميليشيا حزب الله تقديرية من مصادر متفرقة ولا يوجد مصدر واحد يحددها · منطقة الاحتلال الإسرائيلي مرسومة تقريباً (±2–3 كم) عن خريطة «النهار» بتاريخ 1 أيلول 2026.", 2)
+rep("⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة.", "⚠ مناطق السيطرة (ميليشيا حزب الله والاحتلال الإسرائيلي) تقديرية من ملف مرجعي مُعدّ بالذكاء الاصطناعي لأواخر 2026، وليست موثقة بمصدر ميداني منشور.", 2)
 
 # Litani line (with the roads/terrain) and the Israeli positions (with labels), inserted before the peaks
 rep(" if(lay.terrain)g+=TERR.peaks.filter(",
