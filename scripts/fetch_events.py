@@ -77,7 +77,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 9  # geocoder version: bump to re-validate every stored event on the next run
+GV = 10  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -239,6 +239,8 @@ def alt_at(lat, lon):
     if len(_DEM) != 245000 or c < 0 or r < 0 or c >= 700 or r >= 350: return None
     return _DEM[r * 700 + c] * 15
 
+TAIZ_CITY = (13.5789, 44.0178)   # centre of Taiz city (district centres list; matches the hospital/old-city area)
+CITY_TAIZ = re.compile(r"(?<![\w])(?:ال)?مدينة\s+(?:ال)?تعز(?![\w])")
 INFER = {}   # (name, lat, lon) -> km: positions that were INFERRED from the text's constraints (area + compass + side + terrain), not looked up
 TAIZ_APPROX = {("الشقب · تعز", 13.52, 44.04): 12, ("وادي حنش · تعز", 13.575, 44.008): 15, ("مدرات · تعز", 13.575, 44.008): 15, ("تبة سوفتيل · تعز", 13.582, 44.035): 8, ("وادي أمان · تعز", 13.5789, 44.0178): 15}
 INFER.update(TAIZ_APPROX)   # centre of the described district/side, not a surveyed spot: always drawn with an uncertainty ring
@@ -564,6 +566,15 @@ def locate(text, k, force_tgt=False):
             step = .09 if lv == 1 else .035
             dy, dx = dr; nrm = (dy * dy + dx * dx) ** .5
             la, lo = la + step * dy / nrm, lo + step * dx / nrm
+    # 'مدينة تعز' is the besieged CITY (a few km across), not the governorate: anchor on the city, and a compass word ('غرب مدينة تعز') moves only a few km out of it
+    if n == "تعز" and lv == 1 and not bp and CITY_TAIZ.search(text) and not landmark_phrase(text):
+        la, lo = TAIZ_CITY
+        if dr:
+            dy, dx = dr; nrm = (dy * dy + dx * dx) ** .5
+            la, lo = la + .05 * dy / nrm, lo + .05 * dx / nrm
+        ring = 8 if dr else 4
+        INFER[("مدينة تعز", round(la, 4), round(lo, 4))] = ring
+        return ("مدينة تعز", round(la, 4), round(lo, 4), 2, role, None, ["تعز"])
     ra = None; side0 = None
     if lv == 1 and n in GOVN or (lv == 1 and bg):
         side0 = act if use_org else None
