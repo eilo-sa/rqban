@@ -282,7 +282,7 @@ rep("newsLoad();if(EMBED)setInterval(newsLoad,120000);", "newsLoad();if(EMBED)se
 
 
 # ------------------------------------------------------------------ Israeli-occupied area (blue): traced from Annahar's published map, approximate, dated, with its named source
-rep("if(lay.zones)g+=ZONE.idf.map(", "if(lay.zones&&EMBED){const q=OCCA,d=q.rings.map(r=>'M'+r.map(a=>P(a[0],a[1]).join(',')).join('L')+'Z').join('');g+=`<path class=\"occa\" d=\"${d}\"><title>${esc(q.n+' · حتى '+q.d+' · المصدر: '+q.s)}</title></path>`}\n if(lay.zones)g+=ZONE.idf.map(")
+rep("if(lay.zones)g+=ZONE.idf.map(", "if(lay.zones)g+=ZONE.idf.map(")   # no separate outline: the occupied area is the clipped blue zone itself and merges with the real Lebanon border
 rep(".litani{", ".occa{fill:#3b82f6;fill-opacity:.03;stroke:#60a5fa;stroke-width:1.6px;stroke-opacity:.95;vector-effect:non-scaling-stroke;stroke-linejoin:round}.litani{")
 rep("const ZONE={", "const OCCA=" + J(OCCA) + ";\nconst ZONE={")
 
