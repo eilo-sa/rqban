@@ -13,6 +13,7 @@ import re
 _DIA = re.compile(r"[ً-ٰٟـ]")
 _CHARS = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي", "ة": "ه", "ؤ": "و", "ئ": "ي"})
 _AR_NUM = {"واحد": "1", "واحده": "1", "اثنين": "2", "اثنان": "2", "ثلاث": "3", "ثلاثه": "3", "اربع": "4", "اربعه": "4", "خمس": "5", "خمسه": "5",
+           "صاروخين": "2", "صاروخان": "2", "غارتين": "2", "غارتان": "2", "ضربتين": "2", "ضربتان": "2", "قذيفتين": "2", "مسيرتين": "2", "طائرتين": "2", "هجومين": "2", "هجومان": "2", "انفجارين": "2", "انفجاران": "2",
            "ست": "6", "سته": "6", "سبع": "7", "سبعه": "7", "ثماني": "8", "ثمانيه": "8", "تسع": "9", "تسعه": "9", "عشر": "10", "عشره": "10"}
 # words that carry no information about WHICH incident it is: function words, attribution, outlet names, reporting verbs
 _STOP = set("""
@@ -73,8 +74,7 @@ def place_tokens(names):
 def same_story(a, b, places=frozenset()):
     A, B = tokens(a), tokens(b)
     NA, NB = {x for x in A if x.isdigit()}, {x for x in B if x.isdigit()}
-    A, B = A - NA, B - NB
-    if not A or not B: return False
+    if not (A - NA) or not (B - NB): return False
     inter = len(A & B); union = len(A | B)
     if not inter: return False
     j, c = inter / union, inter / min(len(A), len(B))
@@ -134,3 +134,9 @@ def merge_stories(items, places=frozenset(), hours=12):
             if not best["also"]: best.pop("also")
         out.append(best)
     return out
+
+
+def numbers_conflict(a, b):
+    """both headlines state a count and the counts differ ('بصاروخين' vs '4 صواريخ'): two different reports, never one story"""
+    A = {x for x in tokens(a) if x.isdigit()}; B = {x for x in tokens(b) if x.isdigit()}
+    return bool(A and B and A != B)

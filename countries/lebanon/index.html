@@ -1014,7 +1014,7 @@ function brkNext(){clearTimeout(bT);if(!BQ.length){bT=0;return}const prev=BQ[bI]
  if(bt.dataset.k!==id){bt.dataset.k=id;bm.classList.remove('in');void bm.offsetWidth;bm.classList.add('in');decrypt(bt,n.h,650)}
  const dur=BQ.length===1?15000:Math.min(24000,Math.max(10000,8000+n.h.length*85));bar.style.transition='none';bar.style.transform='scaleX(0)';void bar.offsetWidth;bar.style.transition=`transform ${dur/1000}s linear`;bar.style.transform='scaleX(1)';bT=setTimeout(brkNext,dur)}
 setInterval(()=>{try{tkSet()}catch(_){}},30000);
-async function newsLoad(){if(!EMBED)return;try{const gj=f=>fetch(f+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]}));const [a,b]=await Promise.all([gj('data/breaking.json'),gj('data/news.json')]);const sn=new Set(),L=[];
+async function newsLoad(){if(!EMBED)return;try{const gj=f=>fetch(f+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{items:[]}).catch(()=>({items:[]}));const [a,b]=await Promise.all([gj('data/breaking.json'),Promise.resolve({items:[]})]);const sn=new Set(),L=[];
  for(const x of (b.items||[]).concat(a.items||[]).filter(x=>x&&x.h&&x.t).sort((p,q)=>p.t<q.t?1:-1)){const k=nwK(x.h);if(sn.has(k))continue;sn.add(k);L.push(x)}if(L.length<1)throw 0;
  const first=!NEWSLIVE;NEWS=L.slice(0,40).map(x=>({u:x.u?1:0,s:x.s||'',t:x.t,h:x.h,url:x.url,id:x.id,tg:x.tg}));NEWSLIVE=true;const d=$('tkdemo');if(d)d.remove();
  const keep=TKQ[tkI]&&TKQ[tkI].id;side();if(first){tkI=-1;clearTimeout(tkT);tkT=setTimeout(tkNext,300)}else if(keep){const k=TKQ.findIndex(x=>x.id===keep);if(k>=0)tkI=k}tkHead()}catch(e){}}

@@ -7,7 +7,7 @@ import json, re, sys, hashlib, time
 from datetime import datetime, timezone, timedelta
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from fetch_ticker import KEY, BAN
-from dedupe import same_story, load_place_names
+from dedupe import same_story, load_place_names, numbers_conflict
 _PLACE_TOK = frozenset()   # filled on first use: stemmed words of every gazetteer name (a different named place on each side = a different incident)
 
 OUT, KEEP_H = "events.json", 72
@@ -799,6 +799,7 @@ def main():
         hit = None
         for e in ev.values():
             if e["type"] != c["k"] or e["place"] != n: continue
+            if numbers_conflict(e["title"], c["h"]): continue   # '2 صاروخين' then '4 صواريخ': a second wave, not the same report
             dt = abs((datetime.fromisoformat(e["t"].replace("Z", "+00:00")) - t).total_seconds()) / 3600
             if dt > 6: continue
             a, b = words(e["title"]), words(c["h"])

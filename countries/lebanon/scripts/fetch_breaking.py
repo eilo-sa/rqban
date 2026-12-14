@@ -14,6 +14,8 @@ def tidy(x):
     x = re.sub(r"[ً-ْٰـ]", "", x)                                  # MTV writes with full vowel marks: they break keyword matching
     x = re.sub(r"\s*(?:للتفاصيل|[أا]خبار\s*الجديد|بالفيديو\s*:?\s*$).*$", "", x)            # Al Jadeed / MTV link teasers and trailing tags
     x = re.sub(r"\s*@\w+|\s*⏬", "", x)
+    x = re.sub(r"\s*LBCI\w*(?:\s+[A-Za-z]\w*)*(?:\s+لبنان)?\s*$", "", x)                    # LBCI hashtag tail: 'LBCI LBCILebanon LBCINews BreakingNews Lebanon لبنان'
+    x = re.sub(r"\s*(?:الجديد\s+)?وهلق شو\s*$|\s*الجديد\s*$", "", x)                         # programme / outlet name glued to the end
     return x.strip()
 def clean(t):
     t = re.sub(r"https?://\S+", " ", t)
