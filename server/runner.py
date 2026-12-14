@@ -13,6 +13,12 @@ except Exception as _e:
 SRC = os.environ.get("RQ_SRC", "/opt/rqban")
 WORK = os.environ.get("RQ_WORK", "/srv/rqban/work")
 WWW = os.environ.get("RQ_WWW", "/srv/rqban/www")
+try:   # deploy gate: a freshly deployed commit that keeps crashing the runner is switched back to the last good one, before anything else runs
+    import gate
+    if os.path.isdir(WORK) and gate.boot_guard(SRC, WORK, log=lambda *a: print(*a, flush=True)):
+        print("gate: rolled back after repeated crashes, restarting on the good version", flush=True); os._exit(1)
+except Exception as _e:
+    gate = None; print("gate unavailable:", _e, flush=True)
 SITE = ["index.html", "panel.html", "admin.html", "sw.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "favicon-16.png", "favicon-32.png"]
 PRIVATE = {"usage.json", "audit.json", "show_audit.json", "findings.json", "autofix.json"}
 # Countries: each one is a fully separate page + data folder (WWW/<slug>/index.html, WWW/<slug>/data/*.json,
@@ -345,13 +351,27 @@ def apply_ops():
     if o.get("restart"):
         log("ops restart"); os._exit(0)
 
+WD = None
+def _tg(text):
+    try:
+        import watchdog as _w
+        if os.environ.get("TG_BOT_TOKEN") and os.environ.get("TG_CHAT_ID"): return _w.tg_send(text)
+    except Exception: pass
+    print("gate alert:", text.replace("\n", " | "), flush=True)
+
 def do_pull():
+    """every update of main goes through the deploy gate (server/gate.py): checked in a clean copy first, deployed only if good"""
     global GIT_SHA
-    r = subprocess.run(["git", "-C", SRC, "pull", "-q", "--ff-only"], capture_output=True, text=True, timeout=120)
-    if r.returncode: log("git pull failed:", r.stderr.strip()[:200]); return "فشل السحب: " + r.stderr.strip()[:120]
+    if gate:
+        msg = gate.pull(SRC, WORK, log=log, send=_tg, healthy=(lambda: not WD.problems()) if WD else None)
+        if msg.startswith("فشل"): return msg
+    else:
+        r = subprocess.run(["git", "-C", SRC, "pull", "-q", "--ff-only"], capture_output=True, text=True, timeout=120)
+        if r.returncode: log("git pull failed:", r.stderr.strip()[:200]); return "فشل السحب: " + r.stderr.strip()[:120]
+        msg = "deployed"
     GIT_SHA = git_sha()
     sync_site(); apply_control(); apply_ops(); write_status()
-    return "تم السحب · الإصدار " + GIT_SHA
+    return ("تم السحب · الإصدار " + GIT_SHA) if msg in ("deployed", "لا جديد") else msg
 
 def admin_apply():
     apply_control(); sync_site(); write_status()
@@ -373,7 +393,7 @@ def admin_runnow(script):
 
 def updater():
     global GIT_SHA
-    watch = lambda: [os.path.abspath(__file__)] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), n) for n in ("admin.py", "webpush.py", "watchdog.py", "daily_report.py")] + sorted(glob.glob(os.path.join(SRC, "countries", "*", "country.json")))   # a country's lanes are read at start: a change there needs a restart too
+    watch = lambda: [os.path.abspath(__file__)] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), n) for n in ("admin.py", "webpush.py", "watchdog.py", "daily_report.py", "gate.py")] + sorted(glob.glob(os.path.join(SRC, "countries", "*", "country.json")))   # a country's lanes are read at start: a change there needs a restart too
     me = digest(watch())
     while True:
         time.sleep(max(30, min(600, CONTROL.get("poll", POLL))))
@@ -406,12 +426,15 @@ if __name__ == "__main__":
         log("country registered:", slug, "(on)" if country_on(slug) else "(off)")
     try:
         import watchdog as _wd
-        _wd.start({"lanes": lambda: list(LANES) + [slug + "-" + n for slug, c in NEW_COUNTRIES.items() for n in c["lanes"]],
+        WD = _wd.start({"lanes": lambda: list(LANES) + [slug + "-" + n for slug, c in NEW_COUNTRIES.items() for n in c["lanes"]],
                    "last_ok": lambda: LAST_OK, "started": time.time(), "feed_on": enabled, "countries": lambda: list(NEW_COUNTRIES),
                    "country_on": country_on, "country_feed_on": country_feed_on, "www": WWW,
                    "pages": lambda: ["index.html"] + [slug + "/index.html" for slug in list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)]],
                    "data": lambda: [slug + "/data/breaking.json" for slug in list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)]]})
         log("watchdog started (every 60 s)")
+        if gate:
+            threading.Thread(target=gate.probation, args=(SRC, WORK, WD.problems, lambda: os._exit(0)), kwargs={"log": log, "send": _tg}, daemon=True, name="gate").start()
+            log("deploy gate on (probation %d min)" % gate.PROBATION_MIN)
         import daily_report as _dr
         _dr.start(WORK, lambda: list(NEW_COUNTRIES), _wd.tg_send if os.environ.get("TG_BOT_TOKEN") and os.environ.get("TG_CHAT_ID") else (lambda t: print("daily report:", t.replace("\n", " | "), flush=True)))
         log("daily quality report scheduled (06:05 Riyadh)")

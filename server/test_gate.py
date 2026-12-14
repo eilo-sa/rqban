@@ -1,0 +1,63 @@
+"""deploy gate checks on a real throw-away git repo (no network)"""
+import os, sys, json, subprocess, tempfile, shutil
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gate as G
+ok = bad = 0
+def chk(n, c):
+    global ok, bad
+    print("ok  " if c else "FAIL", n); ok += c; bad += (not c)
+def sh(*a, cwd): return subprocess.run(list(a), cwd=cwd, capture_output=True, text=True, check=True).stdout.strip()
+PAGE = "<!DOCTYPE html><html><body>" + "x" * 6000 + "<script>var a=1;</script></body></html>"
+root = tempfile.mkdtemp(); up = os.path.join(root, "up"); src = os.path.join(root, "src"); work = os.path.join(root, "work"); os.makedirs(work)
+os.makedirs(up); sh("git", "init", "-q", "-b", "main", cwd=up)
+for f in G.PAGES: os.makedirs(os.path.dirname(os.path.join(up, f)) or up, exist_ok=True); open(os.path.join(up, f), "w").write(PAGE)
+os.makedirs(os.path.join(up, "server")); open(os.path.join(up, "server", "control.json"), "w").write("{}")
+open(os.path.join(up, "a.py"), "w").write("x = 1\n")
+def commit(m): sh("git", "add", "-A", cwd=up); sh("git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", m, cwd=up); return sh("git", "rev-parse", "HEAD", cwd=up)
+c1 = commit("one"); sh("git", "clone", "-q", up, src, cwd=root)
+fast = lambda s, sha: G.check_commit(s, sha, run_tests=False)
+sent = []
+chk("good tree has no problems", G.check_commit(src, c1, run_tests=False) == [])
+chk("nothing new", G.pull(src, work, check=fast) == "لا جديد")
+open(os.path.join(up, "a.py"), "w").write("def broken(:\n"); c2 = commit("broken python")
+r = G.pull(src, work, check=fast, send=sent.append)
+chk("broken python is rejected", r.startswith("رُفض") and sh("git", "rev-parse", "HEAD", cwd=src) == c1 and sent and "⛔" in sent[0])
+chk("a rejected commit is not re-checked", G.pull(src, work, check=fast).startswith("الإصدار"))
+open(os.path.join(up, "a.py"), "w").write("x = 2\n"); open(os.path.join(up, "index.html"), "w").write(PAGE.replace("var a=1;", "var a=;"))
+c3 = commit("js error")
+r = G.pull(src, work, check=fast)
+chk("a page JavaScript syntax error is rejected" if shutil.which("node") else "(node missing: JS check skipped)", (r.startswith("رُفض") and "JavaScript" in r) if shutil.which("node") else True)
+open(os.path.join(up, "index.html"), "w").write(PAGE); c4 = commit("fixed")
+chk("the fix deploys", G.pull(src, work, check=fast, healthy=lambda: True) == "deployed" and sh("git", "rev-parse", "HEAD", cwd=src) == c4)
+st = G.load_state(work); chk("deploy recorded with previous good", st["deploy"]["good"] == c1 and st["deploy"]["sha"] == c4)
+# boot guard: 3 crashes within 5 min -> back to the previous good commit
+t = [st["deploy"]["at"] + 10]
+r1 = G.boot_guard(src, work, now=lambda: t[0]); t[0] += 20; r2 = G.boot_guard(src, work, now=lambda: t[0]); t[0] += 20
+r3 = G.boot_guard(src, work, now=lambda: t[0], send=sent.append)
+chk("boot guard rolls back on the 3rd crash", (r1, r2, r3) == (False, False, True) and sh("git", "rev-parse", "HEAD", cwd=src) == c1 and "↩️" in sent[-1])
+chk("rolled-back commit is not redeployed", G.pull(src, work, check=fast).startswith("الإصدار"))
+open(os.path.join(up, "a.py"), "w").write("x = 3\n"); c5 = commit("next")
+chk("a newer commit deploys again after a rollback", G.pull(src, work, check=fast, healthy=lambda: True) == "deployed" and sh("git", "rev-parse", "HEAD", cwd=src) == c5)
+# probation: problems after a healthy deploy -> rollback; healthy -> passes
+st = G.load_state(work); st["deploy"]["at"] -= G.PROBATION_MIN * 60 + 5; G.save_state(work, st)
+class Stop(Exception): pass
+def stop(_): raise Stop
+rs = []
+try: G.probation(src, work, lambda: {"x": "صفحة اليمن مفقودة"}, lambda: rs.append(1), sleep=stop)
+except Stop: pass
+chk("probation rolls back a deploy that broke a healthy site", rs == [1] and sh("git", "rev-parse", "HEAD", cwd=src) == c1)
+open(os.path.join(up, "a.py"), "w").write("x = 4\n"); c6 = commit("good")
+G.pull(src, work, check=fast, healthy=lambda: True)
+st = G.load_state(work); st["deploy"]["at"] -= G.PROBATION_MIN * 60 + 5; G.save_state(work, st)
+try: G.probation(src, work, lambda: {}, lambda: rs.append(2), sleep=stop)
+except Stop: pass
+chk("a healthy deploy passes probation", G.load_state(work).get("last_good") == c6 and sh("git", "rev-parse", "HEAD", cwd=src) == c6)
+# environment-only failures (the running version fails the same way) never block
+calls = []
+def envfail(s, sha): calls.append(sha); return ["فشل الاختبار t.py: مكتبة ناقصة"]
+open(os.path.join(up, "a.py"), "w").write("x = 5\n"); c7 = commit("env")
+chk("a failure the running version also has does not block", G.pull(src, work, check=envfail, healthy=lambda: True) == "deployed")
+open(os.path.join(up, "server", "control.json"), "w").write('{"gate": false}'); open(os.path.join(up, "a.py"), "w").write("def x(:\n"); c8 = commit("gate off")
+chk("gate can be switched off from control.json", G.pull(src, work, check=fast, healthy=lambda: True) == "deployed")
+shutil.rmtree(root, ignore_errors=True)
+print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

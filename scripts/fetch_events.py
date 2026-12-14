@@ -193,7 +193,7 @@ def feat_name_ok(nm, ph):
 def feature_refine(text, govs):
     """A named feature the gazetteer does not know ('جبل عقبة ثرة', 'وادي X', 'عزلة Y') is looked up on OpenStreetMap (Nominatim; each answer kept for
     good in landmarks.cache, capped per day). Accepted ONLY if it lies inside a governorate the text names and its name really shares the distinctive word."""
-    if not govs: return None
+    if not govs or os.environ.get("RQ_OFFLINE"): return None
     gv = [g for g in govs if g in _GOV]
     if not gv: return None
     phs = []
@@ -469,6 +469,7 @@ def name_ok(nm, ph):
     return any(len(w) > 3 and w not in gen and w in a for w in b.split())
 
 def google_refine(text, label, la, lo, lv, govs):
+    if os.environ.get("RQ_OFFLINE"): return None
     """Google Places lookup of the facility (needs GOOGLE_MAPS_KEY in the server environment). Cached; capped per day; the answer is
     only accepted when it lies in the governorate the text names and near the already-located point."""
     key = os.environ.get("GOOGLE_MAPS_KEY", "").strip(); ph = landmark_phrase(text)
@@ -496,6 +497,7 @@ def google_refine(text, label, la, lo, lv, govs):
     return None
 
 def nominatim_refine(text, label, la, lo, lv, govs):
+    if os.environ.get("RQ_OFFLINE"): return None   # tests and the deploy gate never touch the network
     """OpenStreetMap's own free search (Nominatim, 1 request/second max, every answer kept for good in landmarks.cache): the facility named in
     the text, accepted only inside the governorate the text names, near the already-located point, and only if its name matches the facility"""
     ph = landmark_phrase(text)

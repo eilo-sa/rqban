@@ -96,4 +96,6 @@ class Watchdog:
 
 
 def start(ctx):
-    threading.Thread(target=Watchdog(ctx).run, daemon=True, name="watchdog").start()
+    w = Watchdog(ctx)
+    threading.Thread(target=w.run, daemon=True, name="watchdog").start()
+    return w
