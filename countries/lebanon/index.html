@@ -1992,6 +1992,8 @@ function sheet(s){if(!mq.matches)return;sst=s;const y=sheetY(s);as.style.transfo
 }
 new MutationObserver(()=>{const h=document.querySelector('#info h2');if(h&&!h.dataset.dx){h.dataset.dx=1;const n=h.firstChild;if(n&&n.nodeType===3)decrypt({set textContent(v){n.nodeValue=v}},n.nodeValue,500)}}).observe($('info'),{childList:true});
 side();const ro=new ResizeObserver(fit);ro.observe(mw);
+// the coalition video show is PAUSED (owner's request) until new clips are added: set to false to bring it back (the dashboard switch «العرض المفاجئ» also works)
+const SHOW_PAUSED=true;if(SHOW_PAUSED){const st=document.createElement('style');st.textContent='#shwb{display:none!important}';document.head.appendChild(st)}
 const SHOW={on:false,done:false,items:[],ac:[]};
 const SHOW_DEMO=[
  {place:'الحديدة',lon:42.95,lat:14.80,date:'عيّنة',src:'عيّنة تجريبية'},
@@ -2198,7 +2200,7 @@ if(FAST){showDark(R,0);R.classList.add('tour')}
  await showFS(0);try{if(sheetPrev)sheet(sheetPrev)}catch(_){}
  try{const c=SHOW.c0;if(c)flyTo(c[0],c[1],c[2],900,1)}catch(_){}
  showDark(R,0);removeEventListener('offline',offH);if(blk)showBlocked();await sw(500);showAwake(0);showLock(0);R.remove();document.body.classList.remove('shb','shk','shk2','shinv');SHOW.on=false}
-function showArm(){if(window.__rqSite&&window.__rqSite.show_on===false)return;const f=/[?&#]show=1/.test(location.href);
+function showArm(){if(SHOW_PAUSED&&!/[?&#]show=1/.test(location.href))return;if(window.__rqSite&&window.__rqSite.show_on===false)return;const f=/[?&#]show=1/.test(location.href);
  fetch('show/show.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():{}).catch(()=>({})).then(j=>{const c=j.settings||{};if(c.enabled===false&&!f)return;if(EMBED&&Array.isArray(j.items)){const td=new Date().toISOString().slice(0,10);if(!j.items.filter(x=>showOkLoc(x)&&(!x.from||x.from<=td)&&(!x.until||x.until>=td)).length)return}
   const cd=(c.cooldown_h==null?6:+c.cooldown_h)*36e5;let s=null;try{const t=+localStorage.getItem('rq_show_t')||0;if(Date.now()-t<cd)s=1}catch(_){}if(s&&!f)return;
   const d0=(c.delay_min==null?35:+c.delay_min)*1000,d1=Math.max(d0,(c.delay_max==null?155:+c.delay_max)*1000);const ms=f?3000:d0+Math.random()*(d1-d0);
