@@ -66,7 +66,7 @@ for e in ev:
         if fe.MOUNT.search(e["title"]) and e.get("type") in ("air", "clash", "drone"):
             h = fe.alt_at(la, lo)
             if h is not None and h < 600 and lv <= 1: bad("med", "events", "text names a mountain but the pin is on low ground (%d m)" % h, ref)
-        if lv <= 1 and e.get("type") == "air" and fe.HOU_RX.search(e["title"]) and fe.side_at(lo, la) != "hou" and not fe.GOV_RX.search(e["title"]): bad("low", "events", "strike on Houthi positions pinned outside Houthi-held ground", ref)
+
         if e.get("approx") and fe.FEAT.search(e["title"]): bad("low", "unresolved", "named place not found on any map: " + fe.FEAT.search(e["title"]).group(), ref)
         if e.get("gv") != fe.GV: bad("low", "events", "geocoder version outdated, awaiting re-verification", ref)
 
@@ -99,6 +99,8 @@ def _ind_checks(e):
             d = fe.km_between(la, lo, gla, glo)
             if d > ring + 3 and not fe.CITY_DIR.search(t): out.append(("high", "location", "pin is %.0f km from the named place «%s»" % (d, n)))
             break
+    # (3) the basic rule: strikes ON Houthi positions are never drawn on government-held ground
+    if fe.hou_struck(t, e.get("type")) and fe.side_at(lo, la) != "hou": out.append(("high", "location", "strike on Houthi positions is pinned on government-held ground"))
     return out
 for e in ev:
     if not isinstance(e.get("lat"), (int, float)) or (ts(e.get("t")) or 0) < now - 24 * 3600: continue

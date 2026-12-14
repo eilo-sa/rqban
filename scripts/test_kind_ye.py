@@ -37,4 +37,14 @@ _p, _f, _r = _pos("القوات الحكومية اليمنية: إحباط هج
 chk("Sabr al-Mawadim district is a district (ring), not Jabal Sabr's summit", _p[0].startswith("صبر الموادم") and _r == 12)
 _p, _f, _r = _pos("غارات على مواقع للحوثي في تعز.. \"الأعنف منذ الحصار\"")
 chk("'the fiercest since the siege' is around Taiz city, not the governorate's west", abs(_f[0] - 13.579) < .02 and abs(_f[1] - 44.018) < .02)
+
+# the basic rule (owner, 14 Dec): a strike ON Houthi positions is never on government-held ground, whatever path placed it
+for _t in ["غارات على مواقع للحوثي في تعز.. \"الأعنف منذ الحصار\"",
+           "مصادر من تعز: ضربات جوية على تحشيدات حوثية في منطقة السينة بمديرية صبر الموادم",
+           "القوات الحكومية اليمنية: نفذنا غارات على تجمعات الحوثيين في وادي هارب غرب مدينة تعز",
+           "غارات تستهدف تحشيدات حوثية على الجبهة الشرقية لمدينة تعز",
+           "القوات الحكومية اليمنية: 4 غارات على مواقع لمليشيا الحوثي في وادي حنش ومدرات شمال غرب مدينة تعز"]:
+    _p, _f, _r = _pos(_t)
+    chk("strike on Houthis on Houthi ground: " + _t[:40], F.side_at(_f[1], _f[0]) == "hou")
+chk("Houthi shelling OF the city is not a strike on Houthis", not F.hou_struck("الوكالة اليمنية: قصف حوثي على أحياء وقرى سكنية في مدينة تعز", "clash"))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

@@ -77,7 +77,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 11  # geocoder version: bump to re-validate every stored event on the next run
+GV = 12  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -240,8 +240,21 @@ def alt_at(lat, lon):
     return _DEM[r * 700 + c] * 15
 
 TAIZ_CITY = (13.5789, 44.0178)
+CITY_FRONT = re.compile(r"(?:الجبهة|الجبهات|جبهة|جبهات)\s+(الشرقية|الغربية|الشمالية|الجنوبية)\s+(?:ل|في\s+)?(?:ال)?مدينة\s+(?:ال)?تعز")
 CITY_DIR = re.compile(r"((?:(?:و)?(?:شمال|جنوب|شرق|غرب)\w*\s*){1,3})(?:ال)?مدينة\s+(?:ال)?تعز(?![\w])")
-NAMED_SNAP = .02
+NAMED_SNAP = .05
+HOU_TGT = re.compile(r"مواقع|موقع|معسكر|تجمعات|تجمع|مخازن|مخزن|أهداف|آليات|تعزيزات|تحشيدات|تحشيد|تمركز|تمركزات|مقر|عناصر|مليشيات|ميليشيات|للجماعة|شبكات|منصات|منصة")
+def hou_struck(text, k):
+    """the text reports strikes / shelling ON Houthi positions (not by them): the icon must sit on Houthi-held ground"""
+    if not HOU_RX.search(text) or not HOU_TGT.search(text): return False
+    if k == "air": return True
+    return bool(re.search(r"(?:قصف|قصفنا|استهدف|استهدفنا|استهداف|غارات|غارة|ضربات|ضربة|دك|دكت)\w*\s+(?:\w+\s+){0,3}(?:على\s+|ل)?(?:مواقع|تجمعات|تمركز|تحشيدات|مخازن|معسكر|مقر)", text)) and not re.search(r"(?:قصف|هجوم|استهداف)\s+(?:\w+\s+)?(?:ال)?حوثي", text)
+def on_hou(n, la, lo, text, k, rmax=.05):
+    """keep a Taiz position honest about sides: strikes on Houthi positions go to the nearest Houthi-held ground (a few km at most)"""
+    if hou_struck(text, k) and side_at(lo, la) != "hou":
+        sp = snap(la, lo, "hou", ["تعز"], rmax)
+        if sp: return sp[0], sp[1], "hou"
+    return la, lo, None
 SIEGE_TAIZ = re.compile(r"محيط\s+(?:مدينة\s+)?تعز|حصار\s+(?:ال)?مدينة|حصار\s+تعز|منذ\s+(?:بدء\s+)?(?:ال)?حصار")   # centre of Taiz city (district centres list; matches the hospital/old-city area)
 CITY_TAIZ = re.compile(r"(?<![\w])(?:ال)?مدينة\s+(?:ال)?تعز(?![\w])")
 INFER = {}   # (name, lat, lon) -> km: positions that were INFERRED from the text's constraints (area + compass + side + terrain), not looked up
@@ -582,23 +595,37 @@ def locate(text, k, force_tgt=False):
             if dy or dx:
                 nrm = (dy * dy + dx * dx) ** .5
                 la, lo = round(TAIZ_CITY[0] + .04 * dy / nrm, 4), round(TAIZ_CITY[1] + .04 * dx / nrm, 4)
-                INFER[(n, la, lo)] = 8
-                return (n, la, lo, 2, role, None, ["تعز"])
-    if lv == 2 and (n, la0, lo0) in TAIZ_APPROX:   # a listed Taiz front: its own point and ring, never pushed around by the coarse front-line map
-        return (n, la0, lo0, 2, role, None, ["تعز"])
+                la, lo, sd = on_hou(n, la, lo, text, k)
+                INFER[(n, round(la, 4), round(lo, 4))] = 8
+                return (n, round(la, 4), round(lo, 4), 2, role, sd, ["تعز"])
+    if lv == 2 and (n, la0, lo0) in TAIZ_APPROX:   # a listed Taiz front: its own point and ring, never pushed far by the coarse front-line map
+        la, lo, sd = on_hou(n, la0, lo0, text, k)
+        INFER[(n, round(la, 4), round(lo, 4))] = TAIZ_APPROX[(n, la0, lo0)]
+        return (n, round(la, 4), round(lo, 4), 2, role, sd, ["تعز"])
     # 'مدينة تعز' is the besieged CITY (a few km across), not the governorate: anchor on the city, and a compass word ('غرب مدينة تعز') moves only a few km out of it
+    # 'الجبهة الشرقية لمدينة تعز': a few km out of the city on that side
+    cf = CITY_FRONT.search(text) if n == "تعز" and lv == 1 and not bp else None
+    if cf:
+        dy, dx = {"الشرقية": (0, 1), "الغربية": (0, -1), "الشمالية": (1, 0), "الجنوبية": (-1, 0)}[cf.group(1)]
+        la, lo = TAIZ_CITY[0] + .05 * dy, TAIZ_CITY[1] + .05 * dx
+        la, lo, sd = on_hou("مدينة تعز", la, lo, text, k)
+        INFER[("مدينة تعز", round(la, 4), round(lo, 4))] = 8
+        return ("مدينة تعز", round(la, 4), round(lo, 4), 2, role, sd, ["تعز"])
     # 'محيط تعز' / 'الأعنف منذ الحصار': the siege lines around the city, not the governorate's far west
     if n == "تعز" and lv == 1 and not bp and not dr and SIEGE_TAIZ.search(text) and not landmark_phrase(text):
-        INFER[("محيط مدينة تعز", TAIZ_CITY[0], TAIZ_CITY[1])] = 10
-        return ("محيط مدينة تعز", TAIZ_CITY[0], TAIZ_CITY[1], 2, role, None, ["تعز"])
+        la, lo, sd = on_hou("محيط مدينة تعز", TAIZ_CITY[0], TAIZ_CITY[1], text, k)
+        INFER[("محيط مدينة تعز", round(la, 4), round(lo, 4))] = 10
+        return ("محيط مدينة تعز", round(la, 4), round(lo, 4), 2, role, sd, ["تعز"])
     if n == "تعز" and lv == 1 and not bp and CITY_TAIZ.search(text) and not landmark_phrase(text):
         la, lo = TAIZ_CITY
         if dr:
             dy, dx = dr; nrm = (dy * dy + dx * dx) ** .5
             la, lo = la + .05 * dy / nrm, lo + .05 * dx / nrm
         ring = 8 if dr else 4
+        la, lo, sd = on_hou("مدينة تعز", la, lo, text, k)
+        if sd: ring = max(ring, 8)
         INFER[("مدينة تعز", round(la, 4), round(lo, 4))] = ring
-        return ("مدينة تعز", round(la, 4), round(lo, 4), 2, role, None, ["تعز"])
+        return ("مدينة تعز", round(la, 4), round(lo, 4), 2, role, sd, ["تعز"])
     ra = None; side0 = None
     if lv == 1 and n in GOVN or (lv == 1 and bg):
         side0 = act if use_org else None
