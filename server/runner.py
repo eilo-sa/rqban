@@ -337,7 +337,7 @@ def write_status():
         gz = read_json(os.path.join(WORK, "gazetteer_status.json"), None) or {}
         oc = read_json(os.path.join(WORK, "ocha_status.json"), None) or {}
         st["places"] = {"yemen": {"osm": {k: gz.get(k) for k in ("state", "chunks_done", "chunks", "names", "at", "last_error")},
-                                  "ocha": {k: oc.get(k) for k in ("state", "names", "at")},
+                                  "ocha": {k: oc.get(k) for k in ("state", "names", "at", "tried")},
                                   "queue": placeq.summary(os.path.join(WORK, "places_queue.json"))}}
         for slug in NEW_COUNTRIES:
             st["places"][slug] = {"queue": placeq.summary(os.path.join(WORK, slug, "places_queue.json"))}
