@@ -332,7 +332,7 @@ function news(){
 }
 
 let PCFG=null,PCODE=null,PCT=null;
-let TGC=null,TGTOK='',TGKEY='';
+let TGC=null,TGTOK='';
 function tgTab(){
   const T=M.tg||{cfg:{},token_set:false,chat_set:false};if(!TGC)TGC=JSON.parse(JSON.stringify(T.cfg||{}));const C=TGC;
   const save=async(extra)=>{try{const r=await api('action',Object.assign({action:'tg_save',on:!!C.on,problems:!!C.problems,digest:!!C.digest,reviews:!!C.reviews,chat_id:C.chat_id||''},extra||{}));toast(r.msg||'حُفظ ✓');TGTOK='';TGC=null;await load();render()}catch(e){toast(e.message,1)}};
@@ -343,10 +343,6 @@ function tgTab(){
       tok,
       el('div',{class:'row'},el('button',{class:'btn pri',onclick:()=>{if(!TGTOK)return toast('الصق الرمز أولًا',1);save({token:TGTOK})}},'🔑 حفظ الرمز'),el('button',{class:'btn',onclick:async()=>{try{const r=await api('action',{action:'tg_find_chat'});toast(r.msg);TGC=null;await load();render()}catch(e){toast(e.message,1)}}},'🔗 ربط محادثتي تلقائيًا'),el('button',{class:'btn',onclick:async()=>{try{const r=await api('action',{action:'tg_test'});toast(r.msg)}catch(e){toast(e.message,1)}}},'🧪 رسالة تجريبية')),
       el('div',{class:'h'},'الرمز: '+(T.token_set?'محفوظ ✓':'غير محفوظ')+' · المحادثة: '+(T.chat_set?'مربوطة ✓':'غير مربوطة'))),
-    card('🤖 تقارير Claude الخاصة','التقارير التي أكتبها لك (تحليلات، مراجعات، ملخصات) تصلك على تليجرام مباشرة دون نشرها في أي مكان. تحتاج مفتاحًا سريًا يربط جلستي بالخادم.',
-      hp('اضغط «توليد مفتاح» ← يظهر لك مرة واحدة فقط. انسخه ثم قل لي في المحادثة «جاهز»، وسأفتح لك نموذجًا آمنًا لحفظه (لا تكتبه في المحادثة). توليد مفتاح جديد يُبطل القديم.'),
-      el('div',{class:'row'},el('button',{class:'btn pri',onclick:async()=>{try{const r=await api('action',{action:'tg_report_key'});TGKEY=r.key;render()}catch(e){toast(e.message,1)}}},'🔐 توليد مفتاح'),el('span',{class:'h'},T.rkey?'يوجد مفتاح فعّال':'لا يوجد مفتاح')),
-      TGKEY?el('div',{style:'font:700 13px monospace;direction:ltr;word-break:break-all;padding:10px;border:1px dashed var(--ac);border-radius:8px;margin-top:8px;user-select:all'},TGKEY):null),
     card('ما الذي يُرسَل',null,
       row('تفعيل التقارير',sw(C.on,v=>{C.on=v;0})),
       row('مشاكل التدقيق الجديدة (عالية ومتوسطة)',sw(C.problems,v=>{C.problems=v;0})),
