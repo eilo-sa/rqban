@@ -328,11 +328,27 @@ def geo_index():
         except OSError: continue
     return _GI
 
+_DI = None
+DIST_KM = 12   # a district centre is not an event position: it is always drawn as an uncertainty ring
+def dist_index():
+    """district centres from a third-party list (districts_ye.json: cross-checked, 28 doubtful entries excluded). Fallback only:
+    used when OSM/curated places have no match AND the text names the district's own governorate"""
+    global _DI
+    if _DI is not None: return _DI
+    _DI = {}
+    try:
+        for n, g, la, lo in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "districts_ye.json"), encoding="utf-8")):
+            key = re.sub(r"^ال", "", norm(n).strip())
+            if key in STOP or key.replace(" ", "") in STOP: continue
+            _DI.setdefault(key, []).append((n, la, lo, g))
+    except (OSError, ValueError): pass
+    return _DI
+
 def geo_places(text, taken, ctx):
     """small places named in the text (villages, valleys, peaks...) -> [(display, lat, lon, 2, start)]; a name that exists in several
     places is only used when a governorate named in the text singles one out"""
     gi = geo_index()
-    if not gi: return []
+    if not gi and not dist_index(): return []
     toks = [(norm(m.group()), m.start(), m.end()) for m in re.finditer(r"[\u0600-\u06FF]+", text)]
     out, used = [], set()
     for n in (3, 2, 1):
@@ -347,7 +363,14 @@ def geo_places(text, taken, ctx):
             for v in vars_:
                 v = re.sub(r"^ال", "", v)
                 if v in gi: hit = gi[v]; break
-            if not hit: continue
+            if not hit:
+                dh = [h for v in vars_ for h in dist_index().get(re.sub(r"^ال", "", v), [])] if ctx else []
+                dh = [h for h in dh if h[3] in ctx]
+                if len(dh) != 1: continue
+                nm, la, lo, g = dh[0]; INFER[(nm + " · " + g, round(la, 4), round(lo, 4))] = DIST_KM
+                out.append((nm + " · " + g, la, lo, 2, st)); used.update(range(i, i + n))
+                if len(out) >= 3: return out
+                continue
             c = [h for h in hit if h[3] in ctx] if ctx else hit
             if not c: continue
             if not ctx and max(abs(h[1] - c[0][1]) + abs(h[2] - c[0][2]) for h in c) > .25: continue   # ambiguous name, no context: do not guess
