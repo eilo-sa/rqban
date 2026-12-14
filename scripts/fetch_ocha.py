@@ -31,12 +31,18 @@ def candidates():
                 fmt = (r.get("format") or "").lower(); u = r.get("url") or ""
                 txt = (p.get("title", "") + " " + (r.get("name") or "")).lower()
                 if u in seen or fmt not in ("csv", "geojson", "zipped csv", "json", "xlsx"): continue
-                if not re.search(r"settlement|populated|village|ppl|place", txt): continue
+                if not re.search(r"settlement|populated|village|ppl|place", txt) or re.search(r"slum|cultural|stac", txt): continue
                 seen.add(u); out.append((p.get("title"), r.get("name"), u, fmt))
     return out
 
 def rows_of(raw, fmt):
-    """-> list of dicts"""
+    """-> list of dicts (a zip is opened whatever the listed format: HDX lists zipped GeoJSON as 'GeoJSON')"""
+    if raw[:2] == b"PK":
+        z = zipfile.ZipFile(io.BytesIO(raw))
+        nm = next((n for n in z.namelist() if n.lower().endswith((".geojson", ".json"))), None)
+        if nm: return rows_of(z.read(nm), "geojson")
+        nm = next((n for n in z.namelist() if n.lower().endswith(".csv")), None)
+        return rows_of(z.read(nm), "csv") if nm else []
     if fmt in ("geojson", "json"):
         j = json.loads(raw.decode("utf-8", "replace"))
         out = []
@@ -51,10 +57,6 @@ def rows_of(raw, fmt):
         wb = openpyxl.load_workbook(io.BytesIO(raw), read_only=True); ws = wb.worksheets[0]
         it = ws.iter_rows(values_only=True); hdr = [str(h or "") for h in next(it)]
         return [dict(zip(hdr, r)) for r in it]
-    if raw[:2] == b"PK":
-        z = zipfile.ZipFile(io.BytesIO(raw)); nm = next((n for n in z.namelist() if n.lower().endswith(".csv")), None)
-        if not nm: return []
-        raw = z.read(nm)
     t = raw.decode("utf-8-sig", "replace")
     rd = csv.DictReader(io.StringIO(t))
     rows = list(rd)
