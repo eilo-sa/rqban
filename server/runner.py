@@ -20,7 +20,7 @@ try:   # deploy gate: a freshly deployed commit that keeps crashing the runner i
 except Exception as _e:
     gate = None; print("gate unavailable:", _e, flush=True)
 SITE = ["index.html", "panel.html", "admin.html", "sw.js", "manifest.webmanifest", "icon-180-v2.png", "icon-192-v2.png", "icon-512-v2.png", "favicon-16-v2.png", "favicon-32-v2.png",
-        "icon-maskable-512-v2.png", "app/index.html"]   # app/ = install page (rqban.app/app)
+        "icon-maskable-512-v2.png", "app/index.html", "legal/index.html"]   # app/ = install page (rqban.app/app)
 PRIVATE = {"usage.json", "audit.json", "show_audit.json", "findings.json", "autofix.json",
            "places_queue.json", "gazetteer_status.json", "ocha_status.json", "geo_ye.partial.json"}   # places unit: research queue + build state stay private
 # Countries: each one is a fully separate page + data folder (WWW/<slug>/index.html, WWW/<slug>/data/*.json,
