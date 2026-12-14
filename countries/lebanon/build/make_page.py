@@ -95,6 +95,18 @@ OCCA = {"n": GEMZ["n"], "d": GEMZ["d"], "s": GEMZ["s"], "rings": GEMZ["idf"]}
 _hou = _un([_Pg(r).buffer(0) for r in GEMZ["hou"]]).intersection(_LB).buffer(0)
 _gov = _LB.difference(_hou).buffer(0)
 _idf = _un([_Pg(r).buffer(0) for r in OCCA["rings"]]).intersection(_LB).buffer(0)
+# logic pass (owner's instruction): a small government patch that is cut off from the rest of the government area, wedged between the occupied area
+# and/or Hezbollah areas (border strips south of the occupation line, notches between the two), cannot be government-held: it goes to the neighbour it touches most.
+_rest = _LB.difference(_hou).difference(_idf).buffer(0)
+for _q in list(getattr(_rest, "geoms", [_rest])):
+    if _km2(_q) >= 60: continue
+    _b = _q.boundary; _L = _b.length or 1
+    _ah = _b.intersection(_hou.buffer(0.004)).length / _L; _ai = _b.intersection(_idf.buffer(0.004)).length / _L
+    if max(_ah, _ai) < 0.5: continue
+    if _ah >= _ai: _hou = _hou.union(_q.buffer(0.0006)).buffer(0)
+    else: _idf = _idf.union(_q.buffer(0.0006)).buffer(0)
+    print("zone logic: %.1f km2 patch at (%.3f,%.3f) -> %s" % (_km2(_q), _q.centroid.y, _q.centroid.x, "hou" if _ah >= _ai else "idf"))
+_gov = _LB.difference(_hou).difference(_idf).buffer(0)
 _hou2, _gov2 = _hou.difference(_idf).buffer(0), _gov.difference(_idf).buffer(0)
 _sh2 = {}
 for n, g in _gv:
