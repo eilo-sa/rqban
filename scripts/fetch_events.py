@@ -19,6 +19,9 @@ G = [
  (r"البحر الأحمر|البحر الاحمر", "البحر الأحمر", 15.2, 41.85, 0), (r"البحر العربي", "البحر العربي", 14.2, 53.6, 0),
  (r"رأس عيسى|راس عيسى", "رأس عيسى", 15.15, 42.6, 2), (r"الصليف", "الصليف", 15.31, 42.68, 2), (r"كمران", "كمران", 15.35, 42.6, 2),
  (r"ميون|بريم", "ميون", 12.66, 43.42, 2), (r"ذوباب", "ذوباب", 12.95, 43.42, 2), (r"ميناء الحديدة", "ميناء الحديدة", 14.83, 42.93, 2),
+ # Taiz fronts whose exact spot is unverified: placed at the centre of the district/side the sources describe, drawn with an uncertainty ring (see TAIZ_APPROX)
+ (r"الشقب", "الشقب · تعز", 13.52, 44.04, 2), (r"وادي حنش|حنش", "وادي حنش · تعز", 13.575, 44.008, 2),
+ (r"مدرات", "مدرات · تعز", 13.575, 44.008, 2), (r"وادي أمان|وادي امان", "وادي أمان · تعز", 13.5789, 44.0178, 2),
  # Taiz fronts
  (r"الصراري", "الصراري · تعز", 13.43, 44.13, 2), (r"جبل صبر|صبر الموادم|صبر", "جبل صبر", 13.52, 44.03, 2), (r"الحوبان", "الحوبان · تعز", 13.59, 44.08, 2),
  (r"مقبنة", "مقبنة · تعز", 13.53, 43.73, 2), (r"الوازعية", "الوازعية · تعز", 13.36, 43.61, 2), (r"المخا", "المخا", 13.32, 43.25, 2),
@@ -220,6 +223,8 @@ def uncertainty(text, p):
     The map then draws the icon with an honest dashed uncertainty ring instead of a precise-looking pin."""
     n, la, lo, lv = p[:4]
     if (n, round(la, 4), round(lo, 4)) in INFER: return INFER[(n, round(la, 4), round(lo, 4))]
+    for (tn, _a, _b), km in TAIZ_APPROX.items():   # the position may have been nudged (side snap / compass), the ring must stay
+        if n == tn: return km
     if lv >= 2 or lv == 0: return None
     return 40 if n in GOVN else 15
 
@@ -235,6 +240,8 @@ def alt_at(lat, lon):
     return _DEM[r * 700 + c] * 15
 
 INFER = {}   # (name, lat, lon) -> km: positions that were INFERRED from the text's constraints (area + compass + side + terrain), not looked up
+TAIZ_APPROX = {("الشقب · تعز", 13.52, 44.04): 12, ("وادي حنش · تعز", 13.575, 44.008): 15, ("مدرات · تعز", 13.575, 44.008): 15, ("وادي أمان · تعز", 13.5789, 44.0178): 15}
+INFER.update(TAIZ_APPROX)   # centre of the described district/side, not a surveyed spot: always drawn with an uncertainty ring
 MOUNT = re.compile(r"(?<![\w])(?:جبل|جبال|جبلي|عقبة|تلال|قمة|قمم|سلسلة)")
 _POOL = {}
 def refine_area(text, govs, dr, bg, side, mountain):
