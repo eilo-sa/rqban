@@ -46,7 +46,7 @@ LANES = {
     "civil":    [("fetch_civil.py", 1, 40)],
     "breaking": [("fetch_breaking.py", 1, 60)],
     "news":     [("fetch_news.py", 1, 90), ("fetch_ticker.py", 1, 60), ("fetch_events.py", 1, 90)],
-    "geo":      [("fetch_gazetteer.py", 900, 900), ("fetch_overture.py", 21600, 1800), ("fetch_ocha.py", 21600, 900)],   # gazetteer builds in resumable chunks every 15 min until done  # one-time frozen place-name gazetteer: re-checks until it is built, then does nothing
+    "geo":      [("build_geo_index.py", 300, 900), ("fetch_gazetteer.py", 900, 900), ("fetch_overture.py", 21600, 1800), ("fetch_ocha.py", 21600, 900)],   # the place index is (re)built here, never inside the minute-by-minute runs   # gazetteer builds in resumable chunks every 15 min until done  # one-time frozen place-name gazetteer: re-checks until it is built, then does nothing
     "roads":    [("fetch_roads.py", 1800, 1500)],  # own lane so a slow gazetteer/overture never blocks it; retries every 30 min until built
     "ais":      [("fetch_ais.py", 1200, 150)],  # listens ~75s per run, so it gets its own lane
     "paid":     [("fetch_flights.py", 60, 120), ("fetch_airports.py", 300, 180), ("fetch_mst.py", 300, 120)],
@@ -61,7 +61,7 @@ SCRIPT_FEED = {
     "fetch_airports.py": "airports", "fetch_mst.py": "ships", "fetch_ais.py": "ships", "fetch_ukmto.py": "ukmto",
     "fetch_net.py": "net", "fetch_fires.py": "fires", "fetch_sats.py": "sats",
     "fetch_transits.py": "transits", "fetch_gibs.py": "gibs",
-    "fetch_gazetteer.py": "events", "fetch_overture.py": "events", "fetch_ocha.py": "events", "fetch_roads.py": "events",
+    "fetch_gazetteer.py": "events", "fetch_overture.py": "events", "fetch_ocha.py": "events", "build_geo_index.py": "events", "fetch_roads.py": "events",
 }
 # feeds whose output must be emptied while the feed is OFF, so nothing stale/unvetted is served
 BLANK_WHEN_OFF = {"breaking": "breaking.json", "news": "news.json", "events": "events.json"}

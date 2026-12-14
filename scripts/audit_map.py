@@ -34,7 +34,7 @@ except Exception as e:
     fe = None; BAN = None; bad("high", "audit", "could not load the geocoder: %s" % str(e)[:80])
 
 # ---- events
-HAVE_INDEX = os.path.isfile("geo_ye.tsv")   # without the OSM index the geocoder re-check would only raise false alarms
+HAVE_INDEX = os.path.isfile("geo_ye.tsv") and os.path.isfile("geo_index.cache")   # without the OSM index the geocoder re-check would only raise false alarms
 if not HAVE_INDEX: bad("low", "audit", "place index geo_ye.tsv missing: position re-checks skipped")
 ev = (load("events.json") or {}).get("items", [])
 seen_pos = {}

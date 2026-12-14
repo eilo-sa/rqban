@@ -334,7 +334,7 @@ def norm(x): return re.sub(r"[\u064B-\u065F\u0670]", "", x).translate(_NORM)
 STOP = set(norm(w) for w in "الجبل المدينة المحافظة المديرية الحوثي الحوثيين الجيش القوات الحكومة الشرعية السعودية الإمارات اليمن اليمني الوطني الطريق الشارع المركز الميناء الوادي الساحل الحدود الجبهة الجنوبية الشمالية الغربية الشرقية الوسطى العاصمة المنطقة القرية الحي المستشفى المدرسة الجامعة المطار البحر الأحمر العربي الرئاسي الانتقالي التحالف الأمم المتحدة".split())
 _GI = None
 _POI = []
-def geo_index():
+def geo_index(build=False):
     """every known small place, indexed by normalised name -> [(name, lat, lon, governorate, district, source, ring)]:
     OpenStreetMap (geo_ye.tsv) + Overture facilities (ov_ye.tsv) + OCHA settlements (ocha_ye.tsv: official village list with its
     district) + curated researched places (places_ye.json, with a confidence ring). The same name may have several rows: places
@@ -346,9 +346,11 @@ def geo_index():
     try:   # the built index is cached: rebuilt only when a source list changes (building it takes seconds; runs are every minute)
         import pickle
         c = pickle.load(open(GI_CACHE, "rb"))
-        if c["stamp"] == stamp:
+        if c["stamp"] == stamp or not build:   # a stale cache is still used until build_geo_index.py refreshes it
             _GI = c["gi"]; _POI[:] = c["poi"]; return _GI
-    except Exception: pass
+    except Exception: c = None
+    if not build:   # never build inside a timed fetch/audit run: the geo lane (build_geo_index.py, long timeout) does it
+        _GI = {}; return _GI
     _GI = {}; seen = set()
     def add(nm, la, lo, g, dist, src, ring):
         key = re.sub(r"^ال", "", norm(nm).strip())
