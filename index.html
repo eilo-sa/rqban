@@ -466,6 +466,7 @@ const gUp=e=>{if(!gDrag)return;e.stopPropagation();gDrag=null;gAuto=RSEL<0;rgTim
 cv.addEventListener('pointerup',gUp);cv.addEventListener('pointercancel',e=>{gDrag=null});
 cv.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation()},{passive:false});
 addEventListener('resize',()=>{if(cv.classList.contains('on')&&!gGl){gSize();if(gpath)gpath.context(gctx)}});
+document.addEventListener('rq-theme',()=>{if(gBG&&!gGl){gSize();if(gpath)gpath.context(gctx)}});   // the cached star background is redrawn in the new theme
 
 </script>
 </body>
