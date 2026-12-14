@@ -56,4 +56,8 @@ chk("Al-Aqroudh front is in Al-Misrakh with a ring", _p[0].startswith("الأق�
 from dedupe import numbers_conflict as _nc
 chk("'ارتفاع عدد الغارات إلى 8' updates '5 غارات', not a second incident", not _nc("نفذنا 5 غارات على مخازن أسلحة في تبة سوفتيل", "ارتفاع عدد الغارات على مخازن أسلحة للحوثيين في تبة سوفتيل إلى 8"))
 chk("different counts without update wording stay separate", _nc("صاروخان على مأرب 2", "4 صواريخ على مأرب"))
+
+_a = {"id": "a", "type": "air", "place": "تبة سوفتيل · تعز", "lat": 13.582, "lon": 44.035, "t": "2026-12-13T20:04:01Z", "title": "القوات الحكومية اليمنية: نفذنا 5 غارات على مخازن أسلحة تابعة لمليشيا الحوثي الإرهابية في تبة سوفتيل شرقي تعز"}
+_b = {"id": "b", "type": "air", "place": "تبة سوفتيل · تعز", "lat": 13.582, "lon": 44.035, "t": "2026-12-13T20:03:20Z", "title": "مراسل الحدث: ارتفاع عدد الغارات على مخازن أسلحة للحوثيين في تبة سوفتيل شرقي تعز إلى 8"}
+chk("stored Sofitel strikes with an updated count are one incident", F.same_incident(_a, _b))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

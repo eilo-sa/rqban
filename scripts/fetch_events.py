@@ -776,6 +776,9 @@ def same_incident(a, b):
     if a["place"] != b["place"] and d > 50: return False
     sc = similarity(a["title"], b["title"])
     if not same_kind: return _same_facility(a, b, dt, d, sc) or (dt <= 3 and (sc >= .65 or _story(a, b)))   # one story worded with a different kind (air / clash) by two outlets
+    # 'ارتفاع عدد الغارات ... إلى 8' right after '5 غارات' on the same place = the same incident with an updated count
+    from dedupe import UPDATE_RX
+    if a["place"] == b["place"] and dt <= 3 and (UPDATE_RX.search(a["title"]) or UPDATE_RX.search(b["title"])): return True
     # same number of strikes in the same area within a few hours = one incident reported with different precision (one gives the area, one the mountain)
     STRK = re.compile(r"غارة|غارات|ضربة|ضربات|غارتين|غارتان|ضربتين|ضربتان")
     if (_nums(a["title"]) & _nums(b["title"]) and STRK.search(a["title"]) and STRK.search(b["title"]) and dt <= 4
