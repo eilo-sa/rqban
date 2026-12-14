@@ -94,4 +94,12 @@ _e = {"id": "r1", "type": "air", "title": "محفوض: نطالب بحصر ال�
 chk("reverify drops a stored item that is no longer an incident", E.reverify(_e) == "drop")
 _e = {"id": "r2", "type": "road", "title": "قطع طريق", "lat": 33.9, "lon": 35.5, "place": "x"}
 chk("reverify leaves roads alone", E.reverify(_e) is None)
+
+# a hand-verified landmark wins over a same-named OSM entry far away (Zawtar al-Sharqiyya was falling back to Nabatieh)
+_saved = dict(E.PL)
+E.PL[E.norm("زوطر الشرقية")] = [("زوطر الشرقية", 33.34, 35.53, "landmark"), ("زوطر الشرقية", 33.40, 35.60, "village")]
+E.PL_RX = E._rx(list(E.PL))
+_z = E.locate("مراسل الجديد: الجيش الاسرائيلي نفذ تفجيرا في بلدة زوطر الشرقية - قضاء النبطية") or {}
+chk("Zawtar uses its verified landmark even if OSM has a far twin", _z.get("place") == "زوطر الشرقية" and abs(_z.get("lat", 0) - 33.34) < .01)
+E.PL.clear(); E.PL.update(_saved); E.PL_RX = E._rx(list(E.PL))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

@@ -70,6 +70,42 @@ for e in ev:
         if e.get("approx") and fe.FEAT.search(e["title"]): bad("low", "unresolved", "named place not found on any map: " + fe.FEAT.search(e["title"]).group(), ref)
         if e.get("gv") != fe.GV: bad("low", "events", "geocoder version outdated, awaiting re-verification", ref)
 
+# ---- text vs pin, INDEPENDENT of the geocoder (it must not just agree with its own mistakes):
+#  (1) the bearing the text gives ('شرق مدينة تعز', 'غربي مأرب') must match the pin's bearing from that city/governorate
+#  (2) a pin labelled with a named gazetteer place must sit near that place (within its uncertainty ring + 3 km)
+def _ind_checks(e):
+    out = []
+    if not fe: return out
+    import math
+    t = e.get("title", ""); la, lo = e["lat"], e["lon"]; ring = e.get("approx") or 0
+    refs = {}
+    for rx, n, gla, glo, lv in fe.G:
+        if lv == 1: refs[n] = (gla, glo)
+    for m in re.finditer(r"((?:(?:و)?(?:شمال|جنوب|شرق|غرب)\w*\s*){1,3})(?:ال)?(مدينة\s+)?(?:ال)?(?:محافظة\s+)?([\u0621-\u064A]+)", t):
+        name = m.group(3); city = bool(m.group(2))
+        if name == "تعز" and city: ref = fe.TAIZ_CITY
+        elif name in refs and not city: ref = refs[name]
+        else: continue
+        dy = dx = 0
+        for nm, rx in fe.DIRS:
+            if rx.search(m.group(1)): dy += fe.DIRV[nm][0]; dx += fe.DIRV[nm][1]
+        if not (dy or dx): continue
+        py, px = (la - ref[0]) * 111, (lo - ref[1]) * 111 * math.cos(math.radians(la))
+        dist = (py * py + px * px) ** .5
+        if dist < 1.5: out.append(("med", "location", "text says %s of %s%s but the pin is on its centre" % (m.group(1).strip(), "the city of " if city else "", name)))
+        elif (py * dy + px * dx) / (dist * (dy * dy + dx * dx) ** .5) < 0.2: out.append(("high", "location", "text says %s of %s%s but the pin is on the other side (%.0f km)" % (m.group(1).strip(), "the city of " if city else "", name, dist)))
+    for rx, n, gla, glo, lv in fe.G:
+        if lv == 2 and n == e.get("place"):
+            d = fe.km_between(la, lo, gla, glo)
+            if d > ring + 3 and not fe.CITY_DIR.search(t): out.append(("high", "location", "pin is %.0f km from the named place «%s»" % (d, n)))
+            break
+    return out
+for e in ev:
+    if not isinstance(e.get("lat"), (int, float)) or (ts(e.get("t")) or 0) < now - 24 * 3600: continue
+    try:
+        for sv, area, msg in _ind_checks(e): bad(sv, area, msg, e.get("id", "?"))
+    except Exception as ex: bad("low", "audit", "independent check error: %s" % str(ex)[:60], e.get("id", "?"))
+
 # ---- the same incident must not appear twice
 if fe:
     for i, x in enumerate(ev):

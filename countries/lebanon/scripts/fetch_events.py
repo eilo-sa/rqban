@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 7
+KEEP_H, GV = 72, 8
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -140,6 +140,8 @@ def locate(text):
         if nm == "صور": cand = [TYRE]
         else: cand = PL.get(nm, [])
         if not cand: continue
+        lmk = [c for c in cand if c[3] == "landmark"]   # a hand-verified position beats same-named OSM entries (which may be far apart and make the name 'ambiguous')
+        if lmk: cand = lmk
         if len(cand) > 1:   # same name in several places: only if all are close; otherwise ambiguous -> skip, never guess
             c0 = (cand[0][1], cand[0][2])
             if any(km(c0, (c[1], c[2])) > 4 for c in cand): continue

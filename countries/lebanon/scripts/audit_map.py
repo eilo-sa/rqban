@@ -53,6 +53,17 @@ for e in items:
         if e.get("gv") != fe.GV: bad("low", "events", "geocoder version outdated, awaiting re-verification", ref)
     except Exception as ex:
         bad("med", "audit", "audit error: %s" % str(ex)[:60], ref)
+# text vs pin, independent of the geocoder: a hand-verified landmark named in the text must be near the pin
+try: LMK = [(n, la, lo) for n, la, lo, kd in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "landmarks.json"), encoding="utf-8"))]
+except Exception: LMK = []
+for e in items:
+    t = fe.norm(e.get("title", "")) if fe else e.get("title", "")
+    for n, la, lo in sorted(LMK, key=lambda x: -len(x[0])):
+        if (fe.norm(n) if fe else n) in t:
+            d = km((e["lat"], e["lon"]), (la, lo))
+            lim = ((e.get("approx") or 0) if e.get("place") == n else 0) + 3   # pinned on another place: its ring does not excuse the distance
+            if d > lim and e.get("type") != "road": bad("high", "location", "text names «%s» but the pin is %.0f km from it" % (n, d), e.get("id", "?"))
+            break
 for i, a in enumerate(items):
     for b in items[i + 1:]:
         try: dup = (fe.same_incident(a, b) if fe else False) or (a.get("type") == b.get("type") and same_story(a.get("title", ""), b.get("title", ""), set()))

@@ -23,7 +23,7 @@ G = [
  (r"الشقب", "الشقب · تعز", 13.52, 44.04, 2), (r"وادي حنش|حنش", "وادي حنش · تعز", 13.575, 44.008, 2),
  (r"مدرات", "مدرات · تعز", 13.575, 44.008, 2), (r"سوفتيل", "تبة سوفتيل · تعز", 13.582, 44.035, 2), (r"وادي أمان|وادي امان", "وادي أمان · تعز", 13.5789, 44.0178, 2),
  # Taiz fronts
- (r"الصراري", "الصراري · تعز", 13.43, 44.13, 2), (r"جبل صبر|صبر الموادم|صبر", "جبل صبر", 13.52, 44.03, 2), (r"الحوبان", "الحوبان · تعز", 13.59, 44.08, 2),
+ (r"الصراري", "الصراري · تعز", 13.43, 44.13, 2), (r"صبر الموادم|صبر موادم", "صبر الموادم · تعز", 13.52, 44.04, 2), (r"جبل صبر|صبر(?!\s*(?:ال)?موادم)", "جبل صبر", 13.52, 44.03, 2), (r"الحوبان", "الحوبان · تعز", 13.59, 44.08, 2),
  (r"مقبنة", "مقبنة · تعز", 13.53, 43.73, 2), (r"الوازعية", "الوازعية · تعز", 13.36, 43.61, 2), (r"المخا", "المخا", 13.32, 43.25, 2),
  (r"ذباب", "ذباب", 12.95, 43.42, 2), (r"الكدحة", "الكدحة · تعز", 13.46, 43.85, 2), (r"حيفان", "حيفان · تعز", 13.22, 44.28, 2),
  (r"المسراخ", "المسراخ · تعز", 13.43, 44.0, 2), (r"جبل حبشي", "جبل حبشي · تعز", 13.57, 43.9, 2), (r"الضباب", "الضباب · تعز", 13.53, 43.95, 2),
@@ -77,7 +77,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 10  # geocoder version: bump to re-validate every stored event on the next run
+GV = 11  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -239,10 +239,13 @@ def alt_at(lat, lon):
     if len(_DEM) != 245000 or c < 0 or r < 0 or c >= 700 or r >= 350: return None
     return _DEM[r * 700 + c] * 15
 
-TAIZ_CITY = (13.5789, 44.0178)   # centre of Taiz city (district centres list; matches the hospital/old-city area)
+TAIZ_CITY = (13.5789, 44.0178)
+CITY_DIR = re.compile(r"((?:(?:و)?(?:شمال|جنوب|شرق|غرب)\w*\s*){1,3})(?:ال)?مدينة\s+(?:ال)?تعز(?![\w])")
+NAMED_SNAP = .02
+SIEGE_TAIZ = re.compile(r"محيط\s+(?:مدينة\s+)?تعز|حصار\s+(?:ال)?مدينة|حصار\s+تعز|منذ\s+(?:بدء\s+)?(?:ال)?حصار")   # centre of Taiz city (district centres list; matches the hospital/old-city area)
 CITY_TAIZ = re.compile(r"(?<![\w])(?:ال)?مدينة\s+(?:ال)?تعز(?![\w])")
 INFER = {}   # (name, lat, lon) -> km: positions that were INFERRED from the text's constraints (area + compass + side + terrain), not looked up
-TAIZ_APPROX = {("الشقب · تعز", 13.52, 44.04): 12, ("وادي حنش · تعز", 13.575, 44.008): 15, ("مدرات · تعز", 13.575, 44.008): 15, ("تبة سوفتيل · تعز", 13.582, 44.035): 8, ("وادي أمان · تعز", 13.5789, 44.0178): 15}
+TAIZ_APPROX = {("الشقب · تعز", 13.52, 44.04): 12, ("وادي حنش · تعز", 13.575, 44.008): 15, ("مدرات · تعز", 13.575, 44.008): 15, ("تبة سوفتيل · تعز", 13.582, 44.035): 8, ("وادي أمان · تعز", 13.5789, 44.0178): 15, ("صبر الموادم · تعز", 13.52, 44.04): 12}
 INFER.update(TAIZ_APPROX)   # centre of the described district/side, not a surveyed spot: always drawn with an uncertainty ring
 MOUNT = re.compile(r"(?<![\w])(?:جبل|جبال|جبلي|عقبة|تلال|قمة|قمم|سلسلة)")
 _POOL = {}
@@ -556,6 +559,7 @@ def locate(text, k, force_tgt=False):
     pool = [p for p in base if ok_place(p)] or [p for p in P if ok_place(p)] or base
     pool = sorted(pool, key=lambda p: (-p[3], p[5]))
     n, la, lo, lv, role, st = pool[0]
+    la0, lo0 = la, lo
     # compass offset: '3 غارات غربي تعز' is west of Taiz, not on top of it
     dr = direction(text, st)
     bg = between_govs(text) if lv == 1 else None
@@ -568,7 +572,25 @@ def locate(text, k, force_tgt=False):
             step = .09 if lv == 1 else .035
             dy, dx = dr; nrm = (dy * dy + dx * dx) ** .5
             la, lo = la + step * dy / nrm, lo + step * dx / nrm
+    # a Taiz front whose own spot is only approximate ('وادي أمان شمال مدينة تعز'): the text's own bearing from the city is the better evidence
+    if lv == 2 and TAIZ_APPROX.get((n, la0, lo0), 0) >= 12:
+        cm = CITY_DIR.search(text, st)
+        if cm and cm.start() - st < 60:
+            dy = dx = 0
+            for nm, rx in DIRS:
+                if rx.search(cm.group(1)): dy += DIRV[nm][0]; dx += DIRV[nm][1]
+            if dy or dx:
+                nrm = (dy * dy + dx * dx) ** .5
+                la, lo = round(TAIZ_CITY[0] + .04 * dy / nrm, 4), round(TAIZ_CITY[1] + .04 * dx / nrm, 4)
+                INFER[(n, la, lo)] = 8
+                return (n, la, lo, 2, role, None, ["تعز"])
+    if lv == 2 and (n, la0, lo0) in TAIZ_APPROX:   # a listed Taiz front: its own point and ring, never pushed around by the coarse front-line map
+        return (n, la0, lo0, 2, role, None, ["تعز"])
     # 'مدينة تعز' is the besieged CITY (a few km across), not the governorate: anchor on the city, and a compass word ('غرب مدينة تعز') moves only a few km out of it
+    # 'محيط تعز' / 'الأعنف منذ الحصار': the siege lines around the city, not the governorate's far west
+    if n == "تعز" and lv == 1 and not bp and not dr and SIEGE_TAIZ.search(text) and not landmark_phrase(text):
+        INFER[("محيط مدينة تعز", TAIZ_CITY[0], TAIZ_CITY[1])] = 10
+        return ("محيط مدينة تعز", TAIZ_CITY[0], TAIZ_CITY[1], 2, role, None, ["تعز"])
     if n == "تعز" and lv == 1 and not bp and CITY_TAIZ.search(text) and not landmark_phrase(text):
         la, lo = TAIZ_CITY
         if dr:
@@ -598,7 +620,8 @@ def locate(text, k, force_tgt=False):
         INFER[(n, round(la, 4), round(lo, 4))] = ra[2]
         return (n, round(la, 4), round(lo, 4), lv, role, side0, sorted(govs))
     if want and lv >= 1:
-        sp = snap(la, lo, want, govs or None, .3 if lv == 1 else .1)
+        # a NAMED place is evidence: the coarse front-line map may move it only ~2 km (a governorate-level guess may move further)
+        sp = snap(la, lo, want, govs or None, .3 if lv == 1 else NAMED_SNAP)
         if sp: la, lo = sp; side = want
     if govs:
         la, lo = fit_gov(la, lo, [g for g in govs if g in _GOV])
@@ -673,7 +696,7 @@ def finalize(eid, p):
     if lv >= 3 or (n, round(la, 4), round(lo, 4)) in INFER: return round(la, 5), round(lo, 5)   # a named facility / a position inferred from hard constraints: its real position, no spreading
     dx, dy = jitter(eid, lv); la2, lo2 = la + dy, lo + dx
     if side:
-        sp = snap(la2, lo2, side, govs or None, .08)
+        sp = snap(la2, lo2, side, govs or None, .08 if lv <= 1 else NAMED_SNAP)
         la2, lo2 = sp if sp else (la, lo)
     if govs: la2, lo2 = fit_gov(la2, lo2, [g for g in govs if g in _GOV])
     return round(la2, 4), round(lo2, 4)

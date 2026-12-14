@@ -22,4 +22,19 @@ _c = _pos("قصف حوثي على أحياء سكنية في مدينة تعز")
 chk("an attack in Taiz city sits on the city with a small ring", bool(_c) and _c[0] == "مدينة تعز" and F.uncertainty("", _c) == 4)
 _c = _pos("غارات جوية غربي تعز")
 chk("west of Taiz (no 'city') is still the governorate's west", bool(_c) and _c[0] == "تعز" and _c[2] < 43.7)
+
+# Taiz city fronts (live errors of 14 Dec): a named front is never pushed kilometres away by the coarse front-line map,
+# a placeholder front follows the text's own bearing from the city, and siege wording means the city's surroundings
+def _pos(t, eid="x"):
+    p = F.resolve(t, F.kind(t) or "clash")[0]; return p, F.finalize(eid, p), F.uncertainty(t, p)
+_p, _f, _r = _pos("القوات الحكومية اليمنية: نفذنا 5 غارات على مخازن أسلحة تابعة لمليشيا الحوثي الإرهابية في تبة سوفتيل شرقي تعز", "1b877dab")
+chk("Sofitel stays east of the city centre", _f[1] > 44.02 and abs(_f[0] - 13.582) < .01)
+_p, _f, _r = _pos("القوات الحكومية اليمنية: 4 غارات على مواقع لمليشيا الحوثي في وادي حنش ومدرات شمال غرب مدينة تعز", "c7fafb92")
+chk("Wadi Haneesh 'north-west of Taiz city' is north-west of the centre", _f[0] > 13.59 and _f[1] < 44.0 and _r == 8)
+_p, _f, _r = _pos("القوات الحكومية اليمنية: قصفنا تمركزا لمليشيا الحوثي في وادي أمان شمال مدينة تعز ومقر قيادة لهم بوادي حنش غربا")
+chk("Wadi Aman 'north of Taiz city' is north of the centre", _f[0] > 13.6 and abs(_f[1] - 44.018) < .01)
+_p, _f, _r = _pos("القوات الحكومية اليمنية: إحباط هجومين حوثيين على مواقع الجيش في قرية كحلان بمديرية صبر الموادم شرقي تعز")
+chk("Sabr al-Mawadim district is a district (ring), not Jabal Sabr's summit", _p[0].startswith("صبر الموادم") and _r == 12)
+_p, _f, _r = _pos("غارات على مواقع للحوثي في تعز.. \"الأعنف منذ الحصار\"")
+chk("'the fiercest since the siege' is around Taiz city, not the governorate's west", abs(_f[0] - 13.579) < .02 and abs(_f[1] - 44.018) < .02)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
