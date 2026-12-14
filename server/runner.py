@@ -14,7 +14,7 @@ SRC = os.environ.get("RQ_SRC", "/opt/rqban")
 WORK = os.environ.get("RQ_WORK", "/srv/rqban/work")
 WWW = os.environ.get("RQ_WWW", "/srv/rqban/www")
 SITE = ["index.html", "panel.html", "admin.html", "sw.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "favicon-16.png", "favicon-32.png"]
-PRIVATE = {"usage.json", "audit.json", "show_audit.json"}
+PRIVATE = {"usage.json", "audit.json", "show_audit.json", "findings.json"}
 # Countries: each one is a fully separate page + data folder (WWW/<slug>/index.html, WWW/<slug>/data/*.json,
 # WWW/<slug>/show/). The root index.html is only the world landing page and holds no country data.
 # Feeds of a country are written to WWW/<slug>/data/; the legacy root copies are still written during the transition.
@@ -318,7 +318,7 @@ def write_status():
         "news_sources": news_sources,
     }
     au = read_json(os.path.join(WORK, "audit.json"), None)
-    if au: st["audit"] = {"updated": au.get("updated"), "ok": au.get("ok"), "counts": au.get("counts"), "checked": au.get("checked")}
+    if au: st["audit"] = {"updated": au.get("updated"), "ok": au.get("ok"), "counts": au.get("counts"), "checked": au.get("checked"), "ledger": au.get("ledger")}
     p = os.path.join(WORK, "status.json")
     json.dump(st, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     publish("status.json")

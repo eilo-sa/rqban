@@ -13,6 +13,7 @@ import json, os, sys, re, time
 from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 OUT = "audit.json"
+import findings
 now = time.time()
 issues = []
 def bad(sev, area, msg, ref=""):
@@ -165,5 +166,7 @@ except Exception as e: bad("low", "show", "تعذر تدقيق العرض: " + t
 sev = {"high": 0, "med": 0, "low": 0}
 for i in issues: sev[i["sev"]] += 1
 rep = {"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ok": sev["high"] == 0, "counts": sev, "checked": {"events": len(ev), "civil": len(civ)}, "history": (load(OUT) or {}).get("history", [])[-287:] + [[int(now), sev["high"], sev["med"], sev["low"]]], "issues": issues[:200]}
+try: rep["ledger"] = findings.update("yemen", issues)
+except Exception as _e: rep["ledger"] = {"error": str(_e)[:60]}
 json.dump(rep, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("audit:", "OK" if rep["ok"] else "PROBLEMS", sev, "events=%d" % len(ev))
