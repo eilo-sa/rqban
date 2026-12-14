@@ -2,6 +2,8 @@
 """Thermal hotspots over Yemen from NASA FIRMS (VIIRS + MODIS, last 24h). Needs a free MAP_KEY
 in the FIRMS_KEY secret (https://firms.modaps.eosdis.nasa.gov/api/map_key/). Writes fires.json."""
 import csv, io, json, os, sys, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ksa import in_ksa
 from datetime import datetime, timezone, timedelta
 KEY = os.environ.get("FIRMS_KEY", "").strip()
 OUT = "fires.json"
@@ -27,6 +29,7 @@ for s in SRC:
     print(s, "rows", len(rows), "conf", sorted({r.get("confidence", "") for r in rows})[:8])
     for r in rows:
         la, lo = round(float(r["latitude"]), 5), round(float(r["longitude"]), 5)   # keep FIRMS' full precision (about 1 m)
+        if in_ksa(la, lo): continue   # never a point inside Saudi territory (ksa.py)
         conf = (r.get("confidence", "") or "").strip().lower()
         if conf in ("l", "low") or (conf.isdigit() and int(conf) < 30): continue
         a = r["acq_time"].zfill(4)

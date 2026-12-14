@@ -2,7 +2,9 @@
 """UKMTO maritime security incidents (official UK Maritime Trade Operations feed that powers
 ukmto.org/recent-incidents). Keeps incidents in the Red Sea / Bab el-Mandeb / Gulf of Aden /
 Arabian Sea box from the last 45 days and writes ukmto.json."""
-import json, re, sys, html, urllib.request
+import json, os, re, sys, html, urllib.request
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ksa import in_ksa
 from datetime import datetime, timezone, timedelta
 OUT, DAYS = "ukmto.json", 45
 URL = "https://sccd.royalnavy.mod.uk/api/ukmto/all"
@@ -29,7 +31,7 @@ def main():
             t = datetime.fromisoformat(str(pick(d, "utcDateOfIncident", "utcDateCreated")).replace("Z", "+00:00"))
         except Exception:
             continue
-        if not (BOX[0] <= lat <= BOX[1] and BOX[2] <= lon <= BOX[3]): continue
+        if not (BOX[0] <= lat <= BOX[1] and BOX[2] <= lon <= BOX[3]) or in_ksa(lat, lon): continue
         if now - t > timedelta(days=DAYS): continue
         body = txt(pick(d, "otherDetails", "incidentDescription", "description") or "")
         out.append({"id": d.get("sitecoreId") or f"{d.get('incidentIssuer')}-{d.get('incidentNumber')}",

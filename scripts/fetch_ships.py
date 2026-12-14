@@ -2,6 +2,8 @@
 """Ships in the Red Sea / Bab al-Mandab / Gulf of Aden from AISStream (free, needs AISSTREAM_KEY secret).
 Listens ~60s to the live AIS websocket, merges with ships seen in the last 2 hours. Writes ships.json."""
 import asyncio, json, os, sys, time
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ksa import in_ksa
 from datetime import datetime, timezone
 KEY = os.environ.get("AISSTREAM_KEY", "").strip()
 OUT = "ships.json"
@@ -51,7 +53,8 @@ for mmsi, st in static.items():
     if mmsi in S:
         S[mmsi]["k"] = kind(st["t"]); S[mmsi]["to"] = st["to"] or S[mmsi].get("to", "")
         if st["name"]: S[mmsi]["name"] = st["name"]
-ships = sorted(S.values(), key=lambda s: -s["ts"])
+# warships / law enforcement are never shown, nor any vessel inside Saudi waters (ksa.py)
+ships = sorted((s for s in S.values() if s.get("k") != "war" and not in_ksa(s["lat"], s["lon"])), key=lambda s: -s["ts"])
 for s in ships: s.setdefault("k", "other"); s.setdefault("to", "")
 json.dump({"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "source": "AISStream", "n": len(ships), "ships": ships},
           open(OUT, "w"), ensure_ascii=False, indent=1)

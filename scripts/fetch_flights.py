@@ -5,7 +5,13 @@ budget (FR24_MONTHLY_CREDITS, default 30000 = Explorer; FR24_MIN_EVERY minutes, 
 Without it: adsb.lol (free community ADS-B, but no receivers in this region)."""
 import json, os, sys, time, urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timezone
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ksa import in_ksa, COALITION_AF
 OUT = "flights.json"
+def shown(a):
+    """Military aircraft are never shown (coalition operations must not be exposed), nor any aircraft inside Saudi territory."""
+    cs = (a.get("cs") or a.get("id") or "").upper(); op = (a.get("op") or "").upper()
+    return a["k"] != "mil" and not cs.startswith(COALITION_AF) and not op.startswith(COALITION_AF) and not in_ksa(a["lat"], a["lon"])
 # Yemen's own airspace only: land + territorial waters (~12 nm = 0.2 deg margin around the governorate outlines).
 # A tight box keeps each paid call tiny (credits are charged per aircraft returned), so it can run far more often.
 _G = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gov.json")))
@@ -91,14 +97,14 @@ def fr24():
     dbg = {"bounds": bounds, "full_raw": raw, "full_in_box": len(full), "light_in_box": len(lt), "mil_q": len(mil), "credits": used[0], "sample": sample, "maybe_default_limit": raw == 20, "limit_rejected": lim_rej[0], "truncated": lim_rej[0] and raw >= 20, "with_ts": sum(1 for x in ac if x.get("ts")), "max_pos_age_s": max([int(time.time()) - x["ts"] for x in ac if x.get("ts")] or [0])}
     return ac, dbg
 if os.environ.get("FR24_API_KEY", "").strip():
-    ac, dbg = fr24(); ac.sort(key=lambda x: (x["k"] != "mil", x["id"]))
+    ac, dbg = fr24(); n0 = len(ac); ac = [a for a in ac if shown(a)]; dbg["hidden"] = n0 - len(ac); ac.sort(key=lambda x: (x["k"] != "mil", x["id"]))
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     json.dump({"updated": now, "source": "Flightradar24", "n": len(ac), "dbg": dbg, "ac": ac}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("saved", len(ac), "mil", sum(x["k"] == "mil" for x in ac)); sys.exit(0)
 def inside(a):
     return a.get("lat") is not None and BOX[0] <= a["lat"] <= BOX[1] and BOX[2] <= a["lon"] <= BOX[3]
 seen, ok = {}, 0
-for u in ["https://api.adsb.lol/v2/mil"] + [f"https://api.adsb.lol/v2/point/{la}/{lo}/250" for la, lo in PTS]:
+for u in [f"https://api.adsb.lol/v2/point/{la}/{lo}/250" for la, lo in PTS]:
     try:
         for a in get(u).get("ac", []):
             if inside(a) and a.get("seen_pos", a.get("seen", 0)) < 120: seen[a["hex"]] = a
@@ -117,6 +123,7 @@ for a in seen.values():
     ac.append({"id": cs or a.get("r") or a["hex"].upper(), "hex": a["hex"], "r": a.get("r") or "", "t": a.get("t") or "", "k": k,
                "lat": round(a["lat"], 4), "lon": round(a["lon"], 4), "alt": alt, "kt": round(a.get("gs") or 0),
                "trk": round(a.get("track") or a.get("true_heading") or 0), "gnd": alt == 0})
+ac = [a for a in ac if shown(a)]
 ac.sort(key=lambda x: (x["k"] != "mil", x["id"]))
 now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 json.dump({"updated": now, "source": "adsb.lol", "n": len(ac), "ac": ac}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

@@ -8,6 +8,7 @@ from datetime import datetime, timezone, timedelta
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from fetch_ticker import KEY, BAN
 from dedupe import same_story, load_place_names, numbers_conflict
+from ksa import in_ksa
 _PLACE_TOK = frozenset()   # filled on first use: stemmed words of every gazetteer name (a different named place on each side = a different incident)
 
 OUT, KEEP_H = "events.json", 72
@@ -45,8 +46,12 @@ G = [
  # Saada / Hajjah border
  (r"باقم", "باقم · صعدة", 17.18, 43.6, 2), (r"كتاف", "كتاف · صعدة", 17.05, 44.15, 2), (r"رازح", "رازح · صعدة", 16.95, 43.42, 2),
  (r"شدا", "شدا · صعدة", 16.98, 43.33, 2), (r"البقع", "البقع", 17.4, 44.6, 2), (r"منبه", "منبه · صعدة", 16.85, 43.2, 2), (r"الملاحيظ", "الملاحيظ", 16.65, 43.4, 2),
- # Saudi border areas (cross-border attacks)
+ # Saudi places: matched ONLY so that a report about the Kingdom is never moved to a Yemeni village of the same name.
+ # Their points fall inside ksa.ZONE, so such events are dropped before saving: nothing is ever placed inside the Kingdom.
  (r"جازان|جيزان", "جازان", 16.89, 42.57, 1), (r"نجران", "نجران", 17.49, 44.13, 1), (r"ظهران الجنوب", "ظهران الجنوب", 17.66, 43.5, 2),
+ (r"خميس مشيط", "خميس مشيط", 18.3, 42.73, 2), (r"أبها|ابها", "أبها", 18.22, 42.5, 2), (r"صامطة", "صامطة", 16.6, 42.94, 2),
+ (r"الخوبة", "الخوبة", 16.73, 43.13, 2), (r"شرورة", "شرورة", 17.47, 47.12, 2), (r"الطوال", "الطوال", 16.52, 42.98, 2),
+ (r"جدة", "جدة", 21.5, 39.2, 2), (r"الرياض", "الرياض", 24.7, 46.7, 2),
  # governorates / cities
  (r"صنعاء", "صنعاء", 15.354, 44.207, 1), (r"عدن", "عدن", 12.785, 45.018, 1), (r"تعز", "تعز", 13.579, 44.021, 1),
  (r"الحديدة", "الحديدة", 14.798, 42.954, 1), (r"مأرب|مارب", "مأرب", 15.462, 45.322, 1), (r"إب", "إب", 13.967, 44.183, 1),
@@ -997,6 +1002,9 @@ def main():
         ax = uncertainty(e["title"], p)
         if ax: e["approx"] = ax
         else: e.pop("approx", None)
+    for e in old:   # Saudi territory guard: an event never stays on a point inside the Kingdom
+        if not e.get("_drop") and in_ksa(e["lat"], e["lon"]):
+            FIXES.append({"id": e["id"], "what": "removed", "why": "point inside Saudi territory", "place": e.get("place"), "src": e.get("src")}); e["_drop"] = 1
     old = [e for e in old if not e.get("_drop")]
     if fixed: print("re-verified, corrected", fixed)
     if FIXES:
@@ -1044,6 +1052,8 @@ def main():
     for e in ev.values():   # governorate of every event (the daily brief groups by it)
         try: e["gov"] = gov_of(e["lat"], e["lon"]) or e.get("gov") or ""
         except Exception: e.setdefault("gov", "")
+    for k in [k for k, e in ev.items() if in_ksa(e["lat"], e["lon"])]:   # never a point inside the Kingdom
+        print("dropped (inside Saudi territory):", ev[k].get("place")); del ev[k]
     nm = consolidate(ev, merged)
     if nm: print("merged duplicate reports of the same incident:", nm)
     merged = {k: v for k, v in list(merged.items())[-400:]}
