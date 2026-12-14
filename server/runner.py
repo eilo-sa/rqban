@@ -445,7 +445,7 @@ if __name__ == "__main__":
         import watchdog as _wd
         WD = _wd.start({"lanes": lambda: list(LANES) + [slug + "-" + n for slug, c in NEW_COUNTRIES.items() for n in c["lanes"]],
                    "last_ok": lambda: LAST_OK, "started": time.time(), "feed_on": enabled, "countries": lambda: list(NEW_COUNTRIES),
-                   "country_on": country_on, "country_feed_on": country_feed_on, "www": WWW,
+                   "country_on": country_on, "country_feed_on": country_feed_on, "www": WWW, "work": WORK,
                    "pages": lambda: ["index.html"] + [slug + "/index.html" for slug in list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)]],
                    "data": lambda: [slug + "/data/breaking.json" for slug in list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)]]})
         log("watchdog started (every 60 s)")

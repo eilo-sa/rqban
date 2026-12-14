@@ -11,6 +11,7 @@ PUBLIC_URL = os.environ.get("RQ_PUBLIC_URL", "https://rqban.app/status.json")
 YEMEN_MAX = {"breaking": 10, "events": 20, "civil": 90}
 COUNTRY_MAX = {"breaking": 10, "events": 20}
 MIN_PAGE_BYTES = 5000
+AUDIT_MAX = 10         # minutes: the map audit runs every minute
 
 
 def tg_send(text):
@@ -56,6 +57,13 @@ class Watchdog:
                 ts = ok.get(slug + "/" + feed)
                 age = (t - ts) / 60 if ts else (t - started) / 60
                 if age > mx and (ts or t - started > grace): out["feed:%s/%s" % (slug, feed)] = "مصدر %s «%s» لم يكتمل جلبه بنجاح منذ %d دقيقة" % (slug, feed, age)
+        if c.get("work") and t - started > grace:   # the map audit itself must keep running (a silent audit = no accuracy guard)
+            for slug, rel in [("yemen", "audit.json")] + [(sl, os.path.join(sl, "audit.json")) for sl in c["countries"]() if c["country_on"](sl)]:
+                try:
+                    up = json.load(open(os.path.join(c["work"], rel), encoding="utf-8")).get("updated", "")
+                    age = (t - (time.mktime(time.strptime(up, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone)) / 60
+                except Exception: age = None
+                if age is None or age > AUDIT_MAX: out["audit:" + slug] = "مدقق خريطة %s متوقف%s" % (slug, "" if age is None else " منذ %d دقيقة" % age)
         for rel in c["pages"]():
             p = os.path.join(c["www"], rel)
             if not os.path.isfile(p) or os.path.getsize(p) < MIN_PAGE_BYTES: out["page:" + rel] = "الصفحة %s مفقودة أو فارغة" % rel
