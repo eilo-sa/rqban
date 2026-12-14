@@ -27,6 +27,8 @@ for t, pl in [("مراسل الجزيرة: مناصرو حزب الله يغلق
               ("قطع أنصار لـ\"حزب الله\" عددا من الطرق في بيروت ومحيطها، بينها جسر الرينج وطريق بشارة الخوري", ["جسر الرينغ", "طريق بشارة الخوري"]),
               ("مناصرو حزب الله يغلقون طرق المطار وسليم سلام والرينغ في بيروت", ["طريق المطار", "طريق سليم سلام", "جسر الرينغ"])]:
     chk("road kind " + t[:30], E.kind(t) == "road"); chk("roads " + t[:30], [r["place"] for r in E.roads_in(t)] == pl)
+chk("politician statement mentioning an investigation is not a marker", E.kind("محفوض: لإنشاء طوق أمني عسكري شرعي على طريق المطار وتنفيذ قرار الحكومة واحترام مسار التحقيق بقضية المتفجرات") is None)
+chk("Zawtar al-Sharqiyya blast", (E.locate("مراسل الجديد: الجيش الاسرائيلي نفذ تفجيرا في بلدة زوطر الشرقية - قضاء النبطية") or {}).get("place") == "زوطر الشرقية")
 chk("gathering is unrest", E.kind("أتباع حزب الله يتوافدون إلى شارع الحمرا في بيروت") == "unrest")
 chk("road reopening news is not a closure verb miss", E.kind("فتح طريق المطار بعد ساعات") != "road")
 chk("report on the port blast is a report, not an attack", E.kind("المحقق العدلي بانفجار مرفأ بيروت تسلم التقرير الفرنسي الذي يحدد فنيا أسباب الانفجار") == "doc")

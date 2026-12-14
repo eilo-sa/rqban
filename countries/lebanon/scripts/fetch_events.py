@@ -7,11 +7,11 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 4
+KEEP_H, GV = 72, 5
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
-TALK = re.compile(norm(r"أدان|أدانت|استنكر|استنكرت|ندد|ندّد|(?<![\w])(?:ل|لـ)\s*(?:هنا بيروت|وهلق شو|MTV|LBCI|الجديد|الحدث|الجزيرة|العربية)\s*:|أستاذ|محلل سياسي|خبير|باحث|(?:^|\s)(?:النائب|النائبة|الوزير|الوزيرة|المحامي|المفتي|البطريرك|المطران|الشيخ|السيد)\s+(?:\S+\s+){0,3}?(?:ل\S*|يقول|قال|يرى|يعتبر|يؤكد|يتهاون|يطالب)\b|^(?:\S+\s+){0,2}(?:باسيل|جعجع|بري|ميقاتي|قاسم|جنبلاط|الحريري|فرنجية|قبلان|الراعي|رعد|فضل الله|سلام|عون|مخزومي|الجميل|كنعان|محفوظ|ضو|بدر)\s*(?:(?:ل|لـ)\S*(?:\s+\S+)?\s*)?:|تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|يرحب|ترحب|تنفي|ينفي|نفى|يزعم|تزعم|مزاعم"))
+TALK = re.compile(norm(r"أدان|أدانت|استنكر|استنكرت|ندد|ندّد|(?<![\w])(?:ل|لـ)\s*(?:هنا بيروت|وهلق شو|MTV|LBCI|الجديد|الحدث|الجزيرة|العربية)\s*:|أستاذ|محلل سياسي|خبير|باحث|(?:^|\s)(?:النائب|النائبة|الوزير|الوزيرة|المحامي|المفتي|البطريرك|المطران|الشيخ|السيد)\s+(?:\S+\s+){0,3}?(?:ل\S*|يقول|قال|يرى|يعتبر|يؤكد|يتهاون|يطالب)\b|^(?:\S+\s+){0,2}(?:باسيل|جعجع|بري|ميقاتي|قاسم|جنبلاط|الحريري|فرنجية|قبلان|الراعي|رعد|فضل الله|سلام|عون|مخزومي|الجميل|كنعان|محفوظ|محفوض|ضو|بدر)\s*(?:(?:ل|لـ)\S*(?:\s+\S+)?\s*)?:|تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|يرحب|ترحب|تنفي|ينفي|نفى|يزعم|تزعم|مزاعم"))
 NOT_DRONE = re.compile(norm(r"مسيرة\s+(?:ب)?(?:ال)?(?:سيار|دراج|آلي|مركب|نار)\w*|مسيرة (?:حاشدة|جماهيرية|سلمية|احتجاجية|شعبية|راجلة|سيارات|دراجات|آليات|مركبات|نارية)|مسيرات (?:حاشدة|احتجاجية|سيارات|دراجات)"))
 REPORT_RX = re.compile(norm(r"ذكرى|تقرير|التقرير|تقارير|المحقق العدلي|محقق|يوجه التهم|التهم|اتهام|مدعي|التحقيق|تحقيق|قرار ظني|لائحة اتهام|محكمة|المحكمة|القضاء|قاض|دعوى|مذكرة توقيف|استجواب|ادعاء|النيابة"))
 LIVE_RX = re.compile(norm(r"غارة|غارات|قصف|اشتباك|مسير|درون|يغلقون|يقطعون|قطعوا|متظاهر|احتجاج|مفرقعات|مناصر\w*|اتباع|انصار"))
@@ -46,7 +46,7 @@ def _load_kinds():
 EXT_KINDS = _load_kinds()
 def kind(t):
     raw = t; t = norm(t)
-    if REPORT_RX.search(t) and not LIVE_RX.search(t): return "doc"   # a report / court / investigation about something: its own marker, never an attack
+    if REPORT_RX.search(t) and not LIVE_RX.search(t): return None if TALK.search(t) else "doc"   # a politician's statement that mentions an investigation is a statement, not a report marker   # a report / court / investigation about something: its own marker, never an attack
     for key, rx, need, no in EXT_KINDS:   # dashboard-defined kinds first
         if rx.search(raw) and (not need or need.search(raw)) and not (no and no.search(raw)): return key
     if TALK.search(t): return None

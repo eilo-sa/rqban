@@ -21,7 +21,7 @@ G = [
  (r"ميون|بريم", "ميون", 12.66, 43.42, 2), (r"ذوباب", "ذوباب", 12.95, 43.42, 2), (r"ميناء الحديدة", "ميناء الحديدة", 14.83, 42.93, 2),
  # Taiz fronts whose exact spot is unverified: placed at the centre of the district/side the sources describe, drawn with an uncertainty ring (see TAIZ_APPROX)
  (r"الشقب", "الشقب · تعز", 13.52, 44.04, 2), (r"وادي حنش|حنش", "وادي حنش · تعز", 13.575, 44.008, 2),
- (r"مدرات", "مدرات · تعز", 13.575, 44.008, 2), (r"وادي أمان|وادي امان", "وادي أمان · تعز", 13.5789, 44.0178, 2),
+ (r"مدرات", "مدرات · تعز", 13.575, 44.008, 2), (r"سوفتيل", "تبة سوفتيل · تعز", 13.582, 44.035, 2), (r"وادي أمان|وادي امان", "وادي أمان · تعز", 13.5789, 44.0178, 2),
  # Taiz fronts
  (r"الصراري", "الصراري · تعز", 13.43, 44.13, 2), (r"جبل صبر|صبر الموادم|صبر", "جبل صبر", 13.52, 44.03, 2), (r"الحوبان", "الحوبان · تعز", 13.59, 44.08, 2),
  (r"مقبنة", "مقبنة · تعز", 13.53, 43.73, 2), (r"الوازعية", "الوازعية · تعز", 13.36, 43.61, 2), (r"المخا", "المخا", 13.32, 43.25, 2),
@@ -77,7 +77,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 8  # geocoder version: bump to re-validate every stored event on the next run
+GV = 9  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -240,7 +240,7 @@ def alt_at(lat, lon):
     return _DEM[r * 700 + c] * 15
 
 INFER = {}   # (name, lat, lon) -> km: positions that were INFERRED from the text's constraints (area + compass + side + terrain), not looked up
-TAIZ_APPROX = {("الشقب · تعز", 13.52, 44.04): 12, ("وادي حنش · تعز", 13.575, 44.008): 15, ("مدرات · تعز", 13.575, 44.008): 15, ("وادي أمان · تعز", 13.5789, 44.0178): 15}
+TAIZ_APPROX = {("الشقب · تعز", 13.52, 44.04): 12, ("وادي حنش · تعز", 13.575, 44.008): 15, ("مدرات · تعز", 13.575, 44.008): 15, ("تبة سوفتيل · تعز", 13.582, 44.035): 8, ("وادي أمان · تعز", 13.5789, 44.0178): 15}
 INFER.update(TAIZ_APPROX)   # centre of the described district/side, not a surveyed spot: always drawn with an uncertainty ring
 MOUNT = re.compile(r"(?<![\w])(?:جبل|جبال|جبلي|عقبة|تلال|قمة|قمم|سلسلة)")
 _POOL = {}
