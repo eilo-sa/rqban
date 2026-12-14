@@ -231,6 +231,22 @@ DISP_REV = {}
 DISP_ALIASES = {}
 for _a, _b in DISP.items(): DISP_ALIASES.setdefault(_b, []).append(_a)
 
+def reverify(e):
+    """clear-cut self-correction of a stored event against the current rules (same rules as a fresh ingest):
+    -> "drop" | {"what": ..., "before": ..., "after": ...} | None. Roads keep their own fan-out logic."""
+    if e.get("type") == "road": return None
+    t = e.get("title", "")
+    k = kind(t)
+    if not k: return "drop"
+    out = None
+    if k != e.get("type"):
+        out = {"what": "icon", "before": e.get("type"), "after": k, "place": e.get("place")}; e["type"] = k
+    p = locate(t) if os.path.isfile("geo_lb.tsv") else None   # never re-place without the full place index
+    if p and (p["place"] != e.get("place") or km((e["lat"], e["lon"]), (p["lat"], p["lon"])) > 0.5):
+        out = {"what": "location", "before": [e.get("place"), e["lat"], e["lon"]], "after": [p["place"], p["lat"], p["lon"]], "place": p["place"]}
+        e.update(place=p["place"], lat=p["lat"], lon=p["lon"], prec=p["prec"], approx=p["approx"], gov=p["gov"])
+    return out
+
 def main():
     now = datetime.now(timezone.utc)
     try: items = json.load(open("breaking.json", encoding="utf-8")).get("items", [])
@@ -238,11 +254,21 @@ def main():
     try: old = json.load(open("events.json", encoding="utf-8")).get("items", [])
     except Exception: old = []
     ev, unplaced, nokind = build(items, now)
-    have = {e["id"] for e in ev}
+    have = {e["id"] for e in ev}; fixes = []
     for e in old:   # keep what was already placed for 72 h, unless regenerated or the geocoder version changed
         try: age = (now - datetime.fromisoformat(e["t"].replace("Z", "+00:00"))).total_seconds() / 3600
         except Exception: continue
-        if e["id"] not in have and age < KEEP_H and e.get("gv") == GV: ev.append(e)
+        if e["id"] not in have and age < KEEP_H and e.get("gv") == GV and age < 24.5:   # older than the 24 h map window: never edited
+            why = reverify(e)
+            if why == "drop": fixes.append({"id": e["id"], "what": "removed", "why": "no longer an incident under the current rules", "place": e.get("place"), "src": e.get("src")}); continue
+            if why: fixes.append(dict(why, id=e["id"], src=e.get("src")))
+            ev.append(e)
+        elif e["id"] not in have and age < KEEP_H and e.get("gv") == GV: ev.append(e)
+    if fixes:
+        print("re-verified, corrected", len(fixes))
+        try:
+            import findings; findings.log_fix(fixes)
+        except Exception as ex: print("fix log failed:", ex)
     nm = consolidate(ev)
     if nm: print("merged", nm, "duplicate reports of the same incident")
     flagged = []

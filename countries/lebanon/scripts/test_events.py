@@ -88,4 +88,10 @@ chk("village wins over the district named after قضاء", _h.get("place") == "�
 _h = E.locate("قصف مدفعي على أطراف قضاء بنت جبيل") or {}
 chk("district name alone is still used", _h.get("place") == "بنت جبيل")
 E.PL.clear(); E.PL.update(_saved); E.PL_RX = E._rx(list(E.PL))
+
+# self-correction of stored events (only with the place index present)
+_e = {"id": "r1", "type": "air", "title": "محفوض: نطالب بحصر السلاح بيد الدولة", "lat": 33.9, "lon": 35.5, "place": "بيروت"}
+chk("reverify drops a stored item that is no longer an incident", E.reverify(_e) == "drop")
+_e = {"id": "r2", "type": "road", "title": "قطع طريق", "lat": 33.9, "lon": 35.5, "place": "x"}
+chk("reverify leaves roads alone", E.reverify(_e) is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

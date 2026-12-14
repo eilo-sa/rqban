@@ -782,6 +782,7 @@ def purge_disabled(old, src, allowed):
 
 SKIPPED = []   # military-looking reports that were dropped, with the reason (diagnosis only)
 
+FIXES = []
 def main():
     now = datetime.now(timezone.utc)
     src = []
@@ -805,6 +806,8 @@ def main():
             purged = sig0 != [(e["id"], tuple(e.get("srcs") or []), e.get("src")) for e in old]
     except Exception as ex: print("purge skipped:", ex)
     old0 = [e["id"] for e in old]
+    FIXES.clear()
+    FIXES.extend({"id": e["id"], "what": "removed", "why": "no longer an incident under the current rules", "place": e.get("place"), "src": e.get("src")} for e in old if not kind(e["title"]))
     old = [e for e in old if kind(e["title"])]
     fixed = 0
     for e in old:   # continuous verification: every run re-checks every stored event against the current rules and the map
@@ -812,17 +815,23 @@ def main():
         if not p: continue
         if fl: e["fl"], e["from"] = fl, frm
         else: e.pop("fl", None); e.pop("from", None)
-        if e.get("type") != k: e["type"] = k   # reclassified (e.g. a new icon kind): the stored event follows, so it is never kept next to its re-ingested twin
+        if e.get("type") != k: FIXES.append({"id": e["id"], "what": "icon", "before": e.get("type"), "after": k, "place": e.get("place"), "src": e.get("src")}); e["type"] = k   # reclassified (e.g. a new icon kind): the stored event follows, so it is never kept next to its re-ingested twin
         n, la, lo, lv, role, side, govs = p
         wrong = e["place"] != n or e.get("gv") != GV or not near_govs(e["lat"], e["lon"], [g for g in govs if g in _GOV]) or (side and side_at(e["lon"], e["lat"]) != side)
         if wrong:
             nl, ng = finalize(e["id"], p)
-            if (nl, ng) != (e["lat"], e["lon"]) or e["place"] != n: fixed += 1
+            if (nl, ng) != (e["lat"], e["lon"]) or e["place"] != n:
+                fixed += 1
+                if e["place"] != n or abs(nl - e["lat"]) + abs(ng - e["lon"]) > .01: FIXES.append({"id": e["id"], "what": "location", "before": [e["place"], e["lat"], e["lon"]], "after": [n, nl, ng], "place": n, "src": e.get("src")})
             e.update(place=n, lat=nl, lon=ng, prec=lv, role=role, side=side, gv=GV)
         ax = uncertainty(e["title"], p)
         if ax: e["approx"] = ax
         else: e.pop("approx", None)
     if fixed: print("re-verified, corrected", fixed)
+    if FIXES:
+        try:
+            import findings; findings.log_fix(FIXES)
+        except Exception as ex: print("fix log failed:", ex)
     cand = []; SKIPPED.clear()
     for it in src:
         h = re.sub(r"\s+", " ", it.get("h", "")).strip()

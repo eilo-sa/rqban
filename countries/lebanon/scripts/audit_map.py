@@ -64,7 +64,7 @@ for f in ("breaking", "events", "net", "fires"):
 if fresh.get("breaking") is not None and fresh["breaking"] > 180: bad("med", "feeds", "breaking.json has not changed for %d min" % fresh["breaking"])
 sev = {"high": 0, "med": 0, "low": 0}
 for i in issues: sev[i["sev"]] += 1
-try: led = findings.update("lebanon", issues, checked=len(items))
+try: led = findings.update("lebanon", issues, checked=len(items), meta={e.get("id"): {"place": e.get("place"), "src": e.get("src")} for e in items})
 except Exception as ex: led = {"error": str(ex)[:60]}
 json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "checked": len(items), "ok": sev["high"] == 0, "counts": sev, "issues": issues[:200], "ledger": led, "feed_age_min": fresh},
           open("audit.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)

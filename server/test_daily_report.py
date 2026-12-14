@@ -21,4 +21,22 @@ chk("open high finding listed", "icon wrong" in txt and "جسيم 1" in txt)
 chk("not due before 03:05Z", D.due(datetime(2026, 12, 14, 3, 0, tzinfo=timezone.utc), "") is None)
 chk("due after, for yesterday", D.due(datetime(2026, 12, 14, 3, 6, tzinfo=timezone.utc), "") == "2026-12-13")
 chk("never twice", D.due(datetime(2026, 12, 14, 9, 0, tzinfo=timezone.utc), "2026-12-13") is None)
+
+# ---- weekly analysis + auto-fix log
+w2 = tempfile.mkdtemp(); fp = os.path.join(w2, "findings.json")
+base = datetime(2026, 12, 7, 10, tzinfo=timezone.utc).timestamp()
+for d in range(7):
+    t = base + d * 86400
+    F.update("yemen", [{"sev": "med", "area": "location", "msg": "pin is %d km off" % d, "ref": "e%d" % d}], fp, t, checked=20, meta={"e%d" % d: {"place": "الوازعية · تعز", "src": "قناة س"}})
+    for k in range(1, 4): F.update("yemen", [], fp, t + 600 * k, checked=20)
+F.log_fix([{"id": "z", "what": "icon", "before": "air", "after": "clash", "place": "الوازعية · تعز", "src": "قناة س"}] * 3, os.path.join(w2, "autofix.json"), base + 3600)
+wk = D.build_week(D.ledgers(w2, []), "2026-12-13", D.fixlogs(w2, []))
+print(wk)
+chk("weekly: accuracy and daily line", "دقة الأسبوع" in wk and "يوميا:" in wk)
+chk("weekly: place pattern + recommendation", "أكثر الأماكن خطأً: الوازعية · تعز" in wk and "راجع إحداثية «الوازعية · تعز»" in wk)
+chk("weekly: source with many icon fixes gets a rule review", "راجع قواعد تصنيف أخبار «قناة س»" in wk)
+chk("weekly: auto-fixes counted", "تصحيحات تلقائية 3" in wk)
+chk("weekly due only Sunday after 03:10Z", D.week_due(datetime(2026, 12, 13, 3, 11, tzinfo=timezone.utc), "") == "2026-12-12" and D.week_due(datetime(2026, 12, 14, 9, 0, tzinfo=timezone.utc), "") is None)
+dd = D.build(D.ledgers(w2, []), "2026-12-07", None, D.fixlogs(w2, []))
+chk("daily shows auto-fixes", "تصحيحات تلقائية: 3" in dd)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

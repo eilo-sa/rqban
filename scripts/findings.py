@@ -13,7 +13,7 @@ def _key(country, i):
 
 ACC_AREAS = ("location", "icons", "dupes", "events", "safety", "unresolved")   # problems that mean a wrong thing is on the map
 
-def update(country, issues, path=FILE, now=None, checked=0):
+def update(country, issues, path=FILE, now=None, checked=0, meta=None):
     now = int(now or time.time()); day = time.strftime("%Y-%m-%d", time.gmtime(now))
     try: led = json.load(open(path, encoding="utf-8"))
     except Exception: led = {}
@@ -27,6 +27,8 @@ def update(country, issues, path=FILE, now=None, checked=0):
             r = items[k] = {"country": country, "area": i.get("area"), "sev": i.get("sev"), "msg": i.get("msg"), "ref": i.get("ref", ""),
                             "first_seen": now, "reopened": bool(r), "times": 0, "miss": 0, "resolved_at": None}
         r.update(last_seen=now, miss=0, sev=i.get("sev"), msg=i.get("msg")); r["times"] += 1
+        m = (meta or {}).get(str(i.get("ref", "")).split(" / ")[0])
+        if m: r["place"], r["src"] = m.get("place"), m.get("src")
     for k, r in items.items():
         if r["country"] != country or k in seen or r.get("resolved_at"): continue
         r["miss"] += 1
@@ -66,3 +68,14 @@ def summary(led):
     rec = [r for r in items.values() if r.get("reopened")]
     return {"open": len(op), "open_high": sum(1 for r in op if r.get("sev") == "high"), "closed": len(items) - len(op),
             "recurring": len(rec), "by_area": by}
+
+FIX_FILE = "autofix.json"
+def log_fix(entries, path=FIX_FILE, now=None, keep=500):
+    """append what the pipeline corrected by itself (id, what, before, after); read by the daily and weekly reports"""
+    if not entries: return
+    now = int(now or time.time())
+    try: d = json.load(open(path, encoding="utf-8"))
+    except Exception: d = {"items": []}
+    for e in entries: d["items"].append(dict(e, at=now))
+    d["items"] = d["items"][-keep:]
+    tmp = path + ".tmp"; json.dump(d, open(tmp, "w", encoding="utf-8"), ensure_ascii=False); os.replace(tmp, path)
