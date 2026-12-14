@@ -196,7 +196,7 @@ rep("h+=lgSec('◩','السيطرة الميدانية',lgItem(LGS.zone(FAC.hou.
 rep("<h4>حسب جهة السيطرة</h4><div class=\"br\"><span class=\"bn\">مناطق الحوثي</span>", "<h4>حسب المنطقة</h4><div class=\"br\"><span class=\"bn\">ميليشيا حزب الله</span>")
 rep("<span class=\"bn\">مناطق الشرعية</span>", "<span class=\"bn\">الحكومة اللبنانية</span>")
 rep('<b class="mono" style="color:#ef4444">${B.side.hou}</b>', '<b class="mono" style="color:#facc15">${B.side.hou}</b>')
-rep("⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة.", "⚠ مناطق النفوذ تقديرية من مصادر متفرقة ولا يوجد مصدر واحد يحددها · مواقع الاحتلال لم تُدخل بعد.", 2)
+rep("⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة.", "⚠ مناطق ميليشيا حزب الله تقديرية من مصادر متفرقة ولا يوجد مصدر واحد يحددها · منطقة الاحتلال الإسرائيلي مرسومة تقريباً (±2–3 كم) عن خريطة «النهار» بتاريخ 1 أيلول 2026.", 2)
 
 # Litani line (with the roads/terrain) and the Israeli positions (with labels), inserted before the peaks
 rep(" if(lay.terrain)g+=TERR.peaks.filter(",

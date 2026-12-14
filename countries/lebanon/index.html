@@ -843,7 +843,7 @@ send('pv');setInterval(function(){if(!document.hidden)send('hb')},30000);documen
 </div>
 <aside id="aside">
  <div class="grab" id="grab"><i></i><div><span>DATA // <b style="font:600 12px &quot;IBM Plex Sans Arabic&quot;,system-ui,sans-serif">لوحة البيانات</b></span><span id="gclk"></span></div></div>
- <div class="note" id="dnote">⚠ مناطق النفوذ تقديرية من مصادر متفرقة ولا يوجد مصدر واحد يحددها · مواقع الاحتلال لم تُدخل بعد. الأحداث والحركة والمؤشرات المعلّمة DEMO عيّنات للعرض.</div>
+ <div class="note" id="dnote">⚠ مناطق ميليشيا حزب الله تقديرية من مصادر متفرقة ولا يوجد مصدر واحد يحددها · منطقة الاحتلال الإسرائيلي مرسومة تقريباً (±2–3 كم) عن خريطة «النهار» بتاريخ 1 أيلول 2026. الأحداث والحركة والمؤشرات المعلّمة DEMO عيّنات للعرض.</div>
  <div class="sec" id="bal"></div>
  <div class="sec" id="info"><h2>المعلومات</h2><p style="color:var(--dim)">اضغط على محافظة أو حدث على الخريطة.</p></div>
  <div class="sec"><h2>الطبقات</h2><div class="chips" id="layers"></div></div>
@@ -1788,7 +1788,7 @@ async function pushPair(code){
  const r=await fetch('/api/admin/push/subscribe',{method:'POST',headers:{'Content-Type':'application/json','X-RQ-Admin':'1'},body:JSON.stringify({code,sub:sub.toJSON(),ua:navigator.userAgent})});
  const j=await r.json().catch(()=>({}));if(!r.ok){try{await sub.unsubscribe()}catch(_){}throw new Error(j.error||'تعذر الربط')}
  return j.st}
-function pushBox(){const d=document.createElement('div');d.className='alpair';const b=document.createElement('b');b.textContent='🔔 إشعارات الجوال';const t=document.createElement('span');const sa=typeof standalone!=='undefined'&&standalone;t.textContent=sa?'فعّل الإشعارات لتصلك أحداث «غرفة عمليات اليمن» على هذا الجهاز.':'على الآيفون: افتح الموقع من أيقونته بعد «إضافة إلى الشاشة الرئيسية» (مشاركة ← إضافة)، ثم فعّل الإشعارات.';
+function pushBox(){const d=document.createElement('div');d.className='alpair';const b=document.createElement('b');b.textContent='🔔 إشعارات الجوال';const t=document.createElement('span');const sa=typeof standalone!=='undefined'&&standalone;t.textContent=sa?'فعّل الإشعارات لتصلك أحداث غرف العمليات (اليمن ولبنان) على هذا الجهاز.':'على الآيفون: افتح الموقع من أيقونته بعد «إضافة إلى الشاشة الرئيسية» (مشاركة ← إضافة)، ثم فعّل الإشعارات.';
  const rw=document.createElement('div');rw.className='rw';const go=document.createElement('button');go.textContent='تفعيل الإشعارات';const ms=document.createElement('div');ms.className='ms';
  go.onclick=async()=>{go.disabled=true;ms.className='ms';ms.textContent='جارٍ التفعيل…';try{const st=await pushPair('');if(st>=200&&st<300){ms.className='ms ok';ms.textContent='تم التفعيل ✓ أُرسل إليك إشعار ترحيبي الآن'}else{ms.className='ms er';ms.textContent='تم التسجيل لكن خدمة آبل/جوجل رفضت الإرسال (رمز '+st+')'}}catch(e){ms.className='ms er';ms.textContent=e.message||'تعذر التفعيل'}go.disabled=false};
  rw.append(go);d.append(b,t,rw,ms);
@@ -1955,7 +1955,7 @@ function liveTick(){const el=$('live');if(!el||!EMBED)return;const age=(Date.now
 const evMap=x=>{const ts=Date.parse(x.t);return{id:x.id,t:x.type,lat:x.lat,lon:x.lon,title:x.title,place:x.place,src:x.src,srcs:x.srcs||[],fl:(Array.isArray(x.fl)&&x.fl.length===2&&isFinite(x.fl[0])&&isFinite(x.fl[1]))?x.fl:null,from:Array.isArray(x.from)?x.from:[],gov:x.gov||'',side:x.side||'',prec:x.prec,approx:x.approx||0,tr:x.tr,ts,h:Math.max(0,(Date.now()-ts)/36e5)}};
 async function evLoad(){if(!EMBED)return;await kindsLoad();try{const r=await fetch('data/events.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();EVRAW=d.items||[];const L=EVRAW.map(evMap);
  const fresh=(EVSEEN?L.filter(e=>!EVSEEN.has(e.id)):L.slice(0,1)).filter(e=>e.h*60<=20);EVSEEN=new Set(L.map(e=>e.id));EVLIVE=true;data.events=L;
- const n=$('dnote');if(n)n.textContent='⚠ مناطق النفوذ تقديرية من مصادر متفرقة ولا يوجد مصدر واحد يحددها · مواقع الاحتلال لم تُدخل بعد. الأحداث مستخرجة آلياً من مصادر موثوقة ومواقعها تقريبية. المؤشرات المعلّمة DEMO عيّنات للعرض.';
+ const n=$('dnote');if(n)n.textContent='⚠ مناطق ميليشيا حزب الله تقديرية من مصادر متفرقة ولا يوجد مصدر واحد يحددها · منطقة الاحتلال الإسرائيلي مرسومة تقريباً (±2–3 كم) عن خريطة «النهار» بتاريخ 1 أيلول 2026. الأحداث مستخرجة آلياً من مصادر موثوقة ومواقعها تقريبية. المؤشرات المعلّمة DEMO عيّنات للعرض.';
  render();fresh.slice(0,3).reverse().forEach((e,i)=>setTimeout(()=>alertSim(e),2500+i*6500))}catch(_){}}
 evLoad();if(EMBED)setInterval(evLoad,90000);setTimeout(roadsLoad,2500);
 newsLoad();if(EMBED)setInterval(newsLoad,120000);occLoad();if(EMBED)setInterval(occLoad,300000);rstLoad();if(EMBED)setInterval(rstLoad,120000);
