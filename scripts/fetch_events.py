@@ -339,15 +339,25 @@ def geo_index():
     OpenStreetMap (geo_ye.tsv) + Overture facilities (ov_ye.tsv) + OCHA settlements (ocha_ye.tsv: official village list with its
     district) + curated researched places (places_ye.json, with a confidence ring). The same name may have several rows: places
     that share a name are told apart by the clues of the text (see pick_place); never guessed."""
-    global _GI
+    global _GI, _POI
     if _GI is not None: return _GI
-    _GI = {}
+    srcs = [f for f in ("geo_ye.tsv", "ov_ye.tsv", "ocha_ye.tsv", os.path.join(os.path.dirname(os.path.abspath(__file__)), "places_ye.json")) if os.path.isfile(f)]
+    stamp = [[f, os.path.getmtime(f)] for f in srcs] + [GI_VER]
+    try:   # the built index is cached: rebuilt only when a source list changes (building it takes seconds; runs are every minute)
+        import pickle
+        c = pickle.load(open(GI_CACHE, "rb"))
+        if c["stamp"] == stamp:
+            _GI = c["gi"]; _POI[:] = c["poi"]; return _GI
+    except Exception: pass
+    _GI = {}; seen = set()
     def add(nm, la, lo, g, dist, src, ring):
         key = re.sub(r"^ال", "", norm(nm).strip())
         if len(key) < 4 or key in STOP or key.replace(" ", "") in STOP: return
-        rows = _GI.setdefault(key, [])
-        if src != "curated" and any(abs(r[1] - la) + abs(r[2] - lo) < .01 for r in rows): return   # same place from two lists
-        rows.append((nm, la, lo, g, dist, src, ring))
+        cell = (key, round(la, 2), round(lo, 2))
+        if src != "curated":
+            if cell in seen: return   # same place from two lists (constant time: a common name can have thousands of rows)
+            seen.add(cell)
+        _GI.setdefault(key, []).append((nm, la, lo, g, dist, src, ring))
     for path in ("geo_ye.tsv", "ov_ye.tsv", "ocha_ye.tsv"):   # OpenStreetMap names + Overture Maps facilities + OCHA settlements (frozen, private)
         try:
             for line in open(path, encoding="utf-8"):
@@ -362,7 +372,15 @@ def geo_index():
     for c in curated():
         for nm in [c["name"]] + c.get("alt", []):
             add(nm, c["lat"], c["lon"], c.get("gov") or gov_of(c["lat"], c["lon"]) or "", c.get("district", ""), "curated", CONF_RING.get(c.get("conf"), c.get("ring")) if c.get("conf") != "inferred" else c.get("ring", 12))
+    for k in list(_GI):   # a name shared by dozens of places (mosque / school names) can never single out one: not used for placing
+        if len(_GI[k]) > GENERIC_N and not any(r[5] == "curated" for r in _GI[k]): del _GI[k]
+    try:
+        import pickle
+        tmp = "%s.%d.tmp" % (GI_CACHE, os.getpid()); pickle.dump({"stamp": stamp, "gi": _GI, "poi": list(_POI)}, open(tmp, "wb"), protocol=4); os.replace(tmp, GI_CACHE)
+    except Exception as ex: print("geo index cache not written:", ex)
     return _GI
+
+GI_CACHE, GI_VER, GENERIC_N = "geo_index.cache", 1, 40
 
 CONF_RING = {"verified": None, "probable": 3}
 _CUR = None
