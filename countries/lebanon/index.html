@@ -820,7 +820,7 @@ var RX=/#[0-9a-fA-F]{8}\b|#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3,4}\b|rgba?\(\s*\d+[\s
 function conv(s){return s.replace(RX,function(m,p,w){if(w)return p+hex(w==='white'?'#ffffff':'#000000');if(m[0]==='#')return hex(m);
  var n=m.match(/[\d.]+%?/g);var a=n[3]!=null?(n[3].slice(-1)==='%'?parseFloat(n[3])/100:+n[3]):null;return day(+n[0],+n[1],+n[2],a)})}
 window.rqDay=conv;
-var SAVE=new Map(),XCSS='html[data-theme=day] header .logo,html[data-theme=day] .logo{filter:invert(.88) sepia(.4) hue-rotate(95deg) saturate(1.6)!important}'+
+var SAVE=new Map(),XCSS='html[data-theme=day] header .logo,html[data-theme=day] .logo,html[data-theme=day] #blogo{filter:invert(.88) sepia(.4) hue-rotate(95deg) saturate(1.6)!important}'+
  'html[data-theme=day] #terr{filter:invert(1) hue-rotate(180deg) sepia('+(P[1]>.1?.42:.12)+') saturate('+(P[1]>.1?.75:.45)+') brightness('+(P[2]+.15).toFixed(2)+') contrast(.92)}'+
  'html[data-theme=day] #hires{filter:saturate(.85) brightness(1.08)}html[data-theme=day] #mapw::after{opacity:.3}html[data-theme=day] .lgs .bd{fill:#f7f2e8}';
 var INL=new WeakMap(),ATTR=['fill','stroke','stop-color','flood-color','color','style'],OBS=null,DAY=false;
@@ -836,6 +836,10 @@ function apply(t){DAY=t==='day';D.setAttribute('data-theme',DAY?'day':'night');
  observe(DAY);if(document.body)walk(document.body);else document.addEventListener('DOMContentLoaded',function(){walk(document.body)},{once:true});
  document.querySelectorAll('style').forEach(function(st){if(st.dataset.nod)return;if(!SAVE.has(st))SAVE.set(st,st.textContent);st.textContent=t==='day'?SAVE.get(st).replace(/\{[^{}]*\}/g,conv):SAVE.get(st)});
  var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t==='day'?'#f4efe4':'#000000'}
+// canvases (globe, boot screen) follow the theme at draw time; a canvas marked data-keep (flags, shared brief image) is never touched
+try{var CP=CanvasRenderingContext2D.prototype;['fillStyle','strokeStyle','shadowColor'].forEach(function(k){var d=Object.getOwnPropertyDescriptor(CP,k);if(!d||!d.set)return;
+ Object.defineProperty(CP,k,{configurable:true,get:d.get,set:function(v){d.set.call(this,DAY&&typeof v==='string'&&!(this.canvas&&this.canvas.dataset&&this.canvas.dataset.keep)?conv(' '+v).slice(1):v)}})});
+ var GA=CanvasGradient.prototype.addColorStop;CanvasGradient.prototype.addColorStop=function(o,c){return GA.call(this,o,DAY&&typeof c==='string'?conv(' '+c).slice(1):c)}}catch(e){}
 window.rqTheme=function(t){if(!t)t=D.getAttribute('data-theme')==='day'?'night':'day';try{localStorage.setItem(K,t)}catch(e){}apply(t);document.dispatchEvent(new CustomEvent('rq-theme',{detail:t}))};
 if(want()==='day')apply('day');
 })();</script>
@@ -1253,7 +1257,7 @@ function briefHTML(){if(!EVLIVE)return'<div class="gh">يظهر الموقف ح�
  <div class="bx"><button class="chip" id="bcp">نسخ الملخص</button><button class="chip" id="bim">حفظ كصورة للمشاركة</button></div>
  <p class="bm">أحداث مستخرجة آلياً من مصادر موثوقة وبعضها بموقع تقريبي، وهي ليست إحصاءً رسمياً.${B.cmp?'':' المقارنة مع الأمس غير متاحة بعد.'}</p></div>`}
 function briefBind(){const c=$('bcp'),i=$('bim');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(briefText());c.textContent='تم النسخ ✓'}catch(_){c.textContent='تعذّر النسخ'}setTimeout(()=>c.textContent='نسخ الملخص',1800)};if(i)i.onclick=briefImg}
-async function briefImg(){const B=briefData(),W=1080,Hh=1350,cv=document.createElement('canvas');cv.width=W;cv.height=Hh;const x=cv.getContext('2d');
+async function briefImg(){const B=briefData(),W=1080,Hh=1350,cv=document.createElement('canvas');cv.dataset.keep=1;cv.width=W;cv.height=Hh;const x=cv.getContext('2d');
  const g=x.createLinearGradient(0,0,0,Hh);g.addColorStop(0,'#06130d');g.addColorStop(1,'#020604');x.fillStyle=g;x.fillRect(0,0,W,Hh);x.strokeStyle='rgba(61,255,154,.5)';x.lineWidth=3;x.strokeRect(24,24,W-48,Hh-48);
  const F=s=>`${s}px "IBM Plex Sans Arabic",Tahoma,sans-serif`;x.direction='rtl';x.textAlign='right';
  x.fillStyle='#3dff9a';x.font='700 30px "JetBrains Mono",monospace';x.textAlign='left';x.direction='ltr';x.fillText('RQBAN MAPS',70,95);x.direction='rtl';x.textAlign='right';
