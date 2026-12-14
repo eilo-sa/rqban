@@ -19,7 +19,7 @@ PROBATION_MIN = 20
 STATE = ".gate.json"
 TESTS = ["scripts/test_findings.py", "scripts/test_places.py", "scripts/test_kind_ye.py", "scripts/test_dedupe.py", "server/test_watchdog.py",
          "server/test_daily_report.py", "server/test_gate.py", "countries/lebanon/scripts/test_events.py"]
-PAGES = ["index.html", "countries/yemen/index.html", "countries/lebanon/index.html", "admin.html", "panel.html"]
+PAGES = ["index.html", "countries/yemen/index.html", "countries/lebanon/index.html", "admin.html", "panel.html", "app/index.html"]
 JSONS = ["server/control.json", "server/ops.json"]
 
 def _git(src, *a, timeout=120):

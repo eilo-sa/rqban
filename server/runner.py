@@ -19,7 +19,8 @@ try:   # deploy gate: a freshly deployed commit that keeps crashing the runner i
         print("gate: rolled back after repeated crashes, restarting on the good version", flush=True); os._exit(1)
 except Exception as _e:
     gate = None; print("gate unavailable:", _e, flush=True)
-SITE = ["index.html", "panel.html", "admin.html", "sw.js", "manifest.webmanifest", "icon-180-v2.png", "icon-192-v2.png", "icon-512-v2.png", "favicon-16-v2.png", "favicon-32-v2.png"]
+SITE = ["index.html", "panel.html", "admin.html", "sw.js", "manifest.webmanifest", "icon-180-v2.png", "icon-192-v2.png", "icon-512-v2.png", "favicon-16-v2.png", "favicon-32-v2.png",
+        "icon-maskable-512-v2.png", "app/index.html"]   # app/ = install page (rqban.app/app)
 PRIVATE = {"usage.json", "audit.json", "show_audit.json", "findings.json", "autofix.json",
            "places_queue.json", "gazetteer_status.json", "ocha_status.json", "geo_ye.partial.json"}   # places unit: research queue + build state stay private
 # Countries: each one is a fully separate page + data folder (WWW/<slug>/index.html, WWW/<slug>/data/*.json,
@@ -226,7 +227,7 @@ def sync_site():
         if os.path.isfile(p):
             if f == "index.html" and maint is not None: data = admin.maint_html(maint).encode("utf-8")
             else: data = open(p, "rb").read()
-            put_file(os.path.join(WWW, f), data)
+            os.makedirs(os.path.dirname(os.path.join(WWW, f)), exist_ok=True); put_file(os.path.join(WWW, f), data)
     os.makedirs(os.path.join(WWW, "vendor"), exist_ok=True)  # self-hosted libraries (no third-party CDN)
     for f in ("d3.min.js", "satellite.min.js"):
         p = os.path.join(SRC, "vendor", f)
