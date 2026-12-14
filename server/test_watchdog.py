@@ -1,0 +1,31 @@
+import os, sys, time, json, tempfile, threading
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import watchdog as W
+d = tempfile.mkdtemp(); os.makedirs(d + "/yemen/data"); os.makedirs(d + "/lebanon/data")
+for p in ("index.html", "yemen/index.html", "lebanon/index.html"): open(os.path.join(d, p), "w").write("x" * 6000)
+for p in ("yemen/data/breaking.json", "lebanon/data/breaking.json"): open(os.path.join(d, p), "w").write("{}")
+T = [1000000.0]; sent = []; ok = {"breaking": T[0], "events": T[0], "civil": T[0], "lebanon/breaking": T[0], "lebanon/events": T[0]}
+status = {"v": json.dumps({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(T[0]))}).encode()}
+def fetch(u):
+    upd = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(T[0] - status.get("age", 0)))
+    if status.get("down"): raise OSError("down")
+    return 200, json.dumps({"updated": upd}).encode()
+ctx = {"lanes": lambda: ["watchdog-test"], "last_ok": lambda: ok, "started": T[0] - 7200, "feed_on": lambda f: True, "countries": lambda: ["lebanon"],
+       "country_on": lambda s: True, "country_feed_on": lambda s, f: True, "www": d, "pages": lambda: ["index.html", "yemen/index.html", "lebanon/index.html"],
+       "data": lambda: ["yemen/data/breaking.json", "lebanon/data/breaking.json"]}
+threading.Thread(target=lambda: time.sleep(5), name="watchdog-test", daemon=True).start()
+w = W.Watchdog(ctx, send=sent.append, now=lambda: T[0], fetch=fetch)
+fails = 0
+def check(c, m):
+    global fails
+    if not c: fails += 1; print("FAIL", m)
+    else: print("ok", m)
+w.step(); w.step(); check(not sent, "healthy: no alert")
+T[0] += 15 * 60; ok.update({k: T[0] for k in ok}); ok["breaking"] = T[0] - 40 * 60   # Yemen breaking fetcher stale 40 min
+w.step(); check(not sent, "one failure: no alert yet"); w.step(); check(len(sent) == 1 and "breaking" in sent[0], "two failures: one alert")
+w.step(); w.step(); check(len(sent) == 1, "no repeat while still broken")
+ok["breaking"] = T[0]; w.step(); check(len(sent) == 2 and "عاد" in sent[1], "recovery message")
+os.remove(d + "/lebanon/index.html"); w.step(); w.step(); check(len(sent) == 3 and "lebanon/index.html" in sent[2], "missing page alert")
+open(d + "/lebanon/index.html", "w").write("x" * 6000); w.step(); check(len(sent) == 4, "page recovered")
+status["down"] = 1; w.step(); w.step(); check(len(sent) == 5 and "الموقع العام" in sent[4], "public site down alert")
+print("fail", fails); sys.exit(1 if fails else 0)

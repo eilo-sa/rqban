@@ -159,6 +159,7 @@ def run_country(slug, script, timeout):
                            env=dict(os.environ, PYTHONPATH=sd + os.pathsep + os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1", RQ_COUNTRY=slug, **_cenv(slug)))
         out = (r.stdout + r.stderr).strip().splitlines()
         if r.returncode or out: log(slug + "/" + script, "rc=%d" % r.returncode, (out[-1] if out else "")[:200])
+        if not r.returncode and feed: LAST_OK[slug + "/" + feed] = time.time()
     except subprocess.TimeoutExpired:
         log(slug + "/" + script, "timeout")
     for f, m in cmtimes(wd).items():
@@ -372,7 +373,7 @@ def admin_runnow(script):
 
 def updater():
     global GIT_SHA
-    watch = lambda: [os.path.abspath(__file__)] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), n) for n in ("admin.py", "webpush.py")] + sorted(glob.glob(os.path.join(SRC, "countries", "*", "country.json")))   # a country's lanes are read at start: a change there needs a restart too
+    watch = lambda: [os.path.abspath(__file__)] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), n) for n in ("admin.py", "webpush.py", "watchdog.py")] + sorted(glob.glob(os.path.join(SRC, "countries", "*", "country.json")))   # a country's lanes are read at start: a change there needs a restart too
     me = digest(watch())
     while True:
         time.sleep(max(30, min(600, CONTROL.get("poll", POLL))))
@@ -403,4 +404,13 @@ if __name__ == "__main__":
         for n, its in c["lanes"].items():
             threading.Thread(target=country_lane, args=(slug, n, [(a, int(b), int(d)) for a, b, d in its]), daemon=True, name=slug + "-" + n).start()
         log("country registered:", slug, "(on)" if country_on(slug) else "(off)")
+    try:
+        import watchdog as _wd
+        _wd.start({"lanes": lambda: list(LANES) + [slug + "-" + n for slug, c in NEW_COUNTRIES.items() for n in c["lanes"]],
+                   "last_ok": lambda: LAST_OK, "started": time.time(), "feed_on": enabled, "countries": lambda: list(NEW_COUNTRIES),
+                   "country_on": country_on, "country_feed_on": country_feed_on, "www": WWW,
+                   "pages": lambda: ["index.html"] + [slug + "/index.html" for slug in list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)]],
+                   "data": lambda: [slug + "/data/breaking.json" for slug in list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)]]})
+        log("watchdog started (every 60 s)")
+    except Exception as e: log("watchdog failed to start:", e)
     updater()

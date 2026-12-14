@@ -1,0 +1,99 @@
+"""RQBAN health watchdog: checks every 60 s that the platform is alive and sends a Telegram alert when something breaks.
+No AI, no paid calls. Needs TG_BOT_TOKEN and TG_CHAT_ID in the server's environment (/etc/rqban.env); without them it only logs.
+An alert is sent after two consecutive failed checks of the same thing, once, and a recovery message when it is healthy again.
+A dead runner process cannot report itself: pair this with one external uptime ping on https://rqban.app/status.json."""
+import os, time, json, threading, urllib.request, urllib.parse
+
+INTERVAL = int(os.environ.get("RQ_WATCHDOG_EVERY", "60"))
+CONFIRM = 2            # consecutive failures before alerting
+PUBLIC_URL = os.environ.get("RQ_PUBLIC_URL", "https://rqban.app/status.json")
+# feed -> max minutes since the fetcher last finished without error (a quiet source is fine: this is about the fetcher, not the news)
+YEMEN_MAX = {"breaking": 10, "events": 20, "civil": 90}
+COUNTRY_MAX = {"breaking": 10, "events": 20}
+MIN_PAGE_BYTES = 5000
+
+
+def tg_send(text):
+    tok, chat = os.environ.get("TG_BOT_TOKEN", ""), os.environ.get("TG_CHAT_ID", "")
+    if not tok or not chat: return False
+    try:
+        body = urllib.parse.urlencode({"chat_id": chat, "text": text[:4000]}).encode()
+        urllib.request.urlopen(urllib.request.Request("https://api.telegram.org/bot%s/sendMessage" % tok, data=body), timeout=12).read()
+        return True
+    except Exception as e:
+        print("watchdog: telegram send failed:", type(e).__name__, flush=True)   # never print the URL (it holds the token)
+        return False
+
+
+class Watchdog:
+    def __init__(self, ctx, send=tg_send, now=time.time, fetch=None):
+        self.ctx, self.send, self.now = ctx, send, now
+        self.fetch = fetch or self._fetch
+        self.fails, self.alerted = {}, {}
+
+    def _fetch(self, url):
+        r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "rqban-watchdog"}), timeout=10)
+        return r.status, r.read()
+
+    def problems(self):
+        """-> {key: description} of everything that is wrong right now"""
+        c, out, t = self.ctx, {}, self.now()
+        alive = {th.name for th in threading.enumerate()}
+        for lane in c["lanes"]():
+            if lane not in alive: out["lane:" + lane] = "مسار الجلب «%s» توقف" % lane
+        ok = c["last_ok"]()
+        started = c["started"]
+        grace = 15 * 60   # right after a restart the first runs have not finished yet
+        for feed, mx in YEMEN_MAX.items():
+            if not c["feed_on"](feed): continue
+            ts = ok.get(feed)
+            age = (t - ts) / 60 if ts else (t - started) / 60
+            if age > mx and (ts or t - started > grace): out["feed:" + feed] = "مصدر اليمن «%s» لم يكتمل جلبه بنجاح منذ %d دقيقة" % (feed, age)
+        for slug in c["countries"]():
+            if not c["country_on"](slug): continue
+            for feed, mx in COUNTRY_MAX.items():
+                if not c["country_feed_on"](slug, feed): continue
+                ts = ok.get(slug + "/" + feed)
+                age = (t - ts) / 60 if ts else (t - started) / 60
+                if age > mx and (ts or t - started > grace): out["feed:%s/%s" % (slug, feed)] = "مصدر %s «%s» لم يكتمل جلبه بنجاح منذ %d دقيقة" % (slug, feed, age)
+        for rel in c["pages"]():
+            p = os.path.join(c["www"], rel)
+            if not os.path.isfile(p) or os.path.getsize(p) < MIN_PAGE_BYTES: out["page:" + rel] = "الصفحة %s مفقودة أو فارغة" % rel
+        for rel in c["data"]():
+            try: json.load(open(os.path.join(c["www"], rel), encoding="utf-8"))
+            except Exception: out["data:" + rel] = "ملف البيانات %s مفقود أو تالف" % rel
+        try:
+            st, body = self.fetch(PUBLIC_URL)
+            j = json.loads(body)
+            upd = time.mktime(time.strptime(j.get("updated", ""), "%Y-%m-%dT%H:%M:%SZ")) - time.timezone
+            if st != 200 or t - upd > 20 * 60: out["public"] = "الموقع العام لا يعيد حالة حديثة (آخر تحديث منذ %d دقيقة)" % ((t - upd) / 60)
+        except Exception as e:
+            out["public"] = "تعذّر الوصول إلى الموقع العام (%s)" % type(e).__name__
+        return out
+
+    def step(self):
+        cur = self.problems()
+        for k, d in cur.items():
+            self.fails[k] = self.fails.get(k, 0) + 1
+            if self.fails[k] >= CONFIRM and k not in self.alerted:
+                self.alerted[k] = self.now()
+                self.send("⚠️ تنبيه رقبان\n" + d)
+        for k in list(self.fails):
+            if k not in cur:
+                self.fails.pop(k)
+                if k in self.alerted:
+                    since = int((self.now() - self.alerted.pop(k)) / 60)
+                    self.send("✅ عاد للعمل (%s)\nدام العطل نحو %d دقيقة" % (k, since))
+
+    def run(self):
+        if not (os.environ.get("TG_BOT_TOKEN") and os.environ.get("TG_CHAT_ID")):
+            print("watchdog: TG_BOT_TOKEN/TG_CHAT_ID not set, alerts are only logged", flush=True)
+            self.send = lambda text: print("watchdog ALERT:", text.replace("\n", " | "), flush=True)
+        while True:
+            try: self.step()
+            except Exception as e: print("watchdog error:", type(e).__name__, e, flush=True)
+            time.sleep(INTERVAL)
+
+
+def start(ctx):
+    threading.Thread(target=Watchdog(ctx).run, daemon=True, name="watchdog").start()
