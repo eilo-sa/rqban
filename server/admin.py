@@ -828,7 +828,7 @@ def tg_find_chat(who):
 def tg_test(who):
     tg_send("✅ رقبان: اختبار تقارير تليجرام. إن وصلتك هذه الرسالة فكل شيء يعمل."); audit(who, "tg_test")
 def tg_state_view():
-    c = tg_cfg(); return {"cfg": c, "token_set": bool(_tg_token()), "chat_set": bool(c.get("chat_id"))}
+    c = tg_cfg(); return {"cfg": c, "token_set": bool(_tg_token()), "chat_set": bool(c.get("chat_id")), "rkey": os.path.exists(_pf("report_key_hash"))}
 def tg_scan():
     c = tg_cfg()
     if not (c["on"] and c["chat_id"] and _tg_token()): return
@@ -862,6 +862,23 @@ def tg_scan():
             done.add(n)
         st["rev"] = sorted(done)[-100:]
     json.dump(st, open(_pf("tg_state.json"), "w"))
+# --- reports written by Claude (analysis, reviews) reach the owner's Telegram privately: nothing is published anywhere
+_rep_rl = []
+def tg_report_key_new(who):
+    k = secrets.token_urlsafe(32); fd = os.open(_pf("report_key_hash"), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as fh: fh.write(hashlib.sha256(k.encode()).hexdigest())
+    audit(who, "tg_report_key"); return k
+def tg_report_in(key, b):
+    try: want = open(_pf("report_key_hash"), encoding="utf-8").read().strip()
+    except Exception: raise PermissionError("no key")
+    if not key or not hmac.compare_digest(hashlib.sha256(key.encode()).hexdigest(), want): raise PermissionError("bad key")
+    now = time.time(); _rep_rl[:] = [t for t in _rep_rl if now - t < 3600]
+    if len(_rep_rl) >= 40: raise ValueError("كثرة التقارير في الساعة")
+    _rep_rl.append(now)
+    title = _s(b.get("title"), 120) or "تقرير"; text = _s(b.get("text"), 3400)
+    if not text: raise ValueError("نص التقرير فارغ")
+    tg_send("📝 " + title + "\n\n" + text)
+
 def _tg_loop():
     time.sleep(40)
     while True:
@@ -992,6 +1009,10 @@ class H(BaseHTTPRequestHandler):
             if n > 400_000: return self._send(413, {"error": "big"})
             body = json.loads(self.rfile.read(n) or b"{}")
         except Exception: return self._send(400, {"error": "json"})
+        if p == "/api/admin/report":
+            try: tg_report_in(self.headers.get("X-RQ-Report-Key", ""), body); return self._send(200, {"ok": True})
+            except PermissionError: return self._send(403, {"error": "forbidden"})
+            except ValueError as e: return self._send(400, {"error": str(e)})
         if p == "/api/admin/gate/login":
             try: return self._send(200, {"ok": True, "tok": gate_login(body.get("pin"), self._ip()), "ttl": _GATE_TTL})
             except ValueError as e: return self._send(403, {"error": str(e)})
@@ -1053,6 +1074,7 @@ def _action(b, who):
         save_overrides(_read(p, {}), who); audit(who, "restore", arg); return {"ok": True, "msg": "تمت الاستعادة"}
     if a == "tg_save": tg_save(b, who); return {"ok": True, "msg": "حُفظت إعدادات تليجرام"}
     if a == "tg_find_chat": return {"ok": True, "msg": "ربطتُ المحادثة مع: " + tg_find_chat(who)}
+    if a == "tg_report_key": return {"ok": True, "key": tg_report_key_new(who), "msg": "تم توليد مفتاح جديد (الأقدم أُبطل)"}
     if a == "tg_test": tg_test(who); return {"ok": True, "msg": "أُرسلت رسالة تجريبية إلى تليجرام"}
     if a == "push_pair": return {"ok": True, "code": push_pair_new(who), "ttl": 600}
     if a == "push_test": n = push_test(who); return {"ok": True, "msg": "أُرسل الإشعار التجريبي إلى %d جهاز" % n}
