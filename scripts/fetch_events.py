@@ -77,7 +77,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 15  # geocoder version: bump to re-validate every stored event on the next run
+GV = 16  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -448,6 +448,8 @@ def dist_index():
     except (OSError, ValueError): pass
     return _DI
 
+PLACE_CUE = {norm(w) for w in "قرية قريتي قرى منطقة منطقتي مناطق بلدة بلدتي عزلة مديرية جبل جبال وادي حي مدينة سوق تبة جبهة جبهات مخيم محلة مفرق نقطة عقبة سد".split()}
+
 def geo_places(text, taken, ctx):
     """small places named in the text (villages, valleys, peaks...) -> [(display, lat, lon, 2, start)]; a name that exists in several
     places is only used when a governorate named in the text singles one out"""
@@ -467,6 +469,8 @@ def geo_places(text, taken, ctx):
             for v in vars_:
                 v = re.sub(r"^ال", "", v)
                 if v in gi: hit = gi[v]; break
+            if hit and n == 1 and not any(h[5] == "curated" for h in hit) and not (i and toks[i - 1][0] in PLACE_CUE):
+                hit = None   # a single word from the big lists ('المستشفى', 'الضربة', 'المحاولة'...) is a place only after a place cue: 'قرية X', 'منطقة X'
             if not hit:
                 dh = [h for v in vars_ for h in dist_index().get(re.sub(r"^ال", "", v), [])] if ctx else []
                 dh = [h for h in dh if h[3] in ctx]

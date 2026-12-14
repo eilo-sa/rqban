@@ -58,4 +58,16 @@ sys.path.insert(0, os.path.join(os.path.dirname(fe.__file__), "..", "server"))
 import daily_report as D
 L = D.places_section({"yemen": {"جبل X": {"status": "pending", "reason": "unresolved", "count": 3, "last": 150, "govs": ["تعز"]}}}, 100, 200)
 check(any("جبل X" in l for l in L), "weekly section lists pending names")
+# 10 a single common word that is also a village name is a place only after a place cue (live regression 14 Dec:
+#    'مستشفى' -> village «المستشفى» 40 km off, 'ضربة' -> «الضربة», a Riyadh attack -> «التحالف» in Hadramawt)
+import re as _re
+fe._GI = {}
+def _add(n, la, lo, g, src="ocha"): fe._GI.setdefault(_re.sub(r"^ال", "", fe.norm(n)), []).append((n, la, lo, g, "", src, None))
+for w, la, lo, g in [("المستشفى", 13.39, 44.29, "تعز"), ("الضربة", 13.6, 44.0, "تعز"), ("التحالف", 15.9, 49.0, "حضرموت"), ("كحلان", 13.47, 44.08, "تعز"), ("الحصن", 13.45, 43.95, "تعز")]: _add(w, la, lo, g)
+gp = lambda t, ctx: [x[0] for x in fe.geo_places(t, [], ctx)]
+check(gp("قصف حوثي على مستشفى الثورة العام في تعز", {"تعز"}) == [], "'مستشفى' is not the village «المستشفى»")
+check(gp("أكثر من 40 ضربة جوية تستهدف تحشيدات الحوثي بتعز", {"تعز"}) == [], "'ضربة' is not the village «الضربة»")
+check(gp("التحالف: إحباط محاولة اعتداء على أحد الأعيان المدنية في الرياض بمسيرة", set()) == [], "'التحالف' is not a place")
+check(any("كحلان" in g for g in gp("إحباط هجومين حوثيين على مواقع الجيش في قرية كحلان", {"تعز"})), "'قرية كحلان' is placed")
+check(any("الحصن" in g for g in gp("قصف على منطقة الحصن في تعز", {"تعز"})), "'منطقة الحصن' is placed")
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
