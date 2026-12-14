@@ -70,4 +70,10 @@ check(gp("أكثر من 40 ضربة جوية تستهدف تحشيدات الح�
 check(gp("التحالف: إحباط محاولة اعتداء على أحد الأعيان المدنية في الرياض بمسيرة", set()) == [], "'التحالف' is not a place")
 check(any("كحلان" in g for g in gp("إحباط هجومين حوثيين على مواقع الجيش في قرية كحلان", {"تعز"})), "'قرية كحلان' is placed")
 check(any("الحصن" in g for g in gp("قصف على منطقة الحصن في تعز", {"تعز"})), "'منطقة الحصن' is placed")
+# 11 a named facility must match on a whole distinctive word ('الثورة'), not on 'اليمني' hidden inside 'اليمنية' (live 14 Dec)
+fe._POI[:] = [(fe.norm("المستشفى اليمني السويدي"), "المستشفى اليمني السويدي", 13.576, 44.023, "تعز"), (fe.norm("هيئة مستشفى الثورة العام - محافظة تعز"), "هيئة مستشفى الثورة العام - محافظة تعز", 13.588, 44.018, "تعز")]
+r = fe.poi_refine("القوات الحكومية اليمنية: مليشيا الحوثي قصفت مستشفى الثورة العام في مدينة تعز", 13.58, 44.02, 2, {"تعز"})
+check(r and "الثورة" in r[0], "Al-Thawra hospital, not the Yemeni-Swedish one: %s" % (r,))
+r = fe.poi_refine("قصف حوثي يستهدف المستشفى اليمني السويدي في تعز", 13.58, 44.02, 2, {"تعز"})
+check(r and "السويدي" in r[0], "the Yemeni-Swedish hospital when the text names it")
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

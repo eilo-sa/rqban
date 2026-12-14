@@ -77,7 +77,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 16  # geocoder version: bump to re-validate every stored event on the next run
+GV = 17  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -560,18 +560,22 @@ def label_ok(nm):
     """a place label must be a place or facility, not a party / group / association that merely has 'headquarters' in its name"""
     return bool(nm) and not BAD_LABEL.search(nm)
 
+POI_GENERIC = {re.sub(r"^ال", "", norm(w)) for w in "يمني يمنية عام عامة حكومي حكومية مركزي مركزية جديد جديدة كبير رئيسي رئيسية محافظة مدينة عسكري عسكرية".split()} | {re.sub(r"^ال", "", norm(k)) for k in LM_KW}
+
 def poi_refine(text, la, lo, lv, govs):
     """OpenStreetMap institution (coast guard, port, camp...) named in the text near the located point; only when unambiguous"""
     geo_index()
     if not _POI: return None
     ntext = norm(text); rad = .08 if lv >= 2 else .18
+    ttok = {re.sub(r"^ال", "", w) for w in re.findall(r"[\u0600-\u06FF]+", ntext)}   # whole words only: 'اليمني' is not in 'اليمنية'
+
     cands = []
     for kw in LM_KW:
         if norm(kw) not in ntext: continue
         for nn, nm, pla, plo, g in _POI:
             if norm(kw) in nn and label_ok(nm) and (not govs or g in govs) and abs(pla - la) < rad and abs(plo - lo) < rad:
                 # the facility name must also share a distinctive word with the text, not just the keyword
-                if any(len(w) > 3 and w in ntext for w in nn.split() if w not in [norm(k) for k in LM_KW]) or nn == norm(kw): cands.append((((pla - la) ** 2 + (plo - lo) ** 2) ** .5, nm, pla, plo))
+                if any(len(w) > 3 and w in ttok and w not in POI_GENERIC for w in (re.sub(r"^ال", "", x) for x in nn.split())) or nn == norm(kw): cands.append((((pla - la) ** 2 + (plo - lo) ** 2) ** .5, nm, pla, plo))
     if not cands: return None
     cands.sort()
     if len(cands) > 1 and cands[1][0] < cands[0][0] * 2 and cands[1][0] > .02: return None   # ambiguous
@@ -975,7 +979,10 @@ def main():
     fixed = 0
     for e in old:   # continuous verification: every run re-checks every stored event against the current rules and the map
         k = kind(e["title"]); p, fl, frm = resolve(re.sub(r"\s+", " ", e["title"]), k) if k else (None, None, None)
-        if not p: continue
+        if not p:
+            if e.get("gv") != GV:   # the current rules can no longer place it (e.g. a common word was read as a village): it leaves the map
+                FIXES.append({"id": e["id"], "what": "removed", "why": "no reliable place under the current rules", "place": e.get("place"), "src": e.get("src")}); e["_drop"] = 1
+            continue
         if fl: e["fl"], e["from"] = fl, frm
         else: e.pop("fl", None); e.pop("from", None)
         if e.get("type") != k: FIXES.append({"id": e["id"], "what": "icon", "before": e.get("type"), "after": k, "place": e.get("place"), "src": e.get("src")}); e["type"] = k   # reclassified (e.g. a new icon kind): the stored event follows, so it is never kept next to its re-ingested twin
@@ -990,6 +997,7 @@ def main():
         ax = uncertainty(e["title"], p)
         if ax: e["approx"] = ax
         else: e.pop("approx", None)
+    old = [e for e in old if not e.get("_drop")]
     if fixed: print("re-verified, corrected", fixed)
     if FIXES:
         try:
