@@ -201,7 +201,7 @@ send('pv');setInterval(function(){if(!document.hidden)send('hb')},30000);documen
 <div id="mapw"><canvas id="globe" aria-label="الكرة الأرضية"></canvas><div class="gt" id="gt">RQBAN · GLOBAL VIEW</div><div class="gui" id="gui"><div class="rgd" id="rgd"></div><p id="rgp"></p><button class="gbtn" id="gin">الدخول إلى خريطة اليمن</button></div><div class="vig"></div><div class="gxo" id="gxo"></div></div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="/vendor/d3.min.js"></script>
 <script>
 const $=s=>document.getElementById(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

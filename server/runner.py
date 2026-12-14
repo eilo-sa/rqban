@@ -216,6 +216,10 @@ def sync_site():
             if f == "index.html" and maint is not None: data = admin.maint_html(maint).encode("utf-8")
             else: data = open(p, "rb").read()
             put_file(os.path.join(WWW, f), data)
+    os.makedirs(os.path.join(WWW, "vendor"), exist_ok=True)  # self-hosted libraries (no third-party CDN)
+    for f in ("d3.min.js", "satellite.min.js"):
+        p = os.path.join(SRC, "vendor", f)
+        if os.path.isfile(p): put_file(os.path.join(WWW, "vendor", f), open(p, "rb").read())
     for slug, cfg in COUNTRIES.items():  # each country page is published into its own folder
         p = os.path.join(SRC, cfg["page"])
         if os.path.isfile(p):
