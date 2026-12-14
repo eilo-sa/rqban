@@ -278,7 +278,7 @@ for a, b in [("أجواء اليمن", "أجواء لبنان"), ("فوق الي
 # ------------------------------------------------------------------ occupation positions: only from the dashboard, each with a named source
 rep('data-idf="${esc(q.n)}">', 'data-idf="${esc(q.n)}"><title>${esc(q.n+" · "+(q.d||"")+" · المصدر: "+(q.s||""))}</title>')
 rep("function refreshAll(){", "async function occLoad(){if(!EMBED)return;try{const r=await fetch('data/occupation.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();ZONE.idf=(j.items||[]).filter(x=>x&&x.n&&Array.isArray(x.p)).map(x=>({n:x.n,p:x.p,d:x.d,s:x.s}));draw()}catch(_){}}\nfunction refreshAll(){try{occLoad()}catch(_){}")
-rep("newsLoad();if(EMBED)setInterval(newsLoad,120000);", "newsLoad();if(EMBED)setInterval(newsLoad,120000);occLoad();if(EMBED)setInterval(occLoad,300000);")
+rep("newsLoad();if(EMBED)setInterval(newsLoad,30000);", "newsLoad();if(EMBED)setInterval(newsLoad,30000);occLoad();if(EMBED)setInterval(occLoad,300000);")
 
 
 # ------------------------------------------------------------------ Israeli-occupied area (blue): traced from Annahar's published map, approximate, dated, with its named source

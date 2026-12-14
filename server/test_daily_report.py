@@ -39,4 +39,9 @@ chk("weekly: auto-fixes counted", "تصحيحات تلقائية 3" in wk)
 chk("weekly due only Sunday after 03:10Z", D.week_due(datetime(2026, 12, 13, 3, 11, tzinfo=timezone.utc), "") == "2026-12-12" and D.week_due(datetime(2026, 12, 14, 9, 0, tzinfo=timezone.utc), "") is None)
 dd = D.build(D.ledgers(w2, []), "2026-12-07", None, D.fixlogs(w2, []))
 chk("daily shows auto-fixes", "تصحيحات تلقائية: 3" in dd)
+
+import latency as LT
+lp = os.path.join(w2, "latency.json"); LT.record([10, 20, 30, 40, 5000], lp, base)
+dd = D.build(D.ledgers(w2, []), "2026-12-07", None, D.fixlogs(w2, []), D.latlogs(w2, []))
+chk("daily shows arrival delay (backfill over 30 min ignored)", "الوسيط 30 ث" in dd and "(4 خبر)" in dd)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

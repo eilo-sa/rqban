@@ -43,6 +43,13 @@ def fixlogs(work, countries):
 
 def _day(ts): return time.strftime("%Y-%m-%d", time.gmtime(ts))
 
+def latlogs(work, countries):
+    out = {}
+    for c, p in [("yemen", os.path.join(work, "latency.json"))] + [(c, os.path.join(work, c, "latency.json")) for c in countries]:
+        d = load(p)
+        if d: out[c] = d
+    return out
+
 def ledgers(work, countries):
     out = {}
     y = load(os.path.join(work, "findings.json"))
@@ -56,7 +63,7 @@ def pct(c):
     ch, fl = c.get("checked", 0), c.get("flagged", 0)
     return None if not ch else round(100.0 * (ch - fl) / ch, 1)
 
-def build(leds, day, prev=None, fixes=None):
+def build(leds, day, prev=None, fixes=None, lat=None):
     """-> text for one day (UTC date string), comparing with the day before"""
     lines = ["📋 ملخص جودة خريطة رقبان · " + day]
     any_c = False
@@ -81,6 +88,11 @@ def build(leds, day, prev=None, fixes=None):
             kinds = {}
             for f in fx: kinds[f.get("what")] = kinds.get(f.get("what"), 0) + 1
             lines.append("تصحيحات تلقائية: %d (%s)" % (len(fx), "، ".join("%s %d" % (FIXN.get(k, k), n) for k, n in kinds.items())))
+        try:
+            import latency as _lt
+            st_ = _lt.stats((lat or {}).get(c, {}).get(day, []))
+        except Exception: st_ = None
+        if st_: lines.append("زمن وصول الخبر إلى السيرفر: الوسيط %d ث · 90%% خلال %d ث · الأقصى %d ث (%d خبر)" % (st_["median"], st_["p90"], st_["max"], st_["n"]))
         if cur.get("closed"): lines.append("متوسط زمن الإصلاح: %d دقيقة" % (cur.get("fix_min", 0) // max(1, cur["closed"])))
         by = {}
         for r in op: by[r.get("area")] = by.get(r.get("area"), 0) + 1
@@ -172,7 +184,7 @@ def loop(work, countries, send):
             day = due(now, last)
             if day:
                 prev = (now - timedelta(days=2)).strftime("%Y-%m-%d")
-                if send(build(ledgers(work, countries()), day, prev, fixlogs(work, countries()))) is not False:
+                if send(build(ledgers(work, countries()), day, prev, fixlogs(work, countries()), latlogs(work, countries()))) is not False:
                     open(mark, "w").write(day)
             wk = week_due(now, open(wmark).read().strip() if os.path.isfile(wmark) else "")
             if wk:

@@ -60,4 +60,16 @@ chk("different counts without update wording stay separate", _nc("صاروخان
 _a = {"id": "a", "type": "air", "place": "تبة سوفتيل · تعز", "lat": 13.582, "lon": 44.035, "t": "2026-12-13T20:04:01Z", "title": "القوات الحكومية اليمنية: نفذنا 5 غارات على مخازن أسلحة تابعة لمليشيا الحوثي الإرهابية في تبة سوفتيل شرقي تعز"}
 _b = {"id": "b", "type": "air", "place": "تبة سوفتيل · تعز", "lat": 13.582, "lon": 44.035, "t": "2026-12-13T20:03:20Z", "title": "مراسل الحدث: ارتفاع عدد الغارات على مخازن أسلحة للحوثيين في تبة سوفتيل شرقي تعز إلى 8"}
 chk("stored Sofitel strikes with an updated count are one incident", F.same_incident(_a, _b))
+
+# owner decisions 14 Dec: 'تعز' alone = the city and its fronts; one incident reported twice merges (same facility within a day; same place, two kinds, within the hour)
+_p, _f, _r = _pos("\"فجر اليمن\".. غارات عنيفة ضد مواقع حوثية في تعز")
+chk("'تعز' alone: city surroundings, Houthi ground, ring 20", _p[0] == "محيط مدينة تعز" and F.side_at(_f[1], _f[0]) == "hou" and _r == 20)
+_p, _f, _r = _pos("الطيران الحربي استهدف مواقع وتجمعات مليشيا الحوثي الإرهابية بـ68 غارة في محافظة تعز")
+chk("'محافظة تعز' stays governorate-wide", _p[0] == "تعز")
+_h1 = {"type": "clash", "place": "هيئة مستشفى الثورة العام - محافظة تعز", "prec": 3, "lat": 13.586, "lon": 44.023, "t": "2026-12-13T21:54:03Z", "title": "القوات الحكومية اليمنية: مليشيا الحوثي قصفت مستشفى الثورة العام في مدينة تعز"}
+_h2 = dict(_h1, t="2026-12-14T12:32:10Z", title="وزارة الصحة اليمنية: قصف حوثي على مستشفى الثورة العام في تعز مساء الأحد وأشعل حريقا بمركز الأطراف الاصطناعية")
+chk("the same hospital shelling reported 14 h later is one incident", F.same_incident(_h1, _h2))
+_s1 = {"type": "air", "place": "محيط مدينة تعز", "prec": 2, "lat": 13.599, "lon": 44.038, "t": "2026-12-13T19:55:00Z", "title": "غارات على مواقع للحوثي في تعز.. \"الأعنف منذ الحصار\""}
+_s2 = dict(_s1, type="clash", t="2026-12-13T19:54:00Z", title="مراسل الحدث: القصف على مواقع الحوثيين في محيط تعز هو الأعنف منذ بدء حصار المدينة")
+chk("one story worded as air and clash a minute apart is one incident", F.same_incident(_s1, _s2))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

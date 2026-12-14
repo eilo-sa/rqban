@@ -44,10 +44,18 @@ try: STATE = json.load(open("backfill.state", encoding="utf-8"))
 except Exception: STATE = {}
 STATE_DIRTY = [0]
 ok = 0
+def _first(ch):   # newest page of every channel fetched at the same time (a cycle = the slowest channel, not the sum)
+    try: return page(ch)
+    except Exception as e: return e
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(max_workers=8) as _ex: PRE = dict(zip(CH, _ex.map(_first, list(CH))))
+had = {x["id"] for x in by.values()}; NEWD = []   # ids already known before this cycle
 for ch, (name, tier, brk) in CH.items():
     msgs = []
     try:
-        msgs = page(ch); ok += 1
+        msgs = PRE.get(ch)
+        if isinstance(msgs, Exception) or msgs is None: raise msgs or RuntimeError("no page")
+        ok += 1
         # one page holds only ~20 posts (a few hours on a busy channel): walk back to cover the whole 24 h,
         # on the first run and then every 6 h; the normal 1-second cycles read just the newest page
         if now.timestamp() - STATE.get(ch, 0) > 6 * 3600:
@@ -74,7 +82,11 @@ for ch, (name, tier, brk) in CH.items():
         seen.add(k)
         by[pid] = {"id": hashlib.sha1(pid.encode()).hexdigest()[:12], "t": t, "s": name, "h": h, "url": "https://t.me/" + m["post"],
                    "tr": tier, "u": 1 if u and tier <= 2 else 0, "tg": 1}
+        if by[pid]["id"] not in had and had: NEWD.append(now.timestamp() - datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp())
 if STATE_DIRTY[0]: json.dump(STATE, open("backfill.state", "w", encoding="utf-8"))
+try:
+    import latency; latency.record(NEWD)
+except Exception as _e: print("latency log failed:", _e)
 from dedupe import load_place_names, merge_stories
 _PLACES = load_place_names("geo_lb.tsv", os.path.join(os.path.dirname(os.path.abspath(__file__)), "seed_places.json"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "landmarks.json"))
 before = len(by)

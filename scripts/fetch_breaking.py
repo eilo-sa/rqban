@@ -31,12 +31,19 @@ for _x in old: _x["h"] = re.sub(r"\s*%0[AaDd]|%20", " ", _x.get("h", "")).strip(
 by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
 ok = 0
-for ch, (name, tier, brk) in CH.items():
+def _get(ch):   # all channels are fetched at the same time: one cycle takes as long as the slowest channel, not the sum of all
     try:
         req = urllib.request.Request("https://t.me/s/" + ch, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)", "Accept-Language": "ar"})
-        p = TG(); p.feed(urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")); ok += 1
-    except Exception as e:
-        print("fail", ch, e); continue
+        p = TG(); p.feed(urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")); return p
+    except Exception as e: return e
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(max_workers=8) as _ex: PRE = dict(zip(CH, _ex.map(_get, list(CH))))
+had = {x["id"] for x in by.values()}; NEWD = []   # ids already known before this cycle
+for ch, (name, tier, brk) in CH.items():
+    p = PRE.get(ch)
+    if isinstance(p, Exception) or p is None:
+        print("fail", ch, p); continue
+    ok += 1
     for m in p.msgs:
         raw = m["text"].strip(); t = iso(m["time"])
         if not raw or not t or now - datetime.fromisoformat(t.replace("Z", "+00:00")) > timedelta(hours=24): continue
@@ -50,11 +57,15 @@ for ch, (name, tier, brk) in CH.items():
         seen.add(k)
         by[pid] = {"id": hashlib.sha1(pid.encode()).hexdigest()[:12], "t": t, "s": name, "h": h, "url": "https://t.me/" + m["post"],
                    "tr": tier, "u": 1 if u and tier <= 2 else 0, "tg": 1}
+        if by[pid]["id"] not in had and had: NEWD.append(now.timestamp() - datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp())
 from dedupe import load_place_names, merge_stories
 _PLACES = load_place_names("geo_ye.tsv")
 before = len(by)
 items = sorted(merge_stories(list(by.values()), _PLACES), key=lambda x: x["t"], reverse=True)[:40]   # one item per story, however many outlets carried it
 if before != len(items): print("merged", before - len(items), "duplicate stories")
+try:
+    import latency; latency.record(NEWD)
+except Exception as _e: print("latency log failed:", _e)
 if not ok: print("all channels failed; keep old"); sys.exit(0)
 if items == sorted(old, key=lambda x: x["t"], reverse=True)[:40]: print("no change"); sys.exit(0)
 json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

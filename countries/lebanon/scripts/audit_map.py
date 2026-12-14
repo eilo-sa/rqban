@@ -77,6 +77,6 @@ sev = {"high": 0, "med": 0, "low": 0}
 for i in issues: sev[i["sev"]] += 1
 try: led = findings.update("lebanon", issues, checked=len(items), meta={e.get("id"): {"place": e.get("place"), "src": e.get("src")} for e in items})
 except Exception as ex: led = {"error": str(ex)[:60]}
-json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "checked": len(items), "ok": sev["high"] == 0, "counts": sev, "issues": issues[:200], "ledger": led, "feed_age_min": fresh},
+json.dump({"location_check": "full" if HAVE_INDEX else "partial: place index missing (landmark checks still run)", "updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "checked": len(items), "ok": sev["high"] == 0, "counts": sev, "issues": issues[:200], "ledger": led, "feed_age_min": fresh},
           open("audit.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("audit", len(items), sev)

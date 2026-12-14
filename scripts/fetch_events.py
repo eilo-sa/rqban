@@ -77,7 +77,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 13  # geocoder version: bump to re-validate every stored event on the next run
+GV = 14  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -243,6 +243,7 @@ TAIZ_CITY = (13.5789, 44.0178)
 CITY_FRONT = re.compile(r"(?:الجبهة|الجبهات|جبهة|جبهات)\s+(الشرقية|الغربية|الشمالية|الجنوبية)\s+(?:ل|في\s+)?(?:ال)?مدينة\s+(?:ال)?تعز")
 CITY_DIR = re.compile(r"((?:(?:و)?(?:شمال|جنوب|شرق|غرب)\w*\s*){1,3})(?:ال)?مدينة\s+(?:ال)?تعز(?![\w])")
 NAMED_SNAP = .05
+TAIZ_GOV_WIDE = re.compile(r"محافظ[ةه]\s+(?:ال)?تعز|محافظات|ريف\s+(?:ال)?تعز|مديريات|الساحل\s+الغربي")
 HOU_TGT = re.compile(r"مواقع|موقع|معسكر|تجمعات|تجمع|مخازن|مخزن|أهداف|آليات|تعزيزات|تحشيدات|تحشيد|تمركز|تمركزات|مقر|عناصر|مليشيات|ميليشيات|للجماعة|شبكات|منصات|منصة")
 def hou_struck(text, k):
     """the text reports strikes / shelling ON Houthi positions (not by them): the icon must sit on Houthi-held ground"""
@@ -626,6 +627,11 @@ def locate(text, k, force_tgt=False):
         if sd: ring = max(ring, 8)
         INFER[("مدينة تعز", round(la, 4), round(lo, 4))] = ring
         return ("مدينة تعز", round(la, 4), round(lo, 4), 2, role, sd, ["تعز"])
+    # owner decision 14 Dec: 'تعز' alone (no 'محافظة', no district, no bearing) means the city and its front lines, where almost all of the fighting is
+    if n == "تعز" and lv == 1 and not bp and not dr and not TAIZ_GOV_WIDE.search(text) and not landmark_phrase(text):
+        la, lo, sd = on_hou("محيط مدينة تعز", TAIZ_CITY[0], TAIZ_CITY[1], text, k)
+        INFER[("محيط مدينة تعز", round(la, 4), round(lo, 4))] = 20
+        return ("محيط مدينة تعز", round(la, 4), round(lo, 4), 2, role, sd, ["تعز"])
     ra = None; side0 = None
     if lv == 1 and n in GOVN or (lv == 1 and bg):
         side0 = act if use_org else None
@@ -771,11 +777,13 @@ def same_incident(a, b):
     """a, b: stored events. Same kind, within 6h, located within ~50 km of each other (or the same place) and worded as the same incident"""
     same_kind = a["type"] == b["type"]
     dt = abs((datetime.fromisoformat(a["t"].replace("Z", "+00:00")) - datetime.fromisoformat(b["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
+    # owner decision 14 Dec: the same named facility (prec 3: a hospital, a camp...) reported again within a day = one incident
+    if a["place"] == b["place"] and min(a.get("prec", 0), b.get("prec", 0)) >= 3 and dt <= 24 and similarity(a["title"], b["title"]) >= .25: return True
     if dt > 6: return False
     d = km_between(a["lat"], a["lon"], b["lat"], b["lon"])
     if a["place"] != b["place"] and d > 50: return False
     sc = similarity(a["title"], b["title"])
-    if not same_kind: return _same_facility(a, b, dt, d, sc) or (dt <= 3 and (sc >= .65 or _story(a, b)))   # one story worded with a different kind (air / clash) by two outlets
+    if not same_kind: return _same_facility(a, b, dt, d, sc) or (dt <= 3 and (sc >= .65 or _story(a, b))) or (a["place"] == b["place"] and dt <= 1 and sc >= .35)   # owner decision 14 Dec: same place, within the hour, clearly the same story   # one story worded with a different kind (air / clash) by two outlets
     # 'ارتفاع عدد الغارات ... إلى 8' right after '5 غارات' on the same place = the same incident with an updated count
     from dedupe import UPDATE_RX
     if a["place"] == b["place"] and dt <= 3 and (UPDATE_RX.search(a["title"]) or UPDATE_RX.search(b["title"])): return True

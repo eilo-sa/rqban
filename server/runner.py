@@ -324,7 +324,12 @@ def write_status():
         "news_sources": news_sources,
     }
     au = read_json(os.path.join(WORK, "audit.json"), None)
-    if au: st["audit"] = {"updated": au.get("updated"), "ok": au.get("ok"), "counts": au.get("counts"), "checked": au.get("checked"), "ledger": au.get("ledger")}
+    pick = lambda a: {"updated": a.get("updated"), "ok": a.get("ok"), "counts": a.get("counts"), "checked": a.get("checked"), "ledger": a.get("ledger"), "location_check": a.get("location_check")}
+    if au: st["audit"] = pick(au)
+    st["audits"] = {"yemen": pick(au)} if au else {}
+    for slug in NEW_COUNTRIES:   # every room's map audit (numbers only, never the texts)
+        a2 = read_json(os.path.join(WORK, slug, "audit.json"), None)
+        if a2: st["audits"][slug] = pick(a2)
     p = os.path.join(WORK, "status.json")
     json.dump(st, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     publish("status.json")
