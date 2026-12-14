@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Real-time breaking news about Lebanon from the public Telegram channels of the trusted outlets
 (same closed whitelist as Yemen minus the Yemeni outlet). Writes breaking.json in this country's work folder."""
-import json, re, sys, hashlib, urllib.request
+import json, os, re, sys, hashlib, urllib.request
 from datetime import datetime, timezone, timedelta
 from lb_common import lb_channels, TG, iso, banned, KEY, SKIP, foreign_only
 OUT = "breaking.json"
 CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in lb_channels()}
 URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|يستهدف|اعتراض|قتلى|مقتل|معارك|توغل|ضربة|ضربات|تصعيد")
 def tidy(x):
+    x = re.sub(r"\s*%0[AaDd]|%20", " ", x)                                           # a raw url-encoded newline that some posts carry
     x = re.sub(r"\s*[—–-]\s*[A-Z][a-z]+ \d{1,2}, \d{4} at \d{1,2}:\d{2}\s?[AP]M", "", x)   # LBCI appends an English timestamp line
     x = re.sub(r"\s*(?:LBCINews|LBCI News)\s*$", "", x)
     x = re.sub(r"[ً-ْٰـ]", "", x)                                  # MTV writes with full vowel marks: they break keyword matching
@@ -72,7 +73,11 @@ for ch, (name, tier, brk) in CH.items():
         by[pid] = {"id": hashlib.sha1(pid.encode()).hexdigest()[:12], "t": t, "s": name, "h": h, "url": "https://t.me/" + m["post"],
                    "tr": tier, "u": 1 if u and tier <= 2 else 0, "tg": 1}
 if STATE_DIRTY[0]: json.dump(STATE, open("backfill.state", "w", encoding="utf-8"))
-items = sorted(by.values(), key=lambda x: x["t"], reverse=True)[:80]
+from dedupe import load_place_names, merge_stories
+_PLACES = load_place_names("geo_lb.tsv", os.path.join(os.path.dirname(os.path.abspath(__file__)), "seed_places.json"), os.path.join(os.path.dirname(os.path.abspath(__file__)), "landmarks.json"))
+before = len(by)
+items = sorted(merge_stories(list(by.values()), _PLACES), key=lambda x: x["t"], reverse=True)[:80]   # one item per story, however many outlets carried it
+if before != len(items): print("merged", before - len(items), "duplicate stories")
 if not ok: print("all channels failed; keep old"); sys.exit(0)
 if items == sorted(old, key=lambda x: x["t"], reverse=True)[:80]: print("no change"); sys.exit(0)
 json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

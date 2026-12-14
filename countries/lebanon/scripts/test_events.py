@@ -61,4 +61,18 @@ chk("israeli armour movement is mov", E.kind("تحرك دبابة ميركافا
 chk("found ordnance is ord, placed by area", E.kind("الجيش اللبناني يعثر على 3 صواريخ RPG قديمة في بلدة العمارة – عكار") == "ord" and (E.locate("الجيش اللبناني يعثر على 3 صواريخ RPG قديمة في بلدة العمارة – عكار") or {}).get("gov") == "الشمال")
 chk("port anniversary is a doc", E.kind("ذكرى تفجير مرفأ بيروت") == "doc")
 chk("old shells teaser is ord, not a clash", E.kind("قذائف قديمة وحضور عناصر الجيش.. ماذا حصل في عكار؟") == "ord")
+def _ev(i, ty, pl, la, lo, t, title, prec=2, gov="الشمال"):
+    return {"id": i, "t": t, "type": ty, "place": pl, "lat": la, "lon": lo, "prec": prec, "approx": 2, "gov": gov, "title": title, "src": "x", "srcs": ["x"], "tr": 2}
+_a = _ev("1", "ord", "عماره", 34.53, 36.01, "2026-12-13T11:41:00Z", "مراسل الجديد: الجيش اللبناني يعثر على 3 قذائف RPG قديمة في بلدة العمارة – عكار")
+_b = _ev("2", "ord", "الشمال", 34.4, 36.1, "2026-12-13T13:48:00Z", "العثور على ثلاث قذائف قديمة من نوع RPG داخل إحدى الأراضي في بلدة العمارة", prec=1)
+_c = _ev("3", "blast", "زوطر الشرقية", 33.38, 35.53, "2026-12-13T13:21:00Z", "الجيش الاسرائيلي نفذ تفجيرا في بلدة زوطر الشرقية", gov="الجنوب")
+_d = _ev("4", "mov", "زوطر الشرقية", 33.38, 35.53, "2026-12-13T12:01:00Z", "تحرك دبابة ميركافا وجنود للجيش الإسرائيلي في زوطر الشرقية", gov="الجنوب")
+_e = _ev("5", "clash", "السراي الحكومي", 33.89, 35.5, "2026-12-12T20:16:00Z", "مراسل الجديد : سماع إطلاق نار في محيط السراي الحكومي", gov="بيروت")
+_f = _ev("6", "clash", "السراي الحكومي", 33.89, 35.5, "2026-12-12T20:23:00Z", "اطلاق نار في محيط السراي الحكومي", gov="بيروت")
+_l = [_a, _b, _c, _d, _e, _f]; _n = E.consolidate(_l)
+chk("duplicate reports of one incident become one event", _n == 2 and len(_l) == 4)
+chk("different kinds at the same place stay separate", {x["type"] for x in _l} >= {"blast", "mov"})
+chk("politician statements are not incidents", E.kind("جبران باسيل ل وهلق شو: كيف يقوم حزب بقطع الطريق وهو في الحكومة") is None and E.kind("النائب نبيل بدر ل هنا بيروت: قائد الجيش يتهاون مع المتظاهرين") is None)
+chk("a word that is also a village name is not a place", (E.locate("أنصار حزب الله يطلقون مفرقعات") or {}).get("place") is None and (E.locate("قطع أوتوستراد تمنين") or {}).get("place") != "قطع")
+chk("singular car march is unrest", E.kind("مسيرة سيارة وبالدراجات النارية لمناصري حزب الله في منطقة برج رحال") == "unrest")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

@@ -7,12 +7,12 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 3
+KEEP_H, GV = 72, 4
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
-TALK = re.compile(norm(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|يرحب|ترحب|تنفي|ينفي|نفى|يزعم|تزعم|مزاعم"))
-NOT_DRONE = re.compile(norm(r"مسيرة (?:حاشدة|جماهيرية|سلمية|احتجاجية|شعبية|راجلة|سيارات|دراجات|آليات|مركبات|نارية)|مسيرات (?:حاشدة|احتجاجية|سيارات|دراجات)"))
+TALK = re.compile(norm(r"أدان|أدانت|استنكر|استنكرت|ندد|ندّد|(?<![\w])(?:ل|لـ)\s*(?:هنا بيروت|وهلق شو|MTV|LBCI|الجديد|الحدث|الجزيرة|العربية)\s*:|أستاذ|محلل سياسي|خبير|باحث|(?:^|\s)(?:النائب|النائبة|الوزير|الوزيرة|المحامي|المفتي|البطريرك|المطران|الشيخ|السيد)\s+(?:\S+\s+){0,3}?(?:ل\S*|يقول|قال|يرى|يعتبر|يؤكد|يتهاون|يطالب)\b|^(?:\S+\s+){0,2}(?:باسيل|جعجع|بري|ميقاتي|قاسم|جنبلاط|الحريري|فرنجية|قبلان|الراعي|رعد|فضل الله|سلام|عون|مخزومي|الجميل|كنعان|محفوظ|ضو|بدر)\s*(?:(?:ل|لـ)\S*(?:\s+\S+)?\s*)?:|تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|يرحب|ترحب|تنفي|ينفي|نفى|يزعم|تزعم|مزاعم"))
+NOT_DRONE = re.compile(norm(r"مسيرة\s+(?:ب)?(?:ال)?(?:سيار|دراج|آلي|مركب|نار)\w*|مسيرة (?:حاشدة|جماهيرية|سلمية|احتجاجية|شعبية|راجلة|سيارات|دراجات|آليات|مركبات|نارية)|مسيرات (?:حاشدة|احتجاجية|سيارات|دراجات)"))
 REPORT_RX = re.compile(norm(r"ذكرى|تقرير|التقرير|تقارير|المحقق العدلي|محقق|يوجه التهم|التهم|اتهام|مدعي|التحقيق|تحقيق|قرار ظني|لائحة اتهام|محكمة|المحكمة|القضاء|قاض|دعوى|مذكرة توقيف|استجواب|ادعاء|النيابة"))
 LIVE_RX = re.compile(norm(r"غارة|غارات|قصف|اشتباك|مسير|درون|يغلقون|يقطعون|قطعوا|متظاهر|احتجاج|مفرقعات|مناصر\w*|اتباع|انصار"))
 RULES = [  # (type, regex): first match wins
@@ -24,7 +24,7 @@ RULES = [  # (type, regex): first match wins
     ("blast", re.compile(norm(r"نسف|تفجير(?!\s+(?:المرفأ|مرفأ))\w*|(?:ي|ت|ن)?فجّ?ر(?:وا|ت)?\s+(?:\S+\s+){0,3}?[\x22“”]?(?:منزل|منازل|مبنى|مبان|بيوت|بيت|روبوت|جسر|عبوة|عبوات|مخزن|مستودع|نفق|مربع)"))),
     ("mov",   re.compile(norm(r"(?:دبابة|دبابات|ميركافا|آلية|آليات|جرافة|جرافات|دورية|دوريات|قوة|قوات|جنود|تحرك|تحركات|تقدم|توغل)\s+(?:\S+\s+){0,5}?(?:\S*اسرائيل\w*|الاحتلال)|(?:الجيش الاسرائيلي|قوة اسرائيلية|قوات اسرائيلية|جنود اسرائيل\w*|الاحتلال)\s+(?:\S+\s+){0,4}?(?:يتقدم|تقدم|يتوغل|توغل|تحرك|يتحرك|يقيم|اقام|يستحدث|يجرف|جرف|يمشط|تمشيط)"))),
     ("unrest", re.compile(norm(r"(?:اتباع|مناصر\w*|انصار|أتباع|أنصار)[^.\n]{0,40}(?:يتوافدون|توافد|يتجمعون|يحتشدون|يتوجهون|التوجه|تجمع)"))),
-    ("unrest", re.compile(norm(r"احتجاج|احتجاجات|محتج|مسيرة (?:حاشدة|احتجاجية|جماهيرية|شعبية|راجلة|سيارات|دراجات|آليات|مركبات|نارية)|مسيرات (?:احتجاجية|سيارات|دراجات)|موكب سيارات|قافلة سيارات|متظاهر|تظاهر|مظاهرة|مظاهرات|اعتصام|مفرقعات|رصاص عشوائي|ألعاب نارية|العاب نارية|قطع (?:ال)?طر|يقطعون|قطعوا|قطع الطريق|مسيلة للدموع|مسيل للدموع|شغب|حرق (?:ال)?إطارات|احراق (?:ال)?اطارات|إحراق (?:ال)?إطارات|مواجهات"))),
+    ("unrest", re.compile(norm(r"احتجاج|احتجاجات|محتج|مسيرة (?:حاشدة|احتجاجية|جماهيرية|شعبية|راجلة|سيارات|سيارة|دراجات|دراجة|آليات|مركبات|نارية)|مسيرة\s+(?:ب)?(?:ال)?(?:سيار|دراج|آلي|مركب)\w*|مسيرات (?:احتجاجية|سيارات|دراجات)|موكب سيارات|قافلة سيارات|متظاهر|تظاهر|مظاهرة|مظاهرات|اعتصام|مفرقعات|رصاص عشوائي|ألعاب نارية|العاب نارية|قطع (?:ال)?طر|يقطعون|قطعوا|قطع الطريق|مسيلة للدموع|مسيل للدموع|شغب|حرق (?:ال)?إطارات|احراق (?:ال)?اطارات|إحراق (?:ال)?إطارات|مواجهات"))),
     ("clash", re.compile(norm(r"اشتباك|قصف مدفعي|مدفعي|قذائف|قذيفة|توغل|إطلاق نار|نسف|تفجير|إطلاق قذائف|انفجار|استهدف|يستهدف|تستهدف|استهداف"))),
     ("hum",   re.compile(norm(r"مساعدات|إغاثة|نزوح|نازحين|إجلاء|إخلاء"))),
 ]
@@ -75,9 +75,10 @@ def gov_of(lat, lon):
 def km(a, b):
     return 111.2 * math.hypot((a[0] - b[0]), (a[1] - b[1]) * math.cos(math.radians((a[0] + b[0]) / 2)))
 
-STOP = set(norm(w) for w in "لبنان اللبناني الجنوب الشمال الشرق الغرب البقاع المدينة المنطقة الحدود الجيش القوات الدولة الحكومة الطريق الميناء المطار المستشفى الجامعة الجبل الوادي النهر السهل المركز الساحل البحر البلدة القرية الحي الشارع الضاحية".split())
+STOP = set(norm(w) for w in "لبنان اللبناني الجنوب الشمال الشرق الغرب البقاع المدينة المنطقة الحدود الجيش القوات الدولة الحكومة الطريق الميناء المطار المستشفى الجامعة الجبل الوادي النهر السهل المركز الساحل البحر البلدة القرية الحي الشارع الضاحية قطع أنصار انصار مناصرين مناصر اتباع أتباع شباب سلام نصر حرب سيارة سيارات دراجة دراجات نار مسيرة مسيرات".split())
 ZERO = {"kind": ""}
 SKIPPED = []
+from dedupe import same_story, load_place_names
 from lb_common import foreign_only   # one shared rule for the ticker and the map
 DISP = {"جسر الرينج": "جسر الرينغ", "الرينغ": "جسر الرينغ", "الرينج": "جسر الرينغ", "جسر فؤاد شهاب": "جسر الرينغ", "سليم سلام": "طريق سليم سلام", "جسر سليم سلام": "طريق سليم سلام", "بشارة الخوري": "طريق بشارة الخوري", "اوتوستراد المطار": "طريق المطار", "طرق المطار": "طريق المطار", "سراي الحكومي": "السراي الحكومي", "سرايا الحكومي": "السراي الحكومي", "السراي الكبير": "السراي الحكومي"}   # landmark spellings -> one display name
 def load_places():
@@ -182,6 +183,38 @@ def build(items, now):
             else: out.append(ev)
     return out, unplaced, nokind
 
+_PT = []
+def _hours(a, b): return abs((datetime.fromisoformat(a["t"].replace("Z", "+00:00")) - datetime.fromisoformat(b["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
+def same_incident(a, b):
+    """two stored events that report ONE incident: close in time and place, and either the same kind (as build() merges new ones)
+    or worded as the same story whatever the kind"""
+    dt = _hours(a, b)
+    if dt > 12: return False
+    d = km((a["lat"], a["lon"]), (b["lat"], b["lon"]))
+    area = (a.get("prec", 2) == 1 or b.get("prec", 2) == 1) and a.get("gov") and a.get("gov") == b.get("gov")
+    if not (a["place"] == b["place"] or d < 3 or area): return False
+    if a["type"] == b["type"] and dt < 6 and (a["place"] == b["place"] or (a["type"] != "road" and (d < 3 or area))): return True
+    global _PT
+    if not _PT: _PT = load_place_names("geo_lb.tsv", os.path.join(HERE, "seed_places.json"), os.path.join(HERE, "landmarks.json")) or frozenset({"_"})
+    return same_story(a["title"], b["title"], _PT)
+def consolidate(ev):
+    """one event per incident, also across the events kept from earlier runs; the better-located, better-sourced report survives"""
+    ev.sort(key=lambda e: e["t"]); n = 0; i = 0
+    while i < len(ev):
+        a = ev[i]; j = i + 1
+        while j < len(ev):
+            b = ev[j]
+            if same_incident(a, b):
+                for sx in b.get("srcs", []):
+                    if sx not in a["srcs"]: a["srcs"].append(sx)
+                if b.get("tr", 2) < a.get("tr", 2): a.update(title=b["title"], src=b["src"], tr=b["tr"], url=b.get("url"))
+                if (b.get("prec", 2), -(b.get("approx") or 99)) > (a.get("prec", 2), -(a.get("approx") or 99)):
+                    for k2 in ("lat", "lon", "place", "prec", "approx", "gov"): a[k2] = b[k2]
+                del ev[j]; n += 1
+            else: j += 1
+        i += 1
+    return n
+
 def sanity(e):
     """checked on EVERY cycle (seconds), for new and retained events alike: returns the reason an event must not be on the map, or None"""
     t = e.get("title", ""); n = norm(t)
@@ -207,6 +240,8 @@ def main():
         try: age = (now - datetime.fromisoformat(e["t"].replace("Z", "+00:00"))).total_seconds() / 3600
         except Exception: continue
         if e["id"] not in have and age < KEEP_H and e.get("gv") == GV: ev.append(e)
+    nm = consolidate(ev)
+    if nm: print("merged", nm, "duplicate reports of the same incident")
     flagged = []
     for e in list(ev):
         why = sanity(e)

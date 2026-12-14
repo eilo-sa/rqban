@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real-time breaking news about Yemen from the public Telegram channels of trusted outlets
 (free web preview at t.me/s/<channel>). Writes breaking.json; the page merges it with news.json."""
-import json, re, sys, hashlib, urllib.request
+import json, os, re, sys, hashlib, urllib.request
 from datetime import datetime, timezone, timedelta
 from fetch_civil import TG, iso
 from fetch_ticker import BAN, channels
@@ -12,6 +12,7 @@ KEY = re.compile(r"(?<![\w])(?:و|ف)?(?:ب|ل|لل)?(?:(?:ال)?يمن\w*|(?:ا
 SKIP = re.compile(r"يعزي|يعزّي|تعزي|تعزّي|تعزية|تعازي|يهنئ|تهنئة|برقية تعزية|برقية تهنئة|محافظة البحر الأحمر|الغردقة|مهرجان البحر الأحمر|مباراة|الدوري|منتخب|كرة القدم")
 URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|يستهدف|تستهدف|اعتراض|قتلى|مقتل|سفينة|معارك|مواجهات|استهدف|اعتداء|إصابات|إصابة|ضربة|ضربات|مواجهات|تصعيد")
 def clean(t):
+    t = re.sub(r"%0[AaDd]|%20", " ", t)            # a raw url-encoded newline that some posts carry
     t = re.sub(r"https?://\S+", " ", t)
     t = re.sub(r"#(\w+)", lambda m: m.group(1).replace("_", " "), t)
     t = t.replace("‏", "").replace("‎", "")
@@ -26,6 +27,7 @@ def clean(t):
 now = datetime.now(timezone.utc)
 try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
 except Exception: old = []
+for _x in old: _x["h"] = re.sub(r"\s*%0[AaDd]|%20", " ", _x.get("h", "")).strip()
 by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
 ok = 0
@@ -48,7 +50,11 @@ for ch, (name, tier, brk) in CH.items():
         seen.add(k)
         by[pid] = {"id": hashlib.sha1(pid.encode()).hexdigest()[:12], "t": t, "s": name, "h": h, "url": "https://t.me/" + m["post"],
                    "tr": tier, "u": 1 if u and tier <= 2 else 0, "tg": 1}
-items = sorted(by.values(), key=lambda x: x["t"], reverse=True)[:40]
+from dedupe import load_place_names, merge_stories
+_PLACES = load_place_names("geo_ye.tsv")
+before = len(by)
+items = sorted(merge_stories(list(by.values()), _PLACES), key=lambda x: x["t"], reverse=True)[:40]   # one item per story, however many outlets carried it
+if before != len(items): print("merged", before - len(items), "duplicate stories")
 if not ok: print("all channels failed; keep old"); sys.exit(0)
 if items == sorted(old, key=lambda x: x["t"], reverse=True)[:40]: print("no change"); sys.exit(0)
 json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

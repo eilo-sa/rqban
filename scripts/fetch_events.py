@@ -7,6 +7,8 @@ import json, re, sys, hashlib, time
 from datetime import datetime, timezone, timedelta
 sys.path.insert(0, __file__.rsplit("/", 1)[0])
 from fetch_ticker import KEY, BAN
+from dedupe import same_story, load_place_names
+_PLACE_TOK = frozenset()   # filled on first use: stemmed words of every gazetteer name (a different named place on each side = a different incident)
 
 OUT, KEEP_H = "events.json", 72
 
@@ -64,7 +66,7 @@ T = [
  ("hum",   re.compile(r"مساعدات|إغاثة|إغاثية|إنسانية|كوليرا|نازح|نازحين|النزوح|سيول|فيضانات|مياه صالحة|مركز الملك سلمان|البرنامج السعودي|إعمار|مجاعة|أمن غذائي|حملة طبية|مشروع مسام|نزع الألغام"), None),
 ]
 NOT_DRONE = re.compile(r"مسيرة (?:حاشدة|جماهيرية|سلمية)|مسيرات (?:حاشدة|جماهيرية)|المسيرة القرآنية|قناة المسيرة")
-TALK = re.compile(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|ورشة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|تحذر|يحذر|تحذير|يرحب|ترحب|تقرير أممي|مزاعم|يزعم|تزعم|ينفي|تنفي|نفى|عارية|يفند|تفند|أكاذيب")
+TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ندّد|أستاذ دراسات|أستاذ العلوم|محلل سياسي|خبير|باحث|تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|ورشة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|تحذر|يحذر|تحذير|يرحب|ترحب|تقرير أممي|مزاعم|يزعم|تزعم|ينفي|تنفي|نفى|عارية|يفند|تفند|أكاذيب")
 
 
 # ---- Geographic accuracy -------------------------------------------------------------------
@@ -72,7 +74,7 @@ TALK = re.compile(r"تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 7  # geocoder version: bump to re-validate every stored event on the next run
+GV = 8  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -666,6 +668,12 @@ def _same_facility(a, b, dt, d, sc):
             gen = set(norm(w) for w in "مقر قوات قيادة قاعدة معسكر ثكنة مركز محطة قصر سجن كلية بمديرية مديرية في على من الى إلى".split())
             return len({w for w in norm(pa).split() if len(w) >= 3 and w not in gen} & {w for w in norm(pb).split() if len(w) >= 3 and w not in gen}) >= 2
     return False
+def _story(a, b):
+    global _PLACE_TOK
+    if not _PLACE_TOK: _PLACE_TOK = load_place_names("geo_ye.tsv") or frozenset({"_"})
+    """the two headlines say the same thing (shared content-word check, numbers and place names must agree)"""
+    try: return same_story(a["title"], b["title"], _PLACE_TOK)
+    except Exception: return False
 def same_incident(a, b):
     """a, b: stored events. Same kind, within 6h, located within ~50 km of each other (or the same place) and worded as the same incident"""
     same_kind = a["type"] == b["type"]
@@ -674,7 +682,7 @@ def same_incident(a, b):
     d = km_between(a["lat"], a["lon"], b["lat"], b["lon"])
     if a["place"] != b["place"] and d > 50: return False
     sc = similarity(a["title"], b["title"])
-    if not same_kind: return _same_facility(a, b, dt, d, sc)
+    if not same_kind: return _same_facility(a, b, dt, d, sc) or (dt <= 3 and (sc >= .65 or _story(a, b)))   # one story worded with a different kind (air / clash) by two outlets
     # same number of strikes in the same area within a few hours = one incident reported with different precision (one gives the area, one the mountain)
     STRK = re.compile(r"غارة|غارات|ضربة|ضربات|غارتين|غارتان|ضربتين|ضربتان")
     if (_nums(a["title"]) & _nums(b["title"]) and STRK.search(a["title"]) and STRK.search(b["title"]) and dt <= 4
@@ -686,7 +694,7 @@ def same_incident(a, b):
         if pa and pb:
             gen = set(norm(w) for w in "مقر قوات قيادة قاعدة معسكر ثكنة مركز محطة قصر سجن كلية بمديرية مديرية في على من الى إلى".split())
             if len({w for w in norm(pa).split() if len(w) >= 3 and w not in gen} & {w for w in norm(pb).split() if len(w) >= 3 and w not in gen}) >= 2: return True
-    return sc >= .6 or (a["place"] == b["place"] and dt <= 3 and sc >= .45)
+    return sc >= .6 or (a["place"] == b["place"] and dt <= 3 and sc >= .45) or _story(a, b)
 def _geo_rank(e): return (0 if e.get("approx") else 1, e.get("prec", 0))
 def merge_incident(keep, drop):
     for sx in drop.get("srcs", []):
