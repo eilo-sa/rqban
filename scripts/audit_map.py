@@ -34,6 +34,8 @@ except Exception as e:
     fe = None; BAN = None; bad("high", "audit", "could not load the geocoder: %s" % str(e)[:80])
 
 # ---- events
+HAVE_INDEX = os.path.isfile("geo_ye.tsv")   # without the OSM index the geocoder re-check would only raise false alarms
+if not HAVE_INDEX: bad("low", "audit", "place index geo_ye.tsv missing: position re-checks skipped")
 ev = (load("events.json") or {}).get("items", [])
 seen_pos = {}
 for e in ev:
@@ -48,7 +50,7 @@ for e in ev:
     k = (round(la, 3), round(lo, 3))
     if k in seen_pos and seen_pos[k] != e.get("place"): bad("low", "events", "two different places pinned at the same spot", ref)
     seen_pos[k] = e.get("place")
-    if fe:
+    if fe and HAVE_INDEX:
         try:
             kind = fe.kind(e["title"]); p = fe.resolve(re.sub(r"\s+", " ", e["title"]), kind)[0] if kind else None
         except Exception as ex:
@@ -166,7 +168,8 @@ except Exception as e: bad("low", "show", "تعذر تدقيق العرض: " + t
 sev = {"high": 0, "med": 0, "low": 0}
 for i in issues: sev[i["sev"]] += 1
 rep = {"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ok": sev["high"] == 0, "counts": sev, "checked": {"events": len(ev), "civil": len(civ)}, "history": (load(OUT) or {}).get("history", [])[-287:] + [[int(now), sev["high"], sev["med"], sev["low"]]], "issues": issues[:200]}
-try: rep["ledger"] = findings.update("yemen", issues)
+_recent = {e.get("id") for e in ev if (ts(e.get("t")) or 0) > now - 24 * 3600}   # the map shows 24 h: older events are not the ledger's business
+try: rep["ledger"] = findings.update("yemen", [i for i in issues if not (i["area"] in ("events", "unresolved", "safety", "dupes") and i["ref"] and not any(r in _recent for r in str(i["ref"]).split(" / ")))], checked=len(_recent))
 except Exception as _e: rep["ledger"] = {"error": str(_e)[:60]}
 json.dump(rep, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("audit:", "OK" if rep["ok"] else "PROBLEMS", sev, "events=%d" % len(ev))

@@ -11,11 +11,14 @@ def _key(country, i):
     msg = re.sub(r"[-+]?\d+(\.\d+)?", "#", str(i.get("msg", "")))          # numbers vary between runs: same problem
     return "%s|%s|%s|%s" % (country, i.get("area", ""), msg[:90], i.get("ref", ""))
 
-def update(country, issues, path=FILE, now=None):
+ACC_AREAS = ("location", "icons", "dupes", "events", "safety", "unresolved")   # problems that mean a wrong thing is on the map
+
+def update(country, issues, path=FILE, now=None, checked=0):
     now = int(now or time.time()); day = time.strftime("%Y-%m-%d", time.gmtime(now))
     try: led = json.load(open(path, encoding="utf-8"))
     except Exception: led = {}
     items = led.get("items") or {}
+    days = led.get("days") or {}
     seen = set()
     for i in issues:
         k = _key(country, i); seen.add(k)
@@ -27,13 +30,25 @@ def update(country, issues, path=FILE, now=None):
     for k, r in items.items():
         if r["country"] != country or k in seen or r.get("resolved_at"): continue
         r["miss"] += 1
-        if r["miss"] >= MISS: r["resolved_at"] = now
+        if r["miss"] >= MISS:
+            r["resolved_at"] = now
+            cc = days.setdefault(day, {}).setdefault(country, {"runs": 0, "high": 0, "med": 0, "low": 0, "max_open": 0})
+            cc["closed"] = cc.get("closed", 0) + 1
+            cc["fix_min"] = cc.get("fix_min", 0) + (now - r["first_seen"]) // 60
     closed = sorted([k for k, r in items.items() if r.get("resolved_at")], key=lambda k: items[k]["resolved_at"])
     for k in closed[:-KEEP_CLOSED]: del items[k]
-    days = led.get("days") or {}
     d = days.setdefault(day, {})
     c = d.setdefault(country, {"runs": 0, "high": 0, "med": 0, "low": 0, "max_open": 0})
     c["runs"] += 1
+    # accuracy sample: events checked vs events with a med/high map problem in this run
+    flagged = set()
+    for i in issues:
+        if i.get("sev") in ("high", "med") and i.get("area") in ACC_AREAS:
+            for r in str(i.get("ref", "")).split(" / "):
+                if r: flagged.add(r)
+    c["checked"] = c.get("checked", 0) + int(checked or 0)
+    c["flagged"] = c.get("flagged", 0) + min(len(flagged), int(checked or 0))
+    c["opened"] = c.get("opened", 0) + sum(1 for i in issues if items[_key(country, i)]["first_seen"] == now)
     for sv in ("high", "med", "low"): c[sv] += sum(1 for i in issues if i.get("sev") == sv)
     c["max_open"] = max(c["max_open"], len(issues))
     for old in sorted(days)[:-30]: del days[old]

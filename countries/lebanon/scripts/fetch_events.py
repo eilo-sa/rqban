@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 6
+KEEP_H, GV = 72, 7
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -104,6 +104,7 @@ TYRE = ("صور", 33.271, 35.196, "seed")
 PFX = r"(?<![\w])(?:و|ف)?(?:ب|ل|لل|ك)?(?:ال)?"
 def _rx(names): return re.compile(PFX + "(" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + r")(?![\w])") if names else None
 PL_RX = _rx(list(PL))
+QADA_RX = re.compile(norm(r"(?:قضاء|محافظة|محافظه)\s*$"))
 TYRE_RX = re.compile(norm(r"(?<![\w])(?:مدينة|قضاء|منطقة|بلدة|ميناء)\s+صور(?![\w])"))
 GOVN = {norm(n): n for n in GOV}; GOVN.update({norm("محافظة " + n): n for n in GOV})
 GOV_ALIAS = {norm("جنوب لبنان"): "الجنوب", norm("شمال لبنان"): "الشمال", norm("النبطيه"): "النبطية", norm("بعلبك"): "البقاع", norm("الهرمل"): "البقاع", norm("عكار"): "الشمال", norm("جبل لبنان"): "جبل لبنان"}
@@ -130,8 +131,10 @@ def locate(text):
     if PL_RX:
         for m in PL_RX.finditer(t): hits.append((m.start(1), m.group(1)))
     mt = TYRE_RX.search(t)
-    if mt: hits.append((mt.start(), "صور"))
-    hits.sort()
+    if mt: hits.append((mt.end() - 3, "صور"))
+    # a place written as the district of another ("في بلدة حاريص ... في قضاء بنت جبيل") is context, not the incident's spot:
+    # villages come first, names right after قضاء/محافظة only when nothing finer is named
+    hits.sort(key=lambda h: (bool(QADA_RX.search(t[max(0, h[0] - 12):h[0]])), h[0]))
     found = []
     for pos, nm in hits:
         if nm == "صور": cand = [TYRE]

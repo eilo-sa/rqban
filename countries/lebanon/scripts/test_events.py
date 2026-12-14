@@ -77,4 +77,15 @@ chk("different kinds at the same place stay separate", {x["type"] for x in _l} >
 chk("politician statements are not incidents", E.kind("جبران باسيل ل وهلق شو: كيف يقوم حزب بقطع الطريق وهو في الحكومة") is None and E.kind("النائب نبيل بدر ل هنا بيروت: قائد الجيش يتهاون مع المتظاهرين") is None)
 chk("a word that is also a village name is not a place", (E.locate("أنصار حزب الله يطلقون مفرقعات") or {}).get("place") is None and (E.locate("قطع أوتوستراد تمنين") or {}).get("place") != "قطع")
 chk("singular car march is unrest", E.kind("مسيرة سيارة وبالدراجات النارية لمناصري حزب الله في منطقة برج رحال") == "unrest")
+
+# a village named before "قضاء X" is the incident's spot, the district name is only context
+_saved = dict(E.PL)
+E.PL[E.norm("حاريص")] = [("حاريص", 33.1803, 35.377, "village")]
+E.PL[E.norm("بنت جبيل")] = [("بنت جبيل", 33.12, 35.433, "town")]
+E.PL_RX = E._rx(list(E.PL))
+_h = E.locate("تعرض أطراف بلدتي حاريص وحداثا محلة العرايش في قضاء بنت جبيل لقصف مدفعي إسرائيلي") or {}
+chk("village wins over the district named after قضاء", _h.get("place") == "حاريص")
+_h = E.locate("قصف مدفعي على أطراف قضاء بنت جبيل") or {}
+chk("district name alone is still used", _h.get("place") == "بنت جبيل")
+E.PL.clear(); E.PL.update(_saved); E.PL_RX = E._rx(list(E.PL))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

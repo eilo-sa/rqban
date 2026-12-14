@@ -22,6 +22,8 @@ try:
 except Exception as e:
     fe = None; bad("high", "audit", "could not load the geocoder: %s" % str(e)[:80])
 
+HAVE_INDEX = os.path.isfile("geo_lb.tsv")
+if not HAVE_INDEX: bad("low", "audit", "place index geo_lb.tsv missing: location checks skipped")
 items = []
 for e in load("events.json").get("items", []):
     try: t = datetime.strptime(e["t"], "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
@@ -41,12 +43,12 @@ for e in items:
         k = fe.kind(t)
         if k and k != e.get("type") and e.get("type") not in ("road", "doc"): bad("med", "icons", "icon type %s differs from the current rules (%s)" % (e.get("type"), k), ref)
         if k is None and e.get("type") not in ("road",): bad("med", "icons", "the current rules no longer treat this text as an incident", ref)
-        loc = fe.locate(t)
+        loc = fe.locate(t) if HAVE_INDEX else None    # without the full place index the comparison would only produce false alarms
         if loc and e.get("prec", 2) >= 1:
             d = km((la, lo), (loc["lat"], loc["lon"]))
             if d > 3: bad("med", "location", "pin is %.0f km from where the current geocoder puts «%s»" % (d, loc["place"]), ref)
             if loc.get("gov") and e.get("gov") and loc["gov"] != e["gov"] and d > 3: bad("med", "location", "governorate differs from the text's place", ref)
-        elif not loc and e.get("prec", 2) >= 2: bad("low", "location", "the place can no longer be resolved from the text", ref)
+        elif HAVE_INDEX and not loc and e.get("prec", 2) >= 2: bad("low", "location", "the place can no longer be resolved from the text", ref)
         if e.get("prec", 2) <= 1 and not e.get("approx"): bad("med", "location", "area-level position shown as a precise pin (no uncertainty ring)", ref)
         if e.get("gv") != fe.GV: bad("low", "events", "geocoder version outdated, awaiting re-verification", ref)
     except Exception as ex:
@@ -62,7 +64,7 @@ for f in ("breaking", "events", "net", "fires"):
 if fresh.get("breaking") is not None and fresh["breaking"] > 180: bad("med", "feeds", "breaking.json has not changed for %d min" % fresh["breaking"])
 sev = {"high": 0, "med": 0, "low": 0}
 for i in issues: sev[i["sev"]] += 1
-try: led = findings.update("lebanon", issues)
+try: led = findings.update("lebanon", issues, checked=len(items))
 except Exception as ex: led = {"error": str(ex)[:60]}
 json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "checked": len(items), "ok": sev["high"] == 0, "counts": sev, "issues": issues[:200], "ledger": led, "feed_age_min": fresh},
           open("audit.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
