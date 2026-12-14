@@ -102,4 +102,14 @@ E.PL_RX = E._rx(list(E.PL))
 _z = E.locate("مراسل الجديد: الجيش الاسرائيلي نفذ تفجيرا في بلدة زوطر الشرقية - قضاء النبطية") or {}
 chk("Zawtar uses its verified landmark even if OSM has a far twin", _z.get("place") == "زوطر الشرقية" and abs(_z.get("lat", 0) - 33.34) < .01)
 E.PL.clear(); E.PL.update(_saved); E.PL_RX = E._rx(list(E.PL))
+
+# 14 Dec live errors: a governorate named in the text excludes same-named villages elsewhere; a head of government's statement is not a marker
+_saved = dict(E.PL)
+E.PL[E.norm("عمارة")] = [("عماره", 34.532, 36.01, "village")]
+E.PL_RX = E._rx(list(E.PL))
+_t = E.locate("مراسل الجديد: قطع طريق تل عمارة - أبلح في البقاع") or {}
+chk("'تل عمارة ... في البقاع' is not the Akkar village", _t.get("gov") == "البقاع" and _t.get("place") != "عماره")
+E.PL.clear(); E.PL.update(_saved); E.PL_RX = E._rx(list(E.PL))
+chk("prime minister's statement is not a marker", E.kind("رئيس الوزراء اللبناني: حرية التعبير والتظاهر سلميا مكفول ولكن لن نقبل بأن يمارس على حساب حقوق الآخرين") is None)
+chk("'بأن' is never read as the village Bann", (E.locate("لن نقبل بأن يمارس على حساب حقوق الآخرين") or {}).get("place") != "بان")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

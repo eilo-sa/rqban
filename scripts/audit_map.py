@@ -97,7 +97,8 @@ def _ind_checks(e):
     for rx, n, gla, glo, lv in fe.G:
         if lv == 2 and n == e.get("place"):
             d = fe.km_between(la, lo, gla, glo)
-            if d > ring + 3 and not fe.CITY_DIR.search(t): out.append(("high", "location", "pin is %.0f km from the named place «%s»" % (d, n)))
+            moved = fe.hou_struck(t, e.get("type")) and fe.side_at(lo, la) == "hou"   # pushed onto Houthi ground by the basic rule: up to ~8 km is expected
+            if d > ring + (8 if moved else 3) and not fe.CITY_DIR.search(t): out.append(("high", "location", "pin is %.0f km from the named place «%s»" % (d, n)))
             break
     # (3) the basic rule: strikes ON Houthi positions are never drawn on government-held ground
     if fe.hou_struck(t, e.get("type")) and fe.side_at(lo, la) != "hou": out.append(("high", "location", "strike on Houthi positions is pinned on government-held ground"))
