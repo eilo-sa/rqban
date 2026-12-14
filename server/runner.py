@@ -19,7 +19,7 @@ try:   # deploy gate: a freshly deployed commit that keeps crashing the runner i
         print("gate: rolled back after repeated crashes, restarting on the good version", flush=True); os._exit(1)
 except Exception as _e:
     gate = None; print("gate unavailable:", _e, flush=True)
-SITE = ["index.html", "panel.html", "admin.html", "sw.js", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png", "favicon-16.png", "favicon-32.png"]
+SITE = ["index.html", "panel.html", "admin.html", "sw.js", "manifest.webmanifest", "icon-180-v2.png", "icon-192-v2.png", "icon-512-v2.png", "favicon-16-v2.png", "favicon-32-v2.png"]
 PRIVATE = {"usage.json", "audit.json", "show_audit.json", "findings.json", "autofix.json",
            "places_queue.json", "gazetteer_status.json", "ocha_status.json", "geo_ye.partial.json"}   # places unit: research queue + build state stay private
 # Countries: each one is a fully separate page + data folder (WWW/<slug>/index.html, WWW/<slug>/data/*.json,
