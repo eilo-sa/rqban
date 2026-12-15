@@ -11,6 +11,10 @@ PUBLIC_URL = os.environ.get("RQ_PUBLIC_URL", "https://rqban.app/status.json")
 YEMEN_MAX = {"breaking": 10, "events": 20, "civil": 90}
 COUNTRY_MAX = {"breaking": 10, "events": 20}
 MIN_PAGE_BYTES = 5000
+HEAL_KINDS = ("lane:", "feed:", "audit:")   # a restart fixes dead threads / stuck fetchers; it cannot fix a missing page, bad data or a down public site
+HEAL_MAX = 3           # automatic restarts allowed per HEAL_WINDOW (stops a restart loop)
+HEAL_WINDOW = 3600
+ESCALATE = 600         # seconds: re-alert every 10 min while a fault persists
 AUDIT_MAX = 10         # minutes: the map audit runs every minute
 
 
@@ -30,7 +34,30 @@ class Watchdog:
     def __init__(self, ctx, send=tg_send, now=time.time, fetch=None):
         self.ctx, self.send, self.now = ctx, send, now
         self.fetch = fetch or self._fetch
-        self.fails, self.alerted = {}, {}
+        self.fails, self.alerted, self.last_esc = {}, {}, {}
+
+    def _heal_file(self):
+        w = self.ctx.get("work")
+        return os.path.join(w, "watchdog_heal.json") if w else None
+
+    def heal(self, k, d):
+        """Automatic restart for a dead lane / stuck fetcher. -> True if a restart was triggered. Limited to HEAL_MAX per hour (persisted across restarts)."""
+        rs = self.ctx.get("restart"); f = self._heal_file()
+        if not rs or k.split(":")[0] + ":" not in HEAL_KINDS: return False
+        t = self.now()
+        try: log = [x for x in json.load(open(f)) if t - x < HEAL_WINDOW] if f else []
+        except Exception: log = []
+        if len(log) >= HEAL_MAX:
+            self.send("🛑 تعذّر العلاج التلقائي\n%s\nأعدتُ التشغيل %d مرات خلال الساعة الماضية ولم يُحل العطل — يلزم تدخّل." % (d, len(log)))
+            return False
+        log.append(t)
+        try:
+            if f: json.dump(log, open(f, "w"))
+        except Exception: pass
+        self.send("🔧 علاج تلقائي\n%s\nأعدتُ تشغيل المنصة الآن (المحاولة %d من %d هذه الساعة). إن عاد العطل سيصلك تنبيه جديد." % (d, len(log), HEAL_MAX))
+        try: rs()
+        except Exception as e: print("watchdog: restart failed:", type(e).__name__, flush=True)
+        return True
 
     def _fetch(self, url):
         r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "rqban-watchdog"}), timeout=10)
@@ -96,9 +123,15 @@ class Watchdog:
             if self.fails[k] >= CONFIRM and k not in self.alerted:
                 self.alerted[k] = self.now()
                 self.send("⚠️ تنبيه رقبان\n" + d)
+                self.last_esc[k] = self.now()
+                if self.heal(k, d): return
+            elif k in self.alerted and self.now() - self.last_esc.get(k, self.alerted[k]) >= ESCALATE:
+                self.last_esc[k] = self.now()
+                self.send("🚨 العطل مستمر منذ %d دقيقة\n%s" % ((self.now() - self.alerted[k]) / 60, d))
         for k in list(self.fails):
             if k not in cur:
                 self.fails.pop(k)
+                self.last_esc.pop(k, None)
                 if k in self.alerted:
                     since = int((self.now() - self.alerted.pop(k)) / 60)
                     self.send("✅ عاد للعمل (%s)\nدام العطل نحو %d دقيقة" % (k, since))

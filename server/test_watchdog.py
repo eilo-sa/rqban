@@ -49,5 +49,23 @@ open(wk + "/review.json", "w").write(rv(60, "credit")); pr = w2.problems()
 check("review:yemen" in pr and "رصيد" in pr["review:yemen"], "credit used up: flagged")
 open(wk + "/review.json", "w").write(rv(60, "rate")); check("review:yemen" not in w2.problems(), "a passing rate limit is not an alert")
 open(wk + "/lebanon/review.json", "w").write(rv(20 * 60)); check("review:lebanon" in w2.problems(), "stalled 20 min: flagged")
+# self-healing + escalation
+hw = tempfile.mkdtemp(); rs = []; hs = []; T0 = T[0]
+hok = {k: T[0] for k in ok}; hok["breaking"] = T[0] - 40 * 60
+c3 = dict(ctx, work=hw, started=T[0] - 7200, last_ok=lambda: hok, restart=lambda: rs.append(1), lanes=lambda: ["dead-lane"])
+w3 = W.Watchdog(c3, send=hs.append, now=lambda: T[0], fetch=fetch)
+w3.step(); check(not rs, "heal: first failure waits")
+w3.step(); check(len(rs) == 1 and any("علاج تلقائي" in m for m in hs), "heal: confirmed dead lane -> automatic restart + message")
+for _ in range(2): T[0] += 1; w3.step()
+check(len(rs) >= 1, "heal: attempted")
+w4 = W.Watchdog(c3, send=hs.append, now=lambda: T[0], fetch=fetch); w4.step(); w4.step(); w4.step(); w4.step(); w4.step(); w4.step()
+check(len(rs) <= 3, "heal: at most 3 restarts per hour")
+check(any("تعذّر العلاج" in m for m in hs), "heal: limit reached -> says manual action needed")
+# escalation: broken page (not healable) re-alerts every 10 min
+os.remove(d + "/lebanon/index.html"); es = []; w5 = W.Watchdog(ctx, send=es.append, now=lambda: T[0], fetch=fetch)
+w5.step(); w5.step(); n0 = len(es); T[0] += 11 * 60; ok.update({k: T[0] for k in ok}); w5.step()
+check(len(es) == n0 + 1 and "مستمر" in es[-1], "escalation after 10 min")
+w5.step(); check(len(es) == n0 + 1, "no escalation spam")
+open(d + "/lebanon/index.html", "w").write("x" * 6000)
 os.environ.pop("ANTHROPIC_API_KEY", None)
 print("fail", fails); sys.exit(1 if fails else 0)
