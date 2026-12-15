@@ -106,6 +106,8 @@ chk("yesterday's tally ('شن أمس الاثنين 83 غارة') is no marker",
 chk("a casualty tally ('مصرع 313 حوثيا… ب83 غارة') is no marker", F.kind("مصرع 313 حوثيا وتدمير آليات وأسلحة ب83 غارة جوية في تعز") is None)
 chk("a ground raid ('عملية إغارة') is a clash, not an air strike", F.kind("القوات المسلحة والمقاومة الشعبية تنفذ عملية إغارة نوعية على تجمعات للحوثيين في منطقة المقضى بعزلة الأقروض") == "clash")
 chk("a few strikes with civilian deaths stay an air strike", F.kind("مقتل 3 مدنيين في غارة على صعدة") == "air")
+chk("a casualty tally over months is no marker", F.kind("الحكومة اليمنية: حصار الحوثي لتعز أسفر عن 846 قتيلا وجريحا خلال 4 شهور") is None)
+chk("a fresh incident with casualties stays a marker", F.kind("مقتل 3 مدنيين بقصف حوثي على حي سكني في تعز") == "clash")
 p = F.locate("مصادر من الحديدة: ضربات جوية تستهدف مواقع عسكرية حوثية بمطار الحديدة", "air")
 chk("'بمطار الحديدة' is placed on Hodeidah airport", p and p[0] == "مطار الحديدة" and abs(p[1] - 14.753) < .01 and abs(p[2] - 42.9763) < .01 and p[3] == 3)
 chk("a facility keeps its real point (no spreading)", F.finalize("6ffa7a4b49", p) == (14.753, 42.9763))
