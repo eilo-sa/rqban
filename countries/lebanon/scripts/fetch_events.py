@@ -75,6 +75,7 @@ def kind(t):
     if ISR_STRIKE.search(t) and not ISR_GROUND.search(t): return "air"
     for k, rx in RULES:
         if rx.search(t):
+            if k == "mov" and re.search(norm(r"رشاش|الرشاشة|رصاص|إطلاق نار|اطلاق نار|بالأسلحة|قذائف|مدفعي"), t): return "clash"   # a 'sweep' with machine-gun fire is shooting, not just a move
             if k == "unrest" and not rx.search(PRE_PROTEST.sub(" ", t)): continue   # only a protest still to come ('قبيل الوقفة الاحتجاجية')
             if k == "drone" and NOT_DRONE.search(t) and not re.search(r"صاروخ|صواريخ", t): continue
             if k == "drone" and WEAPON_SITE.search(t) and not re.search(norm(r"مسير\w*\s+(?:اسرائيلي|تستهدف|استهدفت)|اطلاق|اطلق|اعتراض|اعترض"), WEAPON_SITE.sub(" ", t)): continue
