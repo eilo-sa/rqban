@@ -52,6 +52,7 @@ chk("a live blast is still an attack", E.kind("انفجار قوي في مرفأ
 chk("gaza text is foreign", E.foreign_only("الأمطار مستمرة في إغراق الخيام في كل غزة وسط قيود على وصول الإغاثة"))
 chk("gaza + lebanon in one text is not foreign", not E.foreign_only("هاكابي: لا تغييرات في السياسة تجاه غزة ولبنان وإيران"))
 chk("closure verb after the road noun", E.kind("جسر الرينج الذي أغلقه متظاهرون ليل السبت") == "road")
+chk("sudan (Blue Nile) news is foreign even with 'الخيام' = tents", E.foreign_only("مفوضة العون الإنساني بالنيل الأزرق للجزيرة: 100ألف نزحوا مؤخرا من مدن باو ودندرو وسالي ويحتاجون الغذاء والخيام"))
 chk("iraq news is not lebanese", E.foreign_only("العراق ينفي التوجّه لشراء منظومة إس-400 الروسية والبرلمان يدعم حصر السلاح بيد الدولة"))
 chk("iraqi passport at the beirut airport stays", not E.foreign_only("سلمان محمد الذي أوقف في المطار يحمل الجنسيتين البحرينية والعراقية وقد دخل إلى لبنان بجواز سفر عراقي"))
 chk("gulf states invited to the lebanon initiative stay", not E.foreign_only("السعودية ومصر والإمارات وقطر والبحرين مدعوون لمبادرة سيادة لبنان"))
