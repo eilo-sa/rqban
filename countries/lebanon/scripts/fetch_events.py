@@ -7,19 +7,19 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 9
+KEEP_H, GV = 72, 10
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
 TALK = re.compile(norm(r"أدان|أدانت|استنكر|استنكرت|ندد|ندّد|(?<![\w])(?:ل|لـ)\s*(?:هنا بيروت|وهلق شو|MTV|LBCI|الجديد|الحدث|الجزيرة|العربية)\s*:|أستاذ|محلل سياسي|خبير|باحث|(?:^|\s)(?:النائب|النائبة|الوزير|الوزيرة|المحامي|المفتي|البطريرك|المطران|الشيخ|السيد)\s+(?:\S+\s+){0,3}?(?:ل\S*|يقول|قال|يرى|يعتبر|يؤكد|يتهاون|يطالب)\b|^(?:\S+\s+){0,2}(?:باسيل|جعجع|بري|ميقاتي|قاسم|جنبلاط|الحريري|فرنجية|قبلان|الراعي|رعد|فضل الله|سلام|عون|مخزومي|الجميل|كنعان|محفوظ|محفوض|ضو|بدر)\s*(?:(?:ل|لـ)\S*(?:\s+\S+)?\s*)?:|^(?:\S+\s+){0,3}(?:رئيس الوزراء|رئيس الحكومة|رئيس الجمهورية|رئيس مجلس النواب|رئيس البرلمان|قائد الجيش|وزير\s+\S+)(?:\s+(?:اللبناني|اللبنانية|\S+)){0,2}\s*:|تبحث|يبحث|يلتقي|التقى|تلتقي|لقاء|اجتماع|يستقبل|استقبل|تستقبل|مباحثات|تدين|يدين|إدانة|يدعو|تدعو|يطالب|تطالب|ندوة|مؤتمر|يناقش|تناقش|اتصال هاتفي|سفير|سفيرة|محادثات|مفاوضات|تصريح|يرحب|ترحب|تنفي|ينفي|نفى|يزعم|تزعم|مزاعم"))
 NOT_DRONE = re.compile(norm(r"مسيرة\s+(?:ب)?(?:ال)?(?:سيار|دراج|آلي|مركب|نار)\w*|مسيرة (?:حاشدة|جماهيرية|سلمية|احتجاجية|شعبية|راجلة|سيارات|دراجات|آليات|مركبات|نارية)|مسيرات (?:حاشدة|احتجاجية|سيارات|دراجات)"))
-REPORT_RX = re.compile(norm(r"ذكرى|تقرير|التقرير|تقارير|المحقق العدلي|محقق|يوجه التهم|التهم|اتهام|مدعي|التحقيق|تحقيق|قرار ظني|لائحة اتهام|محكمة|المحكمة|القضاء|قاض|دعوى|مذكرة توقيف|استجواب|ادعاء|النيابة"))
+REPORT_RX = re.compile(norm(r"استدعاء\w*|قضائي\w*|الهندسة المالية|ذكرى|تقرير|التقرير|تقارير|المحقق العدلي|محقق|يوجه التهم|التهم|اتهام|مدعي|التحقيق|تحقيق|قرار ظني|لائحة اتهام|محكمة|المحكمة|القضاء|قاض|دعوى|مذكرة توقيف|استجواب|ادعاء|النيابة"))
 LIVE_RX = re.compile(norm(r"غارة|غارات|قصف|اشتباك|مسير|درون|يغلقون|يقطعون|قطعوا|متظاهر|احتجاج|مفرقعات|مناصر\w*|اتباع|انصار"))
 RULES = [  # (type, regex): first match wins
     ("fire",  re.compile(norm(r"(?:اندلع|اندلاع|نشب|نشوب)\s+حريق|(?:حريق|احتراق|حرق|احراق|إحراق|أحرق\w*|احرق\w*|يحرق\w*|اضرام|إضرام|تخريب|تحطيم|تكسير|اتلاف|إتلاف)\s+(?:\S+\s+){0,3}?(?:شقة|شقق|منزل|منازل|مبنى|بناية|سيارة|سيارات|آلية|محل|محلات|متجر|مطعم|مكتب|مقر|ممتلكات|خيمة|خيم|مركز|كنيسة|مسجد|مستودع|مصنع|مبان)"))),
-    ("road",  re.compile(norm(r"(?:قطع|يقطع\w*|قطعوا|قطعت|اغلاق|إغلاق|غلق|يغلق\w*|اغلق\w*|أغلق\w*|مغلق\w*|مقطوع\w*|سد|يسد\w*)\s+(?:\S+\s+){0,6}?(?:طريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|مسلك|شارع|شوارع)|(?:طريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|شارع)\s+(?:\S+\s+){0,8}?(?:مقطوع\w*|مغلق\w*|قطع|اغلاق|إغلاق|اغلق\w*|أغلق\w*|يغلق\w*|قطعو\w*)"))),
+    ("road",  re.compile(norm(r"(?:قطع|يقطع\w*|قطعوا|قطعت|اغلاق|إغلاق|غلق|يغلق\w*|اغلق\w*|أغلق\w*|مغلق\w*|مقطوع\w*|سد|يسد\w*)\s+(?:\S+\s+){0,6}?(?:طريق|الطريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|مسلك|شارع|شوارع)|(?:طريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|شارع)\s+(?:\S+\s+){0,8}?(?:مقطوع\w*|مغلق\w*|قطع|اغلاق|إغلاق|اغلق\w*|أغلق\w*|يغلق\w*|قطعو\w*)"))),
     ("ord",   re.compile(norm(r"(?:قذائف|قذيفة|صواريخ|صاروخ|ذخائر|ذخيرة|الغام|ألغام)\s+(?:قديمة|غير منفجرة|من مخلفات)|(?:عثر|العثور|يعثر|عثرت|ضبط|ضبطت|يضبط|كشف|يكشف|تفكيك|يفكك|فكك|فككت|اكتشاف)\s+(?:\S+\s+){0,4}?(?:قذائف|قذيفة|صواريخ|صاروخ|ذخائر|ذخيرة|عبوة|عبوات|متفجرات|اسلحة|أسلحة|RPG|قنابل|قنبلة|الغام|ألغام|لغم)"))),
-    ("air",   re.compile(norm(r"غارة|غارات|الطيران الحربي|قصف جوي|ضربة جوية|بغارة"))),
+    ("air",   re.compile(norm(r"غارة|غارات|غارتان|غارتين|الطيران الحربي|قصف جوي|ضربة جوية|بغارة"))),
     ("drone", re.compile(norm(r"مسير|درون|صاروخ|صواريخ|اعتراض|اعترض"))),
     ("blast", re.compile(norm(r"نسف|تفجير(?!\s+(?:المرفأ|مرفأ))\w*|(?:ي|ت|ن)?فجّ?ر(?:وا|ت)?\s+(?:\S+\s+){0,3}?[\x22“”]?(?:منزل|منازل|مبنى|مبان|بيوت|بيت|روبوت|جسر|عبوة|عبوات|مخزن|مستودع|نفق|مربع)"))),
     ("mov",   re.compile(norm(r"(?:دبابة|دبابات|ميركافا|آلية|آليات|جرافة|جرافات|دورية|دوريات|قوة|قوات|جنود|تحرك|تحركات|تقدم|توغل)\s+(?:\S+\s+){0,5}?(?:\S*اسرائيل\w*|الاحتلال)|(?:الجيش الاسرائيلي|قوة اسرائيلية|قوات اسرائيلية|جنود اسرائيل\w*|الاحتلال)\s+(?:\S+\s+){0,4}?(?:يتقدم|تقدم|يتوغل|توغل|تحرك|يتحرك|يقيم|اقام|يستحدث|يجرف|جرف|يمشط|تمشيط)"))),
@@ -44,8 +44,16 @@ def _load_kinds():
     except OSError: pass
     return out
 EXT_KINDS = _load_kinds()
+NONSEC = re.compile(norm(r"الهندسة المالية|مصرف لبنان|حاكم المصرف|المصارف|الودائع|المودعين"))   # financial / banking files: not a map subject at all
+# a weapon named only as what a targeted site makes or stores ('sites for manufacturing missiles') is not a missile / drone attack
+WEAPON_SITE = re.compile(norm(r"(?:تصنيع|لتصنيع|انتاج|لانتاج|مخزن|مخازن|لتخزين|تخزين|مستودع\w*|منصة|منصات|ورشة|ورش|مصنع|مصانع)\s+(?:\S+\s+){0,1}?[\x22“”]?(?:ال)?(?:صواريخ|صاروخ|مسيرات|مسيرة)"))
+# the reporter / outlet a report is attributed to ('مراسلة الحدث:', 'مصادر الجديد:') is never the place of the incident
+ATTRIB = re.compile(r"^\s*(?:\S+\s+){0,1}?(?:مراسل|مراسله|مراسلة|مصادر|موفد|موفده|موفدة|مندوب|مندوبه|مندوبة)\s+[^:\n]{1,30}:")
+REL_DIR = re.compile(r"(?<![\w])(?:الى\s+)?(?:شمال|جنوب|شرق|غرب)ي?\s+(?:العاصمه\s+|مدينه\s+)?\S+")
+def strip_attrib(t): return ATTRIB.sub(" ", t, count=1)
 def kind(t):
     raw = t; t = norm(t)
+    if NONSEC.search(t): return None
     if REPORT_RX.search(t) and not LIVE_RX.search(t): return None if TALK.search(t) else "doc"   # a politician's statement that mentions an investigation is a statement, not a report marker   # a report / court / investigation about something: its own marker, never an attack
     for key, rx, need, no in EXT_KINDS:   # dashboard-defined kinds first
         if rx.search(raw) and (not need or need.search(raw)) and not (no and no.search(raw)): return key
@@ -53,6 +61,7 @@ def kind(t):
     for k, rx in RULES:
         if rx.search(t):
             if k == "drone" and NOT_DRONE.search(t) and not re.search(r"صاروخ|صواريخ", t): continue
+            if k == "drone" and WEAPON_SITE.search(t) and not re.search(norm(r"مسير\w*\s+(?:اسرائيلي|تستهدف|استهدفت)|اطلاق|اطلق|اعتراض|اعترض"), WEAPON_SITE.sub(" ", t)): continue
             return k
     return None
 
@@ -127,7 +136,7 @@ def roads_in(text):
     return out
 def locate(text):
     """-> dict(place, lat, lon, prec, approx, gov, also) or None"""
-    t = norm(text); hits = []
+    t = strip_attrib(norm(text)); hits = []
     if PL_RX:
         for m in PL_RX.finditer(t): hits.append((m.start(1), m.group(1)))
     mt = TYRE_RX.search(t)
@@ -135,9 +144,9 @@ def locate(text):
     # a place written as the district of another ("في بلدة حاريص ... في قضاء بنت جبيل") is context, not the incident's spot:
     # villages come first, names right after قضاء/محافظة only when nothing finer is named
     hits.sort(key=lambda h: (bool(QADA_RX.search(t[max(0, h[0] - 12):h[0]])), h[0]))
-    named_g = set()
+    named_g = set(); tg = REL_DIR.sub(" ", t)   # 'south of the capital Beirut' says where it is NOT: no governorate filter from it
     for k_, v_ in list(GOVN.items()) + list(GOV_ALIAS.items()):
-        if re.search(PFX + re.escape(k_) + r"(?![\w])", t): named_g.add(GOV_ALIAS.get(k_, v_) if k_ in GOV_ALIAS else v_)
+        if re.search(PFX + re.escape(k_) + r"(?![\w])", tg): named_g.add(GOV_ALIAS.get(k_, v_) if k_ in GOV_ALIAS else v_)
     named_g = {g for g in named_g if g in GOV}
     if named_g & {"الجنوب", "النبطية"}: named_g |= {"الجنوب", "النبطية"}   # 'the south' is said of both southern governorates
     found = []

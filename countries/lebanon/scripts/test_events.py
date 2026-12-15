@@ -112,4 +112,27 @@ chk("'تل عمارة ... في البقاع' is not the Akkar village", _t.get("
 E.PL.clear(); E.PL.update(_saved); E.PL_RX = E._rx(list(E.PL))
 chk("prime minister's statement is not a marker", E.kind("رئيس الوزراء اللبناني: حرية التعبير والتظاهر سلميا مكفول ولكن لن نقبل بأن يمارس على حساب حقوق الآخرين") is None)
 chk("'بأن' is never read as the village Bann", (E.locate("لن نقبل بأن يمارس على حساب حقوق الآخرين") or {}).get("place") != "بان")
+# 15 Dec hourly-check errors
+_saved = dict(E.PL)
+E.PL[E.norm("الحدث")] = [("الحدث", 33.84, 35.53, "village")]
+E.PL[E.norm("شمسطار")] = [("شمسطار", 33.965, 36.017, "village")]
+E.PL[E.norm("الشويفات")] = [("الشويفات", 33.8085, 35.5115, "landmark")]
+E.PL_RX = E._rx(list(E.PL))
+_t = "مراسلة الحدث: غارتان إسرائيليتان تستهدفان جرود شمسطار ومنطقة الشعرة في البقاع شرق لبنان"
+chk("the outlet 'الحدث' after مراسلة is never the place", (E.locate(_t) or {}).get("place") == "شمسطار")
+chk("'غارتان' is an air strike", E.kind(_t) == "air")
+chk("'مصادر الحدث:' is not the place either", (E.locate("مصادر الحدث: غارة على بلدة شمسطار") or {}).get("place") == "شمسطار")
+chk("the town الحدث itself is still found", (E.locate("غارة على حي في بلدة الحدث") or {}).get("place") == "الحدث")
+_t = 'مشاهد متداولة، قال ناشروها إنها تظهر ما يبدو أنها اشتباكات بين عناصر من الجيش اللبناني ومجموعة من أنصار "حزب الله" في منطقة الشويفات، جنوب العاصمة بيروت.'
+chk("Choueifat, not central Beirut", (E.locate(_t) or {}).get("place") == "الشويفات")
+E.PL.clear(); E.PL.update(_saved); E.PL_RX = E._rx(list(E.PL))
+chk("army statement about 'missile-manufacturing sites' is not a drone marker", E.kind('الجيش الإسرائيلي: المواقع المستهدفة في البقاع شرق لبنان بينها مواقع "لتصنيع الصواريخ"') != "drone")
+chk("a real missile launch still is", E.kind("إطلاق صواريخ من جنوب لبنان باتجاه الجليل") == "drone")
+chk("judicial summons in the financial-engineering file: no marker", E.kind('مصادر الحدث: بعد استدعاءات تفجير مرفأ بيروت البدء باستدعاءات قضائية مرتبطة ب"الهندسة المالية"') is None)
+chk("'قطع الطريق' is a road closure", E.kind("مراسل الجديد: قطع الطريق أمام الحمرا بلازا - زحلة") == "road")
+from lb_common import foreign_only
+chk("Iraqi militia story is foreign", foreign_only("قصف يستهدف مقرا لكتائب حزب الله في جرف الصخر"))
+chk("PMF story is foreign", foreign_only("الحشد الشعبي يعلن مقتل اثنين من عناصره"))
+chk("Lebanese Hezbollah story is not", not foreign_only("حزب الله ينعى أحد عناصره في جنوب لبنان"))
+
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

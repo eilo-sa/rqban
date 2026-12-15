@@ -69,7 +69,7 @@ ATTACK = r"هجوم|هجمات|استهداف|استهدف|يستهدف|تسته
 T = [
  ("sea",   re.compile(r"(?:سفينة|سفن|ناقلة|ناقلات|زورق|زوارق|قارب|قوارب|خفر السواحل|بحارة|طاقم|ملاحة)"), re.compile(ATTACK)),
  ("drone", re.compile(r"مسيّرة|مسيرة|مسيرات|مسيّرات|طائرة بدون طيار|صاروخ|صواريخ|باليستي|بالستي|مقذوف"), None),
- ("air",   re.compile(r"غارة|غارات|ضربات جوية|ضربة جوية|عمليات جوية|قصف جوي|طيران التحالف|مقاتلات|(?<![\w])الطيران"), None),
+ ("air",   re.compile(r"غارة|غارات|غارتان|غارتين|للطيران|تحليق\w* (?:ل|لل)?(?:ال)?طيران|ضربات جوية|ضربة جوية|عمليات جوية|قصف جوي|طيران التحالف|مقاتلات|(?<![\w])الطيران"), None),
  ("clash", re.compile(r"اشتباك|اشتباكات|معارك|معركة|مواجهات|هجوم|هجمات|قصف|قنص|قناص|تسلل|كمين|عبوة|لغم|ألغام|انفجار|مقتل|قتلى|قتيل|جرحى|إصابة|إصابات|ضحايا|استهداف|اغتيال"), None),
  ("hum",   re.compile(r"مساعدات|إغاثة|إغاثية|إنسانية|كوليرا|نازح|نازحين|النزوح|سيول|فيضانات|مياه صالحة|مركز الملك سلمان|البرنامج السعودي|إعمار|مجاعة|أمن غذائي|حملة طبية|مشروع مسام|نزع الألغام"), None),
 ]
@@ -814,7 +814,18 @@ SMG_REASON = re.compile(r"(?:هجوم|اعتداء|استهداف|يستهدف|�
 GROUND = re.compile(r"مواجهات|اشتباكات|معارك|يخوض|تصد[يّ]|جبهات")
 SUPPORT = re.compile(r"بإسناد|مسنود\w*|بمشاركة|إسناد")   # air / drones named only as support of a ground fight = clash
 FUNERAL = re.compile(r"تشييع|يشيع\w*|مراسم دفن|جنازة|تأبين|تشييعهم")
+# a tally of a past day ('54 غارة ... أمس') is a summary, not an incident happening now: it stays in the news ticker only
+SUMMARY = re.compile(r"\d+\s*(?:غارة|غارات|ضربة|ضربات|هجوم|هجمات)[^.\n]{0,60}(?<![\w])(?:أمس|امس|الأمس|خلال (?:ال)?(?:يوم|ساعات|أسبوع|اسبوع|24))|حصيلة (?:غارات|ضربات|هجمات|يوم)")
+# only explosions heard, nobody / nothing named as their cause: not enough to say what happened, so no marker (ticker only)
+HEARD_ONLY = re.compile(r"(?:سماع|سمع|دوي)\s+(?:\S+\s+){0,2}?(?:انفجار|انفجارات)")
+CAUSE = re.compile(r"غار|طيران|قصف|صاروخ|صواريخ|مسير|مسيّر|حوثي|استهد|هجوم|اشتباك|قذيف|مدفع|عبوة|لغم")
+# 'قصف' on a Houthi facility far from any front line (port, airport, depots, 'capabilities') is a strike from the air, not artillery
+FACILITY_STRIKE = re.compile(r"قصف\w*\s+(?:\S+\s+){0,3}?(?:قدرات|منشأ\w*|ميناء|مطار|مخازن|مخزن|مستودع\w*|منصات|منصة|معسكر)")
+ARTY = re.compile(r"مدفع\w*|هاون|قذائف|قذيفة|كاتيوشا|دبابة|دبابات|قنص|مواجهات|اشتباك\w*|معارك|جبهة|جبهات")
 def kind(text):
+    if SUMMARY.search(text): return None
+    if HEARD_ONLY.search(text) and not CAUSE.search(HEARD_ONLY.sub(" ", text)): return None
+    if FACILITY_STRIKE.search(text) and not ARTY.search(text) and re.search(r"حوثي", text) and not re.search(r"(?:قصف|قصفت|قصفوا)\s+(?:ال)?حوثي|حوثي\w*\s+(?:\S+\s+){0,2}?(?:يقصف|قصف)", text): return "air"
     if FUNERAL.search(text) and not re.search(r"غارة|غارات|هجوم|استهداف", text): return None
     if re.search(r"نزع الألغام|إزالة الألغام|تفكيك (?:الألغام|ألغام)|مشروع مسام", text): return "hum"
     for k, rx, need, no in EXT_KINDS:   # specific kinds first (they may also be talk-like, e.g. an appeal)

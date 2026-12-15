@@ -72,4 +72,15 @@ chk("the same hospital shelling reported 14 h later is one incident", F.same_inc
 _s1 = {"type": "air", "place": "محيط مدينة تعز", "prec": 2, "lat": 13.599, "lon": 44.038, "t": "2026-12-13T19:55:00Z", "title": "غارات على مواقع للحوثي في تعز.. \"الأعنف منذ الحصار\""}
 _s2 = dict(_s1, type="clash", t="2026-12-13T19:54:00Z", title="مراسل الحدث: القصف على مواقع الحوثيين في محيط تعز هو الأعنف منذ بدء حصار المدينة")
 chk("one story worded as air and clash a minute apart is one incident", F.same_incident(_s1, _s2))
+# 15 Dec hourly-check errors
+chk("explosions with warplanes overhead are an air strike", F.kind("سكان في ذمار باليمن: سماع دوي 5 انفجارات بالتزامن مع تحليق للطيران الحربي") == "air")
+chk("explosions heard, cause unknown: no marker", F.kind("مصادر من صنعاء: سماع دوي انفجارات في المدينة") is None)
+chk("explosions heard after an air strike stay air", F.kind("سماع دوي انفجار عنيف إثر غارة جوية على معسكر في صنعاء") == "air")
+chk("strike on Houthi capabilities in a port is air, not artillery", F.kind("مصادر من الحديدة: قصف يستهدف قدرات تشغيلية لميليشيا الحوثي في ميناء رأس عيسى") == "air")
+chk("Houthi shelling of depots in Taiz stays shelling", F.kind("قصف حوثي يستهدف مخازن الغذاء في مدينة تعز") == "clash")
+chk("artillery stays artillery", F.kind("قصف مدفعي حوثي على قرى في الضالع") == "clash")
+chk("a tally of yesterday's strikes is not a new incident", F.kind("القوات الحكومية اليمنية: نواصل القتال مع الحوثيين في جبهات صبر لليوم الثاني و54 غارة على مواقعهم في تعز أمس") is None)
+chk("today's strikes with a number are still an incident", F.kind("مقاتلات التحالف تشن 3 غارات على مواقع الحوثي في صرواح") == "air")
+chk("'غارتان' is an air strike", F.kind("غارتان على مواقع للحوثي في حرض") == "air")
+
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
