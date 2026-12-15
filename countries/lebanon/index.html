@@ -891,7 +891,7 @@ send('pv');setInterval(function(){if(!document.hidden)send('hb')},30000);documen
 <div class="brk off" id="brk" role="button" tabindex="0" aria-label="خبر عاجل — اضغط لعرض كل الأخبار"><b class="brb"><i class="tkp"></i>عاجل</b><div class="brm" id="brm" aria-live="polite"><div class="brs" id="brs"></div><div class="brt" id="brt"></div></div><div class="brx" id="brx"></div><i class="brbar" id="brbar"></i></div>
 <div id="alp" role="dialog" aria-label="آخر التنبيهات"></div>
 <div id="mapw">
- <svg id="map" aria-label="خريطة لبنان"><defs>
+ <svg id="map" aria-label="خريطة لبنان"><defs><filter id="tfb" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="14"/></filter><mask id="tfade" maskUnits="userSpaceOnUse" x="-60" y="0" width="1100" height="620"><rect x="22" y="80" width="928" height="446" fill="#fff" filter="url(#tfb)"/></mask>
   <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#e5e7eb" fill-opacity=".15"/><line x1="0" y1="0" x2="0" y2="6" stroke="#e5e7eb" stroke-width="2.4"/></pattern>
   <pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><rect width="5" height="5" fill="#040b08"/><circle cx="2.5" cy="2.5" r=".75" fill="#1c4636"/></pattern>
   <filter id="blur8" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter>
@@ -1133,6 +1133,7 @@ const $=s=>document.getElementById(s),svg=$('map'),vp=$('vp'),W0=1000,LAT0=Math.
 const X0=34.4,Y1=35.2,S=W0/(37.4-X0);
 let PD=1;const P=(lon,lat)=>[+((lon-X0)*S).toFixed(PD),+((Y1-lat)*S/LAT0).toFixed(PD)];
 const H0=(Y1-32.6)*S/LAT0;
+const BOX=null;
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ring=r=>'M'+r.map(p=>P(p[0],p[1]).join(',')).join('L')+'Z';
 const path=f=>(f.t==='Polygon'?[f.c]:f.c).map(poly=>poly.map(ring).join('')).join('');
@@ -1165,12 +1166,12 @@ function placeLabels(L,k,obs){
 function draw(){
  PD=view.k/base>12?3:view.k/base>3?2:1;
  svg.classList.toggle('satv',lay.nlight||lay.tcolor);svg.classList.toggle('satn',lay.nlight);
- const gk=view.k,f9=(9/gk).toFixed(2),f11=(11/SQ(gk)).toFixed(2);let g='<g class="grid">';
- for(let x=34.5;x<=37;x+=.5){const [a]=P(x,0);g+=`<line x1="${a}" y1="0" x2="${a}" y2="${H0}"/>`;if(gk>.6||x%1===0)g+=`<text x="${+a+3/gk}" y="${H0-6/gk}" font-size="${f9}">${x}°E</text>`}
- for(let y=33;y<=35;y+=.5){const b=P(0,y)[1];g+=`<line x1="0" y1="${b}" x2="${W0}" y2="${b}"/><text x="${4/gk}" y="${b-3/gk}" font-size="${f9}">${y}°N</text>`}
+ const gk=view.k,f9=(9/gk).toFixed(2),f11=(11/SQ(gk)).toFixed(2);let g='<g class="grid">';const GB=BOX?bx():[0,0,W0,H0];
+ for(let x=34.5;x<=37;x+=.5){const [a]=P(x,0);g+=`<line x1="${a}" y1="${GB[1]}" x2="${a}" y2="${GB[3]}"/>`;if(gk>.6||x%1===0)g+=`<text x="${+a+3/gk}" y="${H0-6/gk}" font-size="${f9}">${x}°E</text>`}
+ for(let y=33;y<=35;y+=.5){const b=P(0,y)[1];g+=`<line x1="${GB[0]}" y1="${b}" x2="${GB[2]}" y2="${b}"/><text x="${4/gk}" y="${b-3/gk}" font-size="${f9}">${y}°N</text>`}
  g+='</g>';
  g+=GEO.nb.map(f=>`<path class="nb" d="${path(f)}"/>`).join('');
- if(GEO.af){g+=GEO.af.map(f=>`<path class="nb" d="${path(f)}"/>`).join('');g+=[['إريتريا',41.4,13.5],['جيبوتي',42.6,11.6],['الصومال',47.0,10.5],['إثيوبيا',40.6,11.0]].map(([n,x,y])=>`<text class="sea" x="${P(x,y)[0]}" y="${P(0,y)[1]}" font-size="${f11}">${n}</text>`).join('')}
+ if(GEO.af){g+=GEO.af.map(f=>`<path class="nb" d="${path(f)}"/>`).join('');g+=[['إريتريا',38.6,15.6],['جيبوتي',42.6,11.6],['الصومال',47.0,10.9],['إثيوبيا',39.6,11.3],['مصر',29.5,26.5],['السودان',30.5,16.5],['الأردن',36.6,30.9],['العراق',44.5,31.5],['الكويت',47.6,29.4],['إيران',55.5,29.5],['الإمارات',54.6,23.6],['قطر',51.2,25.3],['البحر الأحمر',36.6,22.5],['الخليج العربي',51.8,27.2]].map(([n,x,y],i)=>`<text class="sea" x="${P(x,y)[0]}" y="${P(0,y)[1]}" font-size="${i>3?(f11*1.35).toFixed(2):f11}">${n}</text>`).join('')}
  g+=`<text class="sea" x="${P(34.62,34.05)[0]}" y="${P(0,34.05)[1]}" font-size="${f11}">البحر المتوسط</text><text class="sea" x="${P(36.95,34.05)[0]}" y="${P(0,34.05)[1]}" font-size="${f11}">سوريا</text><text class="sea" x="${P(35.3,32.85)[0]}" y="${P(0,32.85)[1]}" font-size="${f11}">إسرائيل</text>`;
  const ALL=GEO.lb.map(path).join('');
  g+=`<path d="${ALL}" fill="none" stroke="#3dff9a" stroke-opacity=".07" stroke-width="16" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="${ALL}" fill="none" stroke="#3dff9a" stroke-opacity=".1" stroke-width="7" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
@@ -1543,9 +1544,12 @@ if(SJ){seedDemo();try{localStorage.removeItem('rq-tle')}catch(_){}
  setInterval(satTick,1000);setInterval(()=>{satList();if(!SATLIVE&&ORB.filter(o=>!o.real).every(o=>!o.next&&!o.on))seedDemo()},1000)}
 const view={x:0,y:0,k:1};
 let V0={x:0,y:0,k:1},lvT=0,lvOn=false;
-function live(){gpPos();if(!lvOn){lvOn=true;svg.style.willChange='transform';svg.style.transformOrigin='0 0'}const r=view.k/V0.k;svg.style.transform=`translate(${(view.x-r*V0.x).toFixed(2)}px,${(view.y-r*V0.y).toFixed(2)}px) scale(${r.toFixed(5)})`;$('hudz').textContent=`ZOOM x${view.k.toFixed(2)} · GRID 1°`;sclUpd();clearTimeout(lvT);lvT=setTimeout(commit,160)}
+function bx(){const [a,b]=P(BOX[0],BOX[3]),[c,d]=P(BOX[2],BOX[1]);return [a,b,c,d]}
+function kMin(){if(!BOX)return base*.8;const r=mw.getBoundingClientRect(),[a,b,c,d]=bx(),cov=Math.max(r.width/(c-a),r.height/(d-b)),[e,f]=P(34.4,32.3),[g,h]=P(60,12),sa=Math.min(r.width/(g-e),r.height/(h-f));return Math.min(cov,sa)}
+function clampV(){if(!BOX||!mw)return;const r=mw.getBoundingClientRect();if(!r.width)return;const [a,b,c,d]=bx(),k=view.k;const ax=(lo,hi,sz,v)=>{const w=(hi-lo)*k;return w<=sz?(sz-(lo+hi)*k)/2:Math.min(-lo*k,Math.max(sz-hi*k,v))};let vh=r.height;try{if(mq.matches)vh=Math.min(r.height,viewH())}catch(e){}view.x=ax(a,c,r.width,view.x);view.y=ax(b,d,vh,view.y)}
+function live(){clampV();gpPos();if(!lvOn){lvOn=true;svg.style.willChange='transform';svg.style.transformOrigin='0 0'}const r=view.k/V0.k;svg.style.transform=`translate(${(view.x-r*V0.x).toFixed(2)}px,${(view.y-r*V0.y).toFixed(2)}px) scale(${r.toFixed(5)})`;$('hudz').textContent=`ZOOM x${view.k.toFixed(2)} · GRID 1°`;sclUpd();clearTimeout(lvT);lvT=setTimeout(commit,160)}
 function commit(){const dk=Math.abs(view.k-V0.k)>1e-6;apply();if(dk)draw()}
-function apply(){clearTimeout(lvT);setTimeout(gpPos,0);setTimeout(evpPos,0);if(lvOn){lvOn=false;svg.style.transform='';svg.style.willChange=''}V0={x:view.x,y:view.y,k:view.k};$('hudt').textContent=`TRACKING ${FLIGHTS.length} AC · ${SHIPS.length} VSL`;vp.setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`);hiUpd();sclUpd();$('hudz').textContent=`ZOOM x${view.k.toFixed(2)} · GRID 1°`}
+function apply(){clampV();clearTimeout(lvT);setTimeout(gpPos,0);setTimeout(evpPos,0);if(lvOn){lvOn=false;svg.style.transform='';svg.style.willChange=''}V0={x:view.x,y:view.y,k:view.k};$('hudt').textContent=`TRACKING ${FLIGHTS.length} AC · ${SHIPS.length} VSL`;vp.setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`);hiUpd();sclUpd();$('hudz').textContent=`ZOOM x${view.k.toFixed(2)} · GRID 1°`}
 function fit(){const r=mw.getBoundingClientRect(),mob=matchMedia('(max-width:820px)').matches,ah=mob?Math.max(200,r.height-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--peek'))||178)-16):r.height;svg.setAttribute('viewBox',`0 0 ${r.width} ${r.height}`);
  if(mob){const [x1,y1]=P(35.05,34.72),[x2,y2]=P(36.66,33.03),k=Math.min(r.width/(x2-x1),ah/(y2-y1))*.98;base=k*.8;view.k=k;view.x=(r.width-(x1+x2)*k)/2;view.y=(ah-(y1+y2)*k)/2}else{const k=Math.min(r.width/W0,r.height/H0)*.96;base=k;view.k=k;view.x=(r.width-W0*k)/2;view.y=(r.height-H0*k)/2}apply();draw()}
 let base=1;
@@ -1558,7 +1562,7 @@ function flyTo(mx,my,k1,dur=1600,nh){cancelAnimationFrame(flyA);if(!nh)navPush()
   view.k=k;view.x=W/2-cx*k;view.y=Hh/2-cy*k;if(q<1){live();flyA=requestAnimationFrame(st)}else{flyA=0;commit()}};flyA=requestAnimationFrame(st)}
 function kMax(){return Math.max(base*14,15000/S)}
 function SQ(k){return k/Math.sqrt(Math.min(k,base*14))}
-function zoomAt(f,cx,cy){const nk=Math.max(base*.8,Math.min(kMax(),view.k*f));view.x=cx-(cx-view.x)*nk/view.k;view.y=cy-(cy-view.y)*nk/view.k;view.k=nk;live()}
+function zoomAt(f,cx,cy){const nk=Math.max(kMin(),Math.min(kMax(),view.k*f));view.x=cx-(cx-view.x)*nk/view.k;view.y=cy-(cy-view.y)*nk/view.k;view.k=nk;live()}
 let zt;
 const mw=$('mapw');
 let whT=0;mw.addEventListener('wheel',e=>{e.preventDefault();uiT=Date.now();cancelAnimationFrame(flyA);if(Date.now()-whT>700)navPush();whT=Date.now();const r=mw.getBoundingClientRect(),dy=e.deltaY*(e.deltaMode===1?33:e.deltaMode===2?400:1),f=Math.min(2,Math.max(.5,Math.exp(-dy*(e.ctrlKey?.012:.0021))));zoomAt(f,e.clientX-r.left,e.clientY-r.top)},{passive:false});
@@ -1976,7 +1980,7 @@ function navUI(){const b=$('zbk');if(!b)return;b.disabled=!NAVH.length;$('zbkn')
 function navPush(){const v={x:view.x,y:view.y,k:view.k},l=NAVH[NAVH.length-1];if(l&&Math.abs(l.k/v.k-1)<.01&&Math.hypot(l.x-v.x,l.y-v.y)<4)return;NAVH.push(v);if(NAVH.length>50)NAVH.shift();navUI()}
 function navBack(){const v=NAVH.pop();navUI();if(!v)return;SFX.ping&&SFX.ping();const r=mw.getBoundingClientRect(),W=r.width,Hh=viewH();flyTo((W/2-v.x)/v.k,(Hh/2-v.y)/v.k,v.k,650,1)}
 $('zbk').onclick=navBack;
-function zoomAnim(f,cx,cy,dur=380){cancelAnimationFrame(flyA);navPush();const k0=view.k,x0=view.x,y0=view.y,k1=Math.max(base*.8,Math.min(kMax(),k0*f)),t0=performance.now();if(Math.abs(k1/k0-1)<.01)return;
+function zoomAnim(f,cx,cy,dur=380){cancelAnimationFrame(flyA);navPush();const k0=view.k,x0=view.x,y0=view.y,k1=Math.max(kMin(),Math.min(kMax(),k0*f)),t0=performance.now();if(Math.abs(k1/k0-1)<.01)return;
  const st=now=>{const q=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-q,3),k=k0*Math.pow(k1/k0,e);view.x=cx-(cx-x0)*k/k0;view.y=cy-(cy-y0)*k/k0;view.k=k;if(q<1){live();flyA=requestAnimationFrame(st)}else{flyA=0;commit()}};flyA=requestAnimationFrame(st)}
 function ripple(x,y,out){const d=document.createElement('div');d.className='dbz'+(out?' out':'');d.style.left=x+'px';d.style.top=y+'px';mw.appendChild(d);setTimeout(()=>d.remove(),550)}
 function dblTap(e){const t=performance.now(),p=[e.clientX,e.clientY];if(lastTap&&t-lastTap.t<330&&Math.hypot(p[0]-lastTap.p[0],p[1]-lastTap.p[1])<30){lastTap=null;const r=mw.getBoundingClientRect(),cx=p[0]-r.left,cy=p[1]-r.top,out=e.shiftKey||e.altKey||e.button===2;ripple(cx,cy,out);zoomAnim(out?1/2.5:2.5,cx,cy);uiT=Date.now();return true}lastTap={t,p};return false}
