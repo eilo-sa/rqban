@@ -17,12 +17,13 @@ PER_RUN = 12            # events read per run (runs every 30 s)
 KEEP_H = 48
 WINDOW_H = 24           # older events are never edited (owner rule)
 MOVE_KM = 3.0           # smaller differences are not worth a move
+SKIP_TYPES = {"doc", "road"}   # documents are not field incidents; road closures keep their own fan-out logic
 
 KINDS = {
     "yemen": {
-        "air": "غارة جوية / ضربة جوية من طائرات حربية",
+        "air": "غارة جوية / ضربة جوية من طائرات حربية فقط (كلمة «قصف» وحدها، أو «قصف حوثي»، أو قصف مدفعي ليست air)",
         "drone": "هجوم أو تحليق بطائرة مسيّرة، أو صاروخ (إطلاق/اعتراض)",
-        "clash": "اشتباك بري، قصف مدفعي، هجوم بري، استهداف بالأسلحة على الأرض",
+        "clash": "اشتباك بري، قصف مدفعي أو صاروخي أرضي، قصف حوثي على أحياء أو منازل، هجوم بري، استهداف بالأسلحة على الأرض",
         "sea": "حادث بحري (سفينة، زورق، هجوم في البحر)",
         "hum": "حدث إنساني (مساعدات، نزوح، إغاثة)",
         "smg": "تهريب أو ضبط شحنة أسلحة/مخدرات",
@@ -50,7 +51,8 @@ def now(): return datetime.now(timezone.utc)
 def ts(s):
     try: return datetime.fromisoformat(str(s).replace("Z", "+00:00"))
     except Exception: return None
-def th(t): return hashlib.sha1((t or "").encode()).hexdigest()[:12]
+PV = "2"                # prompt version: a new version re-reads every event in the window
+def th(t): return hashlib.sha1((PV + "|" + (t or "")).encode()).hexdigest()[:12]
 def km(a, b, c, d):
     import math
     return math.hypot((a - c) * 111.32, (b - d) * 111.32 * math.cos(math.radians(a)))
@@ -61,6 +63,12 @@ def control():
     except Exception: c = {}
     r = c.get("review") or {}
     return bool(r.get("on", True)), bool(r.get("apply", False))
+
+
+def control_kind():
+    try: c = json.load(open(os.environ.get("RQ_CONTROL") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server", "control.json"), encoding="utf-8"))
+    except Exception: c = {}
+    return bool((c.get("review") or {}).get("apply_kind", False))
 
 
 def load_reviews(path=REV_F):
@@ -102,7 +110,7 @@ def prompt(country, title):
 - place: أدق مكان وقع فيه الحدث نفسه، منسوخاً حرفياً من النص (قرية، بلدة، حي، مديرية، مدينة). انتبه: «مصادر من الحديدة» أو «مراسلنا في صنعاء» تعني مكان المصدر وليس مكان الحدث. إن لم يذكر النص مكان الحدث فاتركه فارغاً.
 - facility: إن ذكر النص منشأة محددة هي مكان الحدث (مطار، ميناء، معسكر، قاعدة، مستشفى، جسر...) فانسخ اسمها حرفياً مع اسم المدينة إن ذُكر، مثل «مطار الحديدة»، وإلا اتركه فارغاً.
 - governorate: المحافظة التي وقع فيها الحدث بالعربية إن ذكرها النص أو كانت واضحة من المكان المذكور، وإلا فارغ.
-- confidence: high إذا كان النص صريحاً، medium إذا احتاج قليلاً من الاستنتاج، low إذا كان غامضاً."""
+- confidence: high إذا كان النص يذكر صراحةً مكان الحدث ونوعه (حتى لو كان المكان مدينة أو منطقة فقط)، medium إذا احتاج المكان أو النوع إلى استنتاج، low إذا كان غامضاً."""
 
 
 _CLIENT = None
@@ -186,6 +194,7 @@ def norm_g(g): return re.sub(r"^محافظة\s+", "", (g or "").strip()).replace
 # ---------------------------------------------------------------- the lane
 def run(country):
     on, apply_ = control()
+    apply_kind = control_kind()
     if not on: print("review off"); return 0
     if not os.environ.get("ANTHROPIC_API_KEY", "").strip(): return 0   # quiet until the key is added
     try: ev = json.load(open("events.json", encoding="utf-8"))
@@ -194,7 +203,7 @@ def run(country):
     from ksa import in_ksa
     R = load_reviews(); items = R.setdefault("items", {}); st = R.setdefault("stats", {})
     cut = now() - timedelta(hours=WINDOW_H)
-    todo = [e for e in ev.get("items", []) if (ts(e.get("t")) or now()) > cut and items.get(e["id"], {}).get("h") != th(e.get("title"))]
+    todo = [e for e in ev.get("items", []) if (ts(e.get("t")) or now()) > cut and e.get("type") not in SKIP_TYPES and items.get(e["id"], {}).get("h") != th(e.get("title"))]
     todo.sort(key=lambda e: e.get("t", ""), reverse=True)   # newest first: a new event is corrected within the next run
     n = 0
     for e in todo[:PER_RUN]:
@@ -210,7 +219,7 @@ def run(country):
         s["n"] += 1; s["in"] += getattr(usage, "input_tokens", 0) or 0; s["out"] += getattr(usage, "output_tokens", 0) or 0
         s["move"] += "move" in act; s["type"] += "type" in act
         n += 1
-    R["apply"] = apply_; R["updated"] = now().strftime("%Y-%m-%dT%H:%M:%SZ")
+    R["apply"] = apply_; R["apply_kind"] = apply_kind; R["updated"] = now().strftime("%Y-%m-%dT%H:%M:%SZ")
     for k in sorted(st)[:-14]: st.pop(k, None)
     save_reviews(R)
     publish_summary(R)
@@ -234,7 +243,7 @@ def publish_summary(R, path="review.json"):
     """public, text-free summary (decisions keyed by event id: the map already shows each event's text): lets the hourly
     check and the owner see what the second reader decided, and the watchdog see that it runs"""
     rows = sorted(R.get("items", {}).items(), key=lambda kv: kv[1].get("at", ""), reverse=True)[:80]
-    out = {"updated": R.get("updated"), "apply": R.get("apply", False), "model": MODEL, "err": R.get("err"), "err_at": R.get("err_at"),
+    out = {"updated": R.get("updated"), "apply": R.get("apply", False), "apply_kind": R.get("apply_kind", False), "model": MODEL, "err": R.get("err"), "err_at": R.get("err_at"),
            "days": R.get("stats", {}),
            "decisions": [{"id": k, "at": v.get("at"), "act": v.get("act"), "why": v.get("why"), "was": v.get("was"), "loc": v.get("loc"),
                           "ai": {x: (v.get("ai") or {}).get(x) for x in ("incident", "kind", "place", "facility", "governorate", "confidence")} if v.get("ai") else None}
@@ -259,7 +268,7 @@ def apply(items, now_=None, path=REV_F):
         act = r.get("act", "keep"); loc = r.get("loc"); fixed = False
         if "move" in act and loc and not in_ksa(loc[1], loc[2]):
             e.update(place=loc[0], lat=round(loc[1], 5), lon=round(loc[2], 5), prec=loc[3]); e.pop("approx", None); fixed = True
-        if "type" in act and (r.get("ai") or {}).get("kind"):
+        if "type" in act and R.get("apply_kind") and (r.get("ai") or {}).get("kind"):
             e["type"] = r["ai"]["kind"]; fixed = True
         e["rv"] = "fix" if fixed else "ok"
     return {"on": bool(fresh and R.get("apply"))}

@@ -6,7 +6,8 @@
   "review": {
     "_": "القارئ الثاني (Claude Haiku): يعيد قراءة كل حدث جديد خلال دقيقة ويصحح موقعه ونوعه من دليل الأماكن عندنا. on=يعمل، apply=false وضع تجريبي (يسجّل قراراته فقط دون تعديل الخريطة). يحتاج ANTHROPIC_API_KEY في إعدادات السيرفر.",
     "on": true,
-    "apply": false
+    "apply": false,
+    "apply_kind": false
   },
   "poll_seconds": 120,
 
