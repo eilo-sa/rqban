@@ -1202,7 +1202,7 @@ function draw(){
  if(lay.terrain){g+='<use href="#terr" class="terr"/>';if(gk/base>1.4)g+=`<use href="#tcn" class="tcn${gk/base>3?' fine':''}"/>`}if(lay.nlight)g+=gibsImg('night');
  g+=GEO.lb.map((f,i)=>`<path class="gov${sel===f.n?' sel':''}" data-g="${i}" d="${path(f)}" fill="#fff"/>`).join('');
  if(lay.night)g+=`<g class="night" id="night" opacity=".55" style="pointer-events:none">${nightSVG()}</g>`;
- if(lay.roads&&ROADS.length){if(!ROADS.svg)ROADS.svg=`<g class="roads">`+ROADS.map(r=>`<path class="rd ${r.c==='t'?'rt':r.c==='s'?'rs':'rp'}" d="M${r.p.map(p=>P(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('L')}"/>`).join('')+`</g>`;g+=ROADS.svg}
+ if(lay.roads&&ROADS.length){if(!ROADS.svg){const dd={};ROADS.forEach(r=>{const k=r.c==='t'?'rt':r.c==='s'?'rs':'rp';dd[k]=(dd[k]||'')+'M'+r.p.map(p=>P(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('L')});ROADS.svg=`<g class="roads">`+['rp','rs','rt'].filter(k=>dd[k]).map(k=>`<path class="rd ${k}" d="${dd[k]}"/>`).join('')+`</g>`}g+=ROADS.svg}
  if(lay.cables)g+=CABLES.map(l=>`<path class="cable" d="M${l.map(p=>P(...p).join(',')).join('L')}"/>`).join('')+LANDS.map(l=>{const [x,y]=P(l[1],l[2]);return `<rect class="land" x="${x-3/SQ(gk)}" y="${y-3/SQ(gk)}" width="${6/SQ(gk)}" height="${6/SQ(gk)}" data-ld="${esc(l[0])}"/>`}).join('');
  if(lay.gps&&hist<0)g+=JAM.map(j=>{const [x,y]=P(j[0],j[1]);return `<path class="jam" d="${hex(x,y,.2*S)}" fill="${['','#facc15','#fb923c','#ef4444'][j[2]]}" fill-opacity="${.18+j[2]*.1}" data-jam="${j[2]}"/>`}).join('');
  if(lay.fires&&hist<0)g+=FIRES.map((f,i)=>{const [x,y]=P(f[0],f[1]);return `<circle class="fire" cx="${x}" cy="${y}" r="${2.4/SQ(gk)}" style="animation-delay:-${(f[0]%1).toFixed(2)}s" data-fire="${i}"/>`}).join('');
