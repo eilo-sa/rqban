@@ -5,8 +5,8 @@ import re
 from fetch_ticker import channels, BAN as BASE_BAN, HOUSRC
 from fetch_civil import TG, iso
 
-# Yemeni outlet in the shared list: not a source for Lebanon
-EXCLUDE_CH = {"almasdaronline"}
+# channels of the shared list that are not a source for Lebanon (banned sources are already removed in fetch_ticker.channels)
+EXCLUDE_CH = set()
 def lb_channels():
     return [c for c in channels() if c["ch"] not in EXCLUDE_CH]
 

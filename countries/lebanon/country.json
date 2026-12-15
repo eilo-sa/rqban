@@ -87,9 +87,7 @@
   "fetch_flights.py": "flights",
   "review_events.py": "review"
  },
- "exclude_channels": [
-  "almasdaronline"
- ],
+ "exclude_channels": [],
  "extra_channels": [
   {
    "ch": "LBCI_NEWS",

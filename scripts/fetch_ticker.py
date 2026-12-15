@@ -4,6 +4,7 @@ and the hostile/Houthi safety filters. Imported by fetch_breaking (آخر الأ
 fetch_events and fetch_news. Google News is retired: news now comes only from the defined
 Telegram channels in server/control.json (news_policy.telegram_channels)."""
 import json, re
+from banned_sources import banned   # permanently banned sources: never fetched, whatever the control list says
 OUT = "news.json"
 URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|اعتراض|قتلى|مقتل|سفينة|يستهدف|تستهدف|ضربات|معارك|مواجهات|تصعيد|استهدف|اعتداء|إصابات|إصابة|ضربة|ضربات|مواجهات|تصعيد")
 KEY = re.compile(r"(?<![\w])(?:و|ف)?(?:ب|ل|لل)?(?:(?:ال)?يمن(?:ي\w*)?|(?:ال)?حوثي\w*|صنعاء|عدن|مأرب|الحديدة|تعز|باب المندب|خليج عدن|البحر الأحمر|تحالف دعم الشرعية|الشرعية|ذمار|صعدة|المكلا|حضرموت|شبوة|الضالع|لحج|أبين|إب|البيضاء|حجة|المهرة|سقطرى|المخا|الساحل الغربي|مجلس القيادة|العليمي|الصراري|(?:جبل|مديرية|منطقة)\s+صبر|صبر الموادم|الجوف اليمني)(?![\w])")
@@ -16,7 +17,6 @@ DEFAULT_CH = [
     {"ch": "AlArabiya", "name": "العربية", "tier": 2},
     {"ch": "ajanews", "name": "الجزيرة", "tier": 2},
     {"ch": "asharqnews", "name": "الشرق", "tier": 2},
-    {"ch": "almasdaronline", "name": "المصدر أونلاين", "tier": 3},
 ]
 
 # ---- safety filters: baseline in code, ALWAYS active; control.json can only ADD, never weaken ----
@@ -55,7 +55,7 @@ def channels():
     out = []
     if isinstance(tc, list):
         for e in tc:
-            if isinstance(e, dict) and e.get("ch") and e.get("name"):
+            if isinstance(e, dict) and e.get("ch") and e.get("name") and not banned(e.get("ch"), e.get("name")):
                 out.append({"ch": str(e["ch"]), "name": str(e["name"]),
                             "tier": int(e.get("tier", 2)), "brk": bool(e.get("breaking_only"))})
     return out or [dict(x) for x in DEFAULT_CH]

@@ -40,8 +40,7 @@
       {"ch": "AlHadath", "name": "الحدث", "tier": 2},
       {"ch": "AlArabiya", "name": "العربية", "tier": 2},
       {"ch": "ajanews", "name": "الجزيرة", "tier": 2},
-      {"ch": "asharqnews", "name": "الشرق", "tier": 2},
-      {"ch": "almasdaronline", "name": "المصدر أونلاين", "tier": 3}
+      {"ch": "asharqnews", "name": "الشرق", "tier": 2}
     ],
     "_telegram_channels": "قنوات تيليجرام الرسمية للجهات المعتمدة. ch=معرّف القناة، name=الاسم المعروض، tier=مستوى الثقة، breaking_only=القناة كلها عاجلة. لإضافة/حذف مصدر: عدّل هنا.",
 

@@ -30,7 +30,8 @@ try: _OLD = json.load(open(OUT, encoding="utf-8"))
 except Exception: _OLD = {}
 old = _OLD.get("items", []); PROMO = _OLD.get("promo", [])
 for _x in old: _x["h"] = re.sub(r"\s*%0[AaDd]|%20", " ", _x.get("h", "")).strip()
-by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and not is_promo(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+from banned_sources import banned
+by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and not banned(name=x.get("s"), url=x.get("url")) and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and not is_promo(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
 ok = 0
 def page(ch, before=None):

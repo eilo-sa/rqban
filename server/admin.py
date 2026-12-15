@@ -77,11 +77,21 @@ def _regex_list(v):
         out.append(x)
     return out
 
+# permanently banned sources (owner's decision, 15 Dec 2026): refused when saved, dropped from every effective list, never added back.
+# identical to scripts/banned_sources.py (server/test_channels.py checks they match)
+BANNED_CH = {"almasdaronline"}
+BANNED_NAME = re.compile(r"المصدر\s*[أاإ]?ونلاين|المصدر\s*أون\s*لاين|almasdar", re.I)
+def banned_src(e):
+    return isinstance(e, dict) and ((str(e.get("ch") or "").lstrip("@").lower() in BANNED_CH) or bool(BANNED_NAME.search("%s %s" % (e.get("ch") or "", e.get("name") or ""))))
+def _no_banned(lst):
+    return [e for e in (lst or []) if isinstance(e, dict) and not banned_src(e)]
+
 def _channels(v):
     seen, out = set(), []
     for e in (v or [])[:60]:
         ch = _s(e.get("ch"), 64).lstrip("@")
         if not CH_RE.match(ch): raise ValueError("معرّف قناة غير صالح: " + ch)
+        if banned_src({"ch": ch, "name": e.get("name")}): continue   # banned for good: silently dropped (also from an old saved list)
         if ch.lower() in seen: continue
         seen.add(ch.lower()); nm = _s(e.get("name"), 40)
         if not nm: raise ValueError("اسم المصدر مطلوب للقناة " + ch)
@@ -192,7 +202,7 @@ def _merge_channels(saved, repo, exclude=()):
     have = {e.get("ch") for e in saved if isinstance(e, dict)}
     out = [{k: v for k, v in e.items() if k != "enabled"} for e in saved if isinstance(e, dict) and e.get("enabled", True)]
     out += [dict(e) for e in repo or [] if isinstance(e, dict) and e.get("ch") and e.get("ch") not in have and e.get("ch") not in exclude]
-    return out
+    return _no_banned(out)
 
 def effective_control(base):
     c = json.loads(json.dumps(base or {})); ov = load_overrides()
@@ -202,6 +212,7 @@ def effective_control(base):
     np = c["news_policy"]
     if "channels" in ov:
         np["telegram_channels"] = _merge_channels(ov["channels"], np.get("telegram_channels") or [])
+    if "telegram_channels" in np: np["telegram_channels"] = _no_banned(np["telegram_channels"])
     for key in ("ban_phrases_extra", "reject_sources_extra"):
         if key in ov: np[key] = list(dict.fromkeys(list(np.get(key) or []) + ov[key]))
     if (ov.get("budget") or {}).get("fr24_monthly_credits"):
@@ -595,7 +606,7 @@ def _country_state(work, eff, chans):
                      "feeds": fk, "updated": ev.get("updated"), "files": {f: _feed_info(wd, files.get(f) or (f + ".json")) for f in fk},
                      "scripts": {k: v for k, v in _country_scripts().items() if v["slug"] == slug},
                      "audit": ev.get("audit") or {},
-                     "cfg": {"channels": cfg.get("channels") if "channels" in cfg else [dict(x) for x in chans if x.get("ch") not in (c.get("exclude_channels") or [])] + [dict(e, enabled=True) for e in (c.get("extra_channels") or []) if e.get("ch") not in {x.get("ch") for x in chans}],
+                     "cfg": {"channels": _no_banned(cfg.get("channels")) if "channels" in cfg else [dict(x) for x in chans if x.get("ch") not in (c.get("exclude_channels") or [])] + [dict(e, enabled=True) for e in (c.get("extra_channels") or []) if e.get("ch") not in {x.get("ch") for x in chans}],
                              "ban_phrases_extra": cfg.get("ban_phrases_extra", []), "reject_sources_extra": cfg.get("reject_sources_extra", [])},
                      "kinds": _read(kinds_path_c(slug), None) or seed,
                      "events": [{k: e.get(k) for k in ("id", "t", "type", "place", "title", "approx", "src", "srcs", "gv", "url")} for e in (ev.get("items") or [])[:120]]}
@@ -613,6 +624,7 @@ def write_country_controls(base):
             for e in cc.get("extra_channels") or []:
                 if e.get("ch") not in have: cur.append(dict(e))
             if cur: np["telegram_channels"] = cur
+        if "telegram_channels" in np: np["telegram_channels"] = _no_banned(np["telegram_channels"])
         for key in ("ban_phrases_extra", "reject_sources_extra"):
             if key in cfg: np[key] = list(dict.fromkeys(list(np.get(key) or []) + cfg[key]))
         tmp = os.path.join(adir(), "control_eff_%s.json.tmp" % slug)
@@ -625,6 +637,7 @@ def build_state():
     chans = ov.get("channels")
     if chans is None:
         chans = [dict(e, enabled=True) for e in (base.get("news_policy") or {}).get("telegram_channels", [])]
+    chans = _no_banned(chans)
     site = ov.get("site") or {}
     return {
         "overrides": ov, "status": st, "feeds": ctx["feeds"](), "scripts": ctx["scripts"](),
