@@ -62,9 +62,28 @@ chk("gate can be switched off from control.json", G.pull(src, work, check=fast, 
 # deploy announcement: one Telegram message per deployed version, with what changed; once only
 open(os.path.join(up, "server", "control.json"), "w").write('{}'); open(os.path.join(up, "a.py"), "w").write("x = 1\n"); commit("ميزة أولى"); open(os.path.join(up, "a.py"), "w").write("x = 2\n"); c9 = commit("ميزة ثانية")
 msgs = []
-chk("deploy announced", G.pull(src, work, check=fast, healthy=lambda: True, send=lambda t: msgs.append(t) or True) == "deployed" and len(msgs) == 1 and msgs[0].startswith("✅ نزل تحديث جديد") and "ميزة ثانية" in msgs[0] and "ميزة أولى" in msgs[0])
+chk("deploy announced", G.pull(src, work, check=fast, healthy=lambda: True, send=lambda t: msgs.append(t) or True) == "deployed" and len(msgs) == 1 and msgs[0].startswith(G.HEAD_OK) and "ميزة ثانية" in msgs[0] and "ميزة أولى" in msgs[0])
 chk("announced once (start-up after deploy does not repeat it)", G.announce(src, work, msgs.append) is False and len(msgs) == 1)
 st = G.load_state(work); st["deploy"]["announced"] = False; G.save_state(work, st)
 chk("start-up announces a deploy the old code did not", G.announce(src, work, lambda t: msgs.append(t) or True) and len(msgs) == 2)
+
+# ---- clear Telegram notices + owner override («انشر») for commits rejected only by automatic tests
+def testfail(s_, sha): return ["فشل الاختبار scripts/test_x.py: FAIL case"] if "t_fail" in open(os.path.join(s_, "a.py")).read() or sh("git", "show", sha + ":a.py", cwd=s_).find("t_fail") >= 0 else []
+open(os.path.join(up, "a.py"), "w").write("x = 'ميزة'  # t_fail\n"); cf = commit("ميزة تفشل اختباراً")
+btn = []; txt = []
+r = G.pull(src, work, check=testfail, send=txt.append, send_btn=lambda t, b: btn.append((t, b)))
+chk("rejection notice: header, reason, site state, override hint, button", r.startswith("رُفض") and btn and btn[0][0].startswith(G.HEAD_NO) and "سبب عدم النشر" in btn[0][0] and "فشل الاختبار" in btn[0][0] and "الموقع الآن" in btn[0][0] and "انشر" in btn[0][0] and btn[0][1][0][1] == "dp|" + cf[:12] and not txt)
+ok_, m_ = G.force(src, work, cf[:7], check=lambda s_, sha, **k: [])
+chk("owner override deploys a test-rejected commit", ok_ and sh("git", "rev-parse", "HEAD", cwd=src) == cf and cf not in G.load_state(work)["bad"] and G.load_state(work)["deploy"]["forced"])
+fm = []; G.announce(src, work, lambda t: fm.append(t) or True)
+chk("forced deploy is announced as forced", fm and fm[0].startswith(G.HEAD_OK) and "بأمرك" in fm[0])
+chk("override of an unknown / already deployed commit is refused", G.force(src, work, "deadbee")[0] is False and G.force(src, work, cf[:7])[0] is False)
+open(os.path.join(up, "a.py"), "w").write("def zz(:\n"); cb = commit("كود معطوب")
+tx2 = []; bt2 = []
+G.pull(src, work, send=tx2.append, send_btn=lambda t, b: bt2.append(t))
+chk("broken code: notice says it cannot be forced, no button", tx2 and "لا يمكن نشره قسراً" in tx2[0] and not bt2)
+chk("broken code is never forced (hard checks still run)", G.force(src, work, cb[:7])[0] is False)
+rb = G.fmt_rb(cb, cf, "المشغّل توقف"); chk("rollback notice layout", rb.startswith(G.HEAD_RB) and "السبب:" in rb and "الموقع الآن" in rb)
+chk("only test failures are overridable", G.overridable(["فشل الاختبار a: b"]) and not G.overridable(["لا يُترجم: a.py"]) and not G.overridable(["فشل الاختبار a", "صفحة ناقصة: x"]))
 shutil.rmtree(root, ignore_errors=True)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

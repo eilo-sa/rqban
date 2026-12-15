@@ -34,6 +34,38 @@ def save_state(work, st):
     p = os.path.join(work, STATE); tmp = p + ".tmp"
     json.dump(st, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(tmp, p)
 
+# ---------------------------------------------------------------- Telegram notices (one fixed layout, so they are easy to scan among other alerts)
+HEAD_OK = "📦 النشر — تم ✅"
+HEAD_NO = "📦 النشر — لم يتم ⛔"
+HEAD_RB = "📦 النشر — تراجع تلقائي ↩️"
+MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+def when(t=None):
+    t = time.gmtime((t or time.time()) + 3 * 3600)
+    return "%d %s %02d:%02d (الرياض)" % (t.tm_mday, MONTHS[t.tm_mon - 1], t.tm_hour, t.tm_min)
+def subjects(src, a, b):
+    try: return [x.strip() for x in _git(src, "log", "--format=%s", "%s..%s" % (a, b)).stdout.splitlines() if x.strip()] if a else []
+    except Exception: return []
+def bullets(L, n=8, w=160):
+    out = ["• " + (x if len(x) <= w else x[:w - 3] + "…") for x in L[:n]]
+    if len(L) > n: out.append("… و%d أخرى" % (len(L) - n))
+    return out
+def overridable(probs):
+    """only automatic-test failures may be overridden from Telegram; code that does not compile / a broken page never"""
+    return bool(probs) and all(p.startswith("فشل الاختبار") or p.startswith("الاختبار") for p in probs)
+def fmt_ok(sha, good, subj, forced=False):
+    L = [HEAD_OK, "🕒 " + when(), "الإصدار: %s%s" % (sha[:7], (" (كان %s)" % good[:7]) if good else "")]
+    if forced: L.append("🔓 نُشر بأمرك رغم رفض البوابة له")
+    return "\n".join(L + ["", "ما تغيّر:"] + (bullets(subj) or ["• (بلا وصف)"]))
+def fmt_no(sha, head, subj, probs):
+    ov = overridable(probs)
+    L = [HEAD_NO, "🕒 " + when(), "رمز النشر: %s" % sha[:7], "", "ما فيه:"] + (bullets(subj, 6) or ["• (بلا وصف)"]) + ["", "سبب عدم النشر:"] + ["• " + p for p in probs[:6]]
+    L += ["", "الموقع الآن: يعمل على الإصدار السليم %s ولم يتأثر." % head[:7]]
+    if ov: L += ["", "لنشره رغم السبب: ردّ على هذه الرسالة بكلمة «انشر» أو اضغط الزر.", "النشر القسري يتخطى الاختبارات فقط؛ وإن سبّب عطلاً يتراجع الموقع وحده خلال 20 دقيقة."]
+    else: L += ["", "لا يمكن نشره قسراً: الكود نفسه لا يعمل. بعد إصلاحه يُنشر تلقائياً."]
+    return "\n".join(L)
+def fmt_rb(bad, good, why):
+    return "\n".join([HEAD_RB, "🕒 " + when(), "الإصدار %s سبّب عطلاً بعد نشره." % bad[:7], "السبب: " + why, "", "الموقع الآن: عاد إلى الإصدار السليم %s." % good[:7], "لن يُعاد نشر %s تلقائياً؛ أصلحه برسالة جديدة." % bad[:7]])
+
 # ---------------------------------------------------------------- the checks
 def check_tree(root, node=None, run_tests=True, timeout=420):
     """-> list of problems found in a checked-out tree (empty = good)"""
@@ -90,7 +122,7 @@ def check_commit(src, sha, **kw):
     finally: shutil.rmtree(d, ignore_errors=True)
 
 # ---------------------------------------------------------------- deploy
-def pull(src, work, log=print, send=None, healthy=None, check=check_commit):
+def pull(src, work, log=print, send=None, healthy=None, check=check_commit, send_btn=None):
     """fetch origin/main, check it, deploy it only if good. Returns a short Arabic status line."""
     r = _git(src, "fetch", "-q", "origin", "main")
     if r.returncode: log("git fetch failed:", r.stderr.strip()[:200]); return "فشل السحب: " + r.stderr.strip()[:120]
@@ -114,7 +146,11 @@ def pull(src, work, log=print, send=None, healthy=None, check=check_commit):
         st.setdefault("bad", []).append(tgt); st["bad"] = st["bad"][-50:]
         st["last_reject"] = {"sha": tgt, "at": int(time.time()), "problems": probs[:10]}; save_state(work, st)
         log("gate: REJECTED", tgt[:7], probs[:3])
-        if send: send("⛔ بوابة النشر رفضت التحديث %s\nبقي الموقع على الإصدار السليم %s\n%s" % (tgt[:7], head[:7], "\n".join("• " + p for p in probs[:6])))
+        txt = fmt_no(tgt, head, subjects(src, head, tgt), probs)
+        if send_btn and overridable(probs):
+            try: send_btn(txt, [("🚀 انشره رغم السبب", "dp|" + tgt[:12])]); txt = None
+            except Exception: pass
+        if send and txt: send(txt)
         return "رُفض التحديث %s: %s" % (tgt[:7], probs[0][:80])
     r = _git(src, "merge", "-q", "--ff-only", tgt)
     if r.returncode: log("git merge failed:", r.stderr.strip()[:200]); return "فشل السحب: " + r.stderr.strip()[:120]
@@ -124,6 +160,32 @@ def pull(src, work, log=print, send=None, healthy=None, check=check_commit):
     save_state(work, st); log("gate: deployed", tgt[:7], "(previous good", head[:7] + ")")
     announce(src, work, send)
     return "deployed"
+
+def force(src, work, ref, log=print, healthy=None, check=check_commit):
+    """owner override from Telegram: deploy a commit the gate rejected because of automatic tests. -> (ok, Arabic message)
+    Never overrides code that does not compile / broken pages (check_tree without tests still runs). The deploy is on probation like any other."""
+    st = load_state(work)
+    ref = (ref or "").strip().lower()
+    if not re.match(r"^[0-9a-f]{7,40}$", ref): return False, "رمز الإصدار غير صالح"
+    cands = [b for b in st.get("bad", []) if b.startswith(ref)]
+    if not cands: return False, "الإصدار %s ليس في قائمة المرفوضات (ربما نُشر أو لم يُفحص بعد)" % ref[:7]
+    sha = cands[-1]; head = _git(src, "rev-parse", "HEAD").stdout.strip()
+    if sha == head or _git(src, "merge-base", "--is-ancestor", sha, head).returncode == 0: return False, "الإصدار %s منشور فعلاً" % sha[:7]
+    lr = st.get("last_rollback") or {}
+    if lr.get("from") == sha: return False, "الإصدار %s سبّب عطلاً من قبل وتراجع عنه الموقع؛ لا يُنشر قسراً. أصلحه برسالة جديدة." % sha[:7]
+    if _git(src, "cat-file", "-e", sha + "^{commit}").returncode: return False, "الإصدار غير موجود في السيرفر (يُسحب مع التحديث القادم)"
+    if _git(src, "merge-base", "--is-ancestor", head, sha).returncode: return False, "الإصدار %s لا يتبع الإصدار الحالي، لا يمكن نشره" % sha[:7]
+    hard = check(src, sha, run_tests=False)
+    if hard: return False, "رُفض النشر القسري: الكود لا يعمل — " + "؛ ".join(hard[:3])
+    r = _git(src, "merge", "-q", "--ff-only", sha)
+    if r.returncode: return False, "فشل النشر: " + r.stderr.strip()[:120]
+    try: was_ok = bool(healthy()) if healthy else True
+    except Exception: was_ok = False
+    st["bad"] = [b for b in st.get("bad", []) if b != sha]
+    st.setdefault("forced", []).append(sha); st["forced"] = st["forced"][-20:]
+    st["deploy"] = {"good": head, "sha": sha, "at": int(time.time()), "healthy_before": was_ok, "boots": [], "forced": True}
+    save_state(work, st); log("gate: FORCED deploy", sha[:7], "(previous good", head[:7] + ")")
+    return True, "جارٍ النشر القسري للإصدار %s…" % sha[:7]
 
 def announce(src, work, send):
     """owner, 15 Dec: «بلّغني عبر تيليجرام أول ما ينزل التحديث» — one message per deployed version, listing what changed.
@@ -135,11 +197,9 @@ def announce(src, work, send):
     try:
         if json.loads(_git(src, "show", sha + ":server/control.json").stdout or "{}").get("deploy_notify", True) is False: return False
     except Exception: pass
-    subj = [x.strip() for x in _git(src, "log", "--format=%s", "%s..%s" % (good, sha)).stdout.splitlines() if x.strip()] if good else []
-    lines = ["✅ نزل تحديث جديد على الموقع (%s)" % sha[:7]] + ["• " + (x if len(x) <= 160 else x[:157] + "…") for x in subj[:8]]
-    if len(subj) > 8: lines.append("… و%d تحديثات أخرى" % (len(subj) - 8))
+    subj = subjects(src, good, sha)
     ok = False
-    try: ok = bool(send("\n".join(lines)))
+    try: ok = bool(send(fmt_ok(sha, good, subj, forced=bool(d.get("forced")))))
     except Exception: ok = False
     if ok:
         st = load_state(work); 
@@ -155,7 +215,7 @@ def rollback(src, work, why, log=print, send=None):
     st.setdefault("bad", []).append(bad); st["bad"] = st["bad"][-50:]
     st["deploy"] = None; st["last_rollback"] = {"from": bad, "to": good, "at": int(time.time()), "why": why}; save_state(work, st)
     log("gate: ROLLED BACK", bad[:7], "->", good[:7], why)
-    if send: send("↩️ تراجع تلقائي: الإصدار %s سبّب عطلا فعاد الموقع إلى %s\nالسبب: %s" % (bad[:7], good[:7], why))
+    if send: send(fmt_rb(bad, good, why))
     return True
 
 def boot_guard(src, work, log=print, send=None, now=time.time):

@@ -136,8 +136,16 @@ def listing(work):
 _END = r"(?:@\w+)?\s*/?(?=\s|https?:|t\.me|$)"
 DEL = re.compile(r"^\s*/?\s*(?:del(?:ete)?|احذف|حذف)" + _END, re.I)
 UNDO = re.compile(r"^\s*/?\s*(?:undo|تراجع|استرجع|استرجاع)" + _END, re.I)
+DEPLOY = re.compile(r"^\s*/?\s*(?:deploy|force|انشر(?:ه)?|إنشر(?:ه)?|نشر)" + _END, re.I)
+DEPLOY_HOOK = None   # set by the runner: fn(sha_prefix) -> Arabic result line (gate.force + post-deploy steps)
+SHA = re.compile(r"(?:رمز النشر|الإصدار)[:\s]+([0-9a-f]{7,40})", re.I)
 LIST = re.compile(r"^\s*/?\s*(?:deleted|المحذوفات)\s*/?\s*$", re.I)
 LINKS = re.compile(r"(?:https?://)?(?:www\.)?t\.me/(?:s/)?\w+/\d+|(?<![\w])[0-9a-f]{10,14}(?![\w])")
+
+def _deploy(ref):
+    if not DEPLOY_HOOK: return "النشر القسري غير متاح الآن"
+    try: return DEPLOY_HOOK(ref)
+    except Exception as e: return "تعذّر النشر القسري: " + type(e).__name__
 
 def handle(update, work, www, slugs, chat):
     """one Telegram update -> list of (method, params) replies. Anything not from the owner's chat is ignored."""
@@ -146,6 +154,10 @@ def handle(update, work, www, slugs, chat):
     if cq:
         if str(((cq.get("message") or {}).get("chat") or {}).get("id")) != str(chat): return out
         data = cq.get("data") or ""
+        if data.startswith("dp|"):
+            msg = _deploy(data[3:]); out.append(("answerCallbackQuery", {"callback_query_id": cq.get("id"), "text": msg[:190]}))
+            out.append(("sendMessage", {"chat_id": chat, "text": "📦 النشر القسري\n" + msg}))
+            return out
         if data.startswith("td|"):
             n, msg = takedown(work, www, slugs, data[3:], "telegram:%s" % (cq.get("from") or {}).get("id"))
             out.append(("answerCallbackQuery", {"callback_query_id": cq.get("id"), "text": msg[:190]}))
@@ -154,6 +166,12 @@ def handle(update, work, www, slugs, chat):
     m = update.get("message") or {}
     if str((m.get("chat") or {}).get("id")) != str(chat): return out
     t = m.get("text") or ""; who = "telegram:%s" % (m.get("from") or {}).get("id")
+    if DEPLOY.match(t):
+        rep = m.get("reply_to_message") or {}
+        mm = SHA.search(t) or SHA.search((rep.get("text") or "") + " " + (rep.get("caption") or ""))
+        ref = mm.group(1) if mm else re.findall(r"\b[0-9a-f]{7,40}\b", t)[0] if re.findall(r"\b[0-9a-f]{7,40}\b", t) else ""
+        if not ref: return [("sendMessage", {"chat_id": chat, "text": "📦 النشر القسري\nردّ بكلمة «انشر» على رسالة «لم يتم ⛔»، أو أرسل: انشر مع رمز النشر (مثل: انشر 592310e)."})]
+        return [("sendMessage", {"chat_id": chat, "text": "📦 النشر القسري\n" + _deploy(ref)})]
     if LIST.match(t): return [("sendMessage", {"chat_id": chat, "text": listing(work)})]
     if DEL.match(t) or UNDO.match(t):
         keys = LINKS.findall(t)

@@ -62,4 +62,19 @@ chk("reply /del deletes every link of the report", len(r) == 1 and "2 رابط" 
 r = T.handle({"message": {"chat": {"id": -100500}, "text": "/undo", "reply_to_message": rep}}, work, www, slugs, chat)
 chk("reply /undo", "أُلغي" in r[0][1]["text"] and not any(x.get("url") == "https://t.me/AjaNews/2" for x in T.load(work)))
 
+
+# ---- «انشر»: owner override of a rejected deploy (reply to the notice, a button, or the code typed)
+got = []
+T.DEPLOY_HOOK = lambda ref: got.append(ref) or "تم " + ref
+NOTE = "📦 النشر — لم يتم ⛔\nرمز النشر: 592310e\nسبب عدم النشر:"
+r = T.handle({"message": {"chat": {"id": -100500}, "text": "انشر", "reply_to_message": {"text": NOTE}}}, work, www, slugs, chat)
+chk("«انشر» as a reply takes the code from the notice", got == ["592310e"] and "تم 592310e" in r[0][1]["text"])
+r = T.handle({"message": {"chat": {"id": -100500}, "text": "/deploy 1a2b3c4"}}, work, www, slugs, chat)
+chk("deploy with the code typed", got[-1] == "1a2b3c4")
+r = T.handle({"message": {"chat": {"id": -100500}, "text": "انشره"}}, work, www, slugs, chat)
+chk("«انشر» with no code and no reply explains how", len(got) == 2 and "ردّ بكلمة" in r[0][1]["text"])
+r = T.handle({"callback_query": {"id": "q9", "from": {"id": 7}, "message": {"chat": {"id": -100500}}, "data": "dp|592310e0abcd"}}, work, www, slugs, chat)
+chk("the button deploys", got[-1] == "592310e0abcd" and r[0][0] == "answerCallbackQuery")
+n = len(got); T.handle({"message": {"chat": {"id": 12345}, "text": "انشر 592310e"}}, work, www, slugs, chat); T.handle({"callback_query": {"id": "q", "message": {"chat": {"id": 12345}}, "data": "dp|592310e"}}, work, www, slugs, chat)
+chk("anyone but the owner's chat is ignored", len(got) == n)
 print("takedown checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

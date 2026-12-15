@@ -398,11 +398,19 @@ def _tg(text):
     except Exception: pass
     print("gate alert:", text.replace("\n", " | "), flush=True)
 
+def _tg_btn(text, buttons):
+    if not (os.environ.get("TG_BOT_TOKEN") and os.environ.get("TG_CHAT_ID")): raise RuntimeError("no telegram")
+    if not takedown.send_buttons(text, buttons): raise RuntimeError("send failed")
+
+_PULL_LK = threading.Lock()
 def do_pull():
+    with _PULL_LK: return _do_pull()
+
+def _do_pull():
     """every update of main goes through the deploy gate (server/gate.py): checked in a clean copy first, deployed only if good"""
     global GIT_SHA
     if gate:
-        msg = gate.pull(SRC, WORK, log=log, send=_tg, healthy=(lambda: not WD.problems()) if WD else None)
+        msg = gate.pull(SRC, WORK, log=log, send=_tg, send_btn=_tg_btn, healthy=(lambda: not WD.problems()) if WD else None)
         if msg.startswith("فشل"): return msg
     else:
         r = subprocess.run(["git", "-C", SRC, "pull", "-q", "--ff-only"], capture_output=True, text=True, timeout=120)
@@ -411,6 +419,20 @@ def do_pull():
     GIT_SHA = git_sha()
     sync_site(); apply_control(); apply_ops(); write_status()
     return ("تم السحب · الإصدار " + GIT_SHA) if msg in ("deployed", "لا جديد") else msg
+
+def do_force(ref):
+    with _PULL_LK: return _do_force(ref)
+
+def _do_force(ref):
+    """«انشر» from the owner's Telegram: deploy a commit the gate rejected for failing tests (never code that does not run)"""
+    global GIT_SHA
+    if not gate: return "بوابة النشر غير مفعّلة"
+    ok, msg = gate.force(SRC, WORK, ref, log=log, healthy=(lambda: not WD.problems()) if WD else None)
+    if not ok: return "⛔ " + msg
+    GIT_SHA = git_sha(); sync_site(); apply_control(); apply_ops(); write_status()
+    try: gate.announce(SRC, WORK, _tg)
+    except Exception as e: log("force announce failed:", type(e).__name__)
+    return "تم: الإصدار %s يعمل الآن على الموقع (وتراجع تلقائي إن سبّب عطلاً)" % GIT_SHA[:7]
 
 def admin_apply():
     apply_control(); sync_site(); write_status()
@@ -485,6 +507,7 @@ if __name__ == "__main__":
         import unmapped_report as _um   # «أخبار لم تُضف على الخريطة»: every incident from an approved source that is not shown, to Telegram
         _um.start(SRC, WWW, WORK, lambda: list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)], _wd.tg_send if os.environ.get("TG_BOT_TOKEN") and os.environ.get("TG_CHAT_ID") else (lambda t: print("unmapped report:", t.replace("\n", " | ")[:600], flush=True) or True), getattr(takedown, "send_buttons", None))
         log("unmapped-news report on (every %d min)" % (_um.EVERY // 60))
+        takedown.DEPLOY_HOOK = do_force
         takedown.start(WORK, WWW, lambda: list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)])   # /del <link> from the owner's Telegram chat
         log("instant takedown on (Telegram /del, dashboard)")
     except Exception as e: log("watchdog failed to start:", e)
