@@ -2302,7 +2302,7 @@ function holdWrapAll(){if(HOLD.w)return;HOLD.w=true;const w=fn=>function(...a){i
 function showHold(on){if(on){holdWrapAll();NQ.hold=1;try{NQ.held.push(...NQ.q.map(x=>(x._t=Date.now(),x)));NQ.q=[];if(NQ.cur)NQ.cur.close(1)}catch(_){}}
  else{NQ.hold=0;const items=[...NQ.held.map(o=>({t:o._t||0,f:()=>notify(o)})),...HOLD.q].sort((a,b)=>a.t-b.t);NQ.held=[];HOLD.q=[];items.forEach((it,i)=>setTimeout(()=>{try{it.f()}catch(_){}},1500+i*3200))}}
 const ENV={tvWas:false,tvIv:0,snd:null,fs:false,on:false};
-async function showFS(on){try{if(on){if(document.fullscreenElement||document.webkitFullscreenElement)return;const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;const r=f.call(el,{navigationUI:'hide'});if(r&&r.then)await r;ENV.fs=true;await new Promise(r=>setTimeout(r,650))}
+async function showFS(on){try{if(on){if(document.fullscreenElement||document.webkitFullscreenElement)return;const el=document.documentElement,f=el.requestFullscreen||el.webkitRequestFullscreen;if(!f)return;const r=f.call(el,{navigationUI:'hide'});ENV.fs=true;if(r&&r.then)await r;await new Promise(r=>setTimeout(r,650))}
  else if(ENV.fs){ENV.fs=false;if(document.fullscreenElement||document.webkitFullscreenElement){const x=document.exitFullscreen||document.webkitExitFullscreen,r=x&&x.call(document);if(r&&r.then)await r;await new Promise(r=>setTimeout(r,450))}}}catch(_){}}
 function showEnv(on){try{if(on){if(ENV.on)return;ENV.on=true;const tp=$('tvp'),open=tp&&!tp.hidden;ENV.tvWas=!!open&&!tvMuted;if(open){const q=()=>{tvCmd('mute');tvCmd('setVolume',[0])};q();ENV.tvIv=setInterval(q,1200);tp.style.visibility='hidden'}ENV.snd=SND;SND=false}
  else{if(!ENV.on)return;ENV.on=false;clearInterval(ENV.tvIv);const tp=$('tvp');if(tp){tp.style.visibility='';if(ENV.tvWas&&!tp.hidden){tvCmd('unMute');tvCmd('setVolume',[100])}}ENV.tvWas=false;if(ENV.snd!==null){SND=ENV.snd;ENV.snd=null}}}catch(_){}}
@@ -2557,8 +2557,8 @@ function s2Quiet(){try{showHold(1)}catch(_){}
  try{if(window.rqBrkPause)window.rqBrkPause()}catch(_){}document.querySelectorAll('.bka').forEach(e=>e.remove());
  try{if(typeof HA!=='undefined'&&HA)HA.pause()}catch(_){}}
 function s2Back(){if(S2.snd!=null){SND=S2.snd;S2.snd=null}if(S2.tv){S2.tv=false;try{tvCmd('unMute')}catch(_){}}}
-async function s2Go(){if(S2.on)return;S2.on=true;S2.end=null;s2Quiet();s2Freeze(1);
- try{await s2Run()}catch(e){try{console.error(e)}catch(_){}if(S2.end){try{S2.end()}catch(_){}}else{s2Back();s2Freeze(0);try{showHold(0);showAwake(0)}catch(_){}const r=$('s2');if(r)r.remove();document.documentElement.classList.remove('s2jam');const m=$('s2m');if(m)m.style.visibility='';S2.on=false}}}
+async function s2Go(){if(S2.on)return;S2.on=true;S2.end=null;const fsP=showFS(1);s2Quiet();s2Freeze(1);   // owner: the tap puts the screen in full screen by force (called inside the tap itself); the visitor's own screen state comes back at the end (showFS(0) only leaves a full screen the show itself entered)
+ try{await fsP;await s2Run()}catch(e){try{console.error(e)}catch(_){}if(S2.end){try{S2.end()}catch(_){}}else{showFS(0);s2Back();s2Freeze(0);try{showHold(0);showAwake(0)}catch(_){}const r=$('s2');if(r)r.remove();document.documentElement.classList.remove('s2jam');const m=$('s2m');if(m)m.style.visibility='';S2.on=false}}}
 async function s2Run(){try{rqTrack('show2_play')}catch(_){}
  const tc=performance.now(),TT=[],at=(ms,f)=>{TT.push(S2T(()=>{if(!dead)f()},Math.max(0,ms-(performance.now()-tc))))};let dead=false,raf=0,R=null,eOn=false;
  const lite=document.documentElement.getAttribute('data-perf')==='lite',rnd=Math.random,HT=document.documentElement,mk=$('s2m');
@@ -2571,7 +2571,7 @@ async function s2Run(){try{rqTrack('show2_play')}catch(_){}
  showHold(1);showAwake(1);
  const end=async(hard)=>{if(dead)return;dead=true;hard=hard===true;TT.forEach(S2CT);S2CAF(raf);removeEventListener('keydown',kd,true);try{FX.stop()}catch(_){}HT.classList.remove('s2jam');
   if(R){if(hard)R.remove();else{R.style.transition='opacity .45s';R.style.opacity=0;await new Promise(r=>S2T(r,480));R.remove()}}
-  document.body.classList.remove('shk2');S2.end=null;s2Back();s2Freeze(0);showAwake(0);showHold(0);S2.on=false;mk.style.visibility=''};S2.end=end;
+  document.body.classList.remove('shk2');S2.end=null;s2Back();s2Freeze(0);showFS(0);showAwake(0);showHold(0);S2.on=false;mk.style.visibility=''};S2.end=end;
  const kd=e=>{e.stopImmediatePropagation()};addEventListener('keydown',kd,true);   // owner: no skip; the show always plays to its end (keys never reach the page or stop it)
  const W6=['آمنة','بفضل','الله','مطمئنة','ودونها','رجال'],wsp=i=>'<span class="w">'+W6[i]+'</span>';
  R=document.createElement('div');R.id='s2';
