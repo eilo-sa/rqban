@@ -71,7 +71,7 @@ for ch, (name, tier, brk) in CH.items():
         if len(h) < 20 or len(h.split()) < 6 or not KEY.search(h) or SKIP.search(h) or BAN.search(h): continue
         h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)
         cls, why = classify(h, INC)   # judged before the decoration goes: a trailing ⬇️ says 'read the article'
-        h = strip_decor(h)[:220]
+        h = strip_decor(h)[:2000]
         if cls != "news": hold(HELD, h, name, t, "https://t.me/" + m["post"], cls, why); continue   # article / opinion / teaser: kept for the report, not in the ticker
         u = urgent(h, brk)
         k = re.sub(r"\W", "", h)[:50]

@@ -141,6 +141,6 @@ def hold(lst, h, src, t, url, cls, why, keep=80):
     """remember a withheld post (newest first, no duplicates) for the report — never deleted silently"""
     k = re.sub(r"\W", "", h or "")[:50]
     if any(re.sub(r"\W", "", x.get("h", ""))[:50] == k for x in lst): return lst
-    lst.insert(0, {"h": (h or "")[:220], "s": src, "t": t, "url": url, "c": cls, "why": why})
+    lst.insert(0, {"h": (h or "")[:2000], "s": src, "t": t, "url": url, "c": cls, "why": why})
     del lst[keep:]
     return lst

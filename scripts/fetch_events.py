@@ -987,7 +987,7 @@ def purge_disabled(old, src, allowed):
                 sc = similarity(e["title"], it["h"])
                 if sc >= .3 and (best is None or sc > best[0]): best = (sc, it)
             if not best: dropped += 1; continue
-            it = best[1]; e.update(title=it["h"][:220], src=it["s"], url=it["url"], tr=it.get("tr", e.get("tr", 2))); rewritten += 1
+            it = best[1]; e.update(title=it["h"][:2000], src=it["s"], url=it["url"], tr=it.get("tr", e.get("tr", 2))); rewritten += 1
         e["srcs"] = srcs; out.append(e)
     if dropped or rewritten: print("sources switched off: removed %d events, re-based %d on allowed outlets" % (dropped, rewritten))
     return out
@@ -1081,13 +1081,13 @@ def main():
             if dt <= 3 or len(a & b) / max(1, min(len(a), len(b))) > .35: hit = e; break
         if hit:
             if c["s"] not in hit["srcs"]: hit["srcs"].append(c["s"])
-            if c["tr"] < hit["tr"]: hit.update(title=c["h"][:220], src=c["s"], tr=c["tr"], url=c["url"])
+            if c["tr"] < hit["tr"]: hit.update(title=c["h"][:2000], src=c["s"], tr=c["tr"], url=c["url"])
             continue
         eid = hashlib.sha1((c["k"] + n + c["h"][:50]).encode()).hexdigest()[:10]
         if eid in ev or (eid in merged and c["k"] != "boom"): continue   # a boom is never kept out by an old merge (absorb_booms re-decides every run)
         nl, ng = finalize(eid, c["p"])
         ev[eid] = {"id": eid, "t": c["t"], "type": c["k"], "lat": nl, "lon": ng, "place": n,
-                   "prec": lv, "role": role, "side": fside, "gv": GV, "title": c["h"][:220], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
+                   "prec": lv, "role": role, "side": fside, "gv": GV, "title": c["h"][:2000], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
         if c.get("fl"): ev[eid]["fl"], ev[eid]["from"] = c["fl"], c["from"]
         ax = uncertainty(c["h"], c["p"])
         if ax: ev[eid]["approx"] = ax

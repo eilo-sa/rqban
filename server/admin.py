@@ -856,13 +856,13 @@ def push_scan():
             if first or not cfg["events"] or age(e.get("t", "")) > 3 * 3600: continue
             if cfg["kinds"] and e.get("type") not in cfg["kinds"]: continue
             kn = (lk.get(e.get("type")) if lk else None) or _kname(e.get("type"))
-            fresh.append((room, kn + " · " + (e.get("place") or "") + "\n" + (e.get("title") or "")[:170], "ev" + e["id"], slug))
+            fresh.append((room, kn + " · " + (e.get("place") or "") + "\n" + (e.get("title") or "")[:600], "ev" + e["id"], slug))
         for n in sorted(brs, key=lambda x: x.get("t", "")):
             if not n.get("id") or n["id"] in seen_b: continue
             seen_b.add(n["id"])
             if first or not cfg["breaking"] or not n.get("u") or age(n.get("t", "")) > 30 * 60: continue
             if slug == "yemen" and _SA_RX.search(n.get("h", "")): continue   # same rule as the site's breaking strip
-            fresh.append((room, "عاجل · " + (n.get("s") or "") + "\n" + (n.get("h") or "")[:190], "br" + n["id"], slug))
+            fresh.append((room, "عاجل · " + (n.get("s") or "") + "\n" + (n.get("h") or "")[:600], "br" + n["id"], slug))
         st[ke] = list(seen_e)[-800:]; st[kb] = list(seen_b)[-400:]
     sent = 0
     if cfg["on"] and fresh and push_subs():

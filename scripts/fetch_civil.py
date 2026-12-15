@@ -57,6 +57,12 @@ def iso(s):
     from datetime import datetime, timezone
     d = datetime.fromisoformat(m.group(1) + (m.group(2) or "+00:00").replace("Z", "+00:00"))
     return d.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+def short_text(typ, rg, txt):
+    """Fixed short form: official source name + early warning / all-clear + region(s) only (no extra safety boilerplate)."""
+    what = "زال الخطر" if typ == "clear" else "إنذار مبكر"
+    if not rg: return "الدفاع المدني السعودي: " + what
+    names = " و".join(rg) if len(rg) < 3 else "، ".join(rg[:-1]) + " و" + rg[-1]
+    return "الدفاع المدني السعودي: %s في %s %s" % (what, "مناطق" if len(rg) > 1 else "منطقة", names)
 def parse(html):
     p = TG(); p.feed(html); out = []
     for m in p.msgs:
@@ -67,8 +73,9 @@ def parse(html):
             print("unclassified", m["post"], re.sub(r"\s+", " ", txt)[:140]); continue
         ar = re.split(r"\s(?=[A-Za-z])", txt, 1)[0].rstrip(" :،,")
         txt = ar if len(ar) > 20 else txt
-        out.append({"id": m["post"].split("/")[-1], "created_at": iso(m["time"]), "type": typ, "regions": regions(txt),
-                    "text": re.sub(r"\s+", " ", txt)[:220], "url": "https://t.me/" + m["post"]})
+        rg = regions(txt)
+        out.append({"id": m["post"].split("/")[-1], "created_at": iso(m["time"]), "type": typ, "regions": rg,
+                    "text": short_text(typ, rg, txt), "url": "https://t.me/" + m["post"]})
     return out
 if __name__ == "__main__":
     if not CH:
