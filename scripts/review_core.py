@@ -200,7 +200,9 @@ def run(country):
     for e in todo[:PER_RUN]:
         try: ai, usage = ask(country, e["title"])
         except Exception as ex:
+            R["err"] = err_code(ex); R["err_at"] = now().strftime("%Y-%m-%dT%H:%M:%SZ")
             print("review call failed:", type(ex).__name__, str(ex)[:120]); break
+        R.pop("err", None); R.pop("err_at", None)
         act, loc, why = decide(country, F, e, ai, in_ksa)
         items[e["id"]] = {"h": th(e.get("title")), "at": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "ai": ai, "act": act, "why": why,
                           "loc": list(loc) if loc else None, "was": [e.get("type"), e.get("place"), e.get("lat"), e.get("lon"), e.get("prec")]}
@@ -211,8 +213,33 @@ def run(country):
     R["apply"] = apply_; R["updated"] = now().strftime("%Y-%m-%dT%H:%M:%SZ")
     for k in sorted(st)[:-14]: st.pop(k, None)
     save_reviews(R)
+    publish_summary(R)
     if n: print("reviewed", n, "apply" if apply_ else "shadow")
     return n
+
+
+def err_code(ex):
+    """a short, text-free reason for the watchdog: auth (key invalid/expired), credit (balance used up), permission, rate, net, sdk, other"""
+    n = type(ex).__name__; m = str(ex).lower()
+    if n == "AuthenticationError": return "auth"
+    if "credit balance" in m or "billing" in m: return "credit"
+    if n == "PermissionDeniedError": return "permission"
+    if n == "RateLimitError": return "rate"
+    if n in ("APIConnectionError", "APITimeoutError"): return "net"
+    if isinstance(ex, (ImportError, RuntimeError)): return "sdk"
+    return "other"
+
+
+def publish_summary(R, path="review.json"):
+    """public, text-free summary (decisions keyed by event id: the map already shows each event's text): lets the hourly
+    check and the owner see what the second reader decided, and the watchdog see that it runs"""
+    rows = sorted(R.get("items", {}).items(), key=lambda kv: kv[1].get("at", ""), reverse=True)[:80]
+    out = {"updated": R.get("updated"), "apply": R.get("apply", False), "model": MODEL, "err": R.get("err"), "err_at": R.get("err_at"),
+           "days": R.get("stats", {}),
+           "decisions": [{"id": k, "at": v.get("at"), "act": v.get("act"), "why": v.get("why"), "was": v.get("was"), "loc": v.get("loc"),
+                          "ai": {x: (v.get("ai") or {}).get(x) for x in ("incident", "kind", "place", "facility", "governorate", "confidence")} if v.get("ai") else None}
+                         for k, v in rows]}
+    tmp = path + ".tmp"; json.dump(out, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(tmp, path)
 
 
 def apply(items, now_=None, path=REV_F):

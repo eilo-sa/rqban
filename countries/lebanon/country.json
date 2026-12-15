@@ -85,7 +85,7 @@
   "fetch_gibs.py": "gibs",
   "audit_map.py": "events",
   "fetch_flights.py": "flights",
-  "review_events.py": "events"
+  "review_events.py": "review"
  },
  "exclude_channels": [
   "almasdaronline"

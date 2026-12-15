@@ -64,6 +64,16 @@ class Watchdog:
                     age = (t - (time.mktime(time.strptime(up, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone)) / 60
                 except Exception: age = None
                 if age is None or age > AUDIT_MAX: out["audit:" + slug] = "مدقق خريطة %s متوقف%s" % (slug, "" if age is None else " منذ %d دقيقة" % age)
+        if c.get("work") and t - started > grace and os.environ.get("ANTHROPIC_API_KEY"):   # the second reader (Claude Haiku) must keep reading
+            ERR = {"auth": "مفتاح Anthropic غير صالح أو انتهت صلاحيته", "credit": "نفد رصيد Anthropic (اشحن من console.anthropic.com)",
+                   "permission": "مفتاح Anthropic لا يملك الصلاحية", "sdk": "مكتبة Anthropic غير مثبتة على السيرفر"}
+            for slug, rel in [("yemen", "review.json")] + [(sl, os.path.join(sl, "review.json")) for sl in c["countries"]() if c["country_on"](sl)]:
+                try:
+                    rj = json.load(open(os.path.join(c["work"], rel), encoding="utf-8"))
+                    age = (t - (time.mktime(time.strptime(rj.get("updated", ""), "%Y-%m-%dT%H:%M:%SZ")) - time.timezone)) / 60
+                except Exception: rj, age = {}, None
+                if rj.get("err") in ERR: out["review:" + slug] = "القارئ الثاني (%s) متوقف: %s" % (slug, ERR[rj["err"]])
+                elif age is None or age > 15: out["review:" + slug] = "القارئ الثاني (%s) لا يعمل%s" % (slug, "" if age is None else " منذ %d دقيقة" % age)
         for rel in c["pages"]():
             p = os.path.join(c["www"], rel)
             if not os.path.isfile(p) or os.path.getsize(p) < MIN_PAGE_BYTES: out["page:" + rel] = "الصفحة %s مفقودة أو فارغة" % rel

@@ -38,4 +38,16 @@ check(not any(k.startswith("audit:") for k in w2.problems()), "fresh audits: no 
 open(wk + "/audit.json", "w").write(stamp(76 * 60))
 pr = w2.problems(); check("audit:yemen" in pr and "audit:lebanon" not in pr, "Yemen audit stalled 76 min: flagged")
 os.remove(wk + "/lebanon/audit.json"); check("audit:lebanon" in w2.problems(), "missing audit: flagged")
+# the second reader (Claude Haiku): only watched when a key is set; an error code or a stale summary is a problem
+os.environ.pop("ANTHROPIC_API_KEY", None)
+check(not any(k.startswith("review:") for k in w2.problems()), "no key: the second reader is not watched")
+os.environ["ANTHROPIC_API_KEY"] = "test"
+rv = lambda age, err=None: json.dumps({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(T[0] - age)), "err": err})
+open(wk + "/review.json", "w").write(rv(60)); open(wk + "/lebanon/review.json", "w").write(rv(60))
+check(not any(k.startswith("review:") for k in w2.problems()), "fresh reviews: no problem")
+open(wk + "/review.json", "w").write(rv(60, "credit")); pr = w2.problems()
+check("review:yemen" in pr and "رصيد" in pr["review:yemen"], "credit used up: flagged")
+open(wk + "/review.json", "w").write(rv(60, "rate")); check("review:yemen" not in w2.problems(), "a passing rate limit is not an alert")
+open(wk + "/lebanon/review.json", "w").write(rv(20 * 60)); check("review:lebanon" in w2.problems(), "stalled 20 min: flagged")
+os.environ.pop("ANTHROPIC_API_KEY", None)
 print("fail", fails); sys.exit(1 if fails else 0)
