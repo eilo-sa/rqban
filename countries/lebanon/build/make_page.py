@@ -289,7 +289,6 @@ rep("<h3>لا توجد تغطية استقبال حالياً فوق لبنان<
 rep("const APMAIN=['OYSN','OYAA','OYSY','OYRN','OYSQ'];", "const APMAIN=['OLBA'];")
 rep("<p class=\"evsrc\"><b>المصدر</b> Flightradar24 · الأوقات بتوقيت بيروت · آخر تحديث ${agoM(AP.updated)}<br>تظهر الرحلات التي تبث إشارتها فقط.</p>",
     "<p class=\"evsrc\"><b>المصدر</b> adsb.lol (شبكة استقبال مجتمعية) · الأوقات بتوقيت بيروت · آخر تحديث ${agoM(AP.updated)}<br>تُرصد الرحلة عند إقلاعها أو هبوطها قرب المطار، ومن وإلى بحسب جدول رحلتها المسجّل. تظهر فقط الرحلات التي تبث إشارتها.</p>")
-rep("المسار المرسوم تقريبي: خط مباشر بين المطارين، لأن المسار الحقيقي يُجلب لرحلات صنعاء فقط.", "المسار المرسوم تقريبي: خط مباشر بين المطارين.")
 rep("const yK=t=>t?new Date(Date.parse(t)+108e5).toISOString().slice(0,10):'',yT=t=>t?new Date(Date.parse(t)+108e5).toISOString().slice(11,16):'--:--',",
     "const yK=t=>t?new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Beirut'}):'',yT=t=>t?new Date(t).toLocaleTimeString('en-GB',{timeZone:'Asia/Beirut',hour:'2-digit',minute:'2-digit',hour12:false}):'--:--',")
 rep("const AL={IYE:'اليمنية',", "const AL={MEA:'طيران الشرق الأوسط',PGT:'بيغاسوس',AFR:'الفرنسية',DLH:'لوفتهانزا',AEE:'إيجه',IAW:'العراقية',CYP:'القبرصية',MSC:'إير القاهرة',IYE:'اليمنية',")
