@@ -64,18 +64,76 @@ def tick(src, www, work, countries, send, audit=run_audit):
         except Exception as e: print("unmapped report:", slug, type(e).__name__, str(e)[:120], flush=True); continue
         text, keys = message(slug, a, have)
         if not text: continue
-        chunks, cur = [], ""
-        for block in text.split("\n\n"):   # Telegram limit: split between items, never inside one
-            if len(cur) + len(block) + 2 > 3800: chunks.append(cur); cur = block
-            else: cur = (cur + "\n\n" + block) if cur else block
-        if cur: chunks.append(cur)
-        if all(send(c) for c in chunks):
+        if all(send(c) for c in _chunks(text)):
             sent += [k for k in keys if k and k not in have]; have.update(keys); out += 1
     sent = sent[-3000:]
     try:
         json.dump(sent, open(sp + ".tmp", "w", encoding="utf-8")); os.replace(sp + ".tmp", sp)
     except OSError: pass
     return out
+
+# ---- «شريط الأخبار»: what the ticker withheld as article / opinion, and «عاجل» it is not sure of (every TICKER_EVERY min)
+TICKER_EVERY = int(os.environ.get("RQ_TICKER_EVERY", "10")) * 60
+CLS_AR = {"teaser": "تشويقي", "opinion": "رأي/تحليل", "feature": "تقرير منوّع", "listicle": "قائمة", "talkshow": "برنامج حواري",
+          "ai:opinion": "رأي", "ai:analysis": "تحليل", "ai:teaser": "تشويقي", "ai:feature": "تقرير منوّع", "ai:talkshow": "برنامج حواري", "ai:promo": "ترويج"}
+
+def ticker_message(slug, data, sent):
+    """-> (text or None, keys). held = withheld from the ticker; q = urgent with no place found on the map"""
+    held = [r for r in data.get("held", []) if (r.get("url") or r.get("h")) and "held|" + (r.get("url") or r.get("h")) not in sent]
+    sus = [r for r in data.get("items", []) if r.get("u") and r.get("q") and "q|" + (r.get("url") or r.get("h", "")) not in sent]
+    if not held and not sus: return None, []
+    held.sort(key=lambda r: r.get("t", "")); sus.sort(key=lambda r: r.get("t", ""))
+    L = ["🧹 شريط الأخبار — %s" % COUNTRY_AR.get(slug, slug),
+         "فحص %s بتوقيت الرياض" % riyadh(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")), "━━━━━━━━━━━━"]
+    n = 0
+    if held:
+        ai = sum(1 for r in held if str(r.get("c", "")).startswith("ai:"))
+        L += ["", "🚫 حُجب كمقال/تقرير (%d%s) — لم يظهر في الشريط:" % (len(held), (" · منها %d بقرار القارئ الآلي 🤖" % ai) if ai else "")]
+        for r in held:
+            n += 1
+            tag = ("🤖 " if str(r.get("c", "")).startswith("ai:") else "📏 ") + CLS_AR.get(r.get("c"), r.get("c", ""))
+            L += ["", "%d) %s · %s" % (n, r.get("s", ""), riyadh(r.get("t", ""))), r.get("h", "")[:220], "🔎 %s — %s" % (tag, r.get("why", "")), r.get("url", "")]
+    if sus:
+        L += ["", "⚠️ عاجل مشكوك فيه (%d) — ظهر عاجلاً ولم يُعثر على مكانه:" % len(sus)]
+        for r in sus:
+            n += 1
+            L += ["", "%d) %s · %s" % (n, r.get("s", ""), riyadh(r.get("t", ""))), r.get("h", "")[:220], r.get("url", "")]
+    L += ["", "📏 = قواعد ثابتة · 🤖 = القارئ الآلي. أي خبر صحيح حُجب أو عاجل خاطئ: أرسله ويُصحَّح من جذره."]
+    keys = ["held|" + (r.get("url") or r.get("h")) for r in held] + ["q|" + (r.get("url") or r.get("h", "")) for r in sus]
+    return "\n".join(L), keys
+
+def _chunks(text):
+    chunks, cur = [], ""
+    for block in text.split("\n\n"):   # Telegram limit: split between items, never inside one
+        if len(cur) + len(block) + 2 > 3800: chunks.append(cur); cur = block
+        else: cur = (cur + "\n\n" + block) if cur else block
+    if cur: chunks.append(cur)
+    return chunks
+
+def ticker_tick(www, work, countries, send):
+    sp = os.path.join(work, "ticker_sent.json")
+    try: sent = json.load(open(sp, encoding="utf-8"))
+    except Exception: sent = []
+    have = set(sent); out = 0
+    for slug in countries():
+        try: data = json.load(open(os.path.join(www, slug, "data", "breaking.json"), encoding="utf-8"))
+        except Exception: continue
+        text, keys = ticker_message(slug, data, have)
+        if not text: continue
+        if all(send(c) for c in _chunks(text)):
+            sent += [k for k in keys if k not in have]; have.update(keys); out += 1
+    sent = sent[-4000:]
+    try:
+        json.dump(sent, open(sp + ".tmp", "w", encoding="utf-8")); os.replace(sp + ".tmp", sp)
+    except OSError: pass
+    return out
+
+def ticker_loop(www, work, countries, send):
+    time.sleep(120)
+    while True:
+        try: ticker_tick(www, work, countries, send)
+        except Exception as e: print("ticker report failed:", type(e).__name__, flush=True)
+        time.sleep(TICKER_EVERY)
 
 def loop(src, www, work, countries, send):
     time.sleep(300)   # let the feeds settle after a (re)start
@@ -86,3 +144,4 @@ def loop(src, www, work, countries, send):
 
 def start(src, www, work, countries, send):
     threading.Thread(target=loop, args=(src, www, work, countries, send), daemon=True, name="unmapped_report").start()
+    threading.Thread(target=ticker_loop, args=(www, work, countries, send), daemon=True, name="ticker_report").start()

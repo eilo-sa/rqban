@@ -80,6 +80,30 @@ for ch, (name, tier, brk) in CH.items():
         by[pid] = {"id": hashlib.sha1(pid.encode()).hexdigest()[:12], "t": t, "s": name, "h": h, "url": "https://t.me/" + m["post"],
                    "tr": tier, "u": 1 if u and tier <= 2 else 0, "tg": 1}
         if by[pid]["id"] not in had and had: NEWD.append(now.timestamp() - datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp())
+# AI reader (scripts/ticker_ai.py): what the rules let through but could not settle is read before it is shown;
+# a field incident never waits. An urgent post with no place found is flagged q=1 for the «عاجل مشكوك فيه» report.
+import ticker_ai
+AIC = ticker_ai.load()
+try:
+    _ask = sorted((x for x in by.values() if ticker_ai.needs(x["h"], x.get("u")) and not ticker_ai.verdict(AIC, x["h"])), key=lambda x: x["t"], reverse=True)
+    _pub = {x.get("id") for x in old}
+    if _ask and ok and ticker_ai.on() and any(x.get("u") and x["id"] not in _pub for x in by.values()):
+        # a new urgent post is published NOW; only the new posts that wait for the reader are left out of this first write
+        _wait = {x["id"] for x in _ask if x["id"] not in _pub}
+        _early = sorted([x for x in by.values() if x["id"] not in _wait], key=lambda x: x["t"], reverse=True)[:40]
+        json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": _early, "promo": PROMO, "held": HELD}, open(OUT + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(OUT + ".tmp", OUT)
+    if ticker_ai.judge("yemen", [(x["h"], x.get("s", "")) for x in _ask], AIC): ticker_ai.save(AIC)
+except Exception as _e: print("ticker AI failed:", type(_e).__name__)
+for _pid, _x in list(by.items()):
+    _v = ticker_ai.verdict(AIC, _x["h"])
+    if _v and _v.get("c") != "news":
+        hold(HELD, _x["h"], _x.get("s"), _x.get("t"), _x.get("url"), "ai:" + _v["c"], "القارئ الآلي: " + (_v.get("why") or ticker_ai.LABEL_AR.get(_v["c"], ""))); del by[_pid]; continue
+    if _v and _v.get("u") and _x.get("tr", 9) <= 2: _x["u"] = 1
+    _x.pop("q", None)
+    if _x.get("u") and INC:
+        try:
+            if not INC(_x["h"]): _x["q"] = 1
+        except Exception: pass
 from dedupe import load_place_names, merge_stories
 _PLACES = load_place_names("geo_ye.tsv")
 before = len(by)

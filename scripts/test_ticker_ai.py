@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""AI reader of the ticker (no network, fake model): only unsettled posts are read, a field incident or a reporter's
+dispatch never waits, the deadline is hard, a dead model never blocks the ticker, verdicts are cached."""
+import os, sys, time, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+os.chdir(tempfile.mkdtemp())
+import ticker_ai as T
+ok = bad = 0
+def chk(m, c):
+    global ok, bad
+    if c: ok += 1
+    else: bad += 1; print("FAIL", m)
+chk("urgent never waits", not T.needs("غارة إسرائيلية تستهدف كفرتبنيت", True))
+chk("reporter dispatch never waits", not T.needs("مراسل الجديد: مناصرو حزب الله يقطعون طريق سليم سلام", False))
+chk("agency never waits", not T.needs("\"الوكالة الوطنية\": قطع طريق كركول الدروز في بيروت", False))
+chk("unsettled headline is read", T.needs("فاتورة إطارات الميليشيا من صحة اللبنانيين", False))
+def fake(country, h, src):
+    if "بطيء" in h: time.sleep(3); return {"c": "news", "u": False, "why": ""}
+    if "يكسر" in h: raise RuntimeError("down")
+    return {"c": "opinion" if "فاتورة" in h else "news", "u": "غارة" in h, "why": "رأي"}
+C = {}
+T.DEADLINE = 1.0
+t0 = time.time()
+n = T.judge("lebanon", [("فاتورة إطارات الميليشيا من صحة اللبنانيين", "MTV"), ("خبر بطيء جداً عن لبنان", "MTV"),
+                        ("خبر يكسر القارئ", "MTV"), ("اتصال بين سلام وعون", "LBCI")], C, asker=fake)
+chk("deadline is hard", time.time() - t0 < 2.0)
+chk("answers within the deadline are kept", n == 2 and T.verdict(C, "فاتورة إطارات الميليشيا من صحة اللبنانيين")["c"] == "opinion")
+chk("slow / failed posts have no verdict (shown by the rules, read later)", T.verdict(C, "خبر بطيء جداً عن لبنان") is None and T.verdict(C, "خبر يكسر القارئ") is None)
+import os as _o
+_o.path.isfile(T.DOWN_F) and _o.remove(T.DOWN_F)
+T.judge("lebanon", [("خبر يكسر القارئ مرة أخرى", "x")], {}, asker=fake)
+calls = []
+T.judge("lebanon", [("خبر جديد آخر", "x")], {}, asker=lambda *a: calls.append(a))
+chk("model down: skipped for a minute (no stall per cycle)", not calls and _o.path.isfile(T.DOWN_F))
+_o.remove(T.DOWN_F)
+calls = []
+T.judge("lebanon", [("فاتورة إطارات الميليشيا من صحة اللبنانيين", "MTV")], C, asker=lambda *a: calls.append(a))
+chk("cached: never read twice", not calls)
+os.environ.pop("ANTHROPIC_API_KEY", None)
+chk("no key: off, nothing read, no error", T.judge("yemen", [("أي خبر", "x")], {}) == 0)
+T.save(C); chk("cache saved and reloaded", T.verdict(T.load(), "اتصال بين سلام وعون")["c"] == "news")
+print("ticker AI checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

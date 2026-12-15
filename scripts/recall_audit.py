@@ -55,15 +55,19 @@ for c in CHS:
         ids = [int(m["post"].split("/")[-1]) for m in ms if m["post"].split("/")[-1].isdigit()]
         if old or not ids: break
         before = min(ids)
-def live(f):
+def live(f, key="items"):
     if os.environ.get("RQ_LIVE_DIR"):   # on the server: the published files themselves
-        return json.load(open(os.path.join(os.environ["RQ_LIVE_DIR"], C, "data", f + ".json"), encoding="utf-8")).get("items", [])
+        return json.load(open(os.path.join(os.environ["RQ_LIVE_DIR"], C, "data", f + ".json"), encoding="utf-8")).get(key, [])
     req = urllib.request.Request("https://rqban.app/%s/data/%s.json" % (C, f), headers={"User-Agent": "Mozilla/5.0 (rqban-audit)"})
-    return json.load(urllib.request.urlopen(req, timeout=20)).get("items", [])
+    return json.load(urllib.request.urlopen(req, timeout=20)).get(key, [])
 feed = [re.sub(r"\W", "", x.get("h", "")) for x in live("breaking")]
 evs = live("events"); mapt = [re.sub(r"\W", "", e.get("title", "")) for e in evs]
 from dedupe import same_story
-FEED = live("breaking"); FEEDH = [x.get("h", "") for x in FEED]; MAPH = [e.get("title", "") for e in evs]
+FEED = live("breaking"); FEEDH = [x.get("h", "") for x in FEED]
+try: HELDH = [x.get("h", "") for x in live("breaking", "held")]   # withheld on purpose as article / opinion: reported in the ticker report, not here
+except Exception: HELDH = []
+heldk = [re.sub(r"\W", "", x) for x in HELDH]
+MAPH = [e.get("title", "") for e in evs]
 # the feed keeps a limited window: compare only what is newer than its oldest item (older posts have aged out, not been missed)
 FROM = min([x["t"] for x in FEED if x.get("t")] or [now.strftime("%Y-%m-%dT%H:%M:%SZ")])
 def covered(h, t):   # an event of the same kind, within 3 h, whose place or governorate the post names: the same incident told differently
@@ -86,7 +90,9 @@ for p in sorted(posts, key=lambda x: x["t"]):
     if not h or k in seen or not rel(h) or p["t"] < FROM: continue
     seen.add(k); out["relevant"] += 1
     row = {"t": p["t"], "s": p["s"], "h": h[:200], "url": p["url"]}
-    if not inlist(h, feed, FEEDH): out["missing_feed"].append(row); continue
+    if not inlist(h, feed, FEEDH):
+        if not inlist(h, heldk, HELDH): out["missing_feed"].append(row)
+        continue
     if INCIDENT.search(h) and not inlist(h, mapt, MAPH) and not covered(h, p["t"]):
         kd = F.kind(h)
         why = "no_kind" if not kd else "kind=" + kd
