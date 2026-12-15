@@ -2079,7 +2079,7 @@ async function evLoad(){if(!EMBED)return;await kindsLoad();try{const r=await fet
  const fresh=(EVSEEN?L.filter(e=>!EVSEEN.has(e.id)):L.slice(0,1)).filter(e=>e.h*60<=20);EVSEEN=new Set(L.map(e=>e.id));EVLIVE=true;data.events=L;
  const n=$('dnote');if(n)n.textContent='⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة. الأحداث مستخرجة آلياً من مصادر موثوقة ومواقعها تقريبية. المؤشرات المعلّمة DEMO عيّنات للعرض.';
  render();fresh.slice(0,3).reverse().forEach((e,i)=>setTimeout(()=>alertSim(e),2500+i*6500))}catch(_){}}
-evLoad();if(EMBED)setInterval(evLoad,30000);setTimeout(roadsLoad,2500);
+evLoad();if(EMBED)setInterval(evLoad,10000);setTimeout(roadsLoad,2500);
 newsLoad();if(EMBED)setInterval(newsLoad,10000);
 const cv={classList:{contains:()=>false}};
 const mq=matchMedia('(max-width:820px)'),as=$('aside');let sst='peek';
