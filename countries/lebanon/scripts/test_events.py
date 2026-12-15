@@ -27,6 +27,10 @@ for t, pl in [("مراسل الجزيرة: مناصرو حزب الله يغلق
               ("قطع أنصار لـ\"حزب الله\" عددا من الطرق في بيروت ومحيطها، بينها جسر الرينج وطريق بشارة الخوري", ["جسر الرينغ", "طريق بشارة الخوري"]),
               ("مناصرو حزب الله يغلقون طرق المطار وسليم سلام والرينغ في بيروت", ["طريق المطار", "طريق سليم سلام", "جسر الرينغ"])]:
     chk("road kind " + t[:30], E.kind(t) == "road"); chk("roads " + t[:30], [r["place"] for r in E.roads_in(t)] == pl)
+# hourly check 15 Dec: the Israeli army's 'we struck underground sites in the Bekaa' is an air strike, not a clash
+chk("Israeli army 'we struck sites' is an air strike", E.kind("الجيش الإسرائيلي: استهدفنا مواقع تحت الأرض تستخدم لتخزين الوسائل القتالية لحزب الله في منطقة البقاع من بينها موقع استخدم سابقا لتصنيع الصواريخ") == "air")
+chk("Israeli army 'we struck a squad with a drone' is not turned into an air strike", E.kind("الجيش الإسرائيلي: استهدفنا خلية بمسيرة في بنت جبيل") != "air")
+chk("Israeli army ground raid stays a ground kind", E.kind("الجيش الإسرائيلي: استهدفنا مواقع بعد توغل قوة في كفركلا") != "air")
 chk("politician statement mentioning an investigation is not a marker", E.kind("محفوض: لإنشاء طوق أمني عسكري شرعي على طريق المطار وتنفيذ قرار الحكومة واحترام مسار التحقيق بقضية المتفجرات") is None)
 chk("Zawtar al-Sharqiyya blast", (E.locate("مراسل الجديد: الجيش الاسرائيلي نفذ تفجيرا في بلدة زوطر الشرقية - قضاء النبطية") or {}).get("place") == "زوطر الشرقية")
 chk("gathering is unrest", E.kind("أتباع حزب الله يتوافدون إلى شارع الحمرا في بيروت") == "unrest")

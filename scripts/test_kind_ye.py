@@ -14,6 +14,10 @@ chk("a real air strike stays air", F.kind("6 ضربات جوية على مواق
 chk("smuggling as the reason of an attack is not a seizure", F.kind("وزير الإعلام: استهداف الحوثي لخفر السواحل بعدن عقب اعتراض سفينة تهريب أسلحة إيرانية") != "smg")
 chk("a real seizure stays smuggling", F.kind("إحباط محاولة تهريب شحنة أسلحة وذخائر ثقيلة وألغام في حضرموت") == "smg")
 chk("funeral is not an incident", F.kind("الآلاف يشيعون 20 من ضحايا هجمات الميليشيات في تعز") is None)
+# hourly check 15 Dec: war-plane wording is an air strike, artillery shelling is a clash
+chk("'الطائرات الحربية' is an air strike", F.kind("الطائرات الحربية تستهدف الحوثيين في الكريفات شرقي تعز") == "air")
+chk("artillery shelling is a clash", F.kind("استهدفنا بالمدفعية تجمعات للحوثي في الأفحام بالأقروض") == "clash")
+chk("an artillery anniversary talk is not an incident", F.kind("ندوة عن تاريخ المدفعية اليمنية") is None)
 def _pos(t):
     r = F.resolve(t, F.kind(t)); return r[0] if r and r[0] else None
 _c = _pos("نخوض مواجهات عنيفة مع الحوثيين على جبهات عدة غرب مدينة تعز")

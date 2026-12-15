@@ -50,6 +50,10 @@ WEAPON_SITE = re.compile(norm(r"(?:تصنيع|لتصنيع|انتاج|لانتا
 # the reporter / outlet a report is attributed to ('مراسلة الحدث:', 'مصادر الجديد:') is never the place of the incident
 ATTRIB = re.compile(r"^\s*(?:\S+\s+){0,1}?(?:مراسل|مراسله|مراسلة|مصادر|موفد|موفده|موفدة|مندوب|مندوبه|مندوبة)\s+[^:\n]{1,30}:")
 REL_DIR = re.compile(r"(?<![\w])(?:الى\s+)?(?:شمال|جنوب|شرق|غرب)ي?\s+(?:العاصمه\s+|مدينه\s+)?\S+")
+# the Israeli army's own statement 'we struck sites / depots / infrastructure ...' deep in Lebanon is an air strike, not a clash
+# (a ground move, artillery or a drone named in the same text keeps its own kind)
+ISR_STRIKE = re.compile(norm(r"(?:الجيش الإسرائيلي|جيش الاحتلال|المتحدث باسم الجيش الإسرائيلي|أدرعي)[^:\n]{0,40}:\s*(?:\S+\s+){0,2}?(?:استهدفنا|هاجمنا|ضربنا|قصفنا|أغرنا|دمرنا)\s+(?:\S+\s+){0,2}?(?:مواقع|موقع|بنى تحتية|بنية تحتية|مخازن|مخزن|مستودع\w*|منصات|منصة|مقر\w*|مباني|مبنى|أهداف|هدف)"))
+ISR_GROUND = re.compile(norm(r"مدفعي|قذائف|قذيفة|توغل|قوة|قوات|جنود|دبابة|دبابات|اشتباك|مسير|درون"))
 def strip_attrib(t): return ATTRIB.sub(" ", t, count=1)
 def kind(t):
     raw = t; t = norm(t)
@@ -58,6 +62,7 @@ def kind(t):
     for key, rx, need, no in EXT_KINDS:   # dashboard-defined kinds first
         if rx.search(raw) and (not need or need.search(raw)) and not (no and no.search(raw)): return key
     if TALK.search(t): return None
+    if ISR_STRIKE.search(t) and not ISR_GROUND.search(t): return "air"
     for k, rx in RULES:
         if rx.search(t):
             if k == "drone" and NOT_DRONE.search(t) and not re.search(r"صاروخ|صواريخ", t): continue
