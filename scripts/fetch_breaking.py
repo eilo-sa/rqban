@@ -6,12 +6,16 @@ from datetime import datetime, timezone, timedelta
 from fetch_civil import TG, iso
 from fetch_ticker import BAN, channels
 from promo import is_promo, untag, note
+from content_type import classify, strip_decor, ticker_rules, hold
 OUT = "breaking.json"
 # channel -> (display name, tier, whole channel is breaking-only). Defined in server/control.json.
 CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in channels()}
 KEY = re.compile(r"(?<![\w])(?:و|ف)?(?:ب|ل|لل)?(?:(?:ال)?يمن(?:ي\w*)?|(?:ال)?حوثي\w*|صنعاء|عدن|مأرب|الحديدة|تعز|باب المندب|خليج عدن|البحر الأحمر|تحالف دعم الشرعية|الشرعية|ذمار|صعدة|المكلا|حضرموت|شبوة|الضالع|لحج|أبين|إب|البيضاء|حجة|المهرة|سقطرى|المخا|الساحل الغربي|مجلس القيادة|العليمي|الصراري|(?:جبل|مديرية|منطقة)\s+صبر|صبر الموادم|الجوف اليمني)(?![\w])")
 SKIP = re.compile(r"يعزي|يعزّي|تعزي|تعزّي|تعزية|تعازي|يهنئ|تهنئة|برقية تعزية|برقية تهنئة|محافظة البحر الأحمر|الغردقة|مهرجان البحر الأحمر|مباراة|الدوري|منتخب|كرة القدم")
-URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|يستهدف|تستهدف|اعتراض|قتلى|مقتل|سفينة|معارك|مواجهات|استهدف|اعتداء|إصابات|إصابة|ضربة|ضربات|مواجهات|تصعيد")
+# what a post IS (news / opinion / teaser …) and whether it is urgent come from scripts/content_type.py and the map's own
+# incident rules: «عاجل» means a field incident now, never a statement or an analysis (owner, 15 Dec)
+INC, URGF = ticker_rules("yemen")
+def urgent(h, brk): return bool(URGF(h)) if URGF else bool(brk)
 def clean(t):
     t = re.sub(r"%0[AaDd]|%20", " ", t)            # a raw url-encoded newline that some posts carry
     t = re.sub(r"https?://\S+", " ", t)
@@ -28,10 +32,13 @@ def clean(t):
 now = datetime.now(timezone.utc)
 try: _OLD = json.load(open(OUT, encoding="utf-8"))
 except Exception: _OLD = {}
-old = _OLD.get("items", []); PROMO = _OLD.get("promo", [])
-for _x in old: _x["h"] = re.sub(r"\s*%0[AaDd]|%20", " ", _x.get("h", "")).strip()
+old = _OLD.get("items", []); PROMO = _OLD.get("promo", []); HELD = _OLD.get("held", [])
+for _x in old: _x["h"] = strip_decor(re.sub(r"\s*%0[AaDd]|%20", " ", _x.get("h", "")).strip())
 from banned_sources import banned
-by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and not banned(name=x.get("s"), url=x.get("url")) and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and not is_promo(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and not banned(name=x.get("s"), url=x.get("url")) and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and not is_promo(x["h"]) and classify(x["h"], INC)[0] == "news" and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+for _x in old:   # an item published under older rules that is now an article / teaser leaves the ticker and is reported
+    if _x.get("id") not in by and _x.get("h") and classify(_x["h"], INC)[0] != "news": hold(HELD, _x["h"], _x.get("s"), _x.get("t"), _x.get("url"), *classify(_x["h"], INC))
+for _x in by.values(): _x["u"] = 1 if _x.get("tr", 9) <= 2 and urgent(_x["h"], _x.get("u")) else 0   # re-judged every cycle with the current rules
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
 ok = 0
 def page(ch, before=None):
@@ -61,8 +68,11 @@ for ch, (name, tier, brk) in CH.items():
         h = clean(raw)
         if is_promo(h): note(PROMO, h, name, t); continue                                   # bulletin / programme plug: not news
         if len(h) < 20 or len(h.split()) < 6 or not KEY.search(h) or SKIP.search(h) or BAN.search(h): continue
-        u = brk or h.startswith("عاجل") or bool(URG.search(h))
-        h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)[:220]
+        h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)
+        cls, why = classify(h, INC)   # judged before the decoration goes: a trailing ⬇️ says 'read the article'
+        h = strip_decor(h)[:220]
+        if cls != "news": hold(HELD, h, name, t, "https://t.me/" + m["post"], cls, why); continue   # article / opinion / teaser: kept for the report, not in the ticker
+        u = urgent(h, brk)
         k = re.sub(r"\W", "", h)[:50]
         pid = ch + "/" + m["post"].split("/")[-1]
         if k in seen and pid not in by: continue
@@ -81,6 +91,7 @@ except Exception as _e: print("latency log failed:", _e)
 if STATE_DIRTY[0]: json.dump(STATE, open("backfill.state", "w", encoding="utf-8"))
 if not ok: print("all channels failed; keep old"); sys.exit(0)
 PROMO = [x for x in PROMO if x.get("t") and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)]
-if items == sorted(old, key=lambda x: x["t"], reverse=True)[:40] and PROMO == _OLD.get("promo", []): print("no change"); sys.exit(0)
-json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items, "promo": PROMO}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("saved", len(items), "urgent", sum(x["u"] for x in items))
+HELD = [x for x in HELD if x.get("t") and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)]
+if items == sorted(old, key=lambda x: x["t"], reverse=True)[:40] and PROMO == _OLD.get("promo", []) and HELD == _OLD.get("held", []): print("no change"); sys.exit(0)
+json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items, "promo": PROMO, "held": HELD}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("saved", len(items), "urgent", sum(x["u"] for x in items), "held", len(HELD))

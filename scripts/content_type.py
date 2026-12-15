@@ -1,0 +1,118 @@
+"""What a ticker post IS, before it is published: news, or an article / opinion / feature / teaser.
+
+The ticker («آخر الأخبار» / «عاجل») carries news only. Local TV channels and the outlets' article feeds also post
+opinion pieces, features, listicles, interview plugs and 'read more' teasers; those are kept OUT of the ticker
+(they are stored in the file's 'held' list and reported, never deleted).
+
+Safety valve (owner, 15 Dec): a post that reports a field incident at a named place is ALWAYS news, whatever its
+style ('"فجر اليمن".. غارات عنيفة ضد مواقع حوثية في تعز'). The caller passes that check in as `incident(h)`
+(the country's own map rules: kind() + a place). The rules below only ever withhold, so when in doubt: news.
+
+classify(h, incident=None) -> (cls, reason_ar)   cls: news | teaser | opinion | feature | listicle | talkshow
+"""
+import re
+
+AR = r"ء-ي"
+# decoration that is not part of the headline: arrows / pointing hands / pins / tv / emoji and variation selectors
+DECOR = re.compile(r"[←-⇿⬀-⯿⏩-⏺■-◿☀-➿\U0001F000-\U0001FAFF️‍⁦-⁩]")
+ARROW = re.compile(r"[⬇⏬👇⤵↓🔽⬅👈]")
+
+def strip_decor(h):
+    """headline without arrows / emoji (kept: letters, digits, punctuation)"""
+    h = DECOR.sub(" ", h or "")
+    return re.sub(r"\s{2,}", " ", h).strip(" -–|")
+
+# quoted text is the speaker's, not the outlet's framing: a question inside quotes is not a teaser question
+QUOTED = re.compile(r"\"[^\"]{1,80}\"|«[^»]{1,80}»|“[^”]{1,80}”")
+# 'X: ...' / 'مراسل الحدث: ...' / 'مصادر للجديد: ...' — an attributed report or statement
+ATTRIB = re.compile(r"^[^:.!؟?]{2,70}:\s*\S")
+DOTS = re.compile(r"\s*(?:\.{2,}|…)\s*")
+# TV talk shows: a guest's opinion on a programme is not news ('فارس سعيد ل"عشرين 30": ...')
+SHOWS = re.compile(r"(?:ل|لـ|ل\s+|لـ\s*)[\"«“]?\s*(?:عشرين\s*(?:30|٣٠)|وهلق\s+شو|هنا\s+بيروت|عرب\s+فيوز|صار\s+الوقت|بموضوعية|الحدث\s+اليوم|نهاركم\s+سعيد|المشهد)[\"»”]?\s*:")
+# teaser / clickbait phrases: the post exists to send readers to an article
+BAIT = re.compile(r"خبر\s+مهم|هذا\s+ما\s+كشف|هذا\s+ما\s+(?:حصل|حدث|جرى)|إليكم|اليكم|تعرف(?:وا)?\s+على|هذه\s+آخر\s+(?:مستجدات|التطورات)|ماذا\s+في\s+التفاصيل|التفاصيل\s+الكاملة|اقرأ(?:وا)?\s+(?:المزيد|التفاصيل)|تابعوا\s+(?:نشرة|التفاصيل)|(?:نشرة|النشرة)\s+(?:الأخبار\s+)?المسائية")
+LIST = re.compile(r"^\s*(?:\d+|[٠-٩]+)\s+(?:أرقام|ارقام|أسباب|اسباب|نقاط|أمور|امور|حقائق|أشياء|اشياء|خطوات|نصائح|مشاهد|محطات|أسئلة|اسئلة|سيناريوهات)(?![" + AR + "])")
+# feature / opinion openers
+OPENER = re.compile(r"^\s*(?:بين\s+[^.:]{2,40}\s+و|من\s+[^.:]{2,40}\s+(?:إلى|الى)\s|ما\s+(?:بعد|وراء|قبل)\s|لهذه\s+الأسباب|لهذا\s+السبب|هكذا\s|قراءة\s+في|في\s+قراءة|رأي\s*:|مقال\s*:|تحليل\s*:|خفايا\s|كواليس\s)")
+TOPICAL = re.compile(r"قراءة\s+(?:في|ل)|في\s+قراءة|تحليل\s+ل|نقاش\s+في|يكشف\s+(?:أبرز|ابرز|تفاصيل|كواليس|خفايا|مسار)|تكشف\s+(?:أبرز|تفاصيل)|ترسم\s+ملامح|(?:ال)?مرحلة\s+المقبلة|سجل\s+حافل|في\s+الكواليس|تنقل\s+المشهد|ترصد\s+المشهد\s*$")
+LIFE = re.compile(r"موسم\s+الأعياد|مطاعم|وصفات\s+(?:طبخ|الطبخ)|أزياء|موضة|الطقس\s+في\s+عطلة|أجواء\s+الميلاد|يضيئون\s+الميلاد|شجرة\s+الميلاد")
+# a press review: '(الشرق الأوسط)' / '(اللواء)' at the end = another paper's article
+PRESS = re.compile(r"\((?:الشرق\s+الأوسط|اللواء|المدن|النهار|الأخبار|نداء\s+الوطن|الجمهورية|الديار|البناء|اللواء|الشرق)\)\s*$")
+# what makes a two-part '..' headline a NEWS report: an action / event word in it
+NEWSW = re.compile(
+    r"توقيف|موقوف|يوقف|أوقف|اوقف|اعتقال|يعتقل|اعتقل|استدعاء|يستدعي|استدعى|مقتل|قتل|قتيل|قتلى|إصابة|اصابة|إصابات|جرحى|جريح|"
+    r"غارة|غارات|قصف|يقصف|استهداف|يستهدف|تستهدف|استهدف|هجوم|يهاجم|هاجم|اشتباك|مواجهات|معارك|اعتداء|يعتدي|رصاص|إطلاق|اطلاق|يطلق|تطلق|"
+    r"انفجار|تفجير|حريق|سقوط|إسقاط|اعتراض|إحباط|احباط|تحييد|تدمير|احتجاز|يحتجز|ضبط|تهريب|"
+    r"يعلن|تعلن|أعلن|اعلن|إعلان|اعلان|يدعو|تدعو|دعوة|نداء|يطالب|تطالب|مطالبة|يحذر|تحذر|تحذير|يرفض|ترفض|رفض|يؤكد|تؤكد|تأكيد|يدين|تدين|"
+    r"يتسلم|تسلم|يصدر|أصدر|اصدر|أحكام|احكام|حكم|يقضي|قرار|يقرر|تقرر|يغلق|إغلاق|اغلاق|إقفال|اقفال|يقطع|يقطعون|قطع|يفتح|فتح|"
+    r"احتجاج|احتجاجات|تظاهر|مظاهرة|اعتصام|مسيرة|انتشار|ينتشر|يحشد|حشد|"
+    r"اتصال|لقاء|يلتقي|زيارة|يزور|يتفقد|اجتماع|توقيع|يوقع|اتفاق|مفاوضات|يعرض|تعرض|يلوح|يهدد|تهدد|يتوعد|يكرر|تتواصل|يواصل|تواصل|توسع|"
+    r"خلية|متفجرات|أسلحة|اسلحة|يستعد|تستعد|ينسحب|انسحاب|يعيد|إعادة|يمنع|منع|ينفذ|تنفيذ|تكليف|استقالة|تعيين|وفاة|حادث|يفكك|تفكيك|يكشف\s+عن|عثور|العثور")
+
+def classify(h, incident=None):
+    raw = h or ""
+    arrow = bool(ARROW.search(raw))
+    t = strip_decor(raw)
+    if not t: return "news", ""
+    unq = QUOTED.sub(" ", t)
+    # a question asked by the outlet (outside quotes) is a teaser / analysis title, never a report — even about an incident
+    if re.search(r"[؟?]", unq): return "teaser", "عنوان بصيغة سؤال"
+    cls, why = _style(t, arrow)
+    if cls != "news" and incident:   # the valve is asked only when a rule would withhold (keeps a cycle fast)
+        try:
+            if incident(t): return "news", ""
+        except Exception: pass
+    return cls, why
+
+def _style(t, arrow):
+    if SHOWS.search(t): return "talkshow", "رأي ضيف في برنامج حواري"
+    if BAIT.search(t): return "teaser", "عنوان تشويقي يحيل لمقال"
+    if LIST.search(t): return "listicle", "قائمة/أرقام (تقرير منوّع)"
+    if LIFE.search(t): return "feature", "موضوع منوّعات"
+    parts = [p for p in DOTS.split(t) if p.strip()]
+    # 'X: ...' — also after a dateline ('من بعبدا... الخير ل"الحزب": أخرجوا من الشارع')
+    attributed = any(ATTRIB.match(p.strip()) and not re.match(r"^\s*[\"«“]", p) for p in parts)
+    if not attributed and OPENER.search(t): return "opinion", "عنوان مقال رأي/تحليل"
+    if not attributed and TOPICAL.search(t) and not NEWSW.search(t): return "feature", "تقرير/قراءة تحليلية"
+    if not attributed and len(parts) >= 2 and not NEWSW.search(t):
+        return "opinion", "عنوان تحليلي من شطرين بلا حدث"
+    if arrow and not attributed and not NEWSW.search(t): return "teaser", "منشور يحيل لمقال (⬇️)"
+    if PRESS.search(t) and not attributed and not NEWSW.search(t): return "feature", "مراجعة صحف"
+    return "news", ""
+
+LABEL = {"teaser": "تشويقي", "opinion": "رأي/تحليل", "feature": "تقرير منوّع", "listicle": "قائمة", "talkshow": "برنامج حواري"}
+
+# ---- urgent by meaning, not by keyword -----------------------------------------------------------------------
+# «عاجل» = a field incident happening now (the map's own kind() rules), never a statement, an analysis, a court file,
+# a tally of past days or a commemoration — even when the outlet itself prefixes it «عاجل».
+URG_KINDS = {"yemen": {"air", "drone", "clash", "sea", "boom", "mine"},
+             "lebanon": {"air", "drone", "clash", "blast", "boom", "mov"}}
+NOT_URG = re.compile(r"(?<![" + AR + r"])(?:و|ف)?(?:ينبغي|يجب|علينا|عليهم|(?<![" + AR + r"])على\s+(?:ال)?\S+\s+أن\s|لن\s+نسمح|سنواصل|سوف|نطالب|ندعو|يدعو|تدعو|وثقت|انتهاك|"
+                     r"خلال\s+(?:ال)?(?:ساعات|يوم|أسبوع|اسبوع|24|ال24)|الساعات\s+الماضية|معزي|يعزي|تعزية|برقية|ذكرى|يهدد|تهدد|مخاوف|يحذر|تحذر|تهدف|يهدف|"
+                     r"المؤسسات|سياسي|سياسية)")
+NOT_FIELD = {None, "hum", "apl", "doc", "gen"}
+
+def ticker_rules(country):
+    """(incident(h) -> bool, urgent(h) -> bool) from the country's map rules. If those cannot be loaded the ticker keeps
+    running: the valve is off and urgent is None (the caller falls back to the outlet's own «عاجل» mark."""
+    try:
+        import fetch_events as F
+        kinds = URG_KINDS[country]
+        where = (lambda h: F.locate(h)) if country == "lebanon" else (lambda h: F.place(h))
+        def incident(h):
+            k = F.kind(h)
+            return k not in NOT_FIELD and bool(where(h))
+        def urgent(h):
+            return F.kind(h) in kinds and not NOT_URG.search(h)
+        return incident, urgent
+    except Exception as e:
+        print("ticker rules unavailable:", e)
+        return None, None
+
+def hold(lst, h, src, t, url, cls, why, keep=80):
+    """remember a withheld post (newest first, no duplicates) for the report — never deleted silently"""
+    k = re.sub(r"\W", "", h or "")[:50]
+    if any(re.sub(r"\W", "", x.get("h", ""))[:50] == k for x in lst): return lst
+    lst.insert(0, {"h": (h or "")[:220], "s": src, "t": t, "url": url, "c": cls, "why": why})
+    del lst[keep:]
+    return lst

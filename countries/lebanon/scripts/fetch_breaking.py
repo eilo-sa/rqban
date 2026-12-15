@@ -5,16 +5,20 @@ import json, os, re, sys, hashlib, urllib.request
 from datetime import datetime, timezone, timedelta
 from lb_common import lb_channels, TG, iso, banned, KEY, SKIP, foreign_only
 from promo import is_promo, untag, note
+from content_type import classify, strip_decor, ticker_rules, hold
 OUT = "breaking.json"
 CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in lb_channels()}
-URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|يستهدف|اعتراض|قتلى|مقتل|معارك|توغل|ضربة|ضربات|تصعيد")
+# what a post IS (news / opinion / teaser …) and whether it is urgent come from scripts/content_type.py and the map's own
+# incident rules: «عاجل» means a field incident now, never a statement or an analysis (owner, 15 Dec)
+INC, URGF = ticker_rules("lebanon")
+def urgent(h, brk): return bool(URGF(h)) if URGF else bool(brk)
 def tidy(x):
     x = re.sub(r"\s*%0[AaDd]|%20", " ", x)                                           # a raw url-encoded newline that some posts carry
     x = re.sub(r"\s*[—–-]\s*[A-Z][a-z]+ \d{1,2}, \d{4} at \d{1,2}:\d{2}\s?[AP]M", "", x)   # LBCI appends an English timestamp line
     x = re.sub(r"\s*(?:LBCINews|LBCI News)\s*$", "", x)
     x = re.sub(r"[ً-ْٰـ]", "", x)                                  # MTV writes with full vowel marks: they break keyword matching
     x = re.sub(r"\s*(?:للتفاصيل|[أا]خبار\s*الجديد|بالفيديو\s*:?\s*$).*$", "", x)            # Al Jadeed / MTV link teasers and trailing tags
-    x = re.sub(r"\s*@\w+|\s*⏬", "", x)
+    x = re.sub(r"\s*@\w+", "", x)                                                          # arrows / emoji are cut after the post is judged (content_type)
     x = re.sub(r"\s*LBCI\w*(?:\s+[A-Za-z]\w*)*(?:\s+لبنان)?\s*$", "", x)                    # LBCI hashtag tail: 'LBCI LBCILebanon LBCINews BreakingNews Lebanon لبنان'
     x = untag(x)                                                                             # 'الجديد نشرة الأخبار لبنان …' programme tag
     x = re.sub(r"\s*(?:الجديد\s+)?وهلق شو\s*$|\s*الجديد\s*$", "", x)                         # programme / outlet name glued to the end
@@ -34,12 +38,15 @@ def good(h): return len(h.split()) >= 6 and KEY.search(h) and not SKIP.search(h)
 now = datetime.now(timezone.utc)
 try: _OLD = json.load(open(OUT, encoding="utf-8"))
 except Exception: _OLD = {}
-old = _OLD.get("items", []); PROMO = _OLD.get("promo", [])
+old = _OLD.get("items", []); PROMO = _OLD.get("promo", []); HELD = _OLD.get("held", [])
 for _x in old:
     if is_promo(_x.get("h", "")): note(PROMO, _x["h"], _x.get("s"), _x.get("t"))
-for _x in old: _x["h"] = tidy(_x.get("h", ""))
+for _x in old: _x["h"] = strip_decor(tidy(_x.get("h", "")))
 names = {v[0] for v in CH.values()}
-by = {x["id"]: x for x in old if x.get("s") in names and good(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+by = {x["id"]: x for x in old if x.get("s") in names and good(x["h"]) and classify(x["h"], INC)[0] == "news" and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+for _x in old:   # an item published under older rules that is now an article / teaser leaves the ticker and is reported
+    if _x.get("id") not in by and _x.get("h") and classify(_x["h"], INC)[0] != "news": hold(HELD, _x["h"], _x.get("s"), _x.get("t"), _x.get("url"), *classify(_x["h"], INC))
+for _x in by.values(): _x["u"] = 1 if _x.get("tr", 9) <= 2 and urgent(_x["h"], _x.get("u")) else 0   # re-judged every cycle with the current rules
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
 def page(ch, before=None):
     u = "https://t.me/s/" + ch + ("?before=%d" % before if before else "")
@@ -71,8 +78,11 @@ for ch, (name, tier, brk) in CH.items():
         h = clean(raw)
         if is_promo(h): note(PROMO, h, name, t); continue                                   # bulletin / programme plug: not news
         if len(h) < 20 or not good(h): continue
-        u = brk or h.startswith("عاجل") or bool(URG.search(h))
-        h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)[:220]
+        h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)
+        cls, why = classify(h, INC)   # judged before the decoration goes: a trailing ⬇️ says 'read the article'
+        h = strip_decor(h)[:220]
+        if cls != "news": hold(HELD, h, name, t, "https://t.me/" + m["post"], cls, why); continue   # article / opinion / teaser: kept for the report, not in the ticker
+        u = urgent(h, brk)
         k = re.sub(r"\W", "", h)[:50]
         pid = ch + "/" + m["post"].split("/")[-1]
         if k in seen and pid not in by: continue
@@ -91,6 +101,7 @@ items = sorted(merge_stories(list(by.values()), _PLACES), key=lambda x: x["t"], 
 if before != len(items): print("merged", before - len(items), "duplicate stories")
 if not ok: print("all channels failed; keep old"); sys.exit(0)
 PROMO = [x for x in PROMO if x.get("t") and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)]
-if items == sorted(old, key=lambda x: x["t"], reverse=True)[:80] and PROMO == _OLD.get("promo", []): print("no change"); sys.exit(0)
-json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items, "promo": PROMO}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("saved", len(items), "urgent", sum(x["u"] for x in items))
+HELD = [x for x in HELD if x.get("t") and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)]
+if items == sorted(old, key=lambda x: x["t"], reverse=True)[:80] and PROMO == _OLD.get("promo", []) and HELD == _OLD.get("held", []): print("no change"); sys.exit(0)
+json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items, "promo": PROMO, "held": HELD}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("saved", len(items), "urgent", sum(x["u"] for x in items), "held", len(HELD))
