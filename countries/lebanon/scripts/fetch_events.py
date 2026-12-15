@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 12
+KEEP_H, GV = 72, 13
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -56,7 +56,11 @@ ISR_STRIKE = re.compile(norm(r"(?:الجيش الإسرائيلي|جيش الا�
 ISR_GROUND = re.compile(norm(r"مدفعي|قذائف|قذيفة|توغل|قوة|قوات|جنود|دبابة|دبابات|اشتباك|مسير|درون"))
 def strip_attrib(t): return ATTRIB.sub(" ", t, count=1)
 from boom import heard_only, absorb_booms
+# 'بعد قطع طريق الكوستا برافا... تكدس للنفايات في بيروت': a leading 'after X' clause is the background; the story is what follows
+AFTER_BG = re.compile(r"^\s*(?:و)?بعد\s+[^\n]{3,80}?(?:\.\.\.|…|،|:)\s*")
 def kind(t):
+    m = AFTER_BG.match(t)
+    if m and len(t) - m.end() >= 10: t = t[m.end():]
     raw = t; t = norm(t)
     if NONSEC.search(t): return None
     if REPORT_RX.search(t) and not LIVE_RX.search(t): return None if TALK.search(t) else "doc"   # a politician's statement that mentions an investigation is a statement, not a report marker   # a report / court / investigation about something: its own marker, never an attack
@@ -281,8 +285,8 @@ for _a, _b in DISP.items(): DISP_ALIASES.setdefault(_b, []).append(_a)
 def reverify(e):
     """clear-cut self-correction of a stored event against the current rules (same rules as a fresh ingest):
     -> "drop" | {"what": ..., "before": ..., "after": ...} | None. Roads keep their own fan-out logic."""
-    if e.get("type") == "road": return None
     t = e.get("title", "")
+    if e.get("type") == "road": return "drop" if not kind(t) else None   # a stored 'closure' the current rules no longer read as an incident leaves; places keep their fan-out
     k = kind(t)
     if not k: return "drop"
     out = None

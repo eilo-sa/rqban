@@ -672,6 +672,7 @@ def nominatim_refine(text, label, la, lo, lv, govs):
 
 def locate(text, k, force_tgt=False):
     """-> (name, lat, lon, level, role, side, govs): the most specific place the text supports, consistent with the governorate it names"""
+    text = re.sub(r"[\u064B-\u065F\u0670\u0640]", "", text)   # vowel marks / tatweel ('تَعِز', 'بعُزْلَة') never hide a place name
     P = places(text)
     fc = facility(text)
     if fc and not force_tgt:   # a verified facility is the most precise place the text can give
@@ -925,7 +926,9 @@ def same_incident(a, b):
     if a["place"] == b["place"] and min(a.get("prec", 0), b.get("prec", 0)) >= 3 and dt <= 24 and similarity(a["title"], b["title"]) >= .25: return True
     if dt > 6: return False
     d = km_between(a["lat"], a["lon"], b["lat"], b["lon"])
-    if a["place"] != b["place"] and d > 50: return False
+    # a governorate-level point (prec 1) can sit up to its uncertainty ring away from where the incident really was
+    wide = max([(e.get("approx") or 0) for e in (a, b) if e.get("prec", 2) <= 1] or [0])
+    if a["place"] != b["place"] and d > 50 + wide: return False
     sc = similarity(a["title"], b["title"])
     if not same_kind: return _same_facility(a, b, dt, d, sc) or (dt <= 3 and (sc >= .65 or _story(a, b))) or (a["place"] == b["place"] and dt <= 1 and sc >= .35)   # owner decision 14 Dec: same place, within the hour, clearly the same story   # one story worded with a different kind (air / clash) by two outlets
     # 'ارتفاع عدد الغارات ... إلى 8' right after '5 غارات' on the same place = the same incident with an updated count

@@ -92,6 +92,12 @@ chk("'غارتان' is an air strike", F.kind("غارتان على مواقع ل
 
 # 15 Dec: 'بمطار الحديدة' was placed 28 km away in farmland (the attached preposition hid the facility)
 os.environ.setdefault("RQ_OFFLINE", "1")
+_c = F.locate("مراسل الحدث: 4 غارات استهدفت تجمعات ميليشيا الحوثي في غربي مدينة تَعِز", "air")
+chk("vowel marks do not hide the place ('تَعِز')", bool(_c) and _c[0] == "مدينة تعز")
+_a = {"type": "air", "t": "2026-12-15T06:31:00Z", "place": "تعز", "lat": 13.353, "lon": 43.526, "prec": 1, "approx": 20, "title": "القوات الحكومية اليمنية: الطائرات الحربية تشن 4 غارات وتستهدف تجمعات لجماعة الحوثي بمناطق سيطرتها غربي تعز"}
+_b = {"type": "air", "t": "2026-12-15T08:57:00Z", "place": "مدينة تعز", "lat": 13.5589, "lon": 43.9478, "prec": 2, "approx": 8, "title": "مراسل الحدث: 4 غارات استهدفت تجمعات ميليشيا الحوثي في غربي مدينة تعز"}
+chk("the same 4 raids given once at governorate level and once west of the city are one incident", F.same_incident(_a, _b))
+chk("a far-away strike with another count stays separate", not F.same_incident(_a, dict(_b, title="مراسل الحدث: 7 غارات على مواقع الحوثي في صعدة", place="صعدة", lat=16.94, lon=43.76)))
 p = F.locate("مصادر من الحديدة: ضربات جوية تستهدف مواقع عسكرية حوثية بمطار الحديدة", "air")
 chk("'بمطار الحديدة' is placed on Hodeidah airport", p and p[0] == "مطار الحديدة" and abs(p[1] - 14.753) < .01 and abs(p[2] - 42.9763) < .01 and p[3] == 3)
 chk("a facility keeps its real point (no spreading)", F.finalize("6ffa7a4b49", p) == (14.753, 42.9763))

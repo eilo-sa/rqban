@@ -42,6 +42,8 @@ chk("the same judicial file re-published next morning is one marker", E.same_inc
 chk("a different development of the same file stays its own marker", not E.same_incident(_d1, _d3) and not E.same_incident(_d3, _d2))
 _k = {"id": "kt", "type": "air", "place": "كفر تبنيت", "lat": 33.359, "lon": 35.516, "prec": 2, "gov": "النبطية", "title": "مراسل الحدث: غارة إسرائيلية تستهدف كفرتبنيت جنوبي لبنان"}
 chk("a joined spelling in the text matches the spaced place name (Kfar Tebnit)", E.sanity(_k) is None)
+chk("a consequence story after a road closure is not a new closure", E.kind('بعد قطع طريق "الكوستا برافا" من قبل مناصري الحزب... تكدس للنفايات في بيروت') is None)
+chk("an incident told after a background clause keeps its kind", E.kind("بعد ساعات من الهدوء... غارة إسرائيلية تستهدف بلدة الخيام") == "air")
 chk("gathering is unrest", E.kind("أتباع حزب الله يتوافدون إلى شارع الحمرا في بيروت") == "unrest")
 chk("road reopening news is not a closure verb miss", E.kind("فتح طريق المطار بعد ساعات") != "road")
 chk("report on the port blast is a report, not an attack", E.kind("المحقق العدلي بانفجار مرفأ بيروت تسلم التقرير الفرنسي الذي يحدد فنيا أسباب الانفجار") == "doc")
