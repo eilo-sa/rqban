@@ -2304,5 +2304,90 @@ window.rqShow=showRun;{const b=document.getElementById('shwb');if(b)b.addEventLi
 
 }
 </script>
+<!-- rq-offline:start — the same block sits in index.html and countries/yemen/index.html (Lebanon is generated from it) -->
+<style data-nod="1">
+#rqoff{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:22px;direction:rtl;color:#e8f5ee;background:radial-gradient(ellipse at 50% 45%,rgba(60,6,6,.42),rgba(0,0,0,.55) 75%);-webkit-backdrop-filter:grayscale(1) blur(1.5px) brightness(.7) contrast(1.1);backdrop-filter:grayscale(1) blur(1.5px) brightness(.7) contrast(1.1);touch-action:none;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+#rqoff.on{display:flex;animation:rqoIn .45s cubic-bezier(.2,.9,.2,1)}
+#rqoff::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px)}
+#rqoff::after{content:"";position:absolute;left:0;right:0;height:22vh;top:-22vh;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(255,70,70,.07),transparent);animation:rqoSw 4.5s linear infinite}
+#rqoff .rqoc{position:relative;width:min(370px,100%);text-align:center;padding:24px 20px 20px;border:1px solid rgba(255,80,80,.5);border-radius:18px;background:rgba(10,3,3,.82);box-shadow:0 22px 70px rgba(0,0,0,.75),inset 0 0 40px rgba(255,50,50,.13),0 0 26px rgba(255,50,50,.18);transition:border-color .4s,box-shadow .4s}
+#rqoff .rqk{position:absolute;width:16px;height:16px;border:2px solid #ff5a5a;transition:border-color .4s}
+#rqoff .rqk.a{top:-1px;right:-1px;border-left:0;border-bottom:0;border-top-right-radius:18px}#rqoff .rqk.b{top:-1px;left:-1px;border-right:0;border-bottom:0;border-top-left-radius:18px}
+#rqoff .rqk.c{bottom:-1px;right:-1px;border-left:0;border-top:0;border-bottom-right-radius:18px}#rqoff .rqk.d{bottom:-1px;left:-1px;border-right:0;border-top:0;border-bottom-left-radius:18px}
+#rqoff .rqr{position:relative;width:132px;height:132px;margin:0 auto 14px;border-radius:50%;border:1px solid rgba(255,90,90,.45);background:repeating-radial-gradient(circle,transparent 0 21px,rgba(255,90,90,.22) 21px 22px),radial-gradient(circle,rgba(255,40,40,.14),transparent 70%);overflow:hidden}
+#rqoff .rqr::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,80,80,.55),rgba(255,80,80,0) 70deg,transparent 360deg);animation:rqoRot 2.4s linear infinite}
+#rqoff .rqr::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(255,90,90,.25);box-shadow:0 0 0 0 transparent}
+#rqoff .rqr svg{position:absolute;inset:0;margin:auto;width:58px;height:58px;color:#ff5a5a;filter:drop-shadow(0 0 8px rgba(255,60,60,.7));animation:rqoBl 1.6s ease-in-out infinite}
+#rqoff .rqr .ok{display:none}
+#rqoff .rqot{font-size:25px;font-weight:800;color:#ff5a5a;text-shadow:0 0 18px rgba(255,50,50,.6);animation:rqoGl 3.2s steps(1) infinite}
+#rqoff .rqoe{font:700 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:5px;color:rgba(255,130,130,.8);margin:7px 0 13px;direction:ltr}
+#rqoff .rqop{font-size:14.5px;line-height:1.75;color:#dbe7e0;margin:0 0 14px}
+#rqoff .rqom{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#a7bcb1;margin-bottom:12px}
+#rqoff .rqom span{border:1px solid rgba(255,255,255,.13);border-radius:7px;padding:3px 9px}#rqoff .rqom b{font:600 12.5px "JetBrains Mono",ui-monospace,monospace;color:#fff;direction:ltr;display:inline-block}
+#rqoff .rqos{font-size:12.5px;color:#ffb4b4;min-height:1.3em;margin-bottom:14px}
+#rqoff .rqob{appearance:none;-webkit-appearance:none;border:1px solid rgba(255,90,90,.65);background:rgba(255,50,50,.13);color:#fff;font:700 15px/1 inherit;font-family:inherit;border-radius:12px;padding:12px 26px;cursor:pointer}
+#rqoff .rqob:active{transform:scale(.97)}#rqoff .rqoh{font-size:11.5px;color:#7f948a;margin-top:12px}
+#rqoff.ok .rqoc{border-color:rgba(61,255,154,.65);box-shadow:0 22px 70px rgba(0,0,0,.75),inset 0 0 40px rgba(61,255,154,.13),0 0 30px rgba(61,255,154,.3)}
+#rqoff.ok .rqk{border-color:#3dff9a}#rqoff.ok .rqot{color:#3dff9a;text-shadow:0 0 18px rgba(61,255,154,.6);animation:none}#rqoff.ok .rqoe{color:rgba(61,255,154,.85)}
+#rqoff.ok .rqr{border-color:rgba(61,255,154,.5);background:repeating-radial-gradient(circle,transparent 0 21px,rgba(61,255,154,.22) 21px 22px),radial-gradient(circle,rgba(61,255,154,.16),transparent 70%)}
+#rqoff.ok .rqr::before{background:conic-gradient(from 0deg,rgba(61,255,154,.6),rgba(61,255,154,0) 70deg,transparent 360deg);animation-duration:.9s}
+#rqoff.ok .rqr::after{background:rgba(61,255,154,.25)}#rqoff.ok .rqr svg{color:#3dff9a;filter:drop-shadow(0 0 8px rgba(61,255,154,.7));animation:none}#rqoff.ok .rqr .no{display:none}#rqoff.ok .rqr .ok{display:block}
+#rqoff.ok .rqob,#rqoff.ok .rqoh,#rqoff.ok .rqom{visibility:hidden}#rqoff.ok .rqos{color:#9dffcb}
+@keyframes rqoIn{from{opacity:0;transform:scale(1.04)}to{opacity:1;transform:none}}
+@keyframes rqoRot{to{transform:rotate(360deg)}}
+@keyframes rqoSw{to{top:100vh}}
+@keyframes rqoBl{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes rqoGl{0%,88%,100%{transform:none;opacity:1}89%{transform:translateX(-3px) skewX(-8deg);opacity:.75}91%{transform:translateX(2px);opacity:1}93%{transform:translateX(-1px) skewX(5deg)}}
+@media (prefers-reduced-motion:reduce){#rqoff,#rqoff *,#rqoff::after,#rqoff .rqr::before{animation:none!important}}
+</style>
+<div id="rqoff" role="alertdialog" aria-modal="true" aria-labelledby="rqot" aria-describedby="rqop">
+ <div class="rqoc"><i class="rqk a"></i><i class="rqk b"></i><i class="rqk c"></i><i class="rqk d"></i>
+  <div class="rqr" aria-hidden="true">
+   <svg class="no" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/><path d="M3 3l18 18"/></svg>
+   <svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/></svg>
+  </div>
+  <div class="rqot" id="rqot">انقطع الاتصال</div>
+  <div class="rqoe" id="rqoe">SIGNAL LOST</div>
+  <p class="rqop" id="rqop">المنصة متوقفة على آخر بيانات وصلتها. لن تصلك الأحداث والتنبيهات في وقتها حتى يعود الإنترنت.</p>
+  <div class="rqom"><span>منذ <b id="rqod">00:00</b></span><span>آخر بيانات <b id="rqol">—</b></span></div>
+  <div class="rqos" id="rqos" aria-live="polite">جارِ البحث عن إشارة…</div>
+  <button class="rqob" id="rqob" type="button">حاول الآن</button>
+  <div class="rqoh">تأكد من الواي فاي أو بيانات الجوال</div>
+ </div>
+</div>
+<script>
+/* connection guard: when the device has no internet the platform freezes behind a "signal lost" screen, keeps looking for a signal
+   (a tiny no-store request to our own site, with growing pauses), and on return refreshes the data and clears itself.
+   navigator.onLine alone is not trusted: a network error on any request, or a long silence, triggers a real check. */
+(function(){var el=document.getElementById('rqoff');if(!el||window.__rqOff)return;window.__rqOff=1;
+var $=function(i){return document.getElementById(i)},F=window.fetch.bind(window),off=false,since=0,lastOk=Date.now(),busy=false,att=0,due=0,tk=0,okT=0;
+var WAIT=[3,5,8,12,15];
+function pad(n){return (n<10?'0':'')+n}
+function hm(t){var d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())}
+function probe(){busy=true;var c=window.AbortController?new AbortController():null,k=setTimeout(function(){if(c)c.abort()},6000);
+ return F('/manifest.webmanifest?rqo='+Date.now(),{cache:'no-store',signal:c?c.signal:undefined}).then(function(){clearTimeout(k);busy=false;lastOk=Date.now();return true},function(){clearTimeout(k);busy=false;return false})}
+window.fetch=function(u,o){return F(u,o).then(function(r){lastOk=Date.now();if(off)up();return r},function(e){if(!(e&&e.name==='AbortError'))check(0);throw e})};
+function check(n){if(busy)return;probe().then(function(ok){if(ok){if(off)up();return}if(off)return;if((n||0)>=1)down();else setTimeout(function(){check(1)},1200)})}
+function show(){var s=Math.floor((Date.now()-since)/1000);$('rqod').textContent=pad(Math.floor(s/60))+':'+pad(s%60);
+ if(!busy){var r=Math.max(0,Math.ceil((due-Date.now())/1000));$('rqos').textContent=r>0?'جارِ البحث عن إشارة… إعادة المحاولة خلال '+r+' ث':'جارِ الاتصال…';if(r<=0)retry()}}
+function retry(){if(busy||!off)return;$('rqos').textContent='جارِ الاتصال…';probe().then(function(ok){if(ok)up();else{att++;due=Date.now()+WAIT[Math.min(att,WAIT.length-1)]*1000}})}
+function down(){if(off)return;off=true;since=Date.now();att=0;due=Date.now()+WAIT[0]*1000;clearTimeout(okT);
+ el.classList.remove('ok');$('rqot').textContent='انقطع الاتصال';$('rqoe').textContent='SIGNAL LOST';
+ $('rqop').textContent='المنصة متوقفة على آخر بيانات وصلتها. لن تصلك الأحداث والتنبيهات في وقتها حتى يعود الإنترنت.';$('rqol').textContent=hm(lastOk);
+ el.classList.add('on');try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(_){}
+ try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(_){}show();clearInterval(tk);tk=setInterval(show,1000)}
+function up(){if(!off)return;off=false;clearInterval(tk);el.classList.add('ok');$('rqot').textContent='عاد الاتصال';$('rqoe').textContent='SIGNAL RESTORED';
+ $('rqos').textContent='جارِ تحديث البيانات…';$('rqop').textContent='الأحداث والتنبيهات تصلك مباشرة من جديد.';try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}
+ try{if(typeof window.refreshAll==='function')window.refreshAll()}catch(_){}
+ okT=setTimeout(function(){el.classList.remove('on','ok')},1600)}
+$('rqob').addEventListener('click',function(){due=0;retry()});
+el.addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
+addEventListener('offline',function(){check(1)});addEventListener('online',function(){if(off)retry()});
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&(off||navigator.onLine===false))check(1)});
+setInterval(function(){if(!document.hidden&&!off&&Date.now()-lastOk>120000)check(0)},60000);
+if(navigator.onLine===false)check(1);
+})();
+</script>
+<!-- rq-offline:end -->
 </body>
 </html>

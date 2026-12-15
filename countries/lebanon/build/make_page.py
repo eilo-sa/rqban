@@ -71,7 +71,7 @@ CSS = """
 .bal .bb i.x,.gpb i.x{background:linear-gradient(90deg,#1d4ed8,#60a5fa)}
 .gtab .gb{display:flex}.gtab .gb i{position:static;flex:none;inset:auto;height:100%}.gtab .gb .gg{background:#22c55e}.gtab .gb .gh2{background:#facc15}.gtab .gb .gi{background:#60a5fa}
 """
-i = s.rfind("</style>")
+i = s.rfind("</style>", 0, s.find("<!-- rq-offline:start") if "<!-- rq-offline:start" in s else len(s))   # the main stylesheet, not the offline block's
 s = s[:i] + CSS + s[i:]
 
 # ------------------------------------------------------------------ embedded geography
