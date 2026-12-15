@@ -1,0 +1,17 @@
+"""Show 2 must never reach visitors without the owner's approval: the switch stays false in the page code.
+To approve, the owner says so; only then is SHOW2_LIVE flipped AND this test changed in the same commit."""
+import re, os, sys
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ok = 0
+def check(c, m):
+    global ok
+    if not c: print("FAIL", m); sys.exit(1)
+    ok += 1
+for rel in ("countries/yemen/index.html", "countries/lebanon/index.html"):
+    h = open(os.path.join(root, rel), encoding="utf-8").read()
+    check(re.search(r"const SHOW2_LIVE=false;", h), rel + ": SHOW2_LIVE is false (show 2 not approved for visitors)")
+    check(not re.search(r"SHOW2_LIVE\s*=\s*true", h), rel + ": never switched on")
+    check("function s2Enabled(){if(/lebanon/i.test(location.pathname))return false;return SHOW2_LIVE===true||/[?&#]show2=1/.test(location.href)}" in h, rel + ": only the private ?show2=1 link or the approved switch enables it; never in Lebanon")
+    check("if(s2Enabled()){setTimeout(s2Mk,1800)}" in h, rel + ": nothing is created unless enabled")
+check(os.path.getsize(os.path.join(root, "countries/yemen/show2/voice.mp3")) > 100000, "voice clip present")
+print("test_show2_gate: %d ok" % ok)

@@ -257,6 +257,14 @@ def sync_site():
         p = os.path.join(SRC, cfg["page"])
         if os.path.isfile(p):
             os.makedirs(os.path.join(WWW, slug), exist_ok=True); put_file(os.path.join(WWW, slug, "index.html"), open(p, "rb").read())
+    try:   # «شو 2» assets (voice clip): served next to the Yemen page; the show itself stays off until the owner approves it in the page code
+        sd2 = os.path.join(SRC, os.path.dirname(COUNTRIES["yemen"]["page"]), "show2")
+        if os.path.isdir(sd2):
+            os.makedirs(os.path.join(WWW, "yemen", "show2"), exist_ok=True)
+            for f in os.listdir(sd2):
+                p2, d2 = os.path.join(sd2, f), os.path.join(WWW, "yemen", "show2", f)
+                if os.path.isfile(p2) and not f.startswith(".") and not (os.path.isfile(d2) and os.path.getsize(d2) == os.path.getsize(p2)): put_file(d2, open(p2, "rb").read())
+    except Exception as e: log("show2 assets failed:", e)
     for slug, c in NEW_COUNTRIES.items():  # other countries: page is published only while the country is switched on
         p = os.path.join(SRC, c.get("page", ""))
         if country_on(slug) and os.path.isfile(p):
