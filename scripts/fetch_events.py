@@ -549,7 +549,27 @@ def direction(text, st):
 
 # ---- Landmarks (coast guard HQ, ports, airports, hospitals, camps...) -> their real location -----------------------
 LM_KW = ["خفر السواحل", "قاعدة", "معسكر", "ثكنة", "مطار", "ميناء", "مصفاة", "مستشفى", "سجن", "جامعة", "قصر", "قيادة", "مقر", "كلية", "مركز شرطة", "إدارة أمن", "محطة"]
-LM_RX = re.compile(r"(?<![\w])(?:" + "|".join(LM_KW) + r")(?:\s+(?:ال)?\w+){0,3}")
+LM_RX = re.compile(r"(?<![\w])(?:و?[بلف])?((?:" + "|".join(LM_KW) + r")(?:\s+(?:ال)?\w+){0,3})")   # 'بمطار الحديدة' / 'لمعسكر' / 'وميناء': the attached preposition is not part of the name
+
+# ---- Verified facilities: their own position, before any area guess (airports: ICAO data, the same table as fetch_airports.py) ----------
+FACILITIES = [
+    (r"مطار\s+(?:صنعاء|الديلمي)|قاعدة\s+الديلمي", "مطار صنعاء", 15.4763, 44.2197, "أمانة العاصمة"),
+    (r"مطار\s+عدن", "مطار عدن", 12.8295, 45.0288, "عدن"),
+    (r"مطار\s+الحديدة", "مطار الحديدة", 14.7530, 42.9763, "الحديدة"),
+    (r"مطار\s+تعز", "مطار تعز", 13.6859, 44.1391, "تعز"),
+    (r"مطار\s+سيئون", "مطار سيئون", 15.9661, 48.7883, "حضرموت"),
+    (r"مطار\s+(?:الريان|المكلا)", "مطار الريان · المكلا", 14.6626, 49.3750, "حضرموت"),
+    (r"مطار\s+سقطرى", "مطار سقطرى", 12.6307, 53.9058, "حضرموت"),
+    (r"مطار\s+الغيضة", "مطار الغيضة", 16.1917, 52.1750, "المهرة"),
+]
+FAC_RX = [(re.compile(r"(?<![\w])(?:و?[بلف])?(?:" + rx + r")"), n, la, lo, g) for rx, n, la, lo, g in FACILITIES]
+def facility(text):
+    """a verified facility named in the text -> (name, lat, lon, governorate); the first one named wins"""
+    best = None
+    for rx, n, la, lo, g in FAC_RX:
+        m = rx.search(text)
+        if m and (best is None or m.start() < best[0]): best = (m.start(), n, la, lo, g)
+    return best[1:] if best else None
 LM_CACHE_F = "landmarks.cache"   # private working file, never published
 def _lm_cache():
     try: return json.load(open(LM_CACHE_F, encoding="utf-8"))
@@ -558,7 +578,7 @@ def _lm_cache():
 def landmark_phrase(text):
     """'مقر قوات خفر السواحل بمديرية التواهي في عدن' -> the facility phrase used to find its real position"""
     m = LM_RX.search(text)
-    return m.group().strip() if m else None
+    return m.group(1).strip() if m else None
 
 BAD_LABEL = re.compile(r"جمهور|مجموع|حزب|جماع|منظم|أبناء|ابناء|ديمقراط|الشعبي|مجلس|جبهة|حركة|تجمع|ائتلاف|إئتلاف|نقابة|جمعية|مؤسسة|رابطة|اتحاد|إتحاد|لجنة|منتدى|شركة|مكتب")
 def label_ok(nm):
@@ -653,6 +673,9 @@ def nominatim_refine(text, label, la, lo, lv, govs):
 def locate(text, k, force_tgt=False):
     """-> (name, lat, lon, level, role, side, govs): the most specific place the text supports, consistent with the governorate it names"""
     P = places(text)
+    fc = facility(text)
+    if fc and not force_tgt:   # a verified facility is the most precise place the text can give
+        return (fc[0], fc[1], fc[2], 3, None, None, [fc[3]])
     if not P: return None
     act = actor(text)
     org = [p for p in P if p[4] == "origin"]; tgt = [p for p in P if p[4] == "target"]

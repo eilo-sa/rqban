@@ -83,4 +83,13 @@ chk("a tally of yesterday's strikes is not a new incident", F.kind("القوات
 chk("today's strikes with a number are still an incident", F.kind("مقاتلات التحالف تشن 3 غارات على مواقع الحوثي في صرواح") == "air")
 chk("'غارتان' is an air strike", F.kind("غارتان على مواقع للحوثي في حرض") == "air")
 
+# 15 Dec: 'بمطار الحديدة' was placed 28 km away in farmland (the attached preposition hid the facility)
+os.environ.setdefault("RQ_OFFLINE", "1")
+p = F.locate("مصادر من الحديدة: ضربات جوية تستهدف مواقع عسكرية حوثية بمطار الحديدة", "air")
+chk("'بمطار الحديدة' is placed on Hodeidah airport", p and p[0] == "مطار الحديدة" and abs(p[1] - 14.753) < .01 and abs(p[2] - 42.9763) < .01 and p[3] == 3)
+chk("a facility keeps its real point (no spreading)", F.finalize("6ffa7a4b49", p) == (14.753, 42.9763))
+chk("'قاعدة الديلمي' is Sanaa airport", (F.locate("غارات على قاعدة الديلمي شمال صنعاء", "air") or [None])[0] == "مطار صنعاء")
+chk("the preposition is not part of the facility phrase", F.landmark_phrase("قصف بمطار الحديدة") == "مطار الحديدة" and F.landmark_phrase("استهداف لمعسكر خالد") == "معسكر خالد")
+chk("no facility -> no facility point", F.facility("دوي انفجارات شرقي الحديدة") is None)
+
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
