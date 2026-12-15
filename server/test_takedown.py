@@ -49,4 +49,10 @@ chk("button deletes", r[0][0] == "answerCallbackQuery" and R(os.path.join(www, "
 r = T.handle({"callback_query": {"id": "q2", "message": {"chat": {"id": 1}}, "data": "td|x"}}, work, www, slugs, chat)
 chk("button from another chat ignored", r == [])
 chk("too short key refused", T.takedown(work, www, slugs, "ab", "x")[0] == 0)
+for t in ["/del https://t.me/a/1", "del https://t.me/a/1", "/delhttps://t.me/a/1", "del/ https://t.me/a/1", "del/https://t.me/a/1", "احذف https://t.me/a/1", "/del@rqban_bot https://t.me/a/1"]:
+    chk("delete command form: " + t, bool(T.DEL.match(t)) and not T.LIST.match(t))
+for t in ["/deleted", "deleted/", "deleted", "المحذوفات"]: chk("list form: " + t, bool(T.LIST.match(t)) and not T.DEL.match(t))
+chk("undo form", bool(T.UNDO.match("undo https://t.me/a/1")) and bool(T.UNDO.match("تراجع https://t.me/a/1")))
+chk("ordinary text is not a command", not T.DEL.match("delta force") and not T.DEL.match("حذفوا الخبر"))
+
 print("takedown checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

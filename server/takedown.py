@@ -131,9 +131,11 @@ def listing(work):
     return "\n".join(L)
 
 # ---- Telegram: the owner's chat only ------------------------------------------------------------------------------
-DEL = re.compile(r"^\s*(?:/del(?:ete)?(?:@\w+)?|احذف|حذف)\b", re.I)
-UNDO = re.compile(r"^\s*(?:/undo(?:@\w+)?|تراجع|استرجع|استرجاع)\b", re.I)
-LIST = re.compile(r"^\s*(?:/deleted(?:@\w+)?|المحذوفات)\s*$", re.I)
+# lenient on purpose (typed on a phone, right-to-left): '/del link', 'del link', '/dellink', 'del/ link', 'احذف link'
+_END = r"(?:@\w+)?\s*/?(?=\s|https?:|t\.me|$)"
+DEL = re.compile(r"^\s*/?\s*(?:del(?:ete)?|احذف|حذف)" + _END, re.I)
+UNDO = re.compile(r"^\s*/?\s*(?:undo|تراجع|استرجع|استرجاع)" + _END, re.I)
+LIST = re.compile(r"^\s*/?\s*(?:deleted|المحذوفات)\s*/?\s*$", re.I)
 LINKS = re.compile(r"(?:https?://)?(?:www\.)?t\.me/(?:s/)?\w+/\d+|(?<![\w])[0-9a-f]{10,14}(?![\w])")
 
 def handle(update, work, www, slugs, chat):
