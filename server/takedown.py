@@ -1,7 +1,8 @@
 """«احذف من الموقع» — instant takedown of a wrong news item / map event (owner, 15 Dec 2026: a wrong item must not stay up).
 
 How to delete (owner only):
-  * Telegram, in the owner's chat with the bot:  /del <post link>   or   احذف <post link>   (several links allowed)
+  * Telegram, in the owner's chat with the bot:  /del <post link>   or   احذف <post link>   (several links allowed);
+    /del sent as a REPLY to a report message deletes every post link in that message at once
     and the «🗑 احذف» button under every «⚠️ عاجل مشكوك فيه» item of the ticker report.
     /undo <link> or تراجع <link> puts it back;  /deleted or المحذوفات lists what is down.
   * Dashboard: /api/admin/action {"action": "takedown" | "untakedown", "arg": <link or id>}
@@ -156,10 +157,27 @@ def handle(update, work, www, slugs, chat):
     if LIST.match(t): return [("sendMessage", {"chat_id": chat, "text": listing(work)})]
     if DEL.match(t) or UNDO.match(t):
         keys = LINKS.findall(t)
-        if not keys: return [("sendMessage", {"chat_id": chat, "text": "أرسل الأمر مع رابط المنشور، مثل:\n/del https://t.me/alhadath_brk/144511"})]
-        for k in keys[:10]:
-            msg = takedown(work, www, slugs, k, who)[1] if DEL.match(t) else undo(work, k, who)
-            out.append(("sendMessage", {"chat_id": chat, "text": msg}))
+        rep = m.get("reply_to_message") or {}
+        if rep:   # '/del' as a REPLY to a report message: every post link in that message, in one go
+            keys += LINKS.findall((rep.get("text") or "") + " " + (rep.get("caption") or ""))
+            keys += [e.get("url", "") for e in (rep.get("entities") or []) if e.get("type") == "text_link" and LINKS.match(e.get("url", ""))]
+        seen, uniq = set(), []
+        for k in keys:
+            nk = _norm_link(k)
+            if nk not in seen: seen.add(nk); uniq.append(k)
+        if not uniq: return [("sendMessage", {"chat_id": chat, "text": "أرسل الأمر مع رابط المنشور، مثل:\n/del https://t.me/alhadath_brk/144511\nأو ردّ على رسالة التقرير بكلمة /del لحذف كل ما فيها."})]
+        if len(uniq) == 1:
+            msg = takedown(work, www, slugs, uniq[0], who)[1] if DEL.match(t) else undo(work, uniq[0], who)
+            return [("sendMessage", {"chat_id": chat, "text": msg})]
+        shown = 0
+        for k in uniq[:80]:
+            if DEL.match(t): shown += takedown(work, www, slugs, k, who)[0]
+            else: undo(work, k, who)
+        if DEL.match(t):
+            txt = "🗑 سُجّل للحذف %d رابط%s. %s" % (min(len(uniq), 80), "" if len(uniq) <= 80 else " (أول 80)",
+                  ("حُذف الآن من الموقع %d عنصر ظاهر؛ والبقية لم تكن ظاهرة ولن تظهر." % shown) if shown else "لم يكن أيٌّ منها ظاهراً في الموقع، ولن يظهر لاحقاً.")
+        else: txt = "↩️ أُلغي الحذف لـ %d رابط" % min(len(uniq), 80)
+        out.append(("sendMessage", {"chat_id": chat, "text": txt}))
     return out
 
 def _api(tok, method, params, timeout=20):

@@ -55,4 +55,11 @@ for t in ["/deleted", "deleted/", "deleted", "المحذوفات"]: chk("list fo
 chk("undo form", bool(T.UNDO.match("undo https://t.me/a/1")) and bool(T.UNDO.match("تراجع https://t.me/a/1")))
 chk("ordinary text is not a command", not T.DEL.match("delta force") and not T.DEL.match("حذفوا الخبر"))
 
+W(os.path.join(www, "yemen", "data", "breaking.json"), {"items": [{"id": "y2", "h": "خبر يمني ثان خاطئ تماماً", "url": "https://t.me/AjaNews/2"}, {"id": "y3", "h": "خبر سليم", "url": "https://t.me/AjaNews/3"}]})
+rep = {"text": "🟡 أخبار لم تُضف\n1) الجزيرة\nhttps://t.me/AjaNews/2\n2) الحدث\nhttps://t.me/alhadath/54623\n3) مكرر https://t.me/AjaNews/2"}
+r = T.handle({"message": {"chat": {"id": -100500}, "text": "/del", "reply_to_message": rep}}, work, www, slugs, chat)
+chk("reply /del deletes every link of the report", len(r) == 1 and "2 رابط" in r[0][1]["text"] and [x["id"] for x in R(os.path.join(www, "yemen", "data", "breaking.json"))["items"]] == ["y3"])
+r = T.handle({"message": {"chat": {"id": -100500}, "text": "/undo", "reply_to_message": rep}}, work, www, slugs, chat)
+chk("reply /undo", "أُلغي" in r[0][1]["text"] and not any(x.get("url") == "https://t.me/AjaNews/2" for x in T.load(work)))
+
 print("takedown checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)
