@@ -46,6 +46,8 @@ chk("a consequence story after a road closure is not a new closure", E.kind('ب�
 chk("an incident told after a background clause keeps its kind", E.kind("بعد ساعات من الهدوء... غارة إسرائيلية تستهدف بلدة الخيام") == "air")
 chk("an army deployment ahead of an announced protest is not unrest", E.kind('قبيل تحرك "حزب الله".. استنفار عسكري في محيط قصر العدليشهد محيط قصر العدل في بيروت انتشارا كثيفا للجيش اللبناني وسط إجراءات أمنية مشددة قبيل الوقفة الاحتجاجية التي ينظمها "حزب الله".') is None)
 chk("a protest happening now stays unrest", E.kind("بدء الوقفة الاحتجاجية لمناصري حزب الله أمام قصر العدل في بيروت") == "unrest")
+chk("an MP's statement given at a landmark is not a marker", E.kind("النائب علي فياض من امام قصر عدل بيروت: ندعو الشرفاء في الجسم القضائي ان يقولوا لا لهذه السلطة التي تسعى لاخضاع القضاء") is None)
+chk("an MP hurt in a strike is still an incident", E.kind("إصابة النائب فلان في غارة إسرائيلية على بلدته في الجنوب") == "air")
 chk("gathering is unrest", E.kind("أتباع حزب الله يتوافدون إلى شارع الحمرا في بيروت") == "unrest")
 chk("road reopening news is not a closure verb miss", E.kind("فتح طريق المطار بعد ساعات") != "road")
 chk("report on the port blast is a report, not an attack", E.kind("المحقق العدلي بانفجار مرفأ بيروت تسلم التقرير الفرنسي الذي يحدد فنيا أسباب الانفجار") == "doc")
