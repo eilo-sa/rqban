@@ -82,12 +82,14 @@ def covered(h, t):   # an event of the same kind, within 3 h, whose place or gov
 def inlist(h, L, raw):   # the same post, or the same story told by another outlet (merged into one item on purpose)
     k = re.sub(r"\W", "", h)
     return any(k[:40] in x or x[:40] in k for x in L if x) or any(same_story(h, r) for r in raw if r)
+# a post younger than the grace period may still be on its way to the map (the feeds run every few seconds): judged next run
+GRACE_T = (now - timedelta(minutes=float(os.environ.get("RQ_AUDIT_GRACE_MIN", "5")))).strftime("%Y-%m-%dT%H:%M:%SZ")
 seen = set(); out = {"country": C, "hours": H, "checked_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "posts_read": len(posts), "relevant": 0, "missing_feed": [], "missing_map": []}
 for p in sorted(posts, key=lambda x: x["t"]):
     h = clean(p["raw"])
     h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)
     k = re.sub(r"\W", "", h)[:50]
-    if not h or k in seen or not rel(h) or p["t"] < FROM: continue
+    if not h or k in seen or not rel(h) or p["t"] < FROM or p["t"] > GRACE_T: continue
     seen.add(k); out["relevant"] += 1
     row = {"t": p["t"], "s": p["s"], "h": h[:200], "url": p["url"]}
     if not inlist(h, feed, FEEDH):

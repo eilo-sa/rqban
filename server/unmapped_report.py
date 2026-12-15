@@ -1,13 +1,13 @@
 """«أخبار لم تُضف على الخريطة» — Telegram list of every incident from an approved source that the platform did not show.
 Owner's policy (15 Dec 2026): every incident is reported; a post that is in the sources but not on the map is a defect to see and fix.
-Every RQ_UNMAPPED_EVERY minutes (default 60) it runs scripts/recall_audit.py for each live country (approved channels read directly,
+Every RQ_UNMAPPED_EVERY minutes (default 10) it runs scripts/recall_audit.py for each live country (approved channels read directly,
 compared with the published breaking.json / events.json), and sends ONE organized message per country listing only what was not
 sent before (each post once). Nothing new -> no message. No AI, no paid calls."""
 import os, sys, json, time, threading, subprocess
 from datetime import datetime, timezone, timedelta
 
-EVERY = int(os.environ.get("RQ_UNMAPPED_EVERY", "60")) * 60
-HOURS = os.environ.get("RQ_UNMAPPED_HOURS", "6")
+EVERY = int(os.environ.get("RQ_UNMAPPED_EVERY", "10")) * 60   # owner, 15 Dec: an hour is too long for a missed incident
+HOURS = os.environ.get("RQ_UNMAPPED_HOURS", "2")              # each post is reported once: a short window read often (overlap covers a missed run)
 COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان"}
 KIND_AR = {"air": "غارة", "drone": "مسيّرة/صاروخ", "clash": "اشتباك/قصف", "sea": "بحري", "hum": "إنساني", "boom": "دوي انفجارات",
            "blast": "نسف وتفجير", "mov": "تحرك قوات", "road": "قطع طرق", "unrest": "احتجاج", "fire": "حريق", "ord": "ذخائر",
@@ -24,6 +24,13 @@ def why_ar(w):
         parts.append("صُنّف «%s» لكنه لم يظهر على الخريطة" % KIND_AR.get(k, k))
     return " · ".join(parts) or "غير مرسوم"
 
+def hours_ar(h):
+    try: h = float(h)
+    except Exception: return "آخر ساعتين"
+    if h < 1: return "آخر %d دقيقة" % round(h * 60)
+    h = int(round(h))
+    return "آخر ساعة" if h == 1 else "آخر ساعتين" if h == 2 else ("آخر %d ساعات" % h if h <= 10 else "آخر %d ساعة" % h)
+
 def riyadh(t):
     try: return (datetime.fromisoformat(t.replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%H:%M")
     except Exception: return ""
@@ -35,7 +42,7 @@ def message(slug, audit, sent):
     if not feed and not mp: return None, []
     now = riyadh(audit.get("checked_at", "")) or riyadh(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     L = ["🟡 أخبار لم تُضف على الخريطة — %s" % COUNTRY_AR.get(slug, slug),
-         "فحص %s بتوقيت الرياض · آخر %s ساعات · %d خبر" % (now, audit.get("hours", HOURS) if isinstance(audit.get("hours"), str) else int(audit.get("hours", 6)), len(feed) + len(mp)),
+         "فحص %s بتوقيت الرياض · %s · %d خبر" % (now, hours_ar(audit.get("hours", HOURS)), len(feed) + len(mp)),
          "━━━━━━━━━━━━"]
     n = 0
     for r in mp:
