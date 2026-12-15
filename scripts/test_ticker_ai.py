@@ -13,7 +13,9 @@ def chk(m, c):
 chk("urgent never waits", not T.needs("غارة إسرائيلية تستهدف كفرتبنيت", True))
 chk("reporter dispatch never waits", not T.needs("مراسل الجديد: مناصرو حزب الله يقطعون طريق سليم سلام", False))
 chk("agency never waits", not T.needs("\"الوكالة الوطنية\": قطع طريق كركول الدروز في بيروت", False))
-chk("attributed statement never sent", not T.needs("مصادر دبلوماسية ل\"الجديد\": مبادرة سيادة لبنان لا تزال موقفا سياسيا", False))
+chk("attributed statement is now read (owner 15 Dec: only a statement carrying a fact is news)", T.needs("مصادر دبلوماسية ل\"الجديد\": مبادرة سيادة لبنان لا تزال موقفا سياسيا", False))
+chk("hezbollah MP statement is read", T.needs("النائب عن حزب الله إيهاب حمادة للجزيرة: نواف سلام وقع على اتفاق إطار", False))
+chk("new classes exist", "stance" in T.CLASSES and "other_room" in T.CLASSES)
 chk("unsettled headline is read", T.needs("فاتورة إطارات الميليشيا من صحة اللبنانيين", False))
 def fake(country, h, src):
     if "بطيء" in h: time.sleep(3); return {"c": "news", "u": False, "why": ""}

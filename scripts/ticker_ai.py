@@ -18,13 +18,13 @@ BACKOFF = 60
 DEADLINE = float(os.environ.get("RQ_TICKER_AI_DEADLINE", "9"))
 PER_RUN = 16
 KEEP_H = 30
-PV = "2"   # 2: attributed statements never sent; political wording is not a reason (owner policy)
+PV = "3"   # 3: owner 15 Dec — a statement is news only if it carries a fact (incident / decision / action / count); stances, opinions, threats, assessments and other rooms' actors are withheld
 COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان"}
-CLASSES = ["news", "opinion", "analysis", "teaser", "feature", "talkshow", "promo"]
-LABEL_AR = {"opinion": "رأي", "analysis": "تحليل", "teaser": "تشويقي", "feature": "تقرير منوّع", "talkshow": "برنامج حواري", "promo": "ترويج"}
+CLASSES = ["news", "opinion", "analysis", "teaser", "feature", "talkshow", "promo", "stance", "other_room"]
+LABEL_AR = {"opinion": "رأي", "analysis": "تحليل", "teaser": "تشويقي", "feature": "تقرير منوّع", "talkshow": "برنامج حواري", "promo": "ترويج", "stance": "موقف أو تصريح بلا واقعة", "other_room": "يخص غرفة أخرى"}
 # reports attributed to a reporter / news agency / official body are news by construction: not worth a model call
 # so are attributed statements ('مصادر دبلوماسية ل"الجديد": …', 'X: …'): a statement is news by the owner's policy
-REPORTED = re.compile(r"^(?![\"«“])[^:.!؟?]{2,70}:\s*\S|^\s*[\"«“]?\s*(?:مراسل|مراسلة|موفد|موفدة|مندوب|الوكالة|وكالة|التحكم المروري|الدفاع المدني|قوى الأمن|المديرية|الجيش|القوات المسلحة|القوات الحكومية|التحالف|السلطة المحلية|وزارة)")
+REPORTED = re.compile(r"^\s*[\"«“]?\s*(?:مراسل|مراسلة|موفد|موفدة|مندوب|الوكالة|وكالة|التحكم المروري|الدفاع المدني|قوى الأمن|المديرية|الجيش|القوات المسلحة|القوات الحكومية|التحالف|السلطة المحلية|وزارة)")
 
 def key(h): return hashlib.sha1((PV + "|" + re.sub(r"\s+", " ", h or "").strip()).encode()).hexdigest()[:14]
 def on(): return os.environ.get("RQ_TICKER_AI", "1") != "0" and bool(os.environ.get("ANTHROPIC_API_KEY", "").strip())
@@ -43,7 +43,9 @@ def prompt(country, h, src):
 «{h}»
 
 - type:
-  news: خبر يبلغ عن واقعة أو تصريح أو قرار أو إجراء حدث فعلاً (يشمل تصريح مسؤول منسوباً إليه).
+  news: خبر يبلغ عن واقعة حدثت فعلاً في هذه الغرفة، أو قرار أو إجراء رسمي أو حصيلة أو بيان عسكري/أمني/حكومي يحمل معلومة (اشتباك، غارة، توقيف، قرار، أعداد ضحايا، وضع إنساني).
+  stance: تصريح أو كلام منسوب لشخص أو جهة يعبّر عن موقف أو رأي أو تقييم أو تهديد أو تعليق سياسي أو وعد أو إدانة أو دعوة دون أن ينقل واقعة جديدة محددة («فلان: نحن مستعدون..»، «قيادي: العدو لن ينتصر»). كلام الأطراف الأخرى عن أحداث الغرفة يدخل هنا ما لم يحمل واقعة.
+  other_room: المنشور يخص بلداً أو ساحة غير هذه الغرفة (متحدث أو موضوع من لبنان/حزب الله/إيران/العراق/غزة… وليس حدثاً ميدانياً في هذه الغرفة) حتى لو ذكر الغرفة عرَضاً.
   opinion: مقال رأي أو عنوان يعبّر عن موقف القناة أو كاتب.
   analysis: عنوان تحليلي/قراءة في المشهد لا يبلغ عن واقعة جديدة محددة.
   teaser: عنوان تشويقي يحيل لمقال أو فيديو (سؤال، «إليكم»، «هذا ما كشفه»، نقاط معلقة).
@@ -52,7 +54,7 @@ def prompt(country, h, src):
   promo: ترويج لنشرة أو برنامج أو بث.
   عند الشك بين news وغيره اختر news (لا نحجب خبراً صحيحاً).
   احكم على شكل المنشور فقط لا على موقفه: الألفاظ السياسية (مثل «ميليشيا») والانحياز ليست سبباً لاعتباره رأياً.
-  تصريح أو معلومات منسوبة لمصدر أو مسؤول = news دائماً.
+  تصريح رسمي أو معلومة منسوبة لمصدر يحمل واقعة أو قرارا أو رقماً = news. التصريح الذي هو موقف فقط = stance.
 - urgent: true فقط إذا كان حدثاً ميدانياً يقع الآن (غارة، قصف، اشتباك، صاروخ/مسيّرة، تفجير، توغل، دوي انفجارات). التصريحات والتحليلات والملفات القضائية والحصائل ليست عاجلة.
 - why: سبب قصير بالعربية (أقل من 12 كلمة)."""
 
