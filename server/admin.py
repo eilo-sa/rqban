@@ -1048,6 +1048,13 @@ def _action(b, who):
         p = os.path.join(adir(), "history", arg)
         if not os.path.isfile(p): raise ValueError("النسخة غير موجودة")
         save_overrides(_read(p, {}), who); audit(who, "restore", arg); return {"ok": True, "msg": "تمت الاستعادة"}
+    if a in ("takedown", "untakedown"):   # «احذف من الموقع»: arg = post link or item id (server/takedown.py)
+        import takedown as _td
+        arg = _s(b.get("arg"), 200)
+        if a == "takedown":
+            n, msg = _td.takedown(c["work"], c.get("www") or os.environ.get("RQ_WWW", "/srv/rqban/www"), c["slugs"]() if c.get("slugs") else ["yemen", "lebanon"], arg, who)
+        else: msg = _td.undo(c["work"], arg, who)
+        audit(who, a, arg); return {"ok": True, "msg": msg}
     if a == "push_pair": return {"ok": True, "code": push_pair_new(who), "ttl": 600}
     if a == "push_test": n = push_test(who); return {"ok": True, "msg": "أُرسل الإشعار التجريبي إلى %d جهاز" % n}
     if a == "push_remove": push_remove(arg, who); return {"ok": True, "msg": "أُزيل الجهاز"}

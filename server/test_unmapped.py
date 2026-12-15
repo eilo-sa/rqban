@@ -50,4 +50,8 @@ w3 = tempfile.mkdtemp(); sent3 = []
 chk("ticker tick sends", U.ticker_tick(www, w3, lambda: ["lebanon", "yemen"], lambda t: sent3.append(t) or True) == 1 and len(sent3) == 1)
 chk("ticker tick once", U.ticker_tick(www, w3, lambda: ["lebanon"], lambda t: sent3.append(t) or True) == 0)
 
+btn = []; w4 = tempfile.mkdtemp()
+U.ticker_tick(www, w4, lambda: ["lebanon"], lambda t: True, lambda text, b: btn.append((text, b)) or True)
+chk("delete button for the doubtful urgent", len(btn) == 1 and btn[0][1][0][1] == "td|https://t.me/x/1" and len(btn[0][1][0][1]) <= 64)
+
 print("unmapped report checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

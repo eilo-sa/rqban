@@ -10,6 +10,15 @@ try:
 except Exception as _e:
     admin = None; print("admin module unavailable:", _e, flush=True)
 
+try:
+    import takedown  # «احذف من الموقع» (server/takedown.py); a failure here must never stop the feeds: plain copies then
+except Exception as _e:
+    print("takedown module unavailable:", _e, flush=True)
+    class takedown:   # noqa: N801 — same interface, no filtering
+        @staticmethod
+        def copy_filtered(src, dst, work): shutil.copyfile(src, dst); return 0
+        @staticmethod
+        def start(*a): pass
 SRC = os.environ.get("RQ_SRC", "/opt/rqban")
 WORK = os.environ.get("RQ_WORK", "/srv/rqban/work")
 WWW = os.environ.get("RQ_WWW", "/srv/rqban/www")
@@ -94,7 +103,7 @@ def publish(name):
     if name in PRIVATE or not os.path.isfile(src): return
     tmp = os.path.join(WWW, "." + name + ".tmp")
     with lock:
-        shutil.copyfile(src, tmp)
+        takedown.copy_filtered(src, tmp, WORK)   # «احذف من الموقع»: a taken-down item never comes back with the next fetch
         if name not in NOT_DATA:
             for slug in COUNTRIES:   # yemen's feeds live in WORK; copy to its own data folder
                 dd = os.path.join(WWW, slug, "data"); os.makedirs(dd, exist_ok=True)
@@ -175,7 +184,7 @@ def run_country(slug, script, timeout):
         name = os.path.basename(f)
         if before.get(f) != m and name not in PRIVATE and name not in NOT_DATA:
             dd = os.path.join(WWW, slug, "data"); os.makedirs(dd, exist_ok=True)
-            tmp = os.path.join(dd, "." + name + ".tmp"); shutil.copyfile(f, tmp); os.replace(tmp, os.path.join(dd, name))
+            tmp = os.path.join(dd, "." + name + ".tmp"); takedown.copy_filtered(f, tmp, WORK); os.replace(tmp, os.path.join(dd, name))
     return time.time() - t
 
 def country_lane(slug, name, items):
@@ -412,7 +421,7 @@ def admin_runnow(script):
 
 def updater():
     global GIT_SHA
-    watch = lambda: [os.path.abspath(__file__)] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), n) for n in ("admin.py", "webpush.py", "watchdog.py", "daily_report.py", "gate.py", "unmapped_report.py")] + sorted(glob.glob(os.path.join(SRC, "countries", "*", "country.json")))   # a country's lanes are read at start: a change there needs a restart too
+    watch = lambda: [os.path.abspath(__file__)] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), n) for n in ("admin.py", "webpush.py", "watchdog.py", "daily_report.py", "gate.py", "unmapped_report.py", "takedown.py")] + sorted(glob.glob(os.path.join(SRC, "countries", "*", "country.json")))   # a country's lanes are read at start: a change there needs a restart too
     me = digest(watch())
     while True:
         time.sleep(max(30, min(600, CONTROL.get("poll", POLL))))
@@ -425,7 +434,7 @@ if __name__ == "__main__":
     GIT_SHA = git_sha()
     if admin:
         try:
-            admin.start({"work": WORK, "started": STARTED, "feeds": lambda: FEEDS,
+            admin.start({"work": WORK, "www": WWW, "slugs": lambda: list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)], "started": STARTED, "feeds": lambda: FEEDS,
                          "countries": lambda: NEW_COUNTRIES,
                          "scripts": lambda: {s: {"lane": n, "every": e, "feed": SCRIPT_FEED.get(s)} for n, its in LANES.items() for s, e, _ in its},
                          "base_control": base_control, "apply": admin_apply, "write_status": write_status,
@@ -458,7 +467,9 @@ if __name__ == "__main__":
         _dr.start(WORK, lambda: list(NEW_COUNTRIES), _wd.tg_send if os.environ.get("TG_BOT_TOKEN") and os.environ.get("TG_CHAT_ID") else (lambda t: print("daily report:", t.replace("\n", " | "), flush=True)))
         log("daily quality report scheduled (06:05 Riyadh)")
         import unmapped_report as _um   # «أخبار لم تُضف على الخريطة»: every incident from an approved source that is not shown, to Telegram
-        _um.start(SRC, WWW, WORK, lambda: list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)], _wd.tg_send if os.environ.get("TG_BOT_TOKEN") and os.environ.get("TG_CHAT_ID") else (lambda t: print("unmapped report:", t.replace("\n", " | ")[:600], flush=True) or True))
+        _um.start(SRC, WWW, WORK, lambda: list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)], _wd.tg_send if os.environ.get("TG_BOT_TOKEN") and os.environ.get("TG_CHAT_ID") else (lambda t: print("unmapped report:", t.replace("\n", " | ")[:600], flush=True) or True), getattr(takedown, "send_buttons", None))
         log("unmapped-news report on (every %d min)" % (_um.EVERY // 60))
+        takedown.start(WORK, WWW, lambda: list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)])   # /del <link> from the owner's Telegram chat
+        log("instant takedown on (Telegram /del, dashboard)")
     except Exception as e: log("watchdog failed to start:", e)
     updater()

@@ -98,7 +98,8 @@ def ticker_message(slug, data, sent):
         for r in sus:
             n += 1
             L += ["", "%d) %s · %s" % (n, r.get("s", ""), riyadh(r.get("t", ""))), r.get("h", "")[:220], r.get("url", "")]
-    L += ["", "📏 = قواعد ثابتة · 🤖 = القارئ الآلي. أي خبر صحيح حُجب أو عاجل خاطئ: أرسله ويُصحَّح من جذره."]
+    L += ["", "📏 = قواعد ثابتة · 🤖 = القارئ الآلي. أي خبر صحيح حُجب أو عاجل خاطئ: أرسله ويُصحَّح من جذره.",
+          "🗑 لحذف أي خبر من الموقع فوراً: /del ثم رابط المنشور."]
     keys = ["held|" + (r.get("url") or r.get("h")) for r in held] + ["q|" + (r.get("url") or r.get("h", "")) for r in sus]
     return "\n".join(L), keys
 
@@ -110,7 +111,7 @@ def _chunks(text):
     if cur: chunks.append(cur)
     return chunks
 
-def ticker_tick(www, work, countries, send):
+def ticker_tick(www, work, countries, send, send_btn=None):
     sp = os.path.join(work, "ticker_sent.json")
     try: sent = json.load(open(sp, encoding="utf-8"))
     except Exception: sent = []
@@ -120,18 +121,22 @@ def ticker_tick(www, work, countries, send):
         except Exception: continue
         text, keys = ticker_message(slug, data, have)
         if not text: continue
+        sus = [r for r in data.get("items", []) if r.get("u") and r.get("q") and r.get("url") and "q|" + r["url"] not in have]
         if all(send(c) for c in _chunks(text)):
             sent += [k for k in keys if k not in have]; have.update(keys); out += 1
+            if sus and send_btn:   # «احذف من الموقع» in one tap (server/takedown.py handles the button)
+                send_btn("🗑 حذف فوري من الموقع — %s (عاجل مشكوك فيه):" % COUNTRY_AR.get(slug, slug),
+                         [("🗑 احذف: " + r.get("h", "")[:45], "td|" + r["url"]) for r in sorted(sus, key=lambda r: r.get("t", ""))])
     sent = sent[-4000:]
     try:
         json.dump(sent, open(sp + ".tmp", "w", encoding="utf-8")); os.replace(sp + ".tmp", sp)
     except OSError: pass
     return out
 
-def ticker_loop(www, work, countries, send):
+def ticker_loop(www, work, countries, send, send_btn=None):
     time.sleep(120)
     while True:
-        try: ticker_tick(www, work, countries, send)
+        try: ticker_tick(www, work, countries, send, send_btn)
         except Exception as e: print("ticker report failed:", type(e).__name__, flush=True)
         time.sleep(TICKER_EVERY)
 
@@ -142,6 +147,6 @@ def loop(src, www, work, countries, send):
         except Exception as e: print("unmapped report failed:", type(e).__name__, flush=True)
         time.sleep(EVERY)
 
-def start(src, www, work, countries, send):
+def start(src, www, work, countries, send, send_btn=None):
     threading.Thread(target=loop, args=(src, www, work, countries, send), daemon=True, name="unmapped_report").start()
-    threading.Thread(target=ticker_loop, args=(www, work, countries, send), daemon=True, name="ticker_report").start()
+    threading.Thread(target=ticker_loop, args=(www, work, countries, send, send_btn), daemon=True, name="ticker_report").start()
