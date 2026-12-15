@@ -14,4 +14,5 @@ for rel in ("countries/yemen/index.html", "countries/lebanon/index.html"):
     check("function s2Enabled(){if(/lebanon/i.test(location.pathname))return false;return SHOW2_LIVE===true||/[?&#]show2=1/.test(location.href)}" in h, rel + ": only the private ?show2=1 link or the approved switch enables it; never in Lebanon")
     check("if(s2Enabled()){setTimeout(s2Mk,1800)}" in h, rel + ": nothing is created unless enabled")
 check(os.path.getsize(os.path.join(root, "countries/yemen/show2/voice.mp3")) > 100000, "voice clip present")
+check(os.path.getsize(os.path.join(root, "countries/yemen/show2/portrait.webp")) > 20000, "portrait present")
 print("test_show2_gate: %d ok" % ok)
