@@ -147,7 +147,7 @@ rep("const YE_BB=[41.8,12,54.6,19.1];", "const YE_BB=[35.0,33.0,36.7,34.75];")
 rep("const EMBED=!/claude|frame/.test(location.hostname);",
     "const EMBED=!/claude|frame/.test(location.hostname);\n"
     "/* Lebanon: features that do not apply here are switched off, not deleted, so they can be enabled later */\n"
-    "const FEAT={coal:0,show:0,cd:0,ships:0,uk:0,flights:1,airports:0,trn:0};")
+    "const FEAT={coal:0,show:0,cd:0,ships:0,uk:0,flights:1,airports:1,trn:0};")
 for fn, k in [("async function coalPoll(first){", "coal"), ("async function cdPoll(first){", "cd"), ("function cdStart(){", "cd"),
               ("async function ukLoad(){", "uk"), ("async function fltLoad(){", "flights"), ("async function apLoad(){", "airports"),
               ("async function trnLoad(){", "trn"), ("async function shipLoad(){", "ships"), ("async function showRun(){", "show"), ("function showPre(){", "show")]:
@@ -155,13 +155,13 @@ for fn, k in [("async function coalPoll(first){", "coal"), ("async function cdPo
 rex(r"const JETIMG='data:image/webp;base64,[^']*';", "const JETIMG='';")
 rex(r"const JETSND='data:audio/mpeg;base64,[^']*';", "const JETSND='';")
 rep("lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:true,sats:true,rings:false,track:true,cities:true,lane:true,flights:true,ships:true,ukmto:true,airports:true,hires:true};",
-    "lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:false,sats:true,rings:false,track:true,cities:true,lane:false,flights:true,ships:false,ukmto:false,airports:false,hires:true};")
+    "lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:false,sats:true,rings:false,track:true,cities:true,lane:false,flights:true,ships:false,ukmto:false,airports:true,hires:true};")
 rep(" const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',cables:'كابلات بحرية',sats:'أقمار صناعية',rings:'المسافات',flights:'الطيران',ships:'السفن',ukmto:'حوادث بحرية',airports:'المطارات',hires:'صورة عالية الدقة',cities:'المدن',lane:'ممر الملاحة'};",
-    " const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',sats:'أقمار صناعية',flights:'الطيران',rings:'المسافات',hires:'صورة عالية الدقة',cities:'المدن'};")
+    " const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',sats:'أقمار صناعية',flights:'الطيران',airports:'المطارات',rings:'المسافات',hires:'صورة عالية الدقة',cities:'المدن'};")
 rep("zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري'", "zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري'")
 rep("airports:'المطارات اليمنية'", "airports:'المطارات'")
 rep("['الأجواء والبحر',['flights','airports','ships','ukmto','lane','sats']],['البيئة والاتصالات',['night','gps','cables']]]",
-    "['الأجواء والفضاء',['flights','sats']],['البيئة والاتصالات',['night','gps']]]")
+    "['الأجواء والفضاء',['flights','airports','sats']],['البيئة والاتصالات',['night','gps']]]")
 rep(",flights:['الطيران',FLIGHTS.length],ships:['الملاحة',SHIPS.length||UK.length||''],tv:['البث',''],coal:['التحالف',''],",
     ",flights:['الطيران',FLIGHTS.length],tv:['البث',''],")
 rep("[FLIGHTS.length,'طائرة',FLTLIVE?1:0],", "")
@@ -285,6 +285,14 @@ rep("طائرات حقيقية فوق لبنان والبحر الأحمر", "ط
 rex(r"شبكات الاستقبال المجانية لا تملك محطات تقريباً في لبنان[^<]*الطائرات المدنية التي تُلتقط فعلاً\. الطائرات العسكرية لا تُعرض\.",
     "تظهر هنا فقط الطائرات التي تبث إشارتها وتلتقطها شبكة الاستقبال المجتمعية. معظم الطائرات الحربية والمسيّرات الإسرائيلية تطفئ إشارتها، فغيابها عن الخريطة لا يعني أنها غير موجودة.")
 rep("<h3>لا توجد تغطية استقبال حالياً فوق لبنان</h3>", "<h3>لا توجد طائرات ملتقطة حالياً فوق لبنان</h3>")
+# Beirut airport: arrivals / departures logged from the same free feed (fetch_flights.py -> airports.json), times in Beirut time
+rep("const APMAIN=['OYSN','OYAA','OYSY','OYRN','OYSQ'];", "const APMAIN=['OLBA'];")
+rep("<p class=\"evsrc\"><b>المصدر</b> Flightradar24 · الأوقات بتوقيت بيروت · آخر تحديث ${agoM(AP.updated)}<br>تظهر الرحلات التي تبث إشارتها فقط.</p>",
+    "<p class=\"evsrc\"><b>المصدر</b> adsb.lol (شبكة استقبال مجتمعية) · الأوقات بتوقيت بيروت · آخر تحديث ${agoM(AP.updated)}<br>تُرصد الرحلة عند إقلاعها أو هبوطها قرب المطار، ومن وإلى بحسب جدول رحلتها المسجّل. تظهر فقط الرحلات التي تبث إشارتها.</p>")
+rep("المسار المرسوم تقريبي: خط مباشر بين المطارين، لأن المسار الحقيقي يُجلب لرحلات صنعاء فقط.", "المسار المرسوم تقريبي: خط مباشر بين المطارين.")
+rep("const yK=t=>t?new Date(Date.parse(t)+108e5).toISOString().slice(0,10):'',yT=t=>t?new Date(Date.parse(t)+108e5).toISOString().slice(11,16):'--:--',",
+    "const yK=t=>t?new Date(t).toLocaleDateString('en-CA',{timeZone:'Asia/Beirut'}):'',yT=t=>t?new Date(t).toLocaleTimeString('en-GB',{timeZone:'Asia/Beirut',hour:'2-digit',minute:'2-digit',hour12:false}):'--:--',")
+rep("const AL={IYE:'اليمنية',", "const AL={MEA:'طيران الشرق الأوسط',PGT:'بيغاسوس',AFR:'الفرنسية',DLH:'لوفتهانزا',AEE:'إيجه',IAW:'العراقية',CYP:'القبرصية',MSC:'إير القاهرة',IYE:'اليمنية',")
 
 # ------------------------------------------------------------------ occupation positions: only from the dashboard, each with a named source
 rep('data-idf="${esc(q.n)}">', 'data-idf="${esc(q.n)}"><title>${esc(q.n+" · "+(q.d||"")+" · المصدر: "+(q.s||""))}</title>')
