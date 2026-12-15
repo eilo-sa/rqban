@@ -16,4 +16,11 @@ for rel in ("countries/yemen/index.html", "countries/lebanon/index.html"):
 check(os.path.getsize(os.path.join(root, "countries/yemen/show2/voice.mp3")) > 100000, "voice clip present")
 check(os.path.getsize(os.path.join(root, "countries/yemen/show2/portrait.webp")) > 20000, "portrait present")
 check(os.path.getsize(os.path.join(root, "countries/yemen/show2/pix-ar.woff2")) > 10000, "pixel font present")
+try:
+    import json as _j
+    _w = _j.load(open(os.path.join(root, "countries/yemen/show2/words.json"), encoding="utf-8"))
+    _need = ["آمنة", "بفضل", "الله", "مطمئنة", "ودونها", "رجال", "للخير نخلة", "وللشر سيفين"]
+    check(all(k in _w and _w[k]["svg"].startswith("<svg") and "<path d=\"M" in _w[k]["svg"] for k in _need), "pre-shaped words (iPhone-safe) present for every show word")
+except Exception as _e:
+    check(False, "words.json readable: %s" % _e)
 print("test_show2_gate: %d ok" % ok)
