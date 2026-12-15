@@ -13,6 +13,7 @@ def chk(m, c):
 chk("urgent never waits", not T.needs("غارة إسرائيلية تستهدف كفرتبنيت", True))
 chk("reporter dispatch never waits", not T.needs("مراسل الجديد: مناصرو حزب الله يقطعون طريق سليم سلام", False))
 chk("agency never waits", not T.needs("\"الوكالة الوطنية\": قطع طريق كركول الدروز في بيروت", False))
+chk("attributed statement never sent", not T.needs("مصادر دبلوماسية ل\"الجديد\": مبادرة سيادة لبنان لا تزال موقفا سياسيا", False))
 chk("unsettled headline is read", T.needs("فاتورة إطارات الميليشيا من صحة اللبنانيين", False))
 def fake(country, h, src):
     if "بطيء" in h: time.sleep(3); return {"c": "news", "u": False, "why": ""}

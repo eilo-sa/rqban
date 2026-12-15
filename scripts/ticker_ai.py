@@ -18,12 +18,13 @@ BACKOFF = 60
 DEADLINE = float(os.environ.get("RQ_TICKER_AI_DEADLINE", "9"))
 PER_RUN = 16
 KEEP_H = 30
-PV = "1"
+PV = "2"   # 2: attributed statements never sent; political wording is not a reason (owner policy)
 COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان"}
 CLASSES = ["news", "opinion", "analysis", "teaser", "feature", "talkshow", "promo"]
 LABEL_AR = {"opinion": "رأي", "analysis": "تحليل", "teaser": "تشويقي", "feature": "تقرير منوّع", "talkshow": "برنامج حواري", "promo": "ترويج"}
 # reports attributed to a reporter / news agency / official body are news by construction: not worth a model call
-REPORTED = re.compile(r"^\s*[\"«“]?\s*(?:مراسل|مراسلة|موفد|موفدة|مندوب|الوكالة|وكالة|التحكم المروري|الدفاع المدني|قوى الأمن|المديرية|الجيش|القوات المسلحة|القوات الحكومية|التحالف|السلطة المحلية|وزارة)")
+# so are attributed statements ('مصادر دبلوماسية ل"الجديد": …', 'X: …'): a statement is news by the owner's policy
+REPORTED = re.compile(r"^(?![\"«“])[^:.!؟?]{2,70}:\s*\S|^\s*[\"«“]?\s*(?:مراسل|مراسلة|موفد|موفدة|مندوب|الوكالة|وكالة|التحكم المروري|الدفاع المدني|قوى الأمن|المديرية|الجيش|القوات المسلحة|القوات الحكومية|التحالف|السلطة المحلية|وزارة)")
 
 def key(h): return hashlib.sha1((PV + "|" + re.sub(r"\s+", " ", h or "").strip()).encode()).hexdigest()[:14]
 def on(): return os.environ.get("RQ_TICKER_AI", "1") != "0" and bool(os.environ.get("ANTHROPIC_API_KEY", "").strip())
@@ -50,6 +51,8 @@ def prompt(country, h, src):
   talkshow: كلام ضيف في برنامج حواري تلفزيوني.
   promo: ترويج لنشرة أو برنامج أو بث.
   عند الشك بين news وغيره اختر news (لا نحجب خبراً صحيحاً).
+  احكم على شكل المنشور فقط لا على موقفه: الألفاظ السياسية (مثل «ميليشيا») والانحياز ليست سبباً لاعتباره رأياً.
+  تصريح أو معلومات منسوبة لمصدر أو مسؤول = news دائماً.
 - urgent: true فقط إذا كان حدثاً ميدانياً يقع الآن (غارة، قصف، اشتباك، صاروخ/مسيّرة، تفجير، توغل، دوي انفجارات). التصريحات والتحليلات والملفات القضائية والحصائل ليست عاجلة.
 - why: سبب قصير بالعربية (أقل من 12 كلمة)."""
 

@@ -35,6 +35,7 @@ LIST = re.compile(r"^\s*(?:\d+|[٠-٩]+)\s+(?:أرقام|ارقام|أسباب|�
 # feature / opinion openers
 OPENER = re.compile(r"^\s*(?:بين\s+[^.:]{2,40}\s+و|من\s+[^.:]{2,40}\s+(?:إلى|الى)\s|ما\s+(?:بعد|وراء|قبل)\s|لهذه\s+الأسباب|لهذا\s+السبب|هكذا\s|قراءة\s+في|في\s+قراءة|رأي\s*:|مقال\s*:|تحليل\s*:|خفايا\s|كواليس\s)")
 TOPICAL = re.compile(r"قراءة\s+(?:في|ل)|في\s+قراءة|تحليل\s+ل|نقاش\s+في|يكشف\s+(?:أبرز|ابرز|تفاصيل|كواليس|خفايا|مسار)|تكشف\s+(?:أبرز|تفاصيل)|ترسم\s+ملامح|(?:ال)?مرحلة\s+المقبلة|سجل\s+حافل|في\s+الكواليس|تنقل\s+المشهد|ترصد\s+المشهد\s*$")
+PROFILE = re.compile(r"سجل\s+حافل|ملف\s+أسود|تاريخ\s+(?:من|حافل)|حكاية|قصة\s+(?:ال|حزب|ميليشيا)")   # a profile / retrospective, whatever events it names
 LIFE = re.compile(r"موسم\s+الأعياد|مطاعم|وصفات\s+(?:طبخ|الطبخ)|أزياء|موضة|الطقس\s+في\s+عطلة|أجواء\s+الميلاد|يضيئون\s+الميلاد|شجرة\s+الميلاد")
 # a press review: '(الشرق الأوسط)' / '(اللواء)' at the end = another paper's article
 PRESS = re.compile(r"\((?:الشرق\s+الأوسط|اللواء|المدن|النهار|الأخبار|نداء\s+الوطن|الجمهورية|الديار|البناء|اللواء|الشرق)\)\s*$")
@@ -69,6 +70,7 @@ def _style(t, arrow):
     if BAIT.search(t): return "teaser", "عنوان تشويقي يحيل لمقال"
     if LIST.search(t): return "listicle", "قائمة/أرقام (تقرير منوّع)"
     if LIFE.search(t): return "feature", "موضوع منوّعات"
+    if PROFILE.search(t): return "feature", "تقرير/قراءة تحليلية"
     parts = [p for p in DOTS.split(t) if p.strip()]
     # 'X: ...' — also after a dateline ('من بعبدا... الخير ل"الحزب": أخرجوا من الشارع')
     attributed = any(ATTRIB.match(p.strip()) and not re.match(r"^\s*[\"«“]", p) for p in parts)
