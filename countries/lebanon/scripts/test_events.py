@@ -40,6 +40,8 @@ _d2 = dict(_d1, id="d2", t="2026-12-15T06:28:00Z", title="استدعاء 30 شخ
 _d3 = dict(_d1, id="d3", t="2026-12-14T17:56:00Z", title="معلومات الجديد: تسلم المحقق العدلي القاضي طارق البيطار التقرير التقني النهائي التي أعدته السلطات القضائية الفرنسية والمتعلق بانفجار مرفأ بيروت")
 chk("the same judicial file re-published next morning is one marker", E.same_incident(_d1, _d2))
 chk("a different development of the same file stays its own marker", not E.same_incident(_d1, _d3) and not E.same_incident(_d3, _d2))
+_k = {"id": "kt", "type": "air", "place": "كفر تبنيت", "lat": 33.359, "lon": 35.516, "prec": 2, "gov": "النبطية", "title": "مراسل الحدث: غارة إسرائيلية تستهدف كفرتبنيت جنوبي لبنان"}
+chk("a joined spelling in the text matches the spaced place name (Kfar Tebnit)", E.sanity(_k) is None)
 chk("gathering is unrest", E.kind("أتباع حزب الله يتوافدون إلى شارع الحمرا في بيروت") == "unrest")
 chk("road reopening news is not a closure verb miss", E.kind("فتح طريق المطار بعد ساعات") != "road")
 chk("report on the port blast is a report, not an attack", E.kind("المحقق العدلي بانفجار مرفأ بيروت تسلم التقرير الفرنسي الذي يحدد فنيا أسباب الانفجار") == "doc")

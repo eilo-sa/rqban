@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 11
+KEEP_H, GV = 72, 12
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -272,7 +272,7 @@ def sanity(e):
     if e["type"] in ("air", "drone", "clash", "unrest", "road", "blast", "mov", "ord") and REPORT_RX.search(n) and not LIVE_RX.search(n): return "report_not_incident"
     if not gov_of(e["lat"], e["lon"]): return "outside_lebanon"
     pl = norm(e.get("place", ""))
-    if e.get("prec", 2) >= 2 and e["type"] != "road" and pl and pl not in n and norm(DISP_REV.get(e.get("place"), e.get("place", ""))) not in n and not any(norm(a) in n for a in DISP_ALIASES.get(e.get("place"), [])): return "place_not_in_text"
+    if e.get("prec", 2) >= 2 and e["type"] != "road" and pl and pl not in n and pl.replace(" ", "") not in n.replace(" ", "") and norm(DISP_REV.get(e.get("place"), e.get("place", ""))) not in n and not any(norm(a) in n for a in DISP_ALIASES.get(e.get("place"), [])): return "place_not_in_text"
     return None
 DISP_REV = {}
 DISP_ALIASES = {}
