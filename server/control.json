@@ -29,7 +29,8 @@
     "transits": true,
     "gibs": true,
     "_country": "الدول الأخرى: country.<slug>=true يشغّل مساراتها ويعرض صفحتها. مطفأة افتراضياً حتى تعتمدها.",
-    "country.lebanon": false
+    "country.lebanon": false,
+    "country.iran": true
   },
 
   "news_policy": {

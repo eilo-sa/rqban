@@ -1009,7 +1009,7 @@ const APGL='<path fill="#fff" d="M9.5 21.5l.9-8.5h3.200l.9 8.500zM6.200 12.500h1
 const apIcon=()=>`<path class="bd" d="${EVSH.ci}" stroke="#38bdf8"/><path class="bf" d="${EVSH.ci}" fill="#38bdf8" opacity=".2" stroke="none"/><g transform="translate(-7.8 -7.8) scale(.65)">${APGL}</g>`;
 let selE=-1,EVC=[];
 const TYPD={air:"غارات التحالف والطيران الحربي",clash:"معارك وقصف مدفعي وقنص",drone:"هجمات أو اعتراض مسيّرات وصواريخ",sea:"حوادث السفن والملاحة",boom:"دوي انفجارات لم يُحدَّد سببها بعد",hum:"مساعدات وإغاثة ومعاناة المدنيين"},PREC={3:"موقع منشأة محدّدة (من الخرائط)",2:"الموقع تقريبي · مستوى المديرية",1:"الموقع تقريبي · مستوى المحافظة",0:"منطقة بحرية تقريبية"};
-const TYP={air:{n:"غارة جوية",c:"#ff4d4d"},clash:{n:"اشتباكات",c:"#ffb020"},drone:{n:"مسيّرة / صاروخ",c:"#c084fc"},sea:{n:"بحري",c:"#22d3ee"},boom:{n:"دوي انفجارات",c:"#facc15"},hum:{n:"إنساني",c:"#e5e7eb"}};
+const TYP={strike:{n:"ضربة جوية أو صاروخية",c:"#ff4d4d"},intercept:{n:"اعتراض / دفاع جوي",c:"#35d0ff"},blast:{n:"انفجار",c:"#ff9a3c"},fire:{n:"حريق أو حادث صناعي",c:"#ffd23c"},protest:{n:"احتجاج",c:"#b48cff"},security:{n:"إجراء أمني",c:"#8aa0b5"},outage:{n:"انقطاع",c:"#6ee0b0"},naval:{n:"حادث بحري",c:"#4d9bff"},mov:{n:"تحرك عسكري",c:"#d0d0d0"}};
 const SAMPLE={
  control:{},
  events:[]};

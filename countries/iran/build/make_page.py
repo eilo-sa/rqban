@@ -142,5 +142,8 @@ rep("la=15.4*D2R,lo=(46.5+(cat%3-1)*1.2)*D2R", "la=32.5*D2R,lo=(53.5+(cat%3-1)*1
 
 
 rep('var RQR=(location.pathname.match(/\\/(yemen|lebanon)\\//)||[])[1]||"yemen"', 'var RQR=(location.pathname.match(/\\/(yemen|lebanon|iran)\\//)||[])[1]||"iran"')
+
+# event types of the Iran rules (neutral names), replacing the Yemen set
+rex(r'const TYP=\{air:.*?\};', 'const TYP={strike:{n:"ضربة جوية أو صاروخية",c:"#ff4d4d"},intercept:{n:"اعتراض / دفاع جوي",c:"#35d0ff"},blast:{n:"انفجار",c:"#ff9a3c"},fire:{n:"حريق أو حادث صناعي",c:"#ffd23c"},protest:{n:"احتجاج",c:"#b48cff"},security:{n:"إجراء أمني",c:"#8aa0b5"},outage:{n:"انقطاع",c:"#6ee0b0"},naval:{n:"حادث بحري",c:"#4d9bff"},mov:{n:"تحرك عسكري",c:"#d0d0d0"}};', flags=0)
 open(OUT, "w", encoding="utf-8").write(s)
 print("wrote", OUT, len(s.encode()) // 1024, "KB")
