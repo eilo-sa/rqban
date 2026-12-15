@@ -51,7 +51,7 @@ def now(): return datetime.now(timezone.utc)
 def ts(s):
     try: return datetime.fromisoformat(str(s).replace("Z", "+00:00"))
     except Exception: return None
-PV = "2"                # prompt version: a new version re-reads every event in the window
+PV = "3"                # prompt version: a new version re-reads every event in the window
 def th(t): return hashlib.sha1((PV + "|" + (t or "")).encode()).hexdigest()[:12]
 def km(a, b, c, d):
     import math
