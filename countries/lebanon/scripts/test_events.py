@@ -135,4 +135,21 @@ chk("Iraqi militia story is foreign", foreign_only("قصف يستهدف مقرا
 chk("PMF story is foreign", foreign_only("الحشد الشعبي يعلن مقتل اثنين من عناصره"))
 chk("Lebanese Hezbollah story is not", not foreign_only("حزب الله ينعى أحد عناصره في جنوب لبنان"))
 
+# a new geocoder version re-checks stored events, it never deletes them (15 Dec: 11 valid events were lost this way)
+import json as _j, tempfile as _tf
+from datetime import datetime as _dt, timezone as _tz, timedelta as _td
+_cwd = os.getcwd(); _d = _tf.mkdtemp(); os.chdir(_d)
+_t2 = (_dt.now(_tz.utc) - _td(hours=2)).strftime("%Y-%m-%dT%H:%M:%SZ")
+_old = {"id": "k1", "type": "clash", "place": "الخيام", "lat": 33.33, "lon": 35.61, "prec": 2, "approx": 2, "gov": "النبطية", "gv": E.GV - 1, "t": _t2,
+        "title": "الوكالة الوطنية: قصف مدفعي اسرائيلي يستهدف بلدة الخيام", "src": "x", "srcs": ["x"], "tr": 1}
+_j.dump({"items": []}, open("breaking.json", "w")); _j.dump({"items": [_old]}, open("events.json", "w"))
+_rf = os.path.join(E.HERE, "restore_events.json"); _had = os.path.isfile(_rf)
+if _had: os.rename(_rf, _rf + ".off")
+try: E.main()
+finally:
+    if _had: os.rename(_rf + ".off", _rf)
+_out = _j.load(open("events.json"))["items"]
+chk("an event stored under the previous geocoder version is kept and re-checked", [x["id"] for x in _out] == ["k1"] and _out[0]["gv"] == E.GV)
+os.chdir(_cwd)
+
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

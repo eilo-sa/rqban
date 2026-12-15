@@ -280,11 +280,16 @@ def main():
     except Exception: old = []
     ev, unplaced, nokind = build(items, now)
     have = {e["id"] for e in ev}; fixes = []
-    for e in old:   # keep what was already placed for 72 h, unless regenerated or the geocoder version changed
+    try:   # one-off recovery file (repo): events to bring back, re-checked below like any stored event; ignored after its 'until'
+        rs = json.load(open(os.path.join(HERE, "restore_events.json"), encoding="utf-8"))
+        if now.strftime("%Y-%m-%dT%H:%M:%SZ") < rs.get("until", ""):
+            ids = {e["id"] for e in old}; old += [e for e in rs.get("items", []) if e.get("id") not in ids]
+    except Exception: pass
+    for e in old:   # keep what was already placed for 72 h, unless regenerated
         try: age = (now - datetime.fromisoformat(e["t"].replace("Z", "+00:00"))).total_seconds() / 3600
         except Exception: continue
-        if e["id"] not in have and age < KEEP_H and e.get("gv") == GV and age < 24.5:   # older than the 24 h map window: never edited
-            why = reverify(e)
+        if e["id"] not in have and age < 24.5:   # inside the 24 h map window: re-checked against the CURRENT rules (a new geocoder version re-checks, never deletes)
+            why = reverify(e); e["gv"] = GV
             if why == "drop": fixes.append({"id": e["id"], "what": "removed", "why": "no longer an incident under the current rules", "place": e.get("place"), "src": e.get("src")}); continue
             if why: fixes.append(dict(why, id=e["id"], src=e.get("src")))
             ev.append(e)
