@@ -1,5 +1,6 @@
-"""Show 2 must never reach visitors without the owner's approval: the switch stays false in the page code.
-To approve, the owner says so; only then is SHOW2_LIVE flipped AND this test changed in the same commit."""
+"""Show 2 gate. The owner approved publishing Show 2 to visitors on 15 Dec 2026 ("انشر شو تو مباشرة"), so SHOW2_LIVE is true.
+What stays enforced: never in Lebanon; it starts only from a tap on the green triangle; no skip; it always plays with sound
+and gives the platform's sound and TV back afterwards. Turning it off again = SHOW2_LIVE=false and this test changed in the same commit."""
 import re, os, sys
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ok = 0
@@ -9,8 +10,8 @@ def check(c, m):
     ok += 1
 for rel in ("countries/yemen/index.html", "countries/lebanon/index.html"):
     h = open(os.path.join(root, rel), encoding="utf-8").read()
-    check(re.search(r"const SHOW2_LIVE=false;", h), rel + ": SHOW2_LIVE is false (show 2 not approved for visitors)")
-    check(not re.search(r"SHOW2_LIVE\s*=\s*true", h), rel + ": never switched on")
+    check(re.search(r"const SHOW2_LIVE=true;", h), rel + ": SHOW2_LIVE is true (owner approved, 15 Dec 2026)")
+    check("S2.snd=SND;SND=true;" in h and "function s2Back(){if(S2.snd!=null){SND=S2.snd;S2.snd=null}" in h and h.count("s2Back();") >= 2, rel + ": show 2 forces sound on and gives the visitor's sound setting back at every ending")
     check("function s2Enabled(){if(/lebanon/i.test(location.pathname))return false;return SHOW2_LIVE===true||/[?&#]show2=1/.test(location.href)}" in h, rel + ": only the private ?show2=1 link or the approved switch enables it; never in Lebanon")
     check("if(s2Enabled()){setTimeout(s2Mk,1800)}" in h, rel + ": nothing is created unless enabled")
     check(len(re.findall(r"s2Go\(\)(?!\{)", h)) == 1 and "m.addEventListener('click',e=>{e.stopPropagation();s2Go()});" in h, rel + ": show 2 starts only from a tap on the green triangle, never by itself")

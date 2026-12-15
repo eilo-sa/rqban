@@ -2360,8 +2360,8 @@ function showArm(){if(SHOW_PAUSED&&!/[?&#]show=1/.test(location.href))return;if(
 if(/showfast/.test(location.href))window.__nt=o=>notify(o);
 window.rqShow=showRun;{const b=document.getElementById('shwb');if(b)b.addEventListener('click',()=>{if(SHOW.on)return;if(navigator.onLine===false){try{notify({kind:'sat',key:'shwoff',ttl:5000,icon:'',tag:'العرض <em>غير متاح</em>',title:'يتطلب العرض اتصالاً بالإنترنت'})}catch(_){}return}SHOW.done=false;showRun()})}window.rqShowPre=showPre;
 
-/* ═══ شو 2 (محاكاة) ═══ لا يُعرض للزوّار إلا بعد اعتماد المالك: يبقى SHOW2_LIVE=false. المعاينة الخاصة فقط بالرابط ?show2=1 ═══ */
-const SHOW2_LIVE=false;
+/* ═══ شو 2 ═══ اعتمده المالك ونُشر للزوّار (15 ديسمبر 2026): في خريطة اليمن فقط، ولا يظهر في لبنان أبداً. يبدأ فقط بالنقر على المثلث الأخضر، بلا تخطٍّ ═══ */
+const SHOW2_LIVE=true;   // owner approved publishing Show 2 to visitors (15 Dec 2026)
 /* التجميد: المنصة تتوقف بالكامل (مؤقّتات، إطارات، حركات CSS/SVG، فيديو) والعرض يجري فوقها بمؤقّتاته الأصلية */
 const S2RAF0=window.requestAnimationFrame,S2CAF0=window.cancelAnimationFrame,S2RAF=f=>S2RAF0.call(window,f),S2CAF=i=>S2CAF0.call(window,i),S2T=window.__S2ST||setTimeout.bind(window),S2CT=window.__S2CT||clearTimeout.bind(window);
 function s2Freeze(on){const W=window,HD=document.documentElement;
@@ -2540,7 +2540,7 @@ function s2Slices(dur){const S=[];let x=0;while(x<dur){const d=.035+Math.random(
 function s2Pos(){const m=$('s2m');if(!m)return;const [x,y]=P(46.72,24.71),sx=view.x+x*view.k,sy=view.y+y*view.k,r=mwr(),vis=sx>-30&&sy>-10&&sx<r.width+30&&sy<viewH()+40;m.style.display=vis?'block':'none';if(vis)m.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`}
 const S2_TRI='<svg viewBox="0 0 38 34"><path d="M19 2 36 32H2Z" fill="#0b3d22" stroke="#19e08a" stroke-width="3" stroke-linejoin="round"/><path d="M19 12v10" stroke="#19e08a" stroke-width="3.4" stroke-linecap="round"/><circle cx="19" cy="27" r="2" fill="#19e08a"/></svg>';
 function s2Mk(){if(!s2Enabled()||$('s2m'))return;s2Css();
- try{fetch(S2_VOICE).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b)S2.vb=b}).catch(()=>{});S2.pt=new Image();S2.pt.src=S2_PT}catch(_){}s2Font();s2Words();
+ try{setTimeout(()=>{if(!S2.vb)fetch(S2_VOICE).then(r=>r.ok?r.arrayBuffer():null).then(b=>{if(b&&!S2.vb)S2.vb=b}).catch(()=>{})},6000);S2.pt=new Image();S2.pt.src=S2_PT}catch(_){}s2Font();s2Words();
  const m=document.createElement('button');m.id='s2m';m.setAttribute('aria-label','تنبيه خطر — الرياض');m.innerHTML='<i></i>'+S2_TRI;mw.appendChild(m);
  ['pointerdown','pointerup','touchstart'].forEach(ev=>m.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
  m.addEventListener('click',e=>{e.stopPropagation();s2Go()});
@@ -2550,12 +2550,14 @@ function s2Quiet(){try{showHold(1)}catch(_){}
  try{const c=NQ.cur;if(c){c.gone=1;clearTimeout(c.t);if(c.el)c.el.remove();NQ.cur=null}document.querySelectorAll('#nst .ncap').forEach(e=>e.remove())}catch(_){}
  try{if(window.rqBrkPause)window.rqBrkPause()}catch(_){}document.querySelectorAll('.bka').forEach(e=>e.remove());
  try{if(typeof HA!=='undefined'&&HA)HA.pause()}catch(_){}}
+function s2Back(){if(S2.snd!=null){SND=S2.snd;S2.snd=null}if(S2.tv){S2.tv=false;try{tvCmd('unMute')}catch(_){}}}
 async function s2Go(){if(S2.on)return;S2.on=true;S2.end=null;s2Quiet();s2Freeze(1);
- try{await s2Run()}catch(e){try{console.error(e)}catch(_){}if(S2.end){try{S2.end()}catch(_){}}else{s2Freeze(0);try{showHold(0);showAwake(0)}catch(_){}const r=$('s2');if(r)r.remove();document.documentElement.classList.remove('s2jam');const m=$('s2m');if(m)m.style.visibility='';S2.on=false}}}
+ try{await s2Run()}catch(e){try{console.error(e)}catch(_){}if(S2.end){try{S2.end()}catch(_){}}else{s2Back();s2Freeze(0);try{showHold(0);showAwake(0)}catch(_){}const r=$('s2');if(r)r.remove();document.documentElement.classList.remove('s2jam');const m=$('s2m');if(m)m.style.visibility='';S2.on=false}}}
 async function s2Run(){try{rqTrack('show2_play')}catch(_){}
  const tc=performance.now(),TT=[],at=(ms,f)=>{TT.push(S2T(()=>{if(!dead)f()},Math.max(0,ms-(performance.now()-tc))))};let dead=false,raf=0,R=null,eOn=false;
  const lite=document.documentElement.getAttribute('data-perf')==='lite',rnd=Math.random,HT=document.documentElement,mk=$('s2m');
  const mr=mk.querySelector('svg').getBoundingClientRect(),ox=mr.width?mr.left+mr.width/2:innerWidth/2,oy=mr.width?mr.top+mr.height/2:innerHeight/2;mk.style.visibility='hidden';
+ S2.snd=SND;SND=true;S2.tv=false;try{const tp=$('tvp');if(tp&&!tp.hidden&&!tvMuted){S2.tv=true;tvCmd('mute')}}catch(_){}   // owner: the show always plays with sound, even if the platform is muted; the TV is silenced; both come back at the end
  unlock();const FX=s2Fx();
  const pJ=(async()=>{try{if(!JETBUF&&AC)JETBUF=await AC.decodeAudioData(await (await fetch(JETSND)).arrayBuffer())}catch(_){}})();
  const pV=(async()=>{try{if(!S2.vb)S2.vb=await (await fetch(S2_VOICE)).arrayBuffer();if(AC&&!S2.VB)S2.VB=await AC.decodeAudioData(S2.vb.slice(0))}catch(_){}})();
@@ -2563,7 +2565,7 @@ async function s2Run(){try{rqTrack('show2_play')}catch(_){}
  showHold(1);showAwake(1);
  const end=async(hard)=>{if(dead)return;dead=true;hard=hard===true;TT.forEach(S2CT);S2CAF(raf);removeEventListener('keydown',kd,true);try{FX.stop()}catch(_){}HT.classList.remove('s2jam');
   if(R){if(hard)R.remove();else{R.style.transition='opacity .45s';R.style.opacity=0;await new Promise(r=>S2T(r,480));R.remove()}}
-  document.body.classList.remove('shk2');S2.end=null;s2Freeze(0);showAwake(0);showHold(0);S2.on=false;mk.style.visibility=''};S2.end=end;
+  document.body.classList.remove('shk2');S2.end=null;s2Back();s2Freeze(0);showAwake(0);showHold(0);S2.on=false;mk.style.visibility=''};S2.end=end;
  const kd=e=>{e.stopImmediatePropagation()};addEventListener('keydown',kd,true);   // owner: no skip; the show always plays to its end (keys never reach the page or stop it)
  const W6=['آمنة','بفضل','الله','مطمئنة','ودونها','رجال'],wsp=i=>'<span class="w">'+W6[i]+'</span>';
  R=document.createElement('div');R.id='s2';
