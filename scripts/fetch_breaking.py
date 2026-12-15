@@ -6,7 +6,7 @@ from datetime import datetime, timezone, timedelta
 from fetch_civil import TG, iso
 from fetch_ticker import BAN, channels
 from promo import is_promo, untag, note
-from content_type import classify, strip_decor, ticker_rules, hold, untash, ticker_place
+from content_type import classify, foreign_subject, strip_decor, ticker_rules, hold, untash, ticker_place
 OUT = "breaking.json"
 # channel -> (display name, tier, whole channel is breaking-only). Defined in server/control.json.
 CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in channels()}
@@ -36,7 +36,7 @@ old = _OLD.get("items", []); PROMO = _OLD.get("promo", []); HELD = _OLD.get("hel
 for _o in old: _o["h"] = untash(_o.get("h", ""))
 for _x in old: _x["h"] = strip_decor(re.sub(r"\s*%0[AaDd]|%20", " ", _x.get("h", "")).strip())
 from banned_sources import banned
-by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and not banned(name=x.get("s"), url=x.get("url")) and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and not is_promo(x["h"]) and classify(x["h"], INC)[0] == "news" and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and not banned(name=x.get("s"), url=x.get("url")) and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and not is_promo(x["h"]) and classify(x["h"], INC)[0] == "news" and not foreign_subject(x["h"], INC) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 for _x in old:   # an item published under older rules that is now an article / teaser leaves the ticker and is reported
     if _x.get("id") not in by and _x.get("h") and classify(_x["h"], INC)[0] != "news": hold(HELD, _x["h"], _x.get("s"), _x.get("t"), _x.get("url"), *classify(_x["h"], INC))
 for _x in by.values(): _x["u"] = 1 if _x.get("tr", 9) <= 2 and urgent(_x["h"], _x.get("u")) else 0   # re-judged every cycle with the current rules
@@ -71,6 +71,7 @@ for ch, (name, tier, brk) in CH.items():
         if len(h) < 20 or len(h.split()) < 6 or not KEY.search(h) or SKIP.search(h) or BAN.search(h): continue
         h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)
         cls, why = classify(h, INC)   # judged before the decoration goes: a trailing ⬇️ says 'read the article'
+        if cls == "news" and foreign_subject(h, INC): cls, why = "foreign", "الموضوع شأن طرف غير يمني (حزب الله / لبنان / إيران …) وليس حدثاً في اليمن"
         h = strip_decor(h)[:2000]
         if cls != "news": hold(HELD, h, name, t, "https://t.me/" + m["post"], cls, why); continue   # article / opinion / teaser: kept for the report, not in the ticker
         u = urgent(h, brk)

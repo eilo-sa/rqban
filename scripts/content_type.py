@@ -94,6 +94,22 @@ NOT_URG = re.compile(r"(?<![" + AR + r"])(?:و|ف)?(?:ينبغي|يجب|علين
                      r"المؤسسات|سياسي|سياسية)")
 NOT_FIELD = {None, "hum", "apl", "doc", "gen"}
 
+# A statement / report whose SUBJECT is another country's actor (Hezbollah, Lebanese officials, Iraqi factions ...) is not Yemen news,
+# even if it names Yemen in passing (owner, 15 Dec: a Hezbollah MP's remark showed up on the Yemen ticker). The subject is the speaker
+# before the first ':' or, without one, the first five words. A real field incident at a Yemeni place is still news (valve, as above).
+FOREIGN_SUBJ = re.compile(r"حزب\s*(?:ال)?لـ?ه|حزب\s+اللّ?ه|(?:ال)?لبنان\w*|نواف\s+سلام|نعيم\s+قاسم|الكتائب|القوات\s+اللبنانية|التيار\s+الوطني|(?:ال)?عراق\w*|الحشد\s+الشعبي|كتائب\s+حزب|(?:ال)?إيران\w*|(?:ال)?ايران\w*|الحرس\s+الثوري|حماس|الجهاد\s+الإسلامي|فلسطين\w*|(?:ال)?سور[يّ]\w*|(?:ال)?سودان\w*")
+def foreign_subject(h, incident=None):
+    """True when the post's speaker / subject is a non-Yemeni actor and it reports no incident at a Yemeni place"""
+    t = strip_decor(h or "")
+    m = re.match(r"^([^:]{2,90}?):\s*\S", t)
+    head = m.group(1) if m else " ".join(t.split()[:5])
+    if not FOREIGN_SUBJ.search(head): return False
+    if re.match(r"\s*(?:ال)?(?:حوثي|يمن|حكومة|قوات|جيش|مليشيا|ميليشيا|مجلس القيادة)", head): return False   # a Yemeni / Houthi speaker naming a foreign place
+    try:
+        if incident and incident(t): return False
+    except Exception: pass
+    return True
+
 def ticker_rules(country):
     """(incident(h) -> bool, urgent(h) -> bool) from the country's map rules. If those cannot be loaded the ticker keeps
     running: the valve is off and urgent is None (the caller falls back to the outlet's own «عاجل» mark."""

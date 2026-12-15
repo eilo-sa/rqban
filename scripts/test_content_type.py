@@ -119,6 +119,16 @@ check(bool(_g) and abs(_g[0] - 13.56) < .3 and abs(_g[1] - 44.0) < .3, "Taiz wit
 _g = _W("التحالف: الدفاع الجوي اعترض ودمر صاروخ باليستي أطلقته الميليشيا الحوثية باتجاه الرياض")
 check(bool(_g) and _g[2] == "الرياض", "Riyadh is placed: %s" % (_g,))
 
+# a statement whose subject is a foreign actor is not Yemen news even if it names Yemen (owner, 15 Dec: a Hezbollah MP on the Yemen ticker)
+from content_type import foreign_subject, ticker_rules
+_I, _ = ticker_rules("yemen")
+check(foreign_subject("النائب عن حزب الله إيهاب حمادة للجزيرة: نواف سلام وقع على اتفاق إطار يمنح السيادة", _I), "Hezbollah MP statement is foreign")
+check(foreign_subject("قيادي في حزب الله: الحوثيون في اليمن أثبتوا قدرتهم على ردع العدوان", _I), "Hezbollah remark about Yemen is foreign")
+check(foreign_subject("إيران تعلن دعم الحوثيين: العدوان على اليمن مرفوض", _I), "Iranian statement is foreign")
+check(not foreign_subject("القوات الحكومية اليمنية: نفذنا غارات على مواقع للحوثيين في تعز", _I), "Yemeni incident stays")
+check(not foreign_subject("الحزب الاشتراكي اليمني: ندين قصف تعز", _I), "a Yemeni party stays")
+check(not foreign_subject("الحوثيون يطلقون صاروخا باتجاه إسرائيل ويعلنون دعم لبنان", _I), "Houthi subject stays")
+
 if fails:
     print("FAIL %d/%d" % (len(fails), n[0])); [print(" -", f) for f in fails]; sys.exit(1)
 print("ok", n[0])
