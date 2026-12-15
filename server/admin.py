@@ -630,6 +630,20 @@ def write_country_controls(base):
         tmp = os.path.join(adir(), "control_eff_%s.json.tmp" % slug)
         json.dump(c, open(tmp, "w", encoding="utf-8"), ensure_ascii=False); os.replace(tmp, os.path.join(adir(), "control_eff_%s.json" % slug))
 
+def pipeline_view(country, hours):
+    """what the dashboard's «مسار المعالجة» page shows: measured stage times + the runner's real lanes / intervals"""
+    try:
+        h = max(1, min(48, int(hours)))
+    except Exception: h = 6
+    c = country if re.match(r"^[a-z]{2,20}$", str(country)) else "yemen"
+    out = {"country": c, "hours": h, "now": time.time()}
+    try: out["trace"] = _ctx["pipeline"](c, h) or {}
+    except Exception as e: out["trace"] = {}; out["error"] = type(e).__name__
+    try:
+        out["lanes"] = (_ctx["lanes"]() or {}).get(c, {}); out["intervals"] = _ctx["intervals"](); out["poll"] = _ctx["poll"]()
+    except Exception: out.setdefault("lanes", {})
+    return out
+
 def build_state():
     ov = load_overrides(); ctx = _ctx; ctx["write_status"]()
     st = _read(os.path.join(ctx["work"], "status.json"), {}) or {}
@@ -946,6 +960,9 @@ class H(BaseHTTPRequestHandler):
         if not s: return self._send(401, {"error": "login"})
         if p == "/api/admin/state": return self._send(200, dict(build_state(), me=s["email"]))
         if p == "/api/admin/me": return self._send(200, {"me": s["email"]})
+        if p == "/api/admin/pipeline":   # stage timings of every post, source -> screen (server/pipeline.py) + the real lane structure
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            return self._send(200, pipeline_view((q.get("c") or ["yemen"])[0], (q.get("h") or ["6"])[0]))
         if p == "/api/admin/backup":
             if not self._same_origin(): return self._send(403, {"error": "origin"})
             try: tmp, ver = backup_zip(s["email"])

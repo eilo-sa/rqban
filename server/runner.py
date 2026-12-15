@@ -22,6 +22,11 @@ except Exception as _e:
 SRC = os.environ.get("RQ_SRC", "/opt/rqban")
 WORK = os.environ.get("RQ_WORK", "/srv/rqban/work")
 WWW = os.environ.get("RQ_WWW", "/srv/rqban/www")
+try:   # pipeline tracer (server/pipeline.py): stage timings of every post, source -> screen. Optional: without it the feeds run exactly the same
+    import pipeline as _pl
+    TRACER = _pl.Tracer(WORK) if os.path.isdir(WORK) else None
+except Exception as _e:
+    TRACER = None; print("pipeline tracer unavailable:", _e, flush=True)
 try:   # deploy gate: a freshly deployed commit that keeps crashing the runner is switched back to the last good one, before anything else runs
     import gate
     if os.path.isdir(WORK) and gate.boot_guard(SRC, WORK, log=lambda *a: print(*a, flush=True)):
@@ -31,7 +36,7 @@ except Exception as _e:
 SITE = ["index.html", "panel.html", "admin.html", "sw.js", "manifest.webmanifest", "icon-180-v2.png", "icon-192-v2.png", "icon-512-v2.png", "favicon-16-v2.png", "favicon-32-v2.png",
         "icon-maskable-512-v2.png", "app/index.html", "legal/index.html"]   # app/ = install page (rqban.app/app)
 PRIVATE = {"reviews.json", "usage.json", "audit.json", "show_audit.json", "findings.json", "autofix.json",
-           "places_queue.json", "gazetteer_status.json", "ocha_status.json", "geo_ye.partial.json"}   # places unit: research queue + build state stay private
+           "places_queue.json", "gazetteer_status.json", "ocha_status.json", "geo_ye.partial.json", "pipeline.json"}   # places unit: research queue + build state stay private
 # Countries: each one is a fully separate page + data folder (WWW/<slug>/index.html, WWW/<slug>/data/*.json,
 # WWW/<slug>/show/). The root index.html is only the world landing page and holds no country data.
 # Feeds of a country are written to WWW/<slug>/data/; the legacy root copies are still written during the transition.
@@ -110,6 +115,7 @@ def publish(name):
                 t2 = os.path.join(dd, "." + name + ".tmp"); shutil.copyfile(tmp, t2); os.replace(t2, os.path.join(dd, name))
         if LEGACY_ROOT or name in NOT_DATA: os.replace(tmp, os.path.join(WWW, name))
         else: os.remove(tmp)
+    if TRACER and name not in NOT_DATA: TRACER.published("yemen", name)
 
 def read_json(path, default=None):
     try: return json.load(open(path, encoding="utf-8"))
@@ -136,16 +142,18 @@ def run(script, timeout):
     if feed and not enabled(feed):
         if feed in BLANK_WHEN_OFF: blank(BLANK_WHEN_OFF[feed])
         return 0
-    before = mtimes(); t = time.time()
+    before = mtimes(); t = time.time(); tok = TRACER.begin("yemen", script) if TRACER else None; rc_ = 1
     try:
         r = subprocess.run([sys.executable, os.path.join(SRC, "scripts", script)], cwd=WORK,
                            capture_output=True, text=True, timeout=timeout,
                            env=dict(os.environ, PYTHONPATH=os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1"))
         out = (r.stdout + r.stderr).strip().splitlines()
         if r.returncode or out: log(script, "rc=%d" % r.returncode, (out[-1] if out else "")[:200])
+        rc_ = r.returncode
         if not r.returncode and feed: LAST_OK[feed] = time.time()
     except subprocess.TimeoutExpired:
         log(script, "timeout")
+    if TRACER: TRACER.end(tok, t, time.time(), rc_, script=script, country="yemen")   # stamps the new items BEFORE they are published
     for f, m in mtimes().items():
         if before.get(f) != m: publish(os.path.basename(f))
     return time.time() - t
@@ -171,20 +179,23 @@ def run_country(slug, script, timeout):
     c = NEW_COUNTRIES[slug]; feed = (c.get("feeds") or {}).get(script)
     if not country_on(slug) or (feed and not country_feed_on(slug, feed)): return 0
     wd = os.path.join(WORK, slug); os.makedirs(wd, exist_ok=True)
-    sd = os.path.join(SRC, "countries", slug, "scripts"); before = cmtimes(wd); t = time.time()
+    sd = os.path.join(SRC, "countries", slug, "scripts"); before = cmtimes(wd); t = time.time(); tok = TRACER.begin(slug, script) if TRACER else None; rc_ = 1
     try:
         r = subprocess.run([sys.executable, os.path.join(sd, script)], cwd=wd, capture_output=True, text=True, timeout=timeout,
                            env=dict(os.environ, PYTHONPATH=sd + os.pathsep + os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1", RQ_COUNTRY=slug, **_cenv(slug)))
         out = (r.stdout + r.stderr).strip().splitlines()
         if r.returncode or out: log(slug + "/" + script, "rc=%d" % r.returncode, (out[-1] if out else "")[:200])
+        rc_ = r.returncode
         if not r.returncode and feed: LAST_OK[slug + "/" + feed] = time.time()
     except subprocess.TimeoutExpired:
         log(slug + "/" + script, "timeout")
+    if TRACER: TRACER.end(tok, t, time.time(), rc_, script=script, country=slug)
     for f, m in cmtimes(wd).items():
         name = os.path.basename(f)
         if before.get(f) != m and name not in PRIVATE and name not in NOT_DATA:
             dd = os.path.join(WWW, slug, "data"); os.makedirs(dd, exist_ok=True)
             tmp = os.path.join(dd, "." + name + ".tmp"); takedown.copy_filtered(f, tmp, WORK); os.replace(tmp, os.path.join(dd, name))
+            if TRACER: TRACER.published(slug, name)
     return time.time() - t
 
 def country_lane(slug, name, items):
@@ -421,7 +432,7 @@ def admin_runnow(script):
 
 def updater():
     global GIT_SHA
-    watch = lambda: [os.path.abspath(__file__)] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), n) for n in ("admin.py", "webpush.py", "watchdog.py", "daily_report.py", "gate.py", "unmapped_report.py", "takedown.py")] + sorted(glob.glob(os.path.join(SRC, "countries", "*", "country.json")))   # a country's lanes are read at start: a change there needs a restart too
+    watch = lambda: [os.path.abspath(__file__)] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), n) for n in ("admin.py", "webpush.py", "watchdog.py", "daily_report.py", "gate.py", "unmapped_report.py", "takedown.py", "pipeline.py")] + sorted(glob.glob(os.path.join(SRC, "countries", "*", "country.json")))   # a country's lanes are read at start: a change there needs a restart too
     me = digest(watch())
     while True:
         time.sleep(max(30, min(600, CONTROL.get("poll", POLL))))
@@ -439,7 +450,10 @@ if __name__ == "__main__":
                          "scripts": lambda: {s: {"lane": n, "every": e, "feed": SCRIPT_FEED.get(s)} for n, its in LANES.items() for s, e, _ in its},
                          "base_control": base_control, "apply": admin_apply, "write_status": write_status,
                          "version": lambda: GIT_SHA, "logs": lambda: LOGS, "restart": lambda: os._exit(0),
-                         "pull": do_pull, "runnow": admin_runnow, "clear": admin_clear})
+                         "pull": do_pull, "runnow": admin_runnow, "clear": admin_clear,
+                         "pipeline": lambda c, h=6: TRACER.summary(c, h) if TRACER else None,
+                         "lanes": lambda: {"yemen": {n: [[s, e, to] for s, e, to in its] for n, its in LANES.items()}, **{sl: {n: [[a, int(b), int(d)] for a, b, d in its] for n, its in (c.get("lanes") or {}).items()} for sl, c in NEW_COUNTRIES.items()}},
+                         "intervals": lambda: dict(CONTROL.get("intervals") or {}), "poll": lambda: CONTROL.get("poll", POLL)})
             log("admin API on 127.0.0.1:%s" % admin.PORT)
         except Exception as e: log("admin API failed to start:", e)
     apply_control(); apply_ops(); sync_site()
