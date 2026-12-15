@@ -1,0 +1,96 @@
+#!/usr/bin/env python3
+"""Coverage audit: does the platform show everything its approved sources said?
+Reads every approved Telegram channel directly for the last N hours (all pages), keeps the posts about the country
+(the same relevance and safety filters as the feed), and compares with the live site:
+  - missing_feed: a post that never reached the news feed (fetch / source problem)
+  - missing_map:  an incident-like post (strike, clash, shelling, casualties...) that is in the feed but not on the map,
+                  with the reason the rules give (no kind / no place / heard only / summary)
+Usage: python3 scripts/recall_audit.py [yemen|lebanon] [hours=24]   (network; read-only; prints JSON)
+Imports only rule modules (nothing that fetches or writes on load) and never geocodes over the network.
+Run by the hourly accuracy check; anything in missing_* is a defect to fix at its root, not by hand."""
+import sys, os, re, json, urllib.request
+from datetime import datetime, timezone, timedelta
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+C = (sys.argv[1] if len(sys.argv) > 1 else "yemen"); H = float(sys.argv[2]) if len(sys.argv) > 2 else 24
+if C == "lebanon": sys.path.insert(0, os.path.join(ROOT, "countries", "lebanon", "scripts"))
+sys.path.insert(0, HERE)
+os.chdir(os.path.join(ROOT, "countries", "lebanon", "scripts") if C == "lebanon" else HERE)
+from fetch_civil import TG, iso
+if C == "lebanon":
+    import lb_common as L, fetch_events as F
+    CHS = [{"ch": c["ch"], "name": c["name"]} for c in L.lb_channels()]
+    from promo import is_promo
+    rel = lambda h: len(h.split()) >= 6 and L.KEY.search(h) and not L.SKIP.search(h) and not L.banned(h) and not L.foreign_only(h) and not is_promo(h)   # the Lebanon feed's own filter
+else:
+    import fetch_ticker as T, fetch_events as F
+    CHS = T.channels(); KEY, SKIP = T.KEY, T.SKIP
+    rel = lambda h: len(h.split()) >= 6 and KEY.search(h) and not SKIP.search(h) and not T.BAN.search(h)
+def clean(t):   # as the feed does it: first paragraph (plus the next when it is only a caption), no links or hashtags
+    t = re.sub(r"https?://\S+", " ", t); t = re.sub(r"#(\w+)", lambda m: m.group(1).replace("_", " "), t).replace("\u200f", "").replace("\u200e", "")
+    ps = [re.sub(r"\s+", " ", p).strip(" |:-") for p in re.split(r"\n\s*\n", t.strip())]; ps = [p for p in ps if p]
+    out = ps[0] if ps else ""
+    for p in ps[1:3]:
+        if len(out.split()) >= 8: break
+        out += " — " + p
+    return out
+INCIDENT = re.compile(r"غارة|غارات|قصف|اشتباك|مواجهات|معارك|هجوم|استهدف|مقتل|قتلى|قتيل|جرحى|إصابة|إصابات|انفجار|انفجارات|صاروخ|مسيّرة|مسيرة|قذائف|قذيفة|مدفعي|كمين|عبوة|لغم|توغل|اغتيال|اختطاف|إطلاق نار|دمّر|دمر|تدمير|إغلاق طريق|قطع طريق")
+now = datetime.now(timezone.utc)
+def page(ch, before=None):
+    u = "https://t.me/s/" + ch + ("?before=%d" % before if before else "")
+    p = TG(); p.feed(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (rqban-audit)", "Accept-Language": "ar"}), timeout=20).read().decode("utf-8", "replace")); return p.msgs
+posts = []
+for c in CHS:
+    before = None
+    for _ in range(40):
+        try: ms = page(c["ch"], before)
+        except Exception as e: print("fail", c["ch"], e, file=sys.stderr); break
+        if not ms: break
+        old = False
+        for m in ms:
+            t = iso(m["time"]) if m.get("time") else None
+            if not t: continue
+            if now - datetime.fromisoformat(t.replace("Z", "+00:00")) > timedelta(hours=H): old = True; continue
+            posts.append({"s": c["name"], "t": t, "raw": m["text"].strip(), "url": "https://t.me/" + m["post"]})
+        ids = [int(m["post"].split("/")[-1]) for m in ms if m["post"].split("/")[-1].isdigit()]
+        if old or not ids: break
+        before = min(ids)
+def live(f):
+    req = urllib.request.Request("https://rqban.app/%s/data/%s.json" % (C, f), headers={"User-Agent": "Mozilla/5.0 (rqban-audit)"})
+    return json.load(urllib.request.urlopen(req, timeout=20)).get("items", [])
+feed = [re.sub(r"\W", "", x.get("h", "")) for x in live("breaking")]
+evs = live("events"); mapt = [re.sub(r"\W", "", e.get("title", "")) for e in evs]
+from dedupe import same_story
+FEED = live("breaking"); FEEDH = [x.get("h", "") for x in FEED]; MAPH = [e.get("title", "") for e in evs]
+# the feed keeps a limited window: compare only what is newer than its oldest item (older posts have aged out, not been missed)
+FROM = min([x["t"] for x in FEED if x.get("t")] or [now.strftime("%Y-%m-%dT%H:%M:%SZ")])
+def covered(h, t):   # an event of the same kind, within 3 h, whose place or governorate the post names: the same incident told differently
+    kd = F.kind(h)
+    if not kd: return False
+    T0 = datetime.fromisoformat(t.replace("Z", "+00:00"))
+    for e in evs:
+        try: dt = abs((datetime.fromisoformat(e["t"].replace("Z", "+00:00")) - T0).total_seconds())
+        except Exception: continue
+        if dt <= 3 * 3600 and e.get("type") == kd and any(n and n in h for n in (e.get("place"), e.get("gov"))): return True
+    return False
+def inlist(h, L, raw):   # the same post, or the same story told by another outlet (merged into one item on purpose)
+    k = re.sub(r"\W", "", h)
+    return any(k[:40] in x or x[:40] in k for x in L if x) or any(same_story(h, r) for r in raw if r)
+seen = set(); out = {"country": C, "hours": H, "checked_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "posts_read": len(posts), "relevant": 0, "missing_feed": [], "missing_map": []}
+for p in sorted(posts, key=lambda x: x["t"]):
+    h = clean(p["raw"])
+    h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)
+    k = re.sub(r"\W", "", h)[:50]
+    if not h or k in seen or not rel(h) or p["t"] < FROM: continue
+    seen.add(k); out["relevant"] += 1
+    row = {"t": p["t"], "s": p["s"], "h": h[:200], "url": p["url"]}
+    if not inlist(h, feed, FEEDH): out["missing_feed"].append(row); continue
+    if INCIDENT.search(h) and not inlist(h, mapt, MAPH) and not covered(h, p["t"]):
+        kd = F.kind(h)
+        why = "no_kind" if not kd else "kind=" + kd
+        if C != "lebanon":
+            if F.SUMMARY.search(h): why = "summary_of_past_day"
+            elif F.HEARD_ONLY.search(h): why = "heard_only"
+        if C != "lebanon" and re.search(r"الرياض|جازان|جيزان|نجران|أبها|خميس مشيط|ظهران الجنوب|السعودية|المملكة", h) and kd in ("drone", None):
+            why += " | target in the Kingdom: no point inside Saudi territory (rule)"
+        row["why"] = why; out["missing_map"].append(row)
+print(json.dumps(out, ensure_ascii=False, indent=1))

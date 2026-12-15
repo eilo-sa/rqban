@@ -48,6 +48,7 @@ def page(ch, before=None):
 try: STATE = json.load(open("backfill.state", encoding="utf-8"))
 except Exception: STATE = {}
 STATE_DIRTY = [0]
+from backfill import walk_back
 ok = 0
 def _first(ch):   # newest page of every channel fetched at the same time (a cycle = the slowest channel, not the sum)
     try: return page(ch)
@@ -61,17 +62,7 @@ for ch, (name, tier, brk) in CH.items():
         msgs = PRE.get(ch)
         if isinstance(msgs, Exception) or msgs is None: raise msgs or RuntimeError("no page")
         ok += 1
-        # one page holds only ~20 posts (a few hours on a busy channel): walk back to cover the whole 24 h,
-        # on the first run and then every 6 h; the normal 1-second cycles read just the newest page
-        if now.timestamp() - STATE.get(ch, 0) > 6 * 3600:
-            for _ in range(12):
-                ids = [int(m["post"].split("/")[-1]) for m in msgs if m["post"].split("/")[-1].isdigit()]
-                ts = [iso(m["time"]) for m in msgs if iso(m["time"])]
-                if not ids or not ts or min(datetime.fromisoformat(x.replace("Z", "+00:00")) for x in ts) < now - timedelta(hours=24): break
-                more = page(ch, min(ids))
-                if not more: break
-                msgs += more
-            STATE[ch] = now.timestamp(); STATE_DIRTY[0] = 1
+        msgs = walk_back(ch, msgs, page, STATE, STATE_DIRTY, now, iso)
     except Exception as e:
         print("fail", ch, e); continue
     for m in msgs:

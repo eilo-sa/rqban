@@ -184,6 +184,16 @@ def merge_save(patch, who):
     return ov
 
 # ---------------------------------------------------------------- effective control (repo + dashboard)
+def _merge_channels(saved, repo, exclude=()):
+    """the dashboard's saved source list, plus every repo source it has never seen.
+    A list saved from the dashboard must not freeze the sources: a channel added to the repo later (approved, on the whitelist)
+    was silently never fetched (15 Dec: المصدر أونلاين). A channel switched off in the dashboard is kept in the saved list with
+    enabled=false, so it stays off; only channels absent from the saved list are added."""
+    have = {e.get("ch") for e in saved if isinstance(e, dict)}
+    out = [{k: v for k, v in e.items() if k != "enabled"} for e in saved if isinstance(e, dict) and e.get("enabled", True)]
+    out += [dict(e) for e in repo or [] if isinstance(e, dict) and e.get("ch") and e.get("ch") not in have and e.get("ch") not in exclude]
+    return out
+
 def effective_control(base):
     c = json.loads(json.dumps(base or {})); ov = load_overrides()
     c.setdefault("feeds", {}); c.setdefault("news_policy", {})
@@ -191,7 +201,7 @@ def effective_control(base):
     if "paused" in ov: c["paused"] = bool(ov["paused"])
     np = c["news_policy"]
     if "channels" in ov:
-        np["telegram_channels"] = [{k: v for k, v in e.items() if k != "enabled"} for e in ov["channels"] if e.get("enabled", True)]
+        np["telegram_channels"] = _merge_channels(ov["channels"], np.get("telegram_channels") or [])
     for key in ("ban_phrases_extra", "reject_sources_extra"):
         if key in ov: np[key] = list(dict.fromkeys(list(np.get(key) or []) + ov[key]))
     if (ov.get("budget") or {}).get("fr24_monthly_credits"):
@@ -596,10 +606,11 @@ def write_country_controls(base):
     ov = load_overrides()
     for slug in _countries():
         c = effective_control(base); np = c.setdefault("news_policy", {}); cfg = (ov.get("countries") or {}).get(slug) or {}
-        if "channels" in cfg: np["telegram_channels"] = [{k: v for k, v in e.items() if k != "enabled"} for e in cfg["channels"] if e.get("enabled", True)]
+        cc = _countries().get(slug) or {}; ex = set(cc.get("exclude_channels") or [])
+        if "channels" in cfg: np["telegram_channels"] = _merge_channels(cfg["channels"], cc.get("extra_channels") or [], ex)
         else:   # no explicit list saved from the dashboard: the shared list plus this country's own extra sources (country.json: extra_channels)
-            cur = list(np.get("telegram_channels") or []); have = {e.get("ch") for e in cur}
-            for e in (_countries().get(slug) or {}).get("extra_channels") or []:
+            cur = [e for e in (np.get("telegram_channels") or []) if e.get("ch") not in ex]; have = {e.get("ch") for e in cur}   # a country never takes another country's own outlet (exclude_channels)
+            for e in cc.get("extra_channels") or []:
                 if e.get("ch") not in have: cur.append(dict(e))
             if cur: np["telegram_channels"] = cur
         for key in ("ban_phrases_extra", "reject_sources_extra"):

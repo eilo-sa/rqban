@@ -33,20 +33,28 @@ for _x in old: _x["h"] = re.sub(r"\s*%0[AaDd]|%20", " ", _x.get("h", "")).strip(
 by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and not is_promo(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
 ok = 0
+def page(ch, before=None):
+    u = "https://t.me/s/" + ch + ("?before=%d" % before if before else "")
+    req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)", "Accept-Language": "ar"})
+    p = TG(); p.feed(urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")); return p.msgs
 def _get(ch):   # all channels are fetched at the same time: one cycle takes as long as the slowest channel, not the sum of all
-    try:
-        req = urllib.request.Request("https://t.me/s/" + ch, headers={"User-Agent": "Mozilla/5.0 (rqban-feed)", "Accept-Language": "ar"})
-        p = TG(); p.feed(urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")); return p
+    try: return page(ch)
     except Exception as e: return e
 from concurrent.futures import ThreadPoolExecutor
 with ThreadPoolExecutor(max_workers=8) as _ex: PRE = dict(zip(CH, _ex.map(_get, list(CH))))
+try: STATE = json.load(open("backfill.state", encoding="utf-8"))
+except Exception: STATE = {}
+STATE_DIRTY = [0]
+from backfill import walk_back
 had = {x["id"] for x in by.values()}; NEWD = []   # ids already known before this cycle
 for ch, (name, tier, brk) in CH.items():
-    p = PRE.get(ch)
-    if isinstance(p, Exception) or p is None:
-        print("fail", ch, p); continue
+    msgs = PRE.get(ch)
+    if isinstance(msgs, Exception) or msgs is None:
+        print("fail", ch, msgs); continue
     ok += 1
-    for m in p.msgs:
+    try: msgs = walk_back(ch, msgs, page, STATE, STATE_DIRTY, now, iso)
+    except Exception as e: print("backfill", ch, e)
+    for m in msgs:
         raw = m["text"].strip(); t = iso(m["time"])
         if not raw or not t or now - datetime.fromisoformat(t.replace("Z", "+00:00")) > timedelta(hours=24): continue
         h = clean(raw)
@@ -69,6 +77,7 @@ if before != len(items): print("merged", before - len(items), "duplicate stories
 try:
     import latency; latency.record(NEWD)
 except Exception as _e: print("latency log failed:", _e)
+if STATE_DIRTY[0]: json.dump(STATE, open("backfill.state", "w", encoding="utf-8"))
 if not ok: print("all channels failed; keep old"); sys.exit(0)
 PROMO = [x for x in PROMO if x.get("t") and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)]
 if items == sorted(old, key=lambda x: x["t"], reverse=True)[:40] and PROMO == _OLD.get("promo", []): print("no change"); sys.exit(0)
