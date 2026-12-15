@@ -182,7 +182,10 @@ def decide(country, F, e, ai, in_ksa):
         d = km(la, lo, e["lat"], e["lon"])
         if in_ksa(la, lo): return "keep", loc, "reviewer point inside the Kingdom: refused"
         if ai.get("governorate") and gov and norm_g(gov) != norm_g(ai["governorate"]): return "keep", loc, "gazetteer place outside the governorate the text names"
-        if (prec or 0) < (e.get("prec") or 0): pass   # the rule reader already had a more precise place
+        # move only to a strictly more precise place: an equal-level answer (a city or district name the
+        # rule reader already used) only swaps one rough point for another and can undo the rule that puts
+        # strikes on Houthi positions on Houthi-held ground
+        if (prec or 0) <= (e.get("prec") or 0): pass
         elif d >= MOVE_KM: act.append("move")
     if new_type: act.append("type")
     return ("+".join(act) or "keep"), loc, ""

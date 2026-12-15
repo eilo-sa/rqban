@@ -40,6 +40,11 @@ chk("place inside the Kingdom refused", act == "keep" and (loc is None or "Kingd
 # a more precise rule placement is never replaced by a coarser one
 act, _, _ = R.decide("yemen", F, ev("a5", "x", "air", 14.753, 42.9763, "مطار الحديدة", 3), AI(place="الحديدة"), in_ksa)
 chk("coarser reviewer place does not replace a precise one", act == "keep")
+# 15 Dec live cases: an answer at the same level as the rule reader's (the city of Taiz) must not move the point
+act, _, _ = R.decide("yemen", F, ev("a6", "غارات عنيفة ضد مواقع حوثية في تعز", "air", 13.5989, 44.0378, "محيط مدينة تعز", 2), AI(place="تعز", governorate="تعز"), in_ksa)
+chk("same-level answer (Houthi positions in Taiz) keeps the Houthi-ground point", act == "keep")
+act, _, _ = R.decide("yemen", F, ev("a7", "مقتل أم وطفلتها بقصف حوثي استهدف منزلا في حي المطار القديم غربي مدينة تعز", "clash", 13.5789, 43.9678, "مدينة تعز", 2), AI(kind="clash", place="حي المطار القديم", governorate="تعز"), in_ksa)
+chk("unknown district resolving to the city does not move the point", act == "keep")
 
 # application: shadow mode marks nothing; apply mode moves and marks, the Kingdom guard holds
 d = tempfile.mkdtemp(); p = os.path.join(d, "reviews.json")
