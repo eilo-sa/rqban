@@ -129,6 +129,11 @@ check(not foreign_subject("القوات الحكومية اليمنية: نفذ�
 check(not foreign_subject("الحزب الاشتراكي اليمني: ندين قصف تعز", _I), "a Yemeni party stays")
 check(not foreign_subject("الحوثيون يطلقون صاروخا باتجاه إسرائيل ويعلنون دعم لبنان", _I), "Houthi subject stays")
 
+from room_guard import foreign_subject as _fs
+check(_fs("lebanon", "زعيم الحوثيين عبدالملك الحوثي: سنواصل دعم لبنان"), "Houthi leader on the Lebanon ticker is foreign")
+check(not _fs("lebanon", "الوكالة الوطنية: إسرائيل تنفذ عملية تمشيط في الخيام"), "Lebanese agency stays")
+check(_fs("lebanon", "الحوثي يعلن استهداف سفينة قبالة الحديدة"), "Houthi ship claim is not Lebanon")
+
 if fails:
     print("FAIL %d/%d" % (len(fails), n[0])); [print(" -", f) for f in fails]; sys.exit(1)
 print("ok", n[0])

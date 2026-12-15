@@ -5,7 +5,7 @@ import json, os, re, sys, hashlib, urllib.request
 from datetime import datetime, timezone, timedelta
 from lb_common import lb_channels, TG, iso, banned, KEY, SKIP, foreign_only
 from promo import is_promo, untag, note
-from content_type import classify, strip_decor, ticker_rules, hold, untash, ticker_place
+from content_type import classify, foreign_subject, strip_decor, ticker_rules, hold, untash, ticker_place
 OUT = "breaking.json"
 CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in lb_channels()}
 # what a post IS (news / opinion / teaser …) and whether it is urgent come from scripts/content_type.py and the map's own
@@ -44,7 +44,7 @@ for _x in old:
     if is_promo(_x.get("h", "")): note(PROMO, _x["h"], _x.get("s"), _x.get("t"))
 for _x in old: _x["h"] = strip_decor(tidy(_x.get("h", "")))
 names = {v[0] for v in CH.values()}
-by = {x["id"]: x for x in old if x.get("s") in names and good(x["h"]) and classify(x["h"], INC)[0] == "news" and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+by = {x["id"]: x for x in old if x.get("s") in names and good(x["h"]) and classify(x["h"], INC)[0] == "news" and not foreign_subject(x["h"], INC, "lebanon") and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 for _x in old:   # an item published under older rules that is now an article / teaser leaves the ticker and is reported
     if _x.get("id") not in by and _x.get("h") and classify(_x["h"], INC)[0] != "news": hold(HELD, _x["h"], _x.get("s"), _x.get("t"), _x.get("url"), *classify(_x["h"], INC))
 for _x in by.values(): _x["u"] = 1 if _x.get("tr", 9) <= 2 and urgent(_x["h"], _x.get("u")) else 0   # re-judged every cycle with the current rules
@@ -81,6 +81,7 @@ for ch, (name, tier, brk) in CH.items():
         if len(h) < 20 or not good(h): continue
         h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)
         cls, why = classify(h, INC)   # judged before the decoration goes: a trailing ⬇️ says 'read the article'
+        if cls == "news" and foreign_subject(h, INC, "lebanon"): cls, why = "foreign", "الموضوع شأن طرف غير لبناني (الحوثي / اليمن / العراق …) وليس حدثاً في لبنان"
         h = strip_decor(h)[:2000]
         if cls != "news": hold(HELD, h, name, t, "https://t.me/" + m["post"], cls, why); continue   # article / opinion / teaser: kept for the report, not in the ticker
         u = urgent(h, brk)
