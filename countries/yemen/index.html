@@ -2433,6 +2433,8 @@ html[data-perf=lite] #s2 .bar{background:rgba(25,224,138,.45);mix-blend-mode:scr
 html.s2jam body>*:not(#s2){animation:s2jm .1s steps(2) infinite}
 html.s2jam:not([data-perf=lite]) body>*:not(#s2){filter:contrast(1.7) saturate(1.6) hue-rotate(-25deg)}
 @keyframes s2jm{0%{transform:translate(9px,-4px) skewX(3deg)}50%{transform:translate(-11px,5px) skewX(-4deg)}100%{transform:translate(4px,2px)}}
+#s2 .hx{position:absolute;inset:0;pointer-events:none;z-index:5;font:700 clamp(10px,1.6vw,13px)/1 ui-monospace,monospace;direction:ltr;letter-spacing:.08em}
+#s2 .hx i{position:absolute;font-style:normal;white-space:nowrap;text-shadow:0 0 6px currentColor,2px 0 rgba(255,40,60,.6),-2px 0 rgba(25,224,255,.6)}
 #s2 .skip{position:absolute;top:max(12px,env(safe-area-inset-top));left:12px;z-index:8;padding:7px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.45);color:#fff;font:600 12px inherit;cursor:pointer}
 #s2 .jet{position:absolute;opacity:0;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:transparent;z-index:2}
 #s2 .jet img{width:100%;display:block}
@@ -2440,40 +2442,57 @@ html.s2jam:not([data-perf=lite]) body>*:not(#s2){filter:contrast(1.7) saturate(1
 @keyframes s2sp{0%{opacity:.9;transform:translateX(130vw)}100%{opacity:0;transform:translateX(-170vw)}}
 @keyframes shj{0%{opacity:1;transform:translate3d(105%,0,0)}100%{opacity:1;transform:translate3d(calc(-100vw - 6%),var(--dy,0px),0)}}
 `;document.head.appendChild(s)}
-/* صوت شو 2: كل الأصوات (انفجار، طائرات، موسيقى) تمر في «ناقل» واحد؛ عند تشوّش الصورة يُشوَّه الصوت نفسه (تكسير رقمي/انقطاع) بنفس اللحظات — لا أصوات منفصلة عشوائية */
-function s2Fx(){const A=AC,N=()=>{};if(!A||!MG||!SND)return {explode:N,jet:N,music:N,hit:N,heart:N,shing:N,pwrOff:N,pwrOn:N,whoosh:N,riser:N,scan:N,jam(d){return s2Slices(d)},hiss:N,wet:N,stop:N,an:null,ad:null};
- const T=()=>A.currentTime,out=A.createGain();out.connect(MG);
+/* صوت شو 2: كل شيء يمر في «ناقل» واحد. التشويش صوت رقمي حقيقي: تكرار مقطع من الصوت الجاري (stutter)، صفير بيانات متقطع، طنين كهربائي، تكسير بِتّي، وانقطاع — في نفس أجزاء الثانية التي تتشوّه فيها الصورة. */
+function s2Fx(){const A=AC,N=()=>{};if(!A||!MG||!SND)return {impact:N,braam:N,jet:N,music:N,hit:N,heart:N,shing:N,pwrOff:N,pwrOn:N,whoosh:N,riser:N,decode:N,glitch:N,jam(d){return s2Slices(d)},wet:N,stop:N,an:null,ad:null};
+ const T=()=>A.currentTime,rnd=Math.random,out=A.createGain();out.connect(MG);
  const bus=A.createGain(),clean=A.createGain(),crush=A.createWaveShaper(),hp=A.createBiquadFilter(),cG=A.createGain();crush.curve=SH_CRUSH;hp.type='highpass';hp.frequency.value=450;cG.gain.value=0;
  bus.connect(clean);clean.connect(out);bus.connect(crush);crush.connect(hp);hp.connect(cG);cG.connect(out);
- const L=A.sampleRate*2.8|0,ir=A.createBuffer(2,L,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.4)}
+ const L=A.sampleRate*2.8|0,ir=A.createBuffer(2,L,A.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(rnd()*2-1)*Math.pow(1-i/L,2.4)}
  const cv=A.createConvolver(),send=A.createGain(),wet=A.createGain();cv.buffer=ir;send.gain.value=.4;wet.gain.value=.14;bus.connect(send);send.connect(cv);cv.connect(wet);wet.connect(out);
  const an=A.createAnalyser();an.fftSize=128;an.smoothingTimeConstant=.8;out.connect(an);const ad=new Uint8Array(an.frequencyBinCount);
- const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ const nb=A.createBuffer(1,A.sampleRate*2,A.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=rnd()*2-1;
+ /* ضوضاء «عيّنة وتثبيت» (sample & hold): هي صوت البيانات الرقمية المكسورة */
+ const sh=A.createBuffer(1,A.sampleRate,A.sampleRate),sd=sh.getChannelData(0);for(let i=0,v=0,h=0;i<sd.length;i++){if(--h<=0){v=rnd()*2-1;h=8+rnd()*60|0}sd[i]=v}
+ const dc=new Float32Array(512);for(let i=0;i<512;i++){const x=i/255.5-1;dc[i]=Math.tanh(x*4)}
  const lp=A.createBiquadFilter(),musG=A.createGain();lp.type='lowpass';lp.frequency.value=17000;lp.Q.value=.8;lp.connect(musG);musG.connect(bus);
- const nz=(t,dur,type,f0,f1,g0,g1,q=1)=>{const n=A.createBufferSource();n.buffer=nb;n.loop=true;const f=A.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q;const v=A.createGain();v.gain.setValueAtTime(g0,t);v.gain.exponentialRampToValueAtTime(Math.max(.0001,g1),t+dur);n.connect(f).connect(v).connect(bus);n.start(t);n.stop(t+dur+.05);return v};
+ const env=(v,t,a,h,r,g)=>{v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+a);v.gain.setValueAtTime(g,t+a+h);v.gain.exponentialRampToValueAtTime(.0001,t+a+h+r)};
  const sine=(t,dur,f0,f1,g,type='sine',dst=bus)=>{const o=A.createOscillator(),v=A.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v).connect(dst);o.start(t);o.stop(t+dur+.05)};
- let src=null,jet=null;
- const duck=(d,dur)=>{const t=T();musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(musG.gain.value,t);musG.gain.linearRampToValueAtTime(d,t+.04);musG.gain.linearRampToValueAtTime(1,t+dur)};
- return {an,ad,
-  explode(){const t=T();sine(t,1.9,92,21,1.5);sine(t,.5,160,40,.6,'triangle');nz(t,1.9,'lowpass',7500,70,1.2,.001,.7);
-   for(let i=0;i<26;i++){const k=t+.05+Math.random()*1.3;nz(k,.012+Math.random()*.02,'bandpass',900+Math.random()*4000,600,.5*Math.random()+.15,.01,2)}
-   wet.gain.cancelScheduledValues(t);wet.gain.setValueAtTime(.8,t);wet.gain.linearRampToValueAtTime(.14,t+2.6)},
-  jet(){try{if(!JETBUF)return;const n=A.createBufferSource(),g=A.createGain();n.buffer=JETBUF;g.gain.value=1.35;n.connect(g).connect(bus);n.start();jet=n}catch(_){}},
-  music(VB){if(!VB)return;src=A.createBufferSource();src.buffer=VB;src.connect(lp);const t=T();lp.frequency.setValueAtTime(260,t);lp.frequency.exponentialRampToValueAtTime(17000,t+2.6);src.start();return src},
-  hit(p=1){const t=T();sine(t,1.3,86,24,1.15*p);nz(t,.65,'lowpass',2600,90,.75*p,.001);duck(.28,.9);wet.gain.cancelScheduledValues(t);wet.gain.setValueAtTime(.6*p,t);wet.gain.linearRampToValueAtTime(.14,t+2.4)},
+ const nz=(t,dur,type,f0,f1,g0,g1,q=1,buf=nb)=>{const n=A.createBufferSource();n.buffer=buf;n.loop=true;const f=A.createBiquadFilter();f.type=type;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);f.Q.value=q;const v=A.createGain();v.gain.setValueAtTime(g0,t);v.gain.exponentialRampToValueAtTime(Math.max(.0001,g1),t+dur);n.connect(f).connect(v).connect(bus);n.start(t,rnd()*.9);n.stop(t+dur+.05);return v};
+ let src=null,mBuf=null,mT=0,jet=null,jT=0;
+ const duck=(d,dur)=>{const t=T();musG.gain.cancelScheduledValues(t);musG.gain.setValueAtTime(musG.gain.value,t);musG.gain.linearRampToValueAtTime(d,t+.03);musG.gain.linearRampToValueAtTime(1,t+dur)};
+ /* أنواع صوت الجليتش */
+ const G={
+  chirp(t,d,g=.14){const o=A.createOscillator(),v=A.createGain();o.type='square';for(let k=0;k<d;k+=.012+rnd()*.016)o.frequency.setValueAtTime([420,880,1320,2100,3150,4700,6200][rnd()*7|0]*(.9+rnd()*.2),t+k);env(v,t,.002,Math.max(.005,d-.01),.008,g);o.connect(v);v.connect(bus);o.start(t);o.stop(t+d+.02)},
+  data(t,d,g=.3){const n=A.createBufferSource();n.buffer=sh;n.loop=true;n.playbackRate.value=.5+rnd()*2.5;const f=A.createBiquadFilter();f.type='highpass';f.frequency.value=700+rnd()*2000;const v=A.createGain();v.gain.setValueAtTime(.0001,t);for(let k=0;k<d;k+=.01+rnd()*.012)v.gain.setValueAtTime(rnd()<.7?g:.0001,t+k);v.gain.setValueAtTime(.0001,t+d);n.connect(f).connect(v).connect(bus);n.start(t);n.stop(t+d+.02)},
+  buzz(t,d,g=.2){const o=A.createOscillator(),v=A.createGain(),f=A.createBiquadFilter(),sat=A.createWaveShaper();sat.curve=dc;o.type='sawtooth';o.frequency.value=[50,60,100,120][rnd()*4|0];f.type='lowpass';f.frequency.value=2600;v.gain.setValueAtTime(.0001,t);for(let k=0;k<d;k+=.018)v.gain.setValueAtTime(rnd()<.75?g:.0001,t+k);v.gain.setValueAtTime(.0001,t+d);o.connect(sat);sat.connect(f);f.connect(v);v.connect(bus);o.start(t);o.stop(t+d+.02)},
+  stut(t,d){const b=mBuf&&src?mBuf:jet?JETBUF:null;if(!b){G.chirp(t,d);return}const off=Math.max(0,((t-(b===mBuf?mT:jT))%b.duration)-.02),len=.03+rnd()*.06,s=A.createBufferSource(),v=A.createGain();s.buffer=b;s.loop=true;s.loopStart=off;s.loopEnd=Math.min(b.duration,off+len);v.gain.value=b===mBuf?1:1.2;s.connect(v).connect(b===mBuf?lp:bus);s.start(t,off);s.stop(t+d)}};
+ return {an,ad,G,
+  /* لحظة الضغط: «براام» سينمائي عميق مع اصطدام رقمي (بدل صوت الانفجار) */
+  braam(g=.5,dur=2.8){const t=T(),m=A.createGain(),f=A.createBiquadFilter(),sat=A.createWaveShaper();sat.curve=dc;f.type='lowpass';f.Q.value=2.2;f.frequency.setValueAtTime(110,t);f.frequency.exponentialRampToValueAtTime(1500,t+.3);f.frequency.exponentialRampToValueAtTime(260,t+dur);
+   [32.7,65.4,98,130.8,196].forEach((hz,i)=>[-8,8].forEach(c=>{const o=A.createOscillator(),v=A.createGain();o.type='sawtooth';o.frequency.value=hz;o.detune.value=c+(rnd()-.5)*4;v.gain.value=[.5,.4,.26,.2,.1][i];o.connect(v).connect(m);o.start(t);o.stop(t+dur+.1)}));
+   m.connect(sat);sat.connect(f);const v=A.createGain();env(v,t,.06,dur*.35,dur*.6,g);f.connect(v);v.connect(bus);sine(t,1.6,58,26,.9*g/.5)},
+  impact(){const t=T();G.data(t,.22,.5);G.chirp(t+.02,.18,.18);G.stut(t+.2,.15);sine(t,1.4,80,24,1.1);clean.gain.setValueAtTime(1,t);wet.gain.cancelScheduledValues(t);wet.gain.setValueAtTime(.7,t);wet.gain.linearRampToValueAtTime(.14,t+2.6)},
+  jet(){try{if(!JETBUF)return;const n=A.createBufferSource(),g=A.createGain();n.buffer=JETBUF;g.gain.value=1.35;n.connect(g).connect(bus);jT=T();n.start(jT);jet=n}catch(_){}},
+  /* الموسيقى تبدأ «متعثرة» (تكرار أول جزء منها) ثم تنساب وتنفتح من الكتمان */
+  music(VB){if(!VB)return;const t=T();mBuf=VB;const st=.36;for(let k=0;k<5;k++){const s=A.createBufferSource(),v=A.createGain();s.buffer=VB;s.connect(v).connect(lp);v.gain.value=k%2?.6:1;s.start(t+k*.072,0,.06)}
+   src=A.createBufferSource();src.buffer=VB;src.connect(lp);lp.frequency.setValueAtTime(380,t);lp.frequency.setValueAtTime(380,t+st);lp.frequency.exponentialRampToValueAtTime(17000,t+st+2.4);mT=t+st;src.start(t+st);return src},
+  hit(p=1){const t=T();sine(t,1.3,86,24,1.15*p);nz(t,.5,'lowpass',2200,90,.5*p,.001);duck(.28,.9);wet.gain.cancelScheduledValues(t);wet.gain.setValueAtTime(.6*p,t);wet.gain.linearRampToValueAtTime(.14,t+2.4)},
   heart(g=1){const t=T();sine(t,.26,62,34,.9*g);sine(t+.2,.26,58,32,.65*g)},
   shing(){const t=T();nz(t,.32,'bandpass',2500,9000,.55,.002,3);[2210,3390,5130,6870].forEach((f,i)=>{const o=A.createOscillator(),v=A.createGain(),l=A.createOscillator(),lg=A.createGain();o.frequency.value=f;l.frequency.value=6+i;lg.gain.value=f*.004;l.connect(lg).connect(o.frequency);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(.13/(i+1)+.03,t+.02);v.gain.exponentialRampToValueAtTime(.0001,t+1.6-i*.2);o.connect(v).connect(bus);o.start(t);l.start(t);o.stop(t+1.7);l.stop(t+1.7)})},
-  pwrOff(){const t=T();sine(t,.45,1100,38,.32,'triangle');nz(t,.08,'highpass',3000,2000,.4,.01);duck(.15,.7)},
-  pwrOn(){const t=T();sine(t,.16,140,58,.7);nz(t,.22,'bandpass',5000,1800,.25,.01,1.5)},
-  whoosh(){const t=T();nz(t,1.0,'bandpass',4800,260,.55,.01,1.4)},
-  riser(dur){const t=T();const v=nz(t,dur,'bandpass',260,7800,.02,.5,1.2);const o=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(880,t+dur);f.type='lowpass';f.frequency.value=1500;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.2,t+dur*.95);g.gain.linearRampToValueAtTime(.0001,t+dur);o.connect(f).connect(g).connect(bus);o.start(t);o.stop(t+dur+.05)},
-  scan(dur){const t=T();const o=A.createOscillator(),g=A.createGain();o.type='sine';o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(620,t+dur);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.09,t+.1);g.gain.linearRampToValueAtTime(.0001,t+dur);o.connect(g).connect(bus);o.start(t);o.stop(t+dur+.05);nz(t,dur,'bandpass',6000,3000,.06,.01,.8)},
-  hiss(dur,g=.3){const t=T();const n=A.createBufferSource();n.buffer=nb;n.loop=true;const f=A.createBiquadFilter();f.type='bandpass';f.frequency.value=3600;f.Q.value=.6;const v=A.createGain();v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(g,t+dur*.75);v.gain.linearRampToValueAtTime(.0001,t+dur);n.connect(f).connect(v).connect(bus);n.start(t);n.stop(t+dur+.05)},
-  /* تشويش متزامن: يعيد شرائح زمنية؛ الصوت يُكسَّر/يُقطع في نفس الشرائح التي تتشوّه فيها الصورة */
-  jam(dur){const S=s2Slices(dur),t=T();for(const s of S){const k=t+s.x;clean.gain.setValueAtTime(s.m===0?1:.0001,k);cG.gain.setValueAtTime(s.m===1?.9:0,k)}clean.gain.setValueAtTime(1,t+dur);cG.gain.setValueAtTime(0,t+dur);return S},
+  pwrOff(){const t=T();sine(t,.45,1100,38,.3,'triangle');G.data(t,.08,.25);duck(.15,.7)},
+  pwrOn(){const t=T();sine(t,.16,140,58,.6);G.chirp(t,.12,.1)},
+  whoosh(){const t=T();nz(t,1.0,'bandpass',4800,260,.5,.01,1.4)},
+  riser(dur){const t=T();nz(t,dur,'bandpass',260,7800,.02,.45,1.2);const o=A.createOscillator(),g=A.createGain(),f=A.createBiquadFilter();o.type='sawtooth';o.frequency.setValueAtTime(70,t);o.frequency.exponentialRampToValueAtTime(880,t+dur);f.type='lowpass';f.frequency.value=1500;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.18,t+dur*.95);g.gain.linearRampToValueAtTime(.0001,t+dur);o.connect(f).connect(g).connect(bus);o.start(t);o.stop(t+dur+.05)},
+  /* فك الشفرة: صفير بيانات خافت طوال تحوّل الحروف */
+  decode(d=.45){const t=T();G.chirp(t,d,.045)},
+  glitch(d=.12){const t=T(),k=['chirp','data','stut','buzz'][rnd()*4|0];G[k](t,d)},
+  /* تشويش متزامن: لكل شريحة زمنية صوت جليتش حقيقي، والبرنامج نفسه يُقطع أو يُكسَّر */
+  jam(dur){const S=s2Slices(dur),t=T();for(const s of S){const k=t+s.x;clean.gain.setValueAtTime(s.m===0?1:.0001,k);cG.gain.setValueAtTime(s.m===1?.85:0,k);
+    if(s.m===1){const r=rnd();r<.35?G.stut(k,s.d):r<.6?G.data(k,s.d,.28):r<.8?G.chirp(k,s.d,.13):G.buzz(k,s.d,.2)}else if(s.m===2&&rnd()<.5)G.buzz(k,s.d,.12)}
+   clean.gain.setValueAtTime(1,t+dur);cG.gain.setValueAtTime(0,t+dur);return S},
   wet(v,dur){const t=T();wet.gain.cancelScheduledValues(t);wet.gain.setValueAtTime(wet.gain.value,t);wet.gain.linearRampToValueAtTime(v,t+.08);wet.gain.linearRampToValueAtTime(.14,t+dur)},
   stop(){try{const t=T();out.gain.cancelScheduledValues(t);out.gain.setValueAtTime(out.gain.value,t);out.gain.linearRampToValueAtTime(.0001,t+.5);setTimeout(()=>{try{src&&src.stop()}catch(_){}try{jet&&jet.stop()}catch(_){}},560)}catch(_){}}}}
-function s2Slices(dur){const S=[];let x=0;while(x<dur){const d=.035+Math.random()*.085,r=Math.random();S.push({x,d,m:r<.45?1:r<.6?2:0});x+=d}return S}
+function s2Slices(dur){const S=[];let x=0;while(x<dur){const d=.035+Math.random()*.085,r=Math.random();S.push({x,d,m:r<.5?1:r<.65?2:0});x+=d}return S}
 function s2Pos(){const m=$('s2m');if(!m)return;const [x,y]=P(46.72,24.71),sx=view.x+x*view.k,sy=view.y+y*view.k,r=mwr(),vis=sx>-30&&sy>-10&&sx<r.width+30&&sy<viewH()+40;m.style.display=vis?'block':'none';if(vis)m.style.transform=`translate(${sx.toFixed(1)}px,${sy.toFixed(1)}px)`}
 const S2_TRI='<svg viewBox="0 0 38 34"><path d="M19 2 36 32H2Z" fill="#0b3d22" stroke="#19e08a" stroke-width="3" stroke-linejoin="round"/><path d="M19 12v10" stroke="#19e08a" stroke-width="3.4" stroke-linecap="round"/><circle cx="19" cy="27" r="2" fill="#19e08a"/></svg>';
 function s2Mk(){if(!s2Enabled()||$('s2m'))return;s2Css();
@@ -2498,30 +2517,48 @@ async function s2Go(){if(S2.on)return;S2.on=true;try{rqTrack('show2_play')}catch
  const kd=e=>{if(e.key==='Escape'){e.stopImmediatePropagation();end()}};addEventListener('keydown',kd,true);
  const W6=['آمنة','بفضل','الله','مطمئنة','ودونها','رجال'],wsp=i=>'<span class="w">'+W6[i]+'</span>';
  R=document.createElement('div');R.id='s2';
- R.innerHTML='<div class="bk"></div><div class="stg"><div class="au"></div><img class="pt" alt=""><div class="psc"></div><canvas class="cv"></canvas><div class="gl"></div><div class="s2c"></div></div><div class="win"><b></b><b></b><b></b><b></b><span class="ln">'+wsp(0)+' '+wsp(1)+' '+wsp(2)+'</span><span class="ln">'+wsp(3)+'</span><span class="ln big">'+wsp(4)+' '+wsp(5)+'</span><i class="sw"></i></div><div class="scl"></div><div class="vg"></div><canvas class="gn"></canvas><div class="bo"></div><div class="fl"></div><div class="rg"></div><button class="skip">تخطي ›</button>';
+ R.innerHTML='<div class="bk"></div><div class="stg"><div class="au"></div><canvas class="pc"></canvas><canvas class="cv"></canvas><div class="gl"></div><div class="s2c"></div></div><div class="win"><b></b><b></b><b></b><b></b><span class="ln">'+wsp(0)+' '+wsp(1)+' '+wsp(2)+'</span><span class="ln">'+wsp(3)+'</span><span class="ln big">'+wsp(4)+' '+wsp(5)+'</span><i class="sw"></i></div><div class="hx"></div><div class="scl"></div><div class="vg"></div><canvas class="gn"></canvas><div class="bo"></div><div class="fl"></div><div class="rg"></div><button class="skip">تخطي ›</button>';
  document.body.appendChild(R);R.querySelector('.skip').onclick=end;const q=s=>R.querySelector(s),$$=s=>[...R.querySelectorAll(s)];
- const gn=q('.gn');gn.width=lite?96:160;gn.height=lite?54:90;const gx=gn.getContext('2d'),bo=q('.bo'),fl=q('.fl'),rg=q('.rg'),win=q('.win'),W=$$('.win .w'),stg=q('.stg');
+ const gn=q('.gn');gn.width=lite?96:160;gn.height=lite?54:90;const gx=gn.getContext('2d'),bo=q('.bo'),fl=q('.fl'),rg=q('.rg'),win=q('.win'),W=$$('.win .w'),stg=q('.stg'),hx=q('.hx');
  const shake=ms=>{document.body.classList.add('shk2');setTimeout(()=>document.body.classList.remove('shk2'),ms)};
  const flash=(c='',big)=>{fl.className='fl'+(c?' '+c:'');void fl.offsetWidth;fl.className='fl'+(c?' '+c:'')+(big?' big':' go')};
  const ring=(x,y)=>{rg.style.setProperty('--rx',x);rg.style.setProperty('--ry',y);rg.classList.remove('go');void rg.offsetWidth;rg.classList.add('go')};
- let gnA=0;const bars=[];
- /* شرائح التشويش البصري = نفس شرائح التشويش الصوتي (FX.jam) */
- const jam=(dur,pw=1,page)=>{const S=FX.jam(dur);for(const s of S)setTimeout(()=>{if(dead)return;bars.splice(0).forEach(b=>b.remove());R.classList.toggle('gx',s.m===1);bo.style.opacity=s.m===2?1:0;if(page)HT.classList.toggle('s2jam',s.m!==0);
-   if(s.m===1){gnA=Math.min(.34,.22*pw);for(let i=0,n=2+rnd()*4*pw|0;i<n;i++){const b=document.createElement('div');b.className='bar';b.style.top=rnd()*100+'%';b.style.height=(.8+rnd()*9)+'vh';R.appendChild(b);bars.push(b)}}else gnA=s.m===2?0:.05},s.x*1000);
-  setTimeout(()=>{if(dead)return;bars.splice(0).forEach(b=>b.remove());R.classList.remove('gx');bo.style.opacity=0;gnA=0;if(page)HT.classList.remove('s2jam')},dur*1000)};
+ /* طبقة «اختراق»: أسطر بيانات تومض أثناء التشويش */
+ const HXW=['OVERRIDE','SIGNAL LOST','ACCESS ▓▓▓','0xDEAD','بث مُعترض','RQ//INTERCEPT','ERR 0x7F','█▓▒░','SYNC FAIL','KSA//ACTIVE'];
+ const hxFill=on=>{if(!on){hx.innerHTML='';return}let h='';for(let i=0,n=lite?6:12;i<n;i++){let t='';for(let k=0;k<3+rnd()*5;k++)t+=(rnd()<.25?HXW[rnd()*HXW.length|0]:(rnd()*65535|0).toString(16).toUpperCase().padStart(4,'0'))+' ';h+=`<i style="top:${rnd()*96}%;left:${rnd()*70}%;color:${rnd()<.3?'#ff3b4e':'#3dff9a'}">${t}</i>`}hx.innerHTML=h};
+ let gnA=0,pI=0;const bars=[];
+ /* تشويش بصري مقطّع إلى شرائح؛ jam = نفس الشرائح مع صوت جليتش حقيقي */
+ const vslices=(S,pw,page,hk)=>{for(const s of S)setTimeout(()=>{if(dead)return;bars.splice(0).forEach(b=>b.remove());R.classList.toggle('gx',s.m===1);bo.style.opacity=s.m===2?1:0;if(page)HT.classList.toggle('s2jam',s.m!==0);if(hk)hxFill(s.m===1&&rnd()<.8);
+   if(s.m===1){gnA=Math.min(.36,.22*pw);for(let i=0,n=2+rnd()*5*pw|0;i<n;i++){const b=document.createElement('div');b.className='bar';b.style.top=rnd()*100+'%';b.style.height=(.6+rnd()*9)+'vh';R.appendChild(b);bars.push(b)}}else gnA=s.m===2?0:.05},s.x*1000);
+  const dur=S.length?S[S.length-1].x+S[S.length-1].d:0;setTimeout(()=>{if(dead)return;bars.splice(0).forEach(b=>b.remove());R.classList.remove('gx');bo.style.opacity=0;gnA=0;if(page)HT.classList.remove('s2jam');if(hk)hxFill(0)},dur*1000)};
+ const jam=(dur,pw=1,page,hk)=>vslices(FX.jam(dur),pw,page,hk),vjam=(dur,pw=1)=>vslices(s2Slices(dur),pw);
  const SCR='ابتثجحخدذرزسشصضطظعغفقكلمنهوي█▓▒░٠١٢٣٤٥٦٧٨٩',scr=(el,txt,ms)=>{if(RM){el.textContent=txt;return}const t0=performance.now(),f=now=>{if(dead)return;const k=Math.min(1,(now-t0)/ms),n=Math.floor(txt.length*k);el.textContent=txt.slice(0,n)+[...txt.slice(n)].map(c=>c===' '?' ':SCR[rnd()*SCR.length|0]).join('');if(k<1)requestAnimationFrame(f);else el.textContent=txt};requestAnimationFrame(f)};
- const word=(el,hit)=>{el.classList.add('on');if(hit)el.classList.add('hit');scr(el,el.dataset.t,480)};W.forEach(e=>e.dataset.t=e.textContent);
+ const word=(el,hit)=>{el.classList.add('on');if(hit)el.classList.add('hit');scr(el,el.dataset.t,480);FX.decode(.42)};W.forEach(e=>e.dataset.t=e.textContent);
+ /* ── الصورة: ترسم على لوحة لتتشوّه (شرائح مزاحة، فصل ألوان، كتل بيانات، انعكاس) ── */
+ const pc=q('.pc'),pdpr=lite?1:Math.min(2,devicePixelRatio||1);pc.width=innerWidth*pdpr;pc.height=innerHeight*pdpr;const px=pc.getContext('2d');
+ let PT=null,pIn=0,pOn=false,pRect=null;
+ const tint=(im,col)=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='multiply';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='destination-in';x.drawImage(im,0,0);return c};
+ const pDraw=now=>{if(dead||!pOn)return;const im=S2.pt;px.setTransform(pdpr,0,0,pdpr,0,0);px.clearRect(0,0,innerWidth,innerHeight);pc.style.filter='';
+  const PH=Math.min(innerHeight*.64,580),PW=PH*im.naturalWidth/im.naturalHeight,s=1+.07*Math.min(1,Math.max(0,(now-pIn)/3800)),w=PW*s,h=PH*s,x=innerWidth/2-w/2,y=innerHeight*.45-h/2;pRect={x,y,w,h};
+  const I=pI;if(I>.02&&rnd()<I*.3){requestAnimationFrame(pDraw);return}
+  px.globalAlpha=I>.02?1-I*.35:1;px.drawImage(im,x,y,w,h);px.globalAlpha=1;
+  if(I>.02){const sx=im.naturalWidth/w;
+   for(let i=0,n=3+I*16|0;i<n;i++){const by=rnd()*h,bh=3+rnd()*h*.08*(.4+I),dx=(rnd()-.5)*I*170;px.drawImage(im,0,by*sx,im.naturalWidth,bh*sx,x+dx,y+by,w,bh)}
+   if(PT){const d=4+I*18*rnd();px.globalCompositeOperation='lighter';px.globalAlpha=.55*I+.1;px.drawImage(PT.r,x-d,y,w,h);px.drawImage(PT.c,x+d,y,w,h);px.globalAlpha=1;px.globalCompositeOperation='source-over'}
+   for(let i=0,n=I*9|0;i<n;i++){const bw=20+rnd()*w*.3,bh=6+rnd()*40,sx2=x+rnd()*(w-bw),sy2=y+rnd()*(h-bh);px.drawImage(pc,sx2*pdpr,sy2*pdpr,bw*pdpr,bh*pdpr,sx2+(rnd()-.5)*90*I,sy2+(rnd()-.5)*30*I,bw,bh)}
+   if(!lite&&rnd()<I*.18)pc.style.filter='invert(1) hue-rotate(160deg)'}
+  requestAnimationFrame(pDraw)};
  const lv=now=>{if(dead)return;if(FX.an){FX.an.getByteFrequencyData(FX.ad);let s=0;for(let i=0;i<12;i++)s+=FX.ad[i];R.style.setProperty('--lv',(s/12/255).toFixed(3))}
   gn.style.opacity=gnA;if(gnA>0){const im=gx.createImageData(gn.width,gn.height),d=im.data;for(let i=0;i<d.length;i+=4){const v=rnd()*255|0;d[i]=v*.55;d[i+1]=v;d[i+2]=v*.7;d[i+3]=255}gx.putImageData(im,0,0)}
   raf=requestAnimationFrame(lv)};raf=requestAnimationFrame(lv);
- /* ── 0) لحظة الضغط: انفجار فوري من نقطة المثلث، وميض، ثم تشوّش الإشارة ── */
- FX.explode();flash('',1);ring(ox+'px',oy+'px');shake(700);
- at(180,()=>{jam(1.05,1.3,1);FX.hiss(1.25,.28)});
+ /* ── 0) لحظة الضغط: اصطدام رقمي + «براام» مهيب + وميض، والمنصة كلها تُخترق ── */
+ FX.impact();FX.braam(.55,3);flash('',1);ring(ox+'px',oy+'px');shake(700);
+ at(120,()=>jam(1.25,1.4,1,1));
  await Promise.race([pJ,new Promise(r=>setTimeout(r,350))]);if(dead)return;
- /* ── 1) الطائرات الثلاث بنفس صوت وتوقيت شو 1 ── */
+ /* ── 1) الطائرات الثلاث بصوت وتوقيت شو 1 ── */
  const J0=performance.now()-tc;FX.jet();
- at(J0+1350,()=>{R.classList.add('dk');HT.classList.remove('s2jam');gnA=.16});
- at(J0+1500,()=>{gnA=.08});at(J0+2300,()=>{gnA=0});
+ at(J0+1300,()=>{R.classList.add('dk');HT.classList.remove('s2jam');jam(.26,1.2,0,1)});
+ at(J0+1600,()=>{gnA=.06});at(J0+2300,()=>{gnA=0});
  at(J0,()=>{const cv0=document.createElement('canvas');cv0.width=innerWidth;cv0.height=innerHeight;cv0.style.zIndex=2;R.insertBefore(cv0,win);cv0.style.transition='opacity .9s';S2.cv0=cv0;const cx0=cv0.getContext('2d'),PF=[],JS=[];
   for(let i=0;i<3;i++){const j=document.createElement('div');j.className='jet';j.innerHTML=`<img src="${JETIMG}" alt="">`;j.style.top=SHOW_JT.top[i]+'%';j.style.width=SHOW_JT.w[i];j.style.setProperty('--dy',(i?'-6px':'8px'));j.style.animation=`shj ${SHOW_JT.dur[i]}s linear ${SHOW_JT.delay[i]}s forwards`;R.insertBefore(j,win);JS.push(j)}
   for(let k=0;k<12;k++){const sp=document.createElement('div');sp.className='sp';sp.style.top=(24+rnd()*52)+'%';sp.style.width=(25+rnd()*50)+'vw';sp.style.animationDelay=(1.45+rnd()*.9)+'s';sp.style.animationDuration=(.3+rnd()*.25)+'s';R.insertBefore(sp,win);setTimeout(()=>sp.remove(),3400)}
@@ -2531,20 +2568,24 @@ async function s2Go(){if(S2.on)return;S2.on=true;try{rqTrack('show2_play')}catch
    const SP=smokeSprites();for(let i=PF.length-1;i>=0;i--){const p=PF[i];p.t+=dt;if(p.t>p.L){PF.splice(i,1);continue}const u=p.t/p.L;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.985;p.rot+=p.vr*dt;const R2=p.r*(1+u*5.2);cx0.globalAlpha=p.a*Math.pow(1-u,1.5)*Math.min(1,u*14+.25);cx0.save();cx0.translate(p.x,p.y);cx0.rotate(p.rot);cx0.drawImage(SP[p.v][u<.3?0:u<.65?1:2],-R2,-R2,R2*2,R2*2);cx0.restore()}cx0.globalAlpha=1;
    if(now-t0<4600||PF.length)requestAnimationFrame(loop);else cv0.remove()};requestAnimationFrame(loop)});
  at(J0+1780,()=>shake(420));
- /* ── 2) الموسيقى تنطلق في منتصف مرور الطائرات (تُفتح من الكتمان) ── */
+ /* ── 2) الموسيقى تبدأ متعثرة (تكرار رقمي) ثم تنفتح ── */
  const A0=J0+2150;
- at(A0,async()=>{await Promise.race([pV,new Promise(r=>setTimeout(r,1500))]);if(dead)return;FX.music(S2.VB);if(S2.VB)S2.src=1});
- at(A0+380,()=>{FX.pwrOn();win.classList.add('on');const c=S2.cv0;if(c){c.style.opacity=0;setTimeout(()=>c.remove(),950)}});
- /* ── 3) النص: كل كلمة تُفك شفرتها؛ الكلمات المحورية بنبضة، و«رجال» بضربة ── */
- [[950,0,0],[1400,1,0],[1850,2,1],[3250,3,1],[4650,4,0],[5350,5,2]].forEach(([ms,i,h])=>at(A0+ms,()=>{word(W[i],h>0);if(h===1){FX.heart(.8)}if(h===2){FX.hit(1.25);flash();ring('50%','46%');shake(600)}}));
- at(A0+5750,()=>q('.sw').classList.add('on'));
- /* ── 4) إطفاء النافذة كشاشة قديمة ثم ظهور الصورة بمسح ضوئي ── */
- at(A0+6550,()=>{FX.pwrOff();win.classList.remove('on');win.classList.add('off')});
- const pt=q('.pt');
- at(A0+7050,()=>{if(!S2.pt.complete||!S2.pt.naturalWidth)return;pt.src=S2.pt.src;requestAnimationFrame(()=>{const r=pt.getBoundingClientRect(),ps=q('.psc');ps.style.cssText=`left:${r.left}px;width:${r.width}px;top:${r.top}px;opacity:1;transition:top 1.15s linear`;void ps.offsetWidth;ps.style.top=(r.top+r.height)+'px';setTimeout(()=>{ps.style.opacity=0},1200);pt.classList.add('in');FX.scan(1.15);FX.heart(.9)})});
- [7300,7700].forEach(ms=>at(A0+ms,()=>{pt.classList.add('gx');setTimeout(()=>pt.classList.remove('gx'),70)}));
- at(A0+8350,()=>FX.heart(1));at(A0+9350,()=>FX.heart(1.1));at(A0+9550,()=>FX.riser(.85));
- /* ── 5) تفكك الصورة إلى بكسلات تتجمّع شعارًا (النخلة والسيفان) ── */
+ at(A0,async()=>{await Promise.race([pV,new Promise(r=>setTimeout(r,1500))]);if(dead)return;FX.music(S2.VB);vjam(.36,1.1)});
+ at(A0+420,()=>{FX.pwrOn();jam(.22,1);win.classList.add('on');const c=S2.cv0;if(c){c.style.opacity=0;setTimeout(()=>c.remove(),950)}});
+ /* ── 3) النص ── */
+ [[1000,0,0],[1450,1,0],[1900,2,1],[3300,3,1],[4700,4,0],[5400,5,2]].forEach(([ms,i,h])=>at(A0+ms,()=>{word(W[i],h>0);if(h===1){FX.heart(.8)}if(h===2){FX.hit(1.25);flash();ring('50%','46%');shake(600);jam(.3,1.3)}}));
+ at(A0+5800,()=>q('.sw').classList.add('on'));
+ /* ── 4) النافذة تنطفئ بتشويش، ثم الصورة تخترق الشاشة بجليتش ── */
+ at(A0+6500,()=>{FX.pwrOff();jam(.2,1);win.classList.remove('on');win.classList.add('off')});
+ const ptOK=()=>S2.pt&&S2.pt.complete&&S2.pt.naturalWidth;
+ at(A0+7000,()=>{if(!ptOK())return;try{PT={r:tint(S2.pt,'#ff2040'),c:tint(S2.pt,'#20e0ff')}}catch(_){PT=null}pOn=true;pIn=performance.now();pI=1;FX.braam(.45,3.3);FX.heart(.9);jam(1.0,1.5,0,1);
+  const t0=performance.now(),dec=now=>{if(dead)return;const k=(now-t0)/1000;pI=k<1?Math.max(0,1-k)*(.7+.3*rnd()):0;if(k<1.05)requestAnimationFrame(dec)};requestAnimationFrame(dec);requestAnimationFrame(pDraw)});
+ /* ارتعاشات قصيرة أثناء الثبات */
+ [8550,9250].forEach(ms=>at(A0+ms,()=>{if(!pOn)return;pI=.55;FX.glitch(.1);vjam(.12,.8);setTimeout(()=>{pI=0},110)}));
+ at(A0+8350,()=>FX.heart(1));at(A0+9400,()=>{FX.heart(1.1);FX.riser(.75)});
+ /* خروج الصورة بجليتش متصاعد */
+ at(A0+9800,()=>{if(!pOn)return;jam(.55,1.6,0,1);const t0=performance.now(),inc=now=>{if(dead)return;const k=(now-t0)/550;pI=Math.min(1,k)*(.6+.4*rnd());if(k<1)requestAnimationFrame(inc)};requestAnimationFrame(inc)});
+ /* ── 5) تفكك الصورة إلى بكسلات تتجمّع شعارًا ── */
  const img=new Image();img.src='data:image/png;base64,'+S2_EMB;await new Promise(r=>{img.onload=r;img.onerror=r});if(dead)return;
  const cvE=q('.cv'),dpr=lite?1:Math.min(2,devicePixelRatio||1);cvE.width=innerWidth*dpr;cvE.height=innerHeight*dpr;const cx=cvE.getContext('2d');
  const GW=lite?48:64,oc=document.createElement('canvas');oc.width=img.width;oc.height=img.height;const oxc=oc.getContext('2d');oxc.drawImage(img,0,0);const id=oxc.getImageData(0,0,oc.width,oc.height).data;
@@ -2553,17 +2594,16 @@ async function s2Go(){if(S2.on)return;S2.on=true;try{rqTrack('show2_play')}catch
   if(n&&a/n>(y0>=143?55:85))CELLS.push({tx:EX+g2*cs,ty:EY+gy*cs,s:y0>=143,ph:rnd()*6.3,gp:g2/GW})}
  const gl=q('.gl'),cap=q('.s2c');gl.style.top=(EY+EH/2)+'px';cap.style.top=(EY+EH+Math.min(26,innerHeight*.035))+'px';
  let mT0=0,DEB=[],glU=0,hiP=0,hiS=0;
- const morph=()=>{const ok=pt.classList.contains('in');let src=[];
-  if(ok){const r=pt.getBoundingClientRect(),bs=lite?16:13,cols=Math.max(4,Math.round(r.width/bs)),rows=Math.max(4,Math.round(r.height/bs)),sc=document.createElement('canvas');sc.width=cols;sc.height=rows;const sx=sc.getContext('2d');sx.drawImage(pt,0,0,cols,rows);const d=sx.getImageData(0,0,cols,rows).data;
-   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const k=(j*cols+i)*4;if(d[k+3]>90)src.push({x:r.left+i*r.width/cols,y:r.top+j*r.height/rows,s:r.width/cols,c:[d[k],d[k+1],d[k+2]],a:d[k+3]/255,used:0})}
-   /* لقطة البكسلة قبل التفكك */
-   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,innerWidth,innerHeight);for(const s of src){cx.fillStyle=`rgba(${s.c[0]},${s.c[1]},${s.c[2]},${s.a})`;cx.fillRect(s.x,s.y,s.s-.5,s.s-.5)}pt.style.opacity=0}
+ const morph=()=>{let src=[];
+  if(pOn&&pRect){const r=pRect,bs=lite?16:13,cols=Math.max(4,Math.round(r.w/bs)),rows=Math.max(4,Math.round(r.h/bs)),sc=document.createElement('canvas');sc.width=cols;sc.height=rows;const sx=sc.getContext('2d');sx.drawImage(S2.pt,0,0,cols,rows);const d=sx.getImageData(0,0,cols,rows).data;
+   for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const k=(j*cols+i)*4;if(d[k+3]>90)src.push({x:r.x+i*r.w/cols,y:r.y+j*r.h/rows,s:r.w/cols,c:[d[k],d[k+1],d[k+2]],a:d[k+3]/255,used:0})}
+   pOn=false;px.clearRect(0,0,innerWidth,innerHeight);pc.style.filter=''}
   if(!src.length)for(let i=0;i<400;i++)src.push({x:innerWidth*(.2+rnd()*.6),y:innerHeight*(.15+rnd()*.6),s:8,c:[40,90,60],a:.8,used:0});
-  for(const c of CELLS){let s=src[rnd()*src.length|0];if(s.used&&rnd()<.6)s=src[rnd()*src.length|0];s.used=1;c.sx=s.x;c.sy=s.y;c.ss=s.s;c.sc=s.c;c.sa=s.a;c.d=300+rnd()*650+(c.s?250:0);c.du=850+rnd()*600;c.arc=(rnd()-.5)*160}
-  DEB=src.filter(s=>!s.used).map(s=>({x:s.x,y:s.y,s:s.s,c:s.c,a:s.a,vx:(rnd()-.5)*90,vy:-40-rnd()*60,d:300+rnd()*500}));mT0=performance.now();eOn=true;requestAnimationFrame(draw)};
+  for(const c of CELLS){let s=src[rnd()*src.length|0];if(s.used&&rnd()<.6)s=src[rnd()*src.length|0];s.used=1;c.sx=s.x;c.sy=s.y;c.ss=s.s;c.sc=s.c;c.sa=s.a;c.d=250+rnd()*650+(c.s?250:0);c.du=850+rnd()*600;c.arc=(rnd()-.5)*160}
+  DEB=src.filter(s=>!s.used).map(s=>({x:s.x,y:s.y,s:s.s,c:s.c,a:s.a,vx:(rnd()-.5)*90,vy:-40-rnd()*60,d:250+rnd()*500}));mT0=performance.now();eOn=true;glU=mT0+300;requestAnimationFrame(draw)};
  const draw=now=>{if(dead||!eOn)return;const e0=now-mT0;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,innerWidth,innerHeight);const sp=now<glU?6+rnd()*7:0,sc=((now/8)%(EH+300))-150;
   for(const b of DEB){const t=(e0-b.d)/1000;if(t<0){cx.fillStyle=`rgba(${b.c[0]},${b.c[1]},${b.c[2]},${b.a})`;cx.fillRect(b.x,b.y,b.s-.5,b.s-.5);continue}if(t>1.1)continue;cx.globalAlpha=Math.max(0,1-t/1.1)*b.a;cx.fillStyle=`rgb(${b.c[0]},${b.c[1]},${b.c[2]})`;cx.fillRect(b.x+b.vx*t,b.y+b.vy*t+520*t*t,b.s*(1-t*.5),b.s*(1-t*.5))}cx.globalAlpha=1;
-  const hp=Math.max(0,1-(now-hiP)/1600)*(hiP?1:0),hs=hiS?Math.max(0,1-(now-hiS)/1500):0,gpos=hiS?(now-hiS)/520:-1;
+  const hp=hiP?Math.max(0,1-(now-hiP)/1600):0,hs=hiS?Math.max(0,1-(now-hiS)/1500):0,gpos=hiS?(now-hiS)/520:-1;
   for(let pass=0;pass<(sp?3:1);pass++){cx.globalCompositeOperation=pass?'lighter':'source-over';
    for(const c of CELLS){const u=Math.max(0,Math.min(1,(e0-c.d)/c.du));let x,y,s,r,g,b,a=1;
     if(u<1){if(u<=0){x=c.sx;y=c.sy;s=c.ss;[r,g,b]=c.sc;a=c.sa}else{const e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;x=c.sx+(c.tx-c.sx)*e;y=c.sy+(c.ty-c.sy)*e-Math.sin(Math.PI*u)*c.arc*.4;s=c.ss+(cs-1-c.ss)*e;r=c.sc[0]+(25-c.sc[0])*e;g=c.sc[1]+(224-c.sc[1])*e;b=c.sc[2]+(138-c.sc[2])*e}}
@@ -2571,19 +2611,21 @@ async function s2Go(){if(S2.on)return;S2.on=true;try{rqTrack('show2_play')}catch
      const w=Math.max(fl,band*.8);r+=(200-r)*w;g+=(255-g)*w;b+=(225-b)*w;
      if(!c.s&&hp>0){const k=hp*(.6+.4*Math.sin(now/90+c.ph));r+=(190-r)*k;g+=(255-g)*k;b+=(220-b)*k}
      if(c.s&&hs>0){const gl2=Math.max(0,1-Math.abs(c.gp-gpos)*6);const k=Math.min(1,hs*1.2);r+=(255-r)*k;g+=(55-g)*k*(1-gl2);b+=(70-b)*k*(1-gl2);if(gl2>0){r=255;g+=(255-g)*gl2;b+=(255-b)*gl2}}}
+    if(sp&&pass===0&&rnd()<.04)x+=(rnd()-.5)*40;
     if(pass===0){cx.globalAlpha=a;cx.fillStyle=`rgb(${r|0},${g|0},${b|0})`;cx.fillRect(x,y,s,s)}else{cx.globalAlpha=.55;cx.fillStyle=pass===1?'rgb(255,30,60)':'rgb(25,224,255)';cx.fillRect(x+(pass===1?-sp:sp),y,s,s)}}}
   cx.globalAlpha=1;cx.globalCompositeOperation='lighter';if(!lite&&e0>1600){cx.fillStyle='rgba(25,224,138,.05)';for(const c of CELLS)cx.fillRect(c.tx-cs,c.ty-cs,cs*3,cs*3)}cx.globalCompositeOperation='source-over';
   requestAnimationFrame(draw)};
- at(A0+10350,()=>{jam(.32,.9);morph();FX.whoosh()});
- at(A0+11900,()=>{gl.classList.add('on');FX.hit(.8);ring('50%',(EY+EH/2)+'px')});
+ at(A0+10350,()=>{morph();FX.whoosh();FX.glitch(.15)});
+ at(A0+11900,()=>{gl.classList.add('on');FX.hit(.8);ring('50%',(EY+EH/2)+'px');jam(.22,1);glU=performance.now()+250});
  const line=(cls,txt)=>{const d=document.createElement('span');d.className='ln '+cls;d.innerHTML='<span class="w"></span>';cap.appendChild(d);const w=d.firstChild;w.dataset.t=txt;w.textContent=txt;requestAnimationFrame(()=>word(w,cls==='e'))};
- at(A0+12300,()=>{hiP=performance.now();FX.heart(.9);line('g',S2_TXT.g)});
- /* ── 6) «وللشر سيفين»: صوت سلّ السيف + ضربة + احمرار + تشوّه ── */
- at(A0+13550,()=>{FX.shing();FX.hit(1.5);hiS=performance.now();glU=hiS+650;line('e',S2_TXT.e);flash('r');setTimeout(()=>flash(),130);gl.classList.add('red');setTimeout(()=>gl.classList.remove('red'),700);shake(650);jam(.4,1.4)});
+ at(A0+12300,()=>{hiP=performance.now();FX.heart(.9);line('g',S2_TXT.g);vjam(.15,.7)});
+ /* ── 6) «وللشر سيفين»: سلّ السيف + براام + احمرار + اختراق ── */
+ at(A0+13550,()=>{FX.shing();FX.braam(.5,2.6);FX.hit(1.3);hiS=performance.now();glU=hiS+700;line('e',S2_TXT.e);flash('r');setTimeout(()=>flash(),130);gl.classList.add('red');setTimeout(()=>gl.classList.remove('red'),700);shake(650);jam(.45,1.5,0,1)});
  at(A0+14600,()=>FX.heart(1));at(A0+15300,()=>FX.heart(1.1));
- /* ── 7) الخروج: إطفاء الشاشة ثم سواد ── */
- at(A0+15900,()=>{FX.pwrOff();stg.classList.add('off');gl.classList.remove('on')});
- at(A0+16500,()=>{bo.style.transition='opacity .3s';bo.style.opacity=1});
+ /* ── 7) الخروج: اختراق أخير ثم إطفاء كشاشة قديمة ── */
+ at(A0+15500,()=>{jam(.45,1.7,0,1);glU=performance.now()+450});
+ at(A0+15980,()=>{FX.pwrOff();stg.classList.add('off');gl.classList.remove('on')});
+ at(A0+16550,()=>{bo.style.transition='opacity .3s';bo.style.opacity=1});
  at(A0+17200,()=>end());
 }
 
