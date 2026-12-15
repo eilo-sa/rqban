@@ -652,6 +652,15 @@ def push_cfg_save(b, who):
     n["kinds"] = [k for k in (b.get("kinds") or []) if isinstance(k, str) and re.match(r"^[a-z0-9_]{1,12}$", k)][:40]
     n["country"] = old.get("country", "yemen")
     json.dump(n, open(_pf("push_cfg.json"), "w", encoding="utf-8"), ensure_ascii=False); audit(who, "push_cfg", json.dumps(n, ensure_ascii=False)[:200])
+PUSH_ROOMS = ("yemen", "lebanon")
+def _countries(v):
+    """visitor's choice -> ["*"] (all rooms, future ones too) or a sorted list of known rooms; [] = nothing valid"""
+    if v in (None, "*", "all") or (isinstance(v, list) and ("*" in v or "all" in v)): return ["*"]
+    if not isinstance(v, list): return []
+    return sorted({x for x in v if x in PUSH_ROOMS})
+def _follows(sub, c):
+    cs = sub.get("c") or ["*"]
+    return not c or "*" in cs or c in cs
 def push_subs(): return _read(_pf("push_subs.json"), []) or []
 def _subs_save(L): json.dump(L, open(_pf("push_subs.json"), "w", encoding="utf-8"), ensure_ascii=False)
 def push_key():
@@ -673,12 +682,19 @@ def push_subscribe(b, ip):
     # الاشتراك مفتوح لأي جهاز (الأخبار عامة أصلاً)؛ الحماية: CSRF + حد محاولات + قائمة مسموحة للعناوين + سقف للأجهزة
     sub = b.get("sub") or {}; ep = _s(sub.get("endpoint"), 1200)
     if not _wp.endpoint_ok(ep): raise ValueError("عنوان الإشعارات غير مقبول")
+    cs = _countries(b.get("countries"))
+    if not cs: raise ValueError("اختر دولة واحدة على الأقل")
+    old = [x for x in push_subs() if x.get("endpoint") == ep]
     L = [x for x in push_subs() if x.get("endpoint") != ep]
     ua = (b.get("ua") or "")[:80]
-    L.append({"id": hashlib.sha1(ep.encode()).hexdigest()[:10], "endpoint": ep, "label": _s(b.get("label"), 40) or ("iPhone" if "iPhone" in ua else "جهاز"), "added": time.strftime("%Y-%m-%d %H:%M", time.gmtime())})
-    _subs_save(L[-300:]); audit("device", "push_subscribe", L[-1]["id"])
-    # إشعار ترحيبي فوري لهذا الجهاز وحده: يثبت أن الطريق يعمل ويسجّل رمز ردّ خدمة الدفع
-    _push_alert(_room(), "تم تفعيل الإشعارات على هذا الجهاز ✓", "welcome")
+    sid = hashlib.sha1(ep.encode()).hexdigest()[:10]
+    rec = dict(old[0]) if old else {"id": sid, "endpoint": ep, "label": _s(b.get("label"), 40) or ("iPhone" if "iPhone" in ua else "جهاز"), "added": time.strftime("%Y-%m-%d %H:%M", time.gmtime())}
+    rec["c"] = cs
+    L.append(rec)
+    _subs_save(L[-300:]); audit("device", "push_subscribe", sid + " " + ",".join(cs))
+    names = "كل الدول" if "*" in cs else " و".join(_CNAME.get(x, x) for x in cs)
+    # إشعار فوري لهذا الجهاز وحده (to=sid فلا يراه غيره): يثبت أن الطريق يعمل ويسجّل رمز ردّ خدمة الدفع
+    _push_alert("خرائط رقبان", ("تم تحديث اختيارك ✓ ستصلك تنبيهات: " if old else "تم تفعيل التنبيهات على هذا الجهاز ✓ ستصلك تنبيهات: ") + names, "welcome", "/", to=sid)
     st = _wp.send(_wp.load_private(_pf("vapid_private")), ep)
     L = push_subs()
     for x in L:
@@ -691,29 +707,60 @@ def push_selftest(b, ip):
     if len(r) >= 3: raise ValueError("كثرة التجارب. حاول بعد قليل")
     r.append(now); _pair_rl["t" + ip] = r
     ep = _s((b.get("endpoint")), 1200)
-    if not any(x.get("endpoint") == ep for x in push_subs()): raise ValueError("هذا الجهاز غير مسجّل. فعّل الإشعارات أولاً")
-    _push_alert(_room(), "تجربة · صاروخ · مأرب\nهكذا سيصلك الحدث عند وقوعه", "selftest")
+    me = [x for x in push_subs() if x.get("endpoint") == ep]
+    if not me: raise ValueError("هذا الجهاز غير مسجّل. فعّل الإشعارات أولاً")
+    _push_alert("خرائط رقبان", "تجربة ✓ هكذا سيصلك الحدث عند وقوعه:\nنوع الحدث · المكان\nنص الخبر", "selftest", "/", to=me[0]["id"])
     return _wp.send(_wp.load_private(_pf("vapid_private")), ep)
+def push_unsubscribe(b, ip):
+    """the visitor turned alerts off on this device: forget it now (not only after the push service answers 410)"""
+    ep = _s(b.get("endpoint"), 1200)
+    L = push_subs(); K = [x for x in L if x.get("endpoint") != ep]
+    if len(K) != len(L): _subs_save(K); audit("device", "push_unsubscribe", hashlib.sha1(ep.encode()).hexdigest()[:10])
+    return len(L) - len(K)
+def push_mine(b):
+    ep = _s(b.get("endpoint"), 1200)
+    for x in push_subs():
+        if x.get("endpoint") == ep: return {"on": True, "countries": x.get("c") or ["*"]}
+    return {"on": False, "countries": []}
 def push_remove(sid, who):
     _subs_save([x for x in push_subs() if x.get("id") != sid]); audit(who, "push_remove", sid)
 def _feed(): return _read(_pf("push_feed.json"), {"seq": 0, "items": []}) or {"seq": 0, "items": []}
-def push_feed_public(): return {"items": _feed()["items"][-20:]}
+def push_feed_public(dev=None, c=None):
+    """dev: the device id the service worker asks for -> only its rooms and its own private notes (welcome/selftest).
+    c: a country page asking for its latest alerts. Neither: public items only."""
+    items = _feed()["items"]
+    sub = None
+    if dev:
+        for x in push_subs():
+            if x.get("id") == dev: sub = x; break
+    out = []
+    for it in items:
+        if it.get("to") and it.get("to") != dev: continue
+        if c and it.get("c") != c: continue
+        if sub is not None and it.get("c") and not _follows(sub, it["c"]): continue
+        out.append(it)
+    return {"items": out[-20:]}
 def _room():
     c = push_cfg().get("country", "yemen")
     return _FLAG.get(c, "") + " غرفة عمليات " + _CNAME.get(c, "اليمن")
-def _push_alert(title, body, tag, url="/yemen/"):
+def _push_alert(title, body, tag, url="/", c=None, to=None):
     with _plock:
         f = _feed(); f["seq"] = f.get("seq", 0) + 1
-        f["items"] = (f.get("items") or [])[-39:] + [{"seq": f["seq"], "at": int(time.time()), "title": title, "body": body, "tag": tag, "url": url}]
+        it = {"seq": f["seq"], "at": int(time.time()), "title": title, "body": body, "tag": tag, "url": url}
+        if c: it["c"] = c
+        if to: it["to"] = to
+        f["items"] = (f.get("items") or [])[-119:] + [it]
         json.dump(f, open(_pf("push_feed.json"), "w", encoding="utf-8"), ensure_ascii=False)
     return f["seq"]
-def push_deliver():
-    """wake every registered device in parallel; dead subscriptions (404/410) are removed"""
+def push_deliver(rooms=None):
+    """wake, in parallel, every device that follows one of `rooms` (None = every device); dead subscriptions (404/410) are removed"""
     if not _wp: return 0
     from concurrent.futures import ThreadPoolExecutor
-    d = _wp.load_private(_pf("vapid_private")); subs = push_subs()
+    d = _wp.load_private(_pf("vapid_private")); allsubs = push_subs()
+    subs = [x for x in allsubs if rooms is None or any(_follows(x, r) for r in rooms)]
+    if not subs: return 0
     with ThreadPoolExecutor(max_workers=16) as ex: sts = list(ex.map(lambda x: _wp.send(d, x["endpoint"]), subs))
-    ok = 0; keep = []; stamp = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
+    ok = 0; keep = [x for x in allsubs if x not in subs]; stamp = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     for x, st in zip(subs, sts):
         x["last_st"] = st; x["last_at"] = stamp
         if st in (404, 410): continue
@@ -750,7 +797,7 @@ def push_scan():
     def age(t):
         try: return now - calendar.timegm(time.strptime(t, "%Y-%m-%dT%H:%M:%SZ"))
         except Exception: return 1e9
-    fresh = []   # (room, body, tag)
+    fresh = []   # (room, body, tag, slug)
     for slug in ("yemen", "lebanon"):
         wd = work if slug == "yemen" else os.path.join(work, slug)
         ke, kb = ("ev", "br") if slug == "yemen" else ("ev_" + slug, "br_" + slug)
@@ -767,21 +814,22 @@ def push_scan():
             if first or not cfg["events"] or age(e.get("t", "")) > 3 * 3600: continue
             if cfg["kinds"] and e.get("type") not in cfg["kinds"]: continue
             kn = (lk.get(e.get("type")) if lk else None) or _kname(e.get("type"))
-            fresh.append((room, kn + " · " + (e.get("place") or "") + "\n" + (e.get("title") or "")[:170], "ev" + e["id"]))
+            fresh.append((room, kn + " · " + (e.get("place") or "") + "\n" + (e.get("title") or "")[:170], "ev" + e["id"], slug))
         for n in sorted(brs, key=lambda x: x.get("t", "")):
             if not n.get("id") or n["id"] in seen_b: continue
             seen_b.add(n["id"])
             if first or not cfg["breaking"] or not n.get("u") or age(n.get("t", "")) > 30 * 60: continue
             if slug == "yemen" and _SA_RX.search(n.get("h", "")): continue   # same rule as the site's breaking strip
-            fresh.append((room, "عاجل · " + (n.get("s") or "") + "\n" + (n.get("h") or "")[:190], "br" + n["id"]))
+            fresh.append((room, "عاجل · " + (n.get("s") or "") + "\n" + (n.get("h") or "")[:190], "br" + n["id"], slug))
         st[ke] = list(seen_e)[-800:]; st[kb] = list(seen_b)[-400:]
     sent = 0
     if cfg["on"] and fresh and push_subs():
         hour = sum(1 for x in _feed()["items"] if now - x.get("at", 0) < 3600 and not str(x.get("tag", "")).startswith(("test", "welcome", "selftest", "optest")))
-        for room, body, tag in fresh:
+        rooms = set()
+        for room, body, tag, slug in fresh:
             if hour >= cfg["per_hour"]: st["suppressed"] = st.get("suppressed", 0) + 1; continue
-            _push_alert(room, body, tag); hour += 1; sent += 1
-        if sent: push_deliver(); st["sent"] = st.get("sent", 0) + sent
+            _push_alert(room, body, tag, "/" + slug + "/", c=slug); hour += 1; sent += 1; rooms.add(slug)
+        if sent: push_deliver(rooms); st["sent"] = st.get("sent", 0) + sent
     json.dump(st, open(_pf("push_state.json"), "w"))
     return sent
 def _push_loop():
@@ -865,7 +913,10 @@ class H(BaseHTTPRequestHandler):
             S = push_subs(); c = {}
             for x in S: c[str(x.get("last_st", "none"))] = c.get(str(x.get("last_st", "none")), 0) + 1
             return self._send(200, {"devices": len(S), "last_status": c, "feed_seq": _feed().get("seq", 0)})
-        if p == "/api/admin/push/feed": return self._send(200, push_feed_public())
+        if p == "/api/admin/push/feed":
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            dv = (q.get("d") or [""])[0]; cc = (q.get("c") or [""])[0]
+            return self._send(200, push_feed_public(dv if re.match(r"^[0-9a-f]{10}$", dv) else None, cc if cc in PUSH_ROOMS else None))
         s = self._session()
         if not s: return self._send(401, {"error": "login"})
         if p == "/api/admin/state": return self._send(200, dict(build_state(), me=s["email"]))
@@ -914,6 +965,12 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/admin/push/selftest":
             try: return self._send(200, {"ok": True, "st": push_selftest(body, self._ip())})
             except ValueError as e: return self._send(400, {"error": str(e)})
+            except Exception as e: return self._send(500, {"error": "خطأ داخلي: " + type(e).__name__})
+        if p == "/api/admin/push/unsubscribe":
+            try: return self._send(200, {"ok": True, "n": push_unsubscribe(body, self._ip())})
+            except Exception as e: return self._send(500, {"error": "خطأ داخلي: " + type(e).__name__})
+        if p == "/api/admin/push/mine":
+            try: return self._send(200, push_mine(body))
             except Exception as e: return self._send(500, {"error": "خطأ داخلي: " + type(e).__name__})
         if p == "/api/admin/push/subscribe":
             try: return self._send(200, {"ok": True, "st": push_subscribe(body, self._ip())})
