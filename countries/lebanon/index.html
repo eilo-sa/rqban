@@ -1169,6 +1169,7 @@ function draw(){
  for(let y=33;y<=35;y+=.5){const b=P(0,y)[1];g+=`<line x1="0" y1="${b}" x2="${W0}" y2="${b}"/><text x="${4/gk}" y="${b-3/gk}" font-size="${f9}">${y}°N</text>`}
  g+='</g>';
  g+=GEO.nb.map(f=>`<path class="nb" d="${path(f)}"/>`).join('');
+ if(GEO.af){g+=GEO.af.map(f=>`<path class="nb" d="${path(f)}"/>`).join('');g+=[['إريتريا',41.4,13.5],['جيبوتي',42.6,11.6],['الصومال',47.0,10.5],['إثيوبيا',40.6,11.0]].map(([n,x,y])=>`<text class="sea" x="${P(x,y)[0]}" y="${P(0,y)[1]}" font-size="${f11}">${n}</text>`).join('')}
  g+=`<text class="sea" x="${P(34.62,34.05)[0]}" y="${P(0,34.05)[1]}" font-size="${f11}">البحر المتوسط</text><text class="sea" x="${P(36.95,34.05)[0]}" y="${P(0,34.05)[1]}" font-size="${f11}">سوريا</text><text class="sea" x="${P(35.3,32.85)[0]}" y="${P(0,32.85)[1]}" font-size="${f11}">إسرائيل</text>`;
  const ALL=GEO.lb.map(path).join('');
  g+=`<path d="${ALL}" fill="none" stroke="#3dff9a" stroke-opacity=".07" stroke-width="16" vector-effect="non-scaling-stroke" stroke-linejoin="round"/><path d="${ALL}" fill="none" stroke="#3dff9a" stroke-opacity=".1" stroke-width="7" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
