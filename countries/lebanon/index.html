@@ -473,6 +473,7 @@ header h1{letter-spacing:0}
  .grab i{display:block;width:44px;height:4px;border-radius:2px;background:#2b5c47;margin:0 auto 6px}
  .grab div{display:flex;justify-content:space-between;font:11px "JetBrains Mono",monospace;color:var(--ui)}
  aside #bal{order:-1;padding:4px 14px 10px;border:0}.bal .bx b{font-size:22px}
+ aside .bal{display:flex;flex-direction:column}aside .bal .bh{margin-bottom:6px}aside .bal .bb{order:1;margin:0 0 8px;height:12px;flex:none}aside .bal .bn{order:2}
  aside .sec:has(#stats){order:-1;padding:6px 0 10px;border:0}
  aside{display:flex}.grab{order:-2}
  #stats{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;padding:0 14px;scrollbar-width:none}#stats::-webkit-scrollbar{display:none}
@@ -1399,7 +1400,7 @@ function tick(now,once){
 }
 requestAnimationFrame(t0=>{lt=t0;requestAnimationFrame(tick)});
 function showTr(T,fly){gpHide();
- selT=T;sel=null;const o=T.o;SFX.ping();sheet('mid');
+ selT=T;sel=null;const o=T.o;SFX.ping();sheet('mid');infoCue('#38bdf8');
  if(T.f===2){$('info').innerHTML=`<h2>قمر صناعي · ${esc(o.k)}<span class="mono">${esc(o.id)}</span></h2><p>المسار الأرضي ودائرة التغطية التقريبية</p><p style="color:var(--dim)">حركة تجريبية — المصدر عند الربط: CelesTrak</p>`;if(fly){const r=mw.getBoundingClientRect(),[x,y]=pos(T);view.x=r.width/2-x*view.k;view.y=r.height/2-y*view.k;apply()}draw();return}
  $('info').innerHTML=T.f?`<h2>${esc(AK[o.k])}<span class="mono">${esc(o.id)}</span></h2><div><span class="yeb${o.ye?'':' o'}" style="margin:0">${o.ye?'داخل الأجواء لبنانية':'عابرة حول لبنان'}</span></div>${o.live&&(o.org||o.dst)?`<div class="frt"><b class="mono">${esc(o.org||'؟')}</b><i></i><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(-90 12 12)"/></svg><i></i><b class="mono">${esc(o.dst||'؟')}</b></div>`:''}<p>${o.live?`التسجيل ${esc(o.fr)}${o.op?' · المشغّل '+esc(o.op):''}${o.cs&&o.cs!==o.id?' · النداء '+esc(o.cs):''}`:`${esc(o.fr)} ← ${esc(o.to)}`} · <span class="mono">${esc(o.ty)}</span></p>${o.live?`<p style="color:var(--dim)">موقع حقيقي من ${FLTSRC==='Flightradar24'?'Flightradar24':'adsb.lol'} ${agoM(FLTU)} · الحركة بعده تقديرية لثماني دقائق فقط${FLTMS&&Date.now()-FLTMS>FLSTALE*1000?' — <b style="color:#fbbf24">موقع قديم</b>':''}${o.bad?' — <b style="color:#fbbf24">سرعة الإشارة غير موثوقة</b>':''}</p>`:''}<p class="mono" style="color:var(--dim);direction:ltr;text-align:right">ALT ${o.alt.toLocaleString('en')} ft · GS ${o.kt} kt</p><div class="act"><button class="chip" id="fol" aria-pressed="${follow}">تتبّع</button></div>`
  :`<h2>${esc(VK[o.k].n)}<span class="mono">${esc(o.id)}</span></h2><p>الوجهة: ${esc(o.to)}</p>${o.live?`<p style="color:var(--dim)">MMSI ${esc(o.mmsi)}${o.flag?' · العلم '+esc(o.flag):''} · موقع حقيقي من ${esc(SHIPSRC)} قبل ${Math.max(0,Math.round((Date.now()/1000-o.ts)/60))} د · الحركة بعده تقديرية</p>`:''}<p class="mono" style="color:var(--dim);direction:ltr;text-align:right">SOG ${o.kt} kn${o.sp?'':' · AT ANCHOR'}</p><div class="act"><button class="chip" id="fol" aria-pressed="${follow}">تتبّع</button></div>`;
@@ -1521,7 +1522,7 @@ function satList(){const el=$('satl');if(!el)return;const now=Date.now();el.inne
 function satTick(){if(!SJ)return;const now=new Date();ORB.forEach(o=>{o.pos=geo(o,now);const inn=overYE(o.pos);
   if(inn&&!o.on){o.on=true;if(hist<0&&!(o.dshown&&Date.now()-o.dshown<600000))satDetail(o)}else if(!inn&&o.on){o.on=false;predict(o)}
   if(o.next&&!o.on&&!o.warned&&o.next-now<180000&&o.next>now){o.warned=true;if(hist<0)satAlert(o,true)}});drawOrb()}
-function showSat(i){gpHide();const o=ORB[i];if(!o)return;sel=null;selT=null;SFX.ping();sheet('mid');const q=o.pos||{};const per=(2*Math.PI/o.rec.no).toFixed(1);
+function showSat(i){gpHide();const o=ORB[i];if(!o)return;sel=null;selT=null;SFX.ping();sheet('mid');infoCue('#a78bfa');const q=o.pos||{};const per=(2*Math.PI/o.rec.no).toFixed(1);
  const m=satMeta(o);
  $('info').innerHTML=(m?`<div class="scc" style="--c:${SCAT[m.cat].c}"><div class="sch">${flagSVG(m.cc,58)}<div><b class="mono">${esc(o.name)}</b><span>${esc(CC[m.cc])} · ${esc(m.op)}</span></div><em class="mono">${o.real?'LIVE':'DEMO'}</em></div>
  <div class="scbs"><em class="scb" style="--c:${SCAT[m.cat].c}">${SCAT[m.cat].n}</em><em class="scb" style="--c:${m.sens==='sar'?'#a78bfa':'#38bdf8'}">${m.sens==='sar'?'رادار SAR':m.sens==='opt'?'تصوير بصري':'نوع الحمولة غير معلن'}</em><em class="scb" style="--c:#9ca3af">دقة ${esc(resTxt(m.res))}</em></div>
@@ -1661,17 +1662,35 @@ function evInfo(i){const E=evs()[i];if(!E)return null;
  $('info').innerHTML=`<div class="ihd">◂ تفاصيل الحدث المحدد</div><h2>${esc((EVK[evKind(E)]||EVK.gen).n)}<span class="mono" style="color:var(--dim)">${(+E.lat).toFixed(2)}N ${(+E.lon).toFixed(2)}E</span></h2><p>${esc(E.title)}</p><p style="color:var(--dim)">${esc(E.place||'')} · ${ago(E.h)}</p>${E.fl?`<p style="color:#7dd3fc;font-size:12.5px">🎯 الهدف: ${esc(E.place||'')} · ⟵ انطلاقاً من: ${esc((E.from||[]).join('، ')||'—')} (نقطة الإطلاق تقريبية)</p>`:''}${E.approx?`<p style="color:#f5c518;font-size:12.5px">📍 الموقع تقريبي (نطاق ≈${E.approx} كم): الخبر لا يحدد المكان بدقة.</p>`:''}${E.src?`<p class="evsrc"><b>المصدر</b> ${esc(E.src)}${E.srcs&&E.srcs.length>1?` <span>+ ${E.srcs.slice(1).map(esc).join('، ')}</span>`:''}<br><span>${PREC[E.prec]||''}</span></p>`:''}`;
  return E}
 let evHlT=0;
-function evHl(col,fly){const t=$('info');if(!t)return;clearTimeout(evHlT);
+function evHl(col,fly,pt){const t=$('info');if(!t)return;clearTimeout(evHlT);
  try{const a=t.closest('aside');if(a){const r=t.getBoundingClientRect(),ar=a.getBoundingClientRect();if(r.top<ar.top||r.bottom>ar.bottom)t.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'})}}catch(_){}
  const pulse=()=>{t.style.setProperty('--hc',col);t.classList.remove('hl');void t.offsetWidth;t.classList.add('hl');evHlT=setTimeout(()=>t.classList.remove('hl'),2600)};
- const c=document.querySelector('#evpop .evc');if(!fly||RM||!c||!t.animate){pulse();return}
- const a=c.getBoundingClientRect(),b=t.getBoundingClientRect(),d=document.createElement('i');d.className='evfly';d.style.setProperty('--c',col);document.body.appendChild(d);
- const x0=a.left+a.width/2,y0=a.top+a.height/2,x1=b.left+Math.min(b.width/2,140),y1=b.top+Math.min(b.height/2,46);
+ const c=document.querySelector('#evpop .evc');let x0=null,y0=null;if(pt){x0=pt.x;y0=pt.y}else if(c){const a=c.getBoundingClientRect();x0=a.left+a.width/2;y0=a.top+a.height/2}
+ if(!fly||RM||x0==null||!t.animate){pulse();return}
+ const b=t.getBoundingClientRect(),d=document.createElement('i');d.className='evfly';d.style.setProperty('--c',col);document.body.appendChild(d);
+ const x1=b.left+Math.min(b.width/2,140),y1=b.top+Math.min(b.height/2,46);
  const an=d.animate([{transform:`translate(${x0}px,${y0}px) scale(1.4)`,opacity:.95},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)-40}px) scale(1)`,opacity:1,offset:.55},{transform:`translate(${x1}px,${y1}px) scale(.5)`,opacity:.2}],{duration:620,easing:'cubic-bezier(.45,0,.25,1)'});
  an.onfinish=()=>{d.remove();pulse()};an.oncancel=()=>{d.remove();pulse()}}
+// any map item whose details go to the info panel: draw the eye there.
+// Phone: the sheet rises, scrolls to the details, a light travels from the finger to them, the sheet nudges and the details pulse.
+// Computer / tablet: the light travels from the click to the panel beside the map, which pulses.
+let LTAP=null;mw.addEventListener('pointerdown',e=>{LTAP={x:e.clientX,y:e.clientY,t:Date.now()}},{capture:true,passive:true});
+let cueT=0;
+function infoCue(col){col=col||'#3dff9a';const p=LTAP&&Date.now()-LTAP.t<2500?LTAP:null;LTAP=null;clearTimeout(cueT);
+ if(!mq.matches){requestAnimationFrame(()=>evHl(col,!!p,p));return}
+ const t=$('info');if(!t)return;
+ cueT=setTimeout(()=>{const gh=as.querySelector('.grab')?.offsetHeight||0;as.scrollTo({top:Math.max(0,t.offsetTop-gh-6),behavior:'auto'});
+  const y=sheetY(sst),top=innerHeight-as.offsetHeight+y,ty=top+t.offsetTop-as.scrollTop;
+  try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}
+  if(!RM&&as.animate)setTimeout(()=>{if(as.classList.contains('dragging'))return;as.animate([{transform:`translateY(${y}px)`},{transform:`translateY(${y-16}px)`,offset:.4},{transform:`translateY(${y}px)`}],{duration:420,easing:'cubic-bezier(.3,1.6,.5,1)'})},460);
+  if(!p||RM||!t.animate){evHl(col,0);return}
+  const d=document.createElement('i');d.className='evfly';d.style.setProperty('--c',col);document.body.appendChild(d);
+  const x1=innerWidth/2,y1=Math.min(innerHeight-30,ty+40);
+  const an=d.animate([{transform:`translate(${p.x}px,${p.y}px) scale(1.4)`,opacity:.95},{transform:`translate(${(p.x+x1)/2}px,${Math.min(p.y,y1)-50}px) scale(1)`,opacity:1,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(.5)`,opacity:.2}],{duration:560,easing:'cubic-bezier(.45,0,.25,1)'});
+  const done=()=>{d.remove();evHl(col,0)};an.onfinish=done;an.oncancel=done},0)}
 function showEv(i,fly){gpHide();evpHide();
  const E=evs()[i];if(!E)return;sel=null;selT=null;follow=false;SFX.ping();sheet('mid');
- evInfo(i);if(!mq.matches)evHl(EVK[evKind(E)]?.c||'#3dff9a',0);
+ evInfo(i);infoCue(EVK[evKind(E)]?.c||'#3dff9a');
  if(fly){const r=mw.getBoundingClientRect(),[x,y]=P(E.lon,E.lat),k=Math.max(view.k,base*3);view.k=k;view.x=r.width/2-x*k;view.y=r.height/2-y*k;apply()}
  draw();
 }
@@ -1905,7 +1924,7 @@ let tq=0;function alertSim(e0){return;
  fx.insertAdjacentHTML('beforeend',`<g>${[0,.35,.7].map(d=>`<circle class="sh" cx="${x}" cy="${y}" r="0" stroke="${c}"><animate attributeName="r" from="0" to="${R1}" dur="1.8s" begin="${d}s" fill="freeze"/><animate attributeName="opacity" from="1" to="0" dur="1.8s" begin="${d}s" fill="freeze"/></circle>`).join('')}<circle cx="${x}" cy="${y}" r="${4/SQ(view.k)}" fill="${c}"><animate attributeName="opacity" values="1;.2;1" dur=".4s" repeatCount="6"/></circle></g>`);
  const gEl=fx.lastElementChild;setTimeout(()=>gEl.remove(),3000);
 }
-function showUk(i,fly){const u=UK[i];if(!u)return;gpHide();sel=null;selT=null;follow=false;SFX.ping();sheet('mid');
+function showUk(i,fly){const u=UK[i];if(!u)return;gpHide();sel=null;selT=null;follow=false;SFX.ping();sheet('mid');infoCue('#f5c518');
  const d=new Date(u.ts),ds=d.toLocaleDateString('ar-SA-u-nu-latn',{day:'numeric',month:'long'})+' · '+new Date(d.getTime()+108e5).toISOString().slice(11,16)+' الرياض';
  $('info').innerHTML=`<h2><span style="color:${ukC(u)}">◆</span> ${esc(ukN(u))}<span class="mono" style="color:var(--dim)">${(+u.lat).toFixed(2)}N ${(+u.lon).toFixed(2)}E</span></h2><p style="color:var(--dim)">${ds} · ${ago((Date.now()-u.ts)/36e5)}</p>${ukV(u)||ukVn(u)?`<p>السفينة: ${esc([ukV(u),ukVn(u)].filter(Boolean).join(' · '))}${u.crew?' · <b style="color:#ff6b6b">الطاقم محتجز</b>':''}</p>`:''}<p class="evsrc"><b>المصدر</b> UKMTO · عمليات التجارة البحرية البريطانية · بلاغ ${esc(String(u.num||''))}${u.place?`<br><span dir="ltr" style="display:block;text-align:left">${esc(u.place)}</span>`:''}${u.text?`<span dir="ltr" class="ukt">${esc(u.text)}</span>`:''}</p>`;
  if(fly){const r=mw.getBoundingClientRect(),[x,y]=P(u.lon,u.lat),k=Math.max(view.k,base*2.2);view.k=k;view.x=r.width/2-x*k;view.y=r.height/2-y*k;apply()}}
@@ -1938,7 +1957,7 @@ function apCard(){const c=APSEL,a=AP&&AP.ap[c];if(!a)return;const L=apList(c,APD
  ${L.length?`<ul class="apl">${L.map(x=>{const f=x.f,o=x.dir==='a'?'من '+apNm(f.oi,f.o):'إلى '+apNm(f.di,f.d),dv=f.dp&&f.d&&f.dp!==f.d?' · <span style="color:#fbbf24">تحويل مسار</span>':'';return `<li data-apf="${esc(f.fid)}" class="${APR&&APR.fid===f.fid?'on':''}"><b class="${x.dir==='a'?'ar':'dp'}"><i>${x.dir==='a'?'↓':'↑'}</i>${yT(x.t)}</b><span>${esc(o)} <span class="mono" style="color:var(--dim);font-size:12px">${esc(apFL(f))}</span></span><small>${esc([apAL(f),f.t,f.r].filter(Boolean).join(' · '))} · ${apStatus(f,x.dir)}${dv}${f.trk&&f.trk.length?' · <span style="color:#38bdf8">مسار مسجّل</span>':''}</small></li>`}).join('')}</ul>`:`<p class="aps">لا رحلات مسجّلة ${APDAY===0?'اليوم حتى الآن':APDAY===1?'أمس':'خلال 7 أيام'}.</p>`}
  ${APR?`<p class="aprt">${APR.real?'المسار المرسوم حقيقي كما سجّلته Flightradar24 من الإقلاع حتى الهبوط.':'المسار المرسوم تقريبي: خط مباشر بين المطارين.'}</p>`:'<p class="aps">اضغط على أي رحلة لرسم مسارها على الخريطة.</p>'}
  <p class="evsrc"><b>المصدر</b> adsb.lol (شبكة استقبال مجتمعية) · الأوقات بتوقيت بيروت · آخر تحديث ${agoM(AP.updated)}<br>تُرصد الرحلة عند إقلاعها أو هبوطها قرب المطار، ومن وإلى بحسب جدول رحلتها المسجّل. تظهر فقط الرحلات التي تبث إشارتها.</p>`}
-function showAp(c,fly){if(!AP||!AP.ap[c])return;gpHide();sel=null;selT=null;follow=false;SFX.ping();sheet('mid');if(APSEL!==c){APR=null;APDAY=0}APSEL=c;apCard();render();
+function showAp(c,fly){if(!AP||!AP.ap[c])return;gpHide();sel=null;selT=null;follow=false;SFX.ping();sheet('mid');infoCue('#38bdf8');if(APSEL!==c){APR=null;APDAY=0}APSEL=c;apCard();render();
  if(fly){const a=AP.ap[c],[x,y]=P(a.lon,a.lat);flyTo(x,y,Math.max(view.k,base*1.6))}}
 function apRoute(fid){const f=AP&&AP.fl.find(x=>x.fid===fid);if(!f)return;let pts=f.trk&&f.trk.length>1?f.trk:null,real=!!pts;
  if(!pts){const A=apLL(f.oi,f.o),B=apLL(f.di,f.d);if(A&&B){const ip=d3.geoInterpolate(A,B);pts=[...Array(41)].map((_,i)=>ip(i/40))}}
