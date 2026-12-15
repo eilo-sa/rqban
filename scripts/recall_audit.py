@@ -12,9 +12,10 @@ import sys, os, re, json, urllib.request
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 C = (sys.argv[1] if len(sys.argv) > 1 else "yemen"); H = float(sys.argv[2]) if len(sys.argv) > 2 else 24
-if C == "lebanon": sys.path.insert(0, os.path.join(ROOT, "countries", "lebanon", "scripts"))
 sys.path.insert(0, HERE)
-os.chdir(os.path.join(ROOT, "countries", "lebanon", "scripts") if C == "lebanon" else HERE)
+if C == "lebanon": sys.path.insert(0, os.path.join(ROOT, "countries", "lebanon", "scripts"))   # first: Lebanon's own fetch_events / rules, never Yemen's
+import tempfile; os.chdir(os.environ.get("RQ_AUDIT_WORK") or tempfile.mkdtemp(prefix="rq_audit_"))   # rule modules write small caches in the cwd: never inside the repo checkout
+os.environ.setdefault("RQ_OFFLINE", "1")   # never geocode over the network from here
 from fetch_civil import TG, iso
 if C == "lebanon":
     import lb_common as L, fetch_events as F
@@ -55,6 +56,8 @@ for c in CHS:
         if old or not ids: break
         before = min(ids)
 def live(f):
+    if os.environ.get("RQ_LIVE_DIR"):   # on the server: the published files themselves
+        return json.load(open(os.path.join(os.environ["RQ_LIVE_DIR"], C, "data", f + ".json"), encoding="utf-8")).get("items", [])
     req = urllib.request.Request("https://rqban.app/%s/data/%s.json" % (C, f), headers={"User-Agent": "Mozilla/5.0 (rqban-audit)"})
     return json.load(urllib.request.urlopen(req, timeout=20)).get("items", [])
 feed = [re.sub(r"\W", "", x.get("h", "")) for x in live("breaking")]
@@ -89,7 +92,7 @@ for p in sorted(posts, key=lambda x: x["t"]):
         why = "no_kind" if not kd else "kind=" + kd
         if C != "lebanon":
             if F.SUMMARY.search(h): why = "summary_of_past_day"
-            elif F.HEARD_ONLY.search(h): why = "heard_only"
+        elif kd and not F.locate(h): why = "no_place | kind=" + kd
         if C != "lebanon" and re.search(r"الرياض|جازان|جيزان|نجران|أبها|خميس مشيط|ظهران الجنوب|السعودية|المملكة", h) and kd in ("drone", None):
             why += " | target in the Kingdom: no point inside Saudi territory (rule)"
         row["why"] = why; out["missing_map"].append(row)

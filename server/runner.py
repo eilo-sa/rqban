@@ -412,7 +412,7 @@ def admin_runnow(script):
 
 def updater():
     global GIT_SHA
-    watch = lambda: [os.path.abspath(__file__)] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), n) for n in ("admin.py", "webpush.py", "watchdog.py", "daily_report.py", "gate.py")] + sorted(glob.glob(os.path.join(SRC, "countries", "*", "country.json")))   # a country's lanes are read at start: a change there needs a restart too
+    watch = lambda: [os.path.abspath(__file__)] + [os.path.join(os.path.dirname(os.path.abspath(__file__)), n) for n in ("admin.py", "webpush.py", "watchdog.py", "daily_report.py", "gate.py", "unmapped_report.py")] + sorted(glob.glob(os.path.join(SRC, "countries", "*", "country.json")))   # a country's lanes are read at start: a change there needs a restart too
     me = digest(watch())
     while True:
         time.sleep(max(30, min(600, CONTROL.get("poll", POLL))))
@@ -457,5 +457,8 @@ if __name__ == "__main__":
         import daily_report as _dr
         _dr.start(WORK, lambda: list(NEW_COUNTRIES), _wd.tg_send if os.environ.get("TG_BOT_TOKEN") and os.environ.get("TG_CHAT_ID") else (lambda t: print("daily report:", t.replace("\n", " | "), flush=True)))
         log("daily quality report scheduled (06:05 Riyadh)")
+        import unmapped_report as _um   # «أخبار لم تُضف على الخريطة»: every incident from an approved source that is not shown, to Telegram
+        _um.start(SRC, WWW, WORK, lambda: list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)], _wd.tg_send if os.environ.get("TG_BOT_TOKEN") and os.environ.get("TG_CHAT_ID") else (lambda t: print("unmapped report:", t.replace("\n", " | ")[:600], flush=True) or True))
+        log("unmapped-news report on (every %d min)" % (_um.EVERY // 60))
     except Exception as e: log("watchdog failed to start:", e)
     updater()

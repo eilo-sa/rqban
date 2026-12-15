@@ -78,7 +78,10 @@ _s2 = dict(_s1, type="clash", t="2026-12-13T19:54:00Z", title="مراسل الح
 chk("one story worded as air and clash a minute apart is one incident", F.same_incident(_s1, _s2))
 # 15 Dec hourly-check errors
 chk("explosions with warplanes overhead are an air strike", F.kind("سكان في ذمار باليمن: سماع دوي 5 انفجارات بالتزامن مع تحليق للطيران الحربي") == "air")
-chk("explosions heard, cause unknown: no marker", F.kind("مصادر من صنعاء: سماع دوي انفجارات في المدينة") is None)
+chk("explosions heard, cause unknown: boom marker", F.kind("مصادر من صنعاء: سماع دوي انفجارات في المدينة") == "boom")
+chk("6 explosions heard in Sanaa: boom", F.kind("مصادر من صنعاء: سماع دوي 6 انفجارات في أنحاء متفرقة من المدينة") == "boom")
+chk("explosions heard in a Houthi camp, no cause: boom", F.kind("سماع دوي انفجارات في معسكر للحوثيين شمال صنعاء") == "boom")
+chk("explosions heard + interception: not a boom", F.kind("سماع دوي انفجارات ناجمة عن اعتراض مسيّرة حوثية في مأرب") != "boom")
 chk("explosions heard after an air strike stay air", F.kind("سماع دوي انفجار عنيف إثر غارة جوية على معسكر في صنعاء") == "air")
 chk("strike on Houthi capabilities in a port is air, not artillery", F.kind("مصادر من الحديدة: قصف يستهدف قدرات تشغيلية لميليشيا الحوثي في ميناء رأس عيسى") == "air")
 chk("Houthi shelling of depots in Taiz stays shelling", F.kind("قصف حوثي يستهدف مخازن الغذاء في مدينة تعز") == "clash")

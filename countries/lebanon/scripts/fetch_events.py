@@ -55,10 +55,12 @@ REL_DIR = re.compile(r"(?<![\w])(?:الى\s+)?(?:شمال|جنوب|شرق|غرب
 ISR_STRIKE = re.compile(norm(r"(?:الجيش الإسرائيلي|جيش الاحتلال|المتحدث باسم الجيش الإسرائيلي|أدرعي)(?:[^:\n]{0,40}:\s*(?:\S+\s+){0,2}?(?:استهدفنا|هاجمنا|ضربنا|قصفنا|أغرنا|دمرنا)|\s+(?:يعلن|أعلن|تعلن)\s+(?:عن\s+)?(?:مهاجمة|استهداف|ضرب|قصف))\s+(?:\S+\s+){0,6}?(?:مواقع|موقع|بنى تحتية|بنية تحتية|مخازن|مخزن|مستودع\w*|منصات|منصة|مقر\w*|مباني|مبنى|أهداف|هدف)"))
 ISR_GROUND = re.compile(norm(r"مدفعي|قذائف|قذيفة|توغل|قوة|قوات|جنود|دبابة|دبابات|اشتباك|مسير|درون"))
 def strip_attrib(t): return ATTRIB.sub(" ", t, count=1)
+from boom import heard_only, absorb_booms
 def kind(t):
     raw = t; t = norm(t)
     if NONSEC.search(t): return None
     if REPORT_RX.search(t) and not LIVE_RX.search(t): return None if TALK.search(t) else "doc"   # a politician's statement that mentions an investigation is a statement, not a report marker   # a report / court / investigation about something: its own marker, never an attack
+    if heard_only(raw): return "boom"   # explosions heard, cause not named: «دوي انفجارات — السبب غير معروف» (owner, 15 Dec), absorbed later by the cause report
     for key, rx, need, no in EXT_KINDS:   # dashboard-defined kinds first
         if rx.search(raw) and (not need or need.search(raw)) and not (no and no.search(raw)): return key
     if TALK.search(t): return None
@@ -112,6 +114,15 @@ def load_places():
         for ln in open(tsv, encoding="utf-8"):
             f = ln.rstrip("\n").split("\t")
             if len(f) == 4 and f[3] != "district": add(f[0], f[1], f[2], f[3])
+    # villages written both joined and spaced ('كفرتبنيت' / 'كفر تبنيت', 'عينبعال' / 'عين بعال'): both spellings find the same place
+    # (15 Dec: «غارة إسرائيلية تستهدف كفرتبنيت» was left off the map)
+    for k in list(P):
+        m = re.match(r"(%s)\s+(\S{3,})$" % "|".join(norm(x) for x in ("كفر", "عين", "دير", "بيت", "مجدل", "بير", "عيتا", "كفار")), k)
+        alt = (m.group(1) + m.group(2)) if m else None
+        if not m:
+            m = re.match(r"(%s)(\S{3,})$" % "|".join(norm(x) for x in ("كفر", "مجدل", "عيتا")), k)
+            alt = (m.group(1) + " " + m.group(2)) if m else None
+        if alt and alt not in P and alt not in STOP: P[alt] = P[k]
     return P
 PL = load_places()
 TYRE = ("صور", 33.271, 35.196, "seed")
@@ -121,7 +132,8 @@ PL_RX = _rx(list(PL))
 QADA_RX = re.compile(norm(r"(?:قضاء|محافظة|محافظه)\s*$"))
 TYRE_RX = re.compile(norm(r"(?<![\w])(?:مدينة|قضاء|منطقة|بلدة|ميناء)\s+صور(?![\w])"))
 GOVN = {norm(n): n for n in GOV}; GOVN.update({norm("محافظة " + n): n for n in GOV})
-GOV_ALIAS = {norm("جنوب لبنان"): "الجنوب", norm("شمال لبنان"): "الشمال", norm("النبطيه"): "النبطية", norm("بعلبك"): "البقاع", norm("الهرمل"): "البقاع", norm("عكار"): "الشمال", norm("جبل لبنان"): "جبل لبنان"}
+GOV_ALIAS = {norm("جنوب لبنان"): "الجنوب", norm("شمال لبنان"): "الشمال", norm("النبطيه"): "النبطية", norm("بعلبك"): "البقاع", norm("الهرمل"): "البقاع", norm("عكار"): "الشمال", norm("جبل لبنان"): "جبل لبنان",
+             norm("جنوبي لبنان"): "الجنوب", norm("شمالي لبنان"): "الشمال", norm("شرق لبنان"): "البقاع", norm("شرقي لبنان"): "البقاع"}   # 15 Dec: «غارات ... شرقي لبنان» was left off the map
 APPROX = {"road": 1.5, "landmark": 1.2, "city": 5, "town": 4, "seed": 4, "village": 2, "hamlet": 1.5, "suburb": 2.5, "locality": 2, "neighbourhood": 2}
 def gov_centre(name):
     g = GOV[name]; ring = max(_rings(g), key=lambda p: len(p[0]))[0]
@@ -306,6 +318,8 @@ def main():
         except Exception as ex: print("fix log failed:", ex)
     nm = consolidate(ev)
     if nm: print("merged", nm, "duplicate reports of the same incident")
+    _d = {e["id"]: e for e in ev}; nb = absorb_booms(_d, {}, lambda a, b, c, d: km((a, b), (c, d)))
+    if nb: ev[:] = [e for e in ev if e["id"] in _d]; print("explosions heard, now explained by a cause report:", nb)
     flagged = []
     for e in list(ev):
         why = sanity(e)

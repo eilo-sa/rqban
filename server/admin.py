@@ -444,7 +444,7 @@ def kinds_validate(body):
     out, seen = [], set()
     for k in (body.get("kinds") or [])[:40]:
         key = _s(k.get("key"), 12).lower()
-        if not re.match(r"^[a-z0-9_]{2,12}$", key) or key in seen or key in ("air", "mis", "drn", "shl", "clash", "cas", "int", "sea", "hum", "wat", "gen", "drone"): raise ValueError("مفتاح غير صالح أو مكرر: " + key)
+        if not re.match(r"^[a-z0-9_]{2,12}$", key) or key in seen or key in ("air", "mis", "drn", "shl", "clash", "cas", "int", "sea", "hum", "wat", "gen", "drone", "boom"): raise ValueError("مفتاح غير صالح أو مكرر: " + key)
         seen.add(key)
         rx, need, no = _s(k.get("rx"), 500), _s(k.get("need"), 300), _s(k.get("not"), 300)
         for r in (rx, need, no):
@@ -664,7 +664,7 @@ PUSH_DEF = {"on": True, "events": True, "breaking": True, "kinds": [], "per_hour
 _CNAME = {"yemen": "اليمن", "lebanon": "لبنان"}
 _FLAG = {"yemen": "\U0001F1FE\U0001F1EA", "lebanon": "\U0001F1F1\U0001F1E7"}
 _KIND_AR = {"air": "غارة جوية", "mis": "صاروخ", "drn": "مسيّرة", "drone": "مسيّرة", "shl": "قصف مدفعي", "clash": "اشتباكات", "cas": "ضحايا مدنيون",
-            "int": "اعتراض / إسقاط", "sea": "حادث بحري", "hum": "مساعدات وإغاثة", "wat": "مياه وخدمات", "gen": "حدث"}
+            "int": "اعتراض / إسقاط", "sea": "حادث بحري", "hum": "مساعدات وإغاثة", "wat": "مياه وخدمات", "boom": "دوي انفجارات — السبب غير معروف", "gen": "حدث"}
 _SA_RX = re.compile(r"(السعودي|سعودي|المملكة|مملكة|الرياض|جدة|مكة|المدينة المنورة|الدمام|الطائف|ينبع|تبوك|نجران|جازان|عسير)")
 _pair = {}; _pair_rl = {}; _plock = threading.Lock()
 def _pf(n): return os.path.join(adir(), n)

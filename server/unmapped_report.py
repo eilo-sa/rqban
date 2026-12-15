@@ -1,0 +1,88 @@
+"""«أخبار لم تُضف على الخريطة» — Telegram list of every incident from an approved source that the platform did not show.
+Owner's policy (15 Dec 2026): every incident is reported; a post that is in the sources but not on the map is a defect to see and fix.
+Every RQ_UNMAPPED_EVERY minutes (default 60) it runs scripts/recall_audit.py for each live country (approved channels read directly,
+compared with the published breaking.json / events.json), and sends ONE organized message per country listing only what was not
+sent before (each post once). Nothing new -> no message. No AI, no paid calls."""
+import os, sys, json, time, threading, subprocess
+from datetime import datetime, timezone, timedelta
+
+EVERY = int(os.environ.get("RQ_UNMAPPED_EVERY", "60")) * 60
+HOURS = os.environ.get("RQ_UNMAPPED_HOURS", "6")
+COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان"}
+KIND_AR = {"air": "غارة", "drone": "مسيّرة/صاروخ", "clash": "اشتباك/قصف", "sea": "بحري", "hum": "إنساني", "boom": "دوي انفجارات",
+           "blast": "نسف وتفجير", "mov": "تحرك قوات", "road": "قطع طرق", "unrest": "احتجاج", "fire": "حريق", "ord": "ذخائر",
+           "doc": "تقرير/تحقيق", "smg": "تهريب", "mine": "ألغام", "arr": "اعتقال", "apl": "نداء"}
+
+def why_ar(w):
+    w = w or ""; parts = []
+    if "summary_of_past_day" in w: parts.append("ملخص لأحداث يوم سابق، فلم يُرسم حدثاً جديداً")
+    if "no_place" in w: parts.append("لم يُحدَّد مكانه على الخريطة")
+    if "no_kind" in w: parts.append("لم تتعرّف القواعد على نوع الحدث")
+    if "Kingdom" in w: parts.append("الهدف داخل المملكة (لا نقاط داخل الأراضي السعودية)")
+    if "kind=" in w and "no_place" not in w:
+        k = w.split("kind=")[1].split()[0]
+        parts.append("صُنّف «%s» لكنه لم يظهر على الخريطة" % KIND_AR.get(k, k))
+    return " · ".join(parts) or "غير مرسوم"
+
+def riyadh(t):
+    try: return (datetime.fromisoformat(t.replace("Z", "+00:00")) + timedelta(hours=3)).strftime("%H:%M")
+    except Exception: return ""
+
+def message(slug, audit, sent):
+    """-> (text or None, keys of the posts listed)"""
+    feed = [r for r in audit.get("missing_feed", []) if r.get("url") not in sent]
+    mp = [r for r in audit.get("missing_map", []) if r.get("url") not in sent]
+    if not feed and not mp: return None, []
+    now = riyadh(audit.get("checked_at", "")) or riyadh(datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+    L = ["🟡 أخبار لم تُضف على الخريطة — %s" % COUNTRY_AR.get(slug, slug),
+         "فحص %s بتوقيت الرياض · آخر %s ساعات · %d خبر" % (now, audit.get("hours", HOURS) if isinstance(audit.get("hours"), str) else int(audit.get("hours", 6)), len(feed) + len(mp)),
+         "━━━━━━━━━━━━"]
+    n = 0
+    for r in mp:
+        n += 1
+        L += ["", "%d) %s · %s" % (n, r.get("s", ""), riyadh(r.get("t", ""))), r.get("h", "")[:220], "❓ " + why_ar(r.get("why")), r.get("url", "")]
+    if feed:
+        L += ["", "⛔ لم تصل إلى شريط الأخبار أصلاً:"]
+        for r in feed:
+            n += 1
+            L += ["", "%d) %s · %s" % (n, r.get("s", ""), riyadh(r.get("t", ""))), r.get("h", "")[:220], r.get("url", "")]
+    L += ["", "كل خبر هنا خلل يُعالَج من جذره، ويُرسَل مرة واحدة فقط."]
+    return "\n".join(L), [r.get("url") for r in mp + feed]
+
+def run_audit(src, www, slug, hours=HOURS, timeout=420):
+    env = dict(os.environ, RQ_LIVE_DIR=www, RQ_OFFLINE="1")
+    p = subprocess.run([sys.executable, os.path.join(src, "scripts", "recall_audit.py"), slug, str(hours)], capture_output=True, text=True, timeout=timeout, env=env, cwd="/tmp")
+    return json.loads(p.stdout)
+
+def tick(src, www, work, countries, send, audit=run_audit):
+    sp = os.path.join(work, "unmapped_sent.json")
+    try: sent = json.load(open(sp, encoding="utf-8"))
+    except Exception: sent = []
+    have = set(sent); out = 0
+    for slug in countries():
+        try: a = audit(src, www, slug)
+        except Exception as e: print("unmapped report:", slug, type(e).__name__, str(e)[:120], flush=True); continue
+        text, keys = message(slug, a, have)
+        if not text: continue
+        chunks, cur = [], ""
+        for block in text.split("\n\n"):   # Telegram limit: split between items, never inside one
+            if len(cur) + len(block) + 2 > 3800: chunks.append(cur); cur = block
+            else: cur = (cur + "\n\n" + block) if cur else block
+        if cur: chunks.append(cur)
+        if all(send(c) for c in chunks):
+            sent += [k for k in keys if k and k not in have]; have.update(keys); out += 1
+    sent = sent[-3000:]
+    try:
+        json.dump(sent, open(sp + ".tmp", "w", encoding="utf-8")); os.replace(sp + ".tmp", sp)
+    except OSError: pass
+    return out
+
+def loop(src, www, work, countries, send):
+    time.sleep(300)   # let the feeds settle after a (re)start
+    while True:
+        try: tick(src, www, work, countries, send)
+        except Exception as e: print("unmapped report failed:", type(e).__name__, flush=True)
+        time.sleep(EVERY)
+
+def start(src, www, work, countries, send):
+    threading.Thread(target=loop, args=(src, www, work, countries, send), daemon=True, name="unmapped_report").start()

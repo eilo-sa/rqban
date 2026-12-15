@@ -839,7 +839,8 @@ SUPPORT = re.compile(r"بإسناد|مسنود\w*|بمشاركة|إسناد")   
 FUNERAL = re.compile(r"تشييع|يشيع\w*|مراسم دفن|جنازة|تأبين|تشييعهم")
 # a tally of a past day ('54 غارة ... أمس') is a summary, not an incident happening now: it stays in the news ticker only
 SUMMARY = re.compile(r"\d+\s*(?:غارة|غارات|ضربة|ضربات|هجوم|هجمات)[^.\n]{0,60}(?<![\w])(?:أمس|امس|الأمس|خلال (?:ال)?(?:يوم|ساعات|أسبوع|اسبوع|24))|حصيلة (?:غارات|ضربات|هجمات|يوم)")
-# only explosions heard, nobody / nothing named as their cause: not enough to say what happened, so no marker (ticker only)
+# only explosions heard, nobody / nothing named as their cause: marker «دوي انفجارات — السبب غير معروف» (scripts/boom.py)
+from boom import heard_only, absorb_booms
 HEARD_ONLY = re.compile(r"(?:سماع|سمع|دوي)\s+(?:\S+\s+){0,2}?(?:انفجار|انفجارات)")
 CAUSE = re.compile(r"غار|طيران|قصف|صاروخ|صواريخ|مسير|مسيّر|حوثي|استهد|هجوم|اشتباك|قذيف|مدفع|عبوة|لغم")
 # 'قصف' on a Houthi facility far from any front line (port, airport, depots, 'capabilities') is a strike from the air, not artillery
@@ -847,7 +848,7 @@ FACILITY_STRIKE = re.compile(r"قصف\w*\s+(?:\S+\s+){0,3}?(?:قدرات|منش�
 ARTY = re.compile(r"مدفع\w*|هاون|قذائف|قذيفة|كاتيوشا|دبابة|دبابات|قنص|مواجهات|اشتباك\w*|معارك|جبهة|جبهات")
 def kind(text):
     if SUMMARY.search(text): return None
-    if HEARD_ONLY.search(text) and not CAUSE.search(HEARD_ONLY.sub(" ", text)): return None
+    if heard_only(text): return "boom"   # explosions heard, cause not named: its own honest marker (owner, 15 Dec), absorbed later by the cause report
     if FACILITY_STRIKE.search(text) and not ARTY.search(text) and re.search(r"حوثي", text) and not re.search(r"(?:قصف|قصفت|قصفوا)\s+(?:ال)?حوثي|حوثي\w*\s+(?:\S+\s+){0,2}?(?:يقصف|قصف)", text): return "air"
     if FUNERAL.search(text) and not re.search(r"غارة|غارات|هجوم|استهداف", text): return None
     if re.search(r"نزع الألغام|إزالة الألغام|تفكيك (?:الألغام|ألغام)|مشروع مسام", text): return "hum"
@@ -1091,6 +1092,8 @@ def main():
         print("dropped (inside Saudi territory):", ev[k].get("place")); del ev[k]
     nm = consolidate(ev, merged)
     if nm: print("merged duplicate reports of the same incident:", nm)
+    nb = absorb_booms(ev, merged, km_between)
+    if nb: print("explosions heard, now explained by a cause report:", nb)
     merged = {k: v for k, v in list(merged.items())[-400:]}
     items = sorted(ev.values(), key=lambda e: e["t"], reverse=True)[:120]
     try:
