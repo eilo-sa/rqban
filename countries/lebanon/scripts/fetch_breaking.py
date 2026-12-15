@@ -4,6 +4,7 @@
 import json, os, re, sys, hashlib, urllib.request
 from datetime import datetime, timezone, timedelta
 from lb_common import lb_channels, TG, iso, banned, KEY, SKIP, foreign_only
+from promo import is_promo, untag, note
 OUT = "breaking.json"
 CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in lb_channels()}
 URG = re.compile(r"عاجل|غارة|غارات|قصف|صاروخ|صواريخ|مسيّرة|مسيرة|انفجار|اشتباك|هجوم|استهداف|يستهدف|اعتراض|قتلى|مقتل|معارك|توغل|ضربة|ضربات|تصعيد")
@@ -15,6 +16,7 @@ def tidy(x):
     x = re.sub(r"\s*(?:للتفاصيل|[أا]خبار\s*الجديد|بالفيديو\s*:?\s*$).*$", "", x)            # Al Jadeed / MTV link teasers and trailing tags
     x = re.sub(r"\s*@\w+|\s*⏬", "", x)
     x = re.sub(r"\s*LBCI\w*(?:\s+[A-Za-z]\w*)*(?:\s+لبنان)?\s*$", "", x)                    # LBCI hashtag tail: 'LBCI LBCILebanon LBCINews BreakingNews Lebanon لبنان'
+    x = untag(x)                                                                             # 'الجديد نشرة الأخبار لبنان …' programme tag
     x = re.sub(r"\s*(?:الجديد\s+)?وهلق شو\s*$|\s*الجديد\s*$", "", x)                         # programme / outlet name glued to the end
     return x.strip()
 def clean(t):
@@ -28,10 +30,13 @@ def clean(t):
         if len(out.split()) >= 8: break
         out += " — " + p
     return tidy(out)
-def good(h): return len(h.split()) >= 6 and KEY.search(h) and not SKIP.search(h) and not banned(h) and not foreign_only(h)
+def good(h): return len(h.split()) >= 6 and KEY.search(h) and not SKIP.search(h) and not banned(h) and not foreign_only(h) and not is_promo(h)
 now = datetime.now(timezone.utc)
-try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
-except Exception: old = []
+try: _OLD = json.load(open(OUT, encoding="utf-8"))
+except Exception: _OLD = {}
+old = _OLD.get("items", []); PROMO = _OLD.get("promo", [])
+for _x in old:
+    if is_promo(_x.get("h", "")): note(PROMO, _x["h"], _x.get("s"), _x.get("t"))
 for _x in old: _x["h"] = tidy(_x.get("h", ""))
 names = {v[0] for v in CH.values()}
 by = {x["id"]: x for x in old if x.get("s") in names and good(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
@@ -73,6 +78,7 @@ for ch, (name, tier, brk) in CH.items():
         raw = m["text"].strip(); t = iso(m["time"])
         if not raw or not t or now - datetime.fromisoformat(t.replace("Z", "+00:00")) > timedelta(hours=24): continue
         h = clean(raw)
+        if is_promo(h): note(PROMO, h, name, t); continue                                   # bulletin / programme plug: not news
         if len(h) < 20 or not good(h): continue
         u = brk or h.startswith("عاجل") or bool(URG.search(h))
         h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)[:220]
@@ -93,6 +99,7 @@ before = len(by)
 items = sorted(merge_stories(list(by.values()), _PLACES), key=lambda x: x["t"], reverse=True)[:80]   # one item per story, however many outlets carried it
 if before != len(items): print("merged", before - len(items), "duplicate stories")
 if not ok: print("all channels failed; keep old"); sys.exit(0)
-if items == sorted(old, key=lambda x: x["t"], reverse=True)[:80]: print("no change"); sys.exit(0)
-json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+PROMO = [x for x in PROMO if x.get("t") and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)]
+if items == sorted(old, key=lambda x: x["t"], reverse=True)[:80] and PROMO == _OLD.get("promo", []): print("no change"); sys.exit(0)
+json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items, "promo": PROMO}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("saved", len(items), "urgent", sum(x["u"] for x in items))

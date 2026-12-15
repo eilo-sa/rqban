@@ -5,6 +5,7 @@ import json, os, re, sys, hashlib, urllib.request
 from datetime import datetime, timezone, timedelta
 from fetch_civil import TG, iso
 from fetch_ticker import BAN, channels
+from promo import is_promo, untag, note
 OUT = "breaking.json"
 # channel -> (display name, tier, whole channel is breaking-only). Defined in server/control.json.
 CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in channels()}
@@ -23,12 +24,13 @@ def clean(t):
     for p in paras[1:3]:
         if len(out.split()) >= 8: break
         out += " — " + p
-    return out
+    return untag(out)
 now = datetime.now(timezone.utc)
-try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
-except Exception: old = []
+try: _OLD = json.load(open(OUT, encoding="utf-8"))
+except Exception: _OLD = {}
+old = _OLD.get("items", []); PROMO = _OLD.get("promo", [])
 for _x in old: _x["h"] = re.sub(r"\s*%0[AaDd]|%20", " ", _x.get("h", "")).strip()
-by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
+by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and not is_promo(x["h"]) and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
 seen = {re.sub(r"\W", "", x["h"])[:50] for x in by.values()}
 ok = 0
 def _get(ch):   # all channels are fetched at the same time: one cycle takes as long as the slowest channel, not the sum of all
@@ -48,6 +50,7 @@ for ch, (name, tier, brk) in CH.items():
         raw = m["text"].strip(); t = iso(m["time"])
         if not raw or not t or now - datetime.fromisoformat(t.replace("Z", "+00:00")) > timedelta(hours=24): continue
         h = clean(raw)
+        if is_promo(h): note(PROMO, h, name, t); continue                                   # bulletin / programme plug: not news
         if len(h) < 20 or len(h.split()) < 6 or not KEY.search(h) or SKIP.search(h) or BAN.search(h): continue
         u = brk or h.startswith("عاجل") or bool(URG.search(h))
         h = re.sub(r"^عاجل\s*[|:\-–]?\s*", "", h)[:220]
@@ -67,6 +70,7 @@ try:
     import latency; latency.record(NEWD)
 except Exception as _e: print("latency log failed:", _e)
 if not ok: print("all channels failed; keep old"); sys.exit(0)
-if items == sorted(old, key=lambda x: x["t"], reverse=True)[:40]: print("no change"); sys.exit(0)
-json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+PROMO = [x for x in PROMO if x.get("t") and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)]
+if items == sorted(old, key=lambda x: x["t"], reverse=True)[:40] and PROMO == _OLD.get("promo", []): print("no change"); sys.exit(0)
+json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items, "promo": PROMO}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("saved", len(items), "urgent", sum(x["u"] for x in items))

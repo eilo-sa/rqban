@@ -628,6 +628,7 @@ def build_state():
         "audit": audit_tail(), "log": list(ctx["logs"]())[-120:],
         "history": sorted(os.listdir(os.path.join(adir(), "history")))[::-1][:30],
         "countries": _country_state(ctx["work"], eff, chans), "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM), "push": push_state_view(),
+        "promo": {"yemen": (_read(os.path.join(ctx["work"], "breaking.json"), {}) or {}).get("promo") or [], "lebanon": (_read(os.path.join(ctx["work"], "lebanon", "breaking.json"), {}) or {}).get("promo") or []},
     }
 
 # ---------------------------------------------------------------- mobile push (web app notifications)
