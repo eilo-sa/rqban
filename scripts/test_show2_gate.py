@@ -15,7 +15,8 @@ for rel in ("countries/yemen/index.html", "countries/lebanon/index.html"):
     check("if(s2Enabled()){setTimeout(s2Mk,1800)}" in h, rel + ": nothing is created unless enabled")
 check(os.path.getsize(os.path.join(root, "countries/yemen/show2/voice.mp3")) > 100000, "voice clip present")
 check(os.path.getsize(os.path.join(root, "countries/yemen/show2/portrait.webp")) > 20000, "portrait present")
-check(os.path.getsize(os.path.join(root, "countries/yemen/show2/pix-ar.woff2")) > 10000, "pixel font present")
+check(os.path.getsize(os.path.join(root, "countries/yemen/show2/pix8.woff2")) > 2000, "8-bit pixel font present")
+check(os.path.exists(os.path.join(root, "countries/yemen/show2/LICENSE-Unifont.txt")), "pixel lettering license kept with the files")
 try:
     import json as _j
     _w = _j.load(open(os.path.join(root, "countries/yemen/show2/words.json"), encoding="utf-8"))
