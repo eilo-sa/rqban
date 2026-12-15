@@ -43,7 +43,7 @@
 --hou:#22c55e;--gov:#3b82f6;--stc:#ef4444;--nr:#f59e0b;--aq:#a855f7;--con:#e5e7eb}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%}html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow:hidden}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;direction:ltr;unicode-bidi:isolate}
 #app{position:fixed;inset:0;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:20px 52px 42px auto minmax(0,1fr)}
@@ -843,7 +843,7 @@ function apply(t){DAY=t==='day';D.setAttribute('data-theme',DAY?'day':'night');
  var x=document.getElementById('rqdayx');if(!x){x=document.createElement('style');x.id='rqdayx';x.dataset.nod='1';x.textContent=XCSS;document.head.appendChild(x)}
  observe(DAY);if(document.body)walk(document.body);else document.addEventListener('DOMContentLoaded',function(){walk(document.body)},{once:true});
  document.querySelectorAll('style').forEach(function(st){if(st.dataset.nod)return;if(!SAVE.has(st))SAVE.set(st,st.textContent);st.textContent=t==='day'?SAVE.get(st).replace(/\{[^{}]*\}/g,conv):SAVE.get(st)});
- var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t==='day'?'#f4efe4':'#000000'}
+ var mt=document.querySelector('meta[name=theme-color]'),col=t==='day'?'#f4efe4':'#000000';if(mt){var nm=document.createElement('meta');nm.name='theme-color';nm.content=col;mt.replaceWith(nm)}}   /* iPhone ignores a changed value on the same tag, so a fresh tag is inserted */
 // canvases (globe, boot screen) follow the theme at draw time; a canvas marked data-keep (flags, shared brief image) is never touched
 try{var CP=CanvasRenderingContext2D.prototype;['fillStyle','strokeStyle','shadowColor'].forEach(function(k){var d=Object.getOwnPropertyDescriptor(CP,k);if(!d||!d.set)return;
  Object.defineProperty(CP,k,{configurable:true,get:d.get,set:function(v){d.set.call(this,DAY&&typeof v==='string'&&!(this.canvas&&this.canvas.dataset&&this.canvas.dataset.keep)?conv(' '+v).slice(1):v)}})});
