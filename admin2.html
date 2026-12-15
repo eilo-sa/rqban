@@ -738,8 +738,41 @@ PAGES.log=function(){return header('سجل العمليات','تعديلات ا�
 PAGES.banned=PAGES.banned;
 /* overview: remove invented deltas/sparklines */
 const _ov=PAGES.overview;PAGES.overview=function(){return _ov().replace(/<b class="up">[^<]*<\/b> منذ الصباح/,'آخر 24 ساعة').replace(/<b class="up">\+2<\/b> عن أمس/,'من آخر تدقيق').replace(/<span class="up">\+8%<\/span> عن أمس/,'').replace(/<svg class="sp"[\s\S]*?<\/svg>/g,'').replace(/اليوم <b class="mono">[^<]*<\/b> زائر · /,'اليوم <b class="mono">'+((SD.visits&&SD.visits.today||{}).visitors??0)+'</b> زائر')};
+/* ---- batch 1: kinds / layers / filters / score / fixes (live) ---- */
+const rxs=s=>esc(String(s||'').length>70?String(s).slice(0,70)+'…':String(s||'—'));
+const evCount=()=>{const n={};C().events.forEach(e=>n[e.k]=(n[e.k]||0)+1);return n};
+const roNote=t=>`<div class="note">${t}</div>`;
+PAGES.kinds=function(){const slug=S.scope==='lebanon'?'lebanon':'yemen';const kk=slug==='lebanon'?(((SD.countries||{}).lebanon||{}).kinds||{}).kinds:((SD.kinds||{}).kinds);const n=evCount();const core=Object.entries(KINDS).filter(([k])=>!(kk||[]).some(x=>x.key===k));
+ const cust=(kk||[]).map(k=>`<section class="card"><h3><span style="display:inline-block;width:14px;height:14px;border-radius:4px;background:${esc(k.color||'#94a3b8')};vertical-align:middle;margin-inline-end:8px"></span>${esc(k.name)} <span class="chip ${k.on?'g':''}">${k.on?'مفعّل':'موقوف'}</span></h3><div class="sub">${esc(k.desc||'')}</div><div class="note">المفتاح <b class="mono">${esc(k.key)}</b> · على الخريطة الآن: <b class="mono">${n[k.key]||0}</b></div><div class="note">كلمات التصنيف: <span class="mono">${rxs(k.rx)}</span></div></section>`).join('');
+ return header('الأنواع والأيقونات','أنواع الأحداث الأساسية (ثابتة في الكود) والمضافة من اللوحة، وعدد ما على الخريطة منها الآن. (قراءة فقط)')+
+ (cust?`<h3 style="margin:14px 4px 8px">أنواع مضافة (${(kk||[]).length})</h3><div class="grid g3">${cust}</div>`:'<div class="note">لا أنواع مضافة لهذه الدولة.</div>')+
+ `<h3 style="margin:18px 4px 8px">أنواع أساسية</h3><div class="grid g3">${core.map(([k,K])=>`<section class="card"><h3><span class="kd">${kIcon(k,16)}</span>${esc(K.n)}</h3><div class="note">المفتاح <b class="mono">${esc(k)}</b> · على الخريطة الآن: <b class="mono">${n[k]||0}</b></div></section>`).join('')}</div>`+roNote('تعديل الأنواع من اللوحة القديمة حالياً.')+related()};
+PAGES.layers=function(){const slug=S.scope==='lebanon'?'lebanon':'yemen';const fl=slug==='lebanon'?((SD.countries||{}).lebanon||{}).files||{}:(SD.status||{}).feeds||{};const eff=SD.effective_feeds||{};
+ return header('طبقات الخريطة','كل مصدر بيانات يغذّي طبقة على الخريطة، وهل هو يعمل الآن وكم عنصراً فيه. (قراءة فقط)')+card(`${ic('layers')}الطبقات`,`<div class="list">${Object.entries(fl).map(([k,f])=>{const on=slug==='lebanon'?true:(f.on!==false);return `<div class="it"><div class="tx"><b>${esc(FEEDN[k]||k)}</b><small>${f.items==null?'—':f.items+' عنصر'} · ${agoAr(f.age_min)}</small></div><span class="chip ${on?'g':'r'}">${on?'ظاهرة':'موقوفة'}</span></div>`}).join('')||'<div class="note">لا بيانات</div>'}</div>`)+roNote('التشغيل والإيقاف من اللوحة القديمة حالياً.')+related()};
+let FLT='';
+PAGES.filters=function(){const ex=SD.ban_phrases_extra||[],repo=SD.ban_phrases_repo||[],rj=SD.reject_sources_extra||[];const slug=S.scope==='lebanon'?'lebanon':'yemen';const held=(SD.held||{})[slug]||[];
+ return header('الفلاتر والكلمات','عبارات (regex) ترفض الخبر إن ظهرت في العنوان، تضاف فوق الفلاتر الثابتة في الكود ولا تضعفها.')+
+ `<div class="grid g2">`+card(`${ic('filter')}عبارات ممنوعة إضافية (عامة)`,`<div class="chips">${ex.map((w,i)=>`<span class="chip r">${esc(w)} <button class="gh" data-lf="del:${i}" aria-label="حذف" style="background:none;border:0;color:inherit;cursor:pointer">${ic('trash',12)}</button></span>`).join('')||'<span class="note">لا عبارات مضافة</span>'}</div><label class="fld">${ic('plus',16)}<input id="lfin" placeholder="أضف عبارة واضغط Enter"></label><div class="note">تُحفظ فوراً وتُطبَّق على الجلب القادم. العبارة تُفحص قبل الحفظ.</div>`)+
+ card(`${ic('lock')}الفلاتر الثابتة في الكود`,`<div class="chips">${repo.slice(0,40).map(w=>`<span class="chip">${esc(w)}</span>`).join('')||'<span class="note">—</span>'}</div>${repo.length>40?roNote('و '+(repo.length-40)+' أخرى'):''}`)+`</div>`+
+ card(`${ic('megaphone')}مصادر مرفوضة إضافية`,`<div class="chips">${rj.map(w=>`<span class="chip r">${esc(w)}</span>`).join('')||'<span class="note">لا شيء</span>'}</div>`)+
+ card(`${ic('bell')}أخبار محتجزة الآن (${held.length})`,`<div class="list">${held.slice(0,20).map(h=>`<div class="it"><div class="tx"><b>${esc(h.title||h.text||h.h||JSON.stringify(h).slice(0,100))}</b><small>${esc(h.src||h.source||'')} ${esc(h.why||h.reason||'')}</small></div></div>`).join('')||'<div class="note">لا شيء محتجز</div>'}</div>`)+related()};
+document.addEventListener('click',async ev=>{const t=ev.target.closest('[data-lf]');if(!t)return;const [a,i]=t.dataset.lf.split(':');if(a!=='del')return;
+ const ex=(SD.ban_phrases_extra||[]).filter((_,j)=>j!==+i);try{await api2('save',{ban_phrases_extra:ex});await loadState();toast(`${ic('check')}<span><b>حُذفت العبارة</b></span>`)}catch(e){toast(esc(e.message))}});
+document.addEventListener('keydown',async ev=>{if(ev.key!=='Enter'||ev.target.id!=='lfin')return;const v=ev.target.value.trim();if(!v)return;try{new RegExp(v)}catch(_){return toast('تعبير غير صالح')}
+ if((SD.ban_phrases_extra||[]).includes(v))return toast('العبارة موجودة');try{await api2('save',{ban_phrases_extra:[...(SD.ban_phrases_extra||[]),v]});await loadState();toast(`${ic('check')}<span><b>أُضيفت العبارة</b></span>`)}catch(e){toast(esc(e.message))}});
+PAGES.score=function(){const a=(SD.extra||{}).accuracy||{},c=a.counts||{},chk=a.checked||{};const iss=a.issues||[];const hi=a.history||[];
+ const sev={high:'r',med:'y',low:''};const sn={high:'عالية',med:'متوسطة',low:'منخفضة'};
+ return header('مؤشر الدقة','تدقيق آلي مستمر لما تعرضه الخريطة: المكان داخل المحافظة المذكورة، الجهة الصحيحة، صدق علامة «تقريبي». (اليمن)')+
+ `<div class="grid g4">${[['آخر تدقيق',a.updated?hm(a.updated):'—'],['أحداث مفحوصة',chk.events??'—'],['مشاكل عالية',c.high??0],['متوسطة / منخفضة',(c.med??0)+' / '+(c.low??0)]].map(k=>`<section class="card kpi"><span class="lb">${k[0]}</span><span class="v">${k[1]}</span></section>`).join('')}</div>`+
+ card(`${ic('target')}المشاكل المرصودة (${iss.length})`,`<div class="list">${iss.slice(0,30).map(i=>`<div class="it"><div class="tx"><b>${esc(i.msg||i.m||'')}</b><small>${esc(i.area||'')} · ${esc(String(i.ref||'').slice(0,60))}</small></div><span class="chip ${sev[i.sev]||''}">${sn[i.sev]||esc(i.sev||'')}</span></div>`).join('')||'<div class="it"><div class="tx"><b>لا مشاكل</b></div></div>'}</div>`)+
+ (Array.isArray(hi)&&hi.length?card(`${ic('clock')}السجل`,`<div class="note">${hi.slice(-12).map(h=>typeof h==='object'?esc(JSON.stringify(h).slice(0,90)):esc(h)).join('<br>')}</div>`):'')+related()};
+PAGES.fixes=function(){const m=(SD.extra||{}).events_meta||{},a=(SD.extra||{}).accuracy||{};
+ return header('التصحيحات الآلية','ما يفعله الخادم بنفسه على الأحداث: دمج التقارير المتكررة وتحديد المكان. (قراءة فقط)')+
+ `<div class="grid g3">${[['تقارير مدموجة',m.merged??0],['محرّك تحديد المكان',m.geocoder||'—'],['آخر تحديث للأحداث',m.updated?hm(m.updated):'—']].map(k=>`<section class="card kpi"><span class="lb">${k[0]}</span><span class="v" style="font-size:24px">${esc(k[1])}</span></section>`).join('')}</div>`+
+ roNote('التراجع عن تصحيح بعينه غير متاح بعد؛ المدمج يُعاد حسابه مع كل جلب. سجل ما يصحّحه الفحص الساعي يظهر في «سجل العمليات».')+related()};
+
 /* pages not wired yet */
-const PENDING=['kinds','layers','occ','roads','filters','score','fixes','ai','civil','push','maint','show','gate','backup','budget'];
+const PENDING=['occ','roads','ai','civil','push','maint','show','gate','backup','budget'];
 PENDING.forEach(k=>{const f=PAGES[k];if(!f)return;PAGES[k]=function(){return `<div class="card" style="border-color:rgba(255,201,61,.4)"><b style="color:var(--yl)">قيد الربط</b> — هذه الصفحة تعرض بيانات تجريبية للشكل فقط، وستُربط بالبيانات الحية في المرحلة التالية. استعمل <a href="/admin" style="color:var(--bl)">اللوحة الحالية</a> لهذا القسم.</div>`+f()}});
 /* read-only guard */
 document.addEventListener('click',ev=>{const t=ev.target.closest('[data-sw],[data-act],[data-unm],[data-ev],[data-src]');if(!t)return;
