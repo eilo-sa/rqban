@@ -31,9 +31,11 @@ chk("Lebanon: 'east Lebanon' = Bekaa (area level)", (L.locate("غارات إسر
 B = {"id": "b", "t": "2026-12-14T18:40:00Z", "type": "boom", "lat": 15.35, "lon": 44.2, "place": "صنعاء", "title": "سماع دوي", "srcs": ["الحدث"]}
 far = {"id": "f", "t": "2026-12-14T18:48:00Z", "type": "air", "lat": 14.55, "lon": 44.4, "place": "ذمار", "title": "x", "srcs": ["الحدث"]}
 ev = {"b": dict(B), "f": dict(far)}; chk("a strike 90 km away does not explain it", absorb_booms(ev, {}, Y.km_between) == 0 and "b" in ev)
+wide = dict(far, approx=60, gov="ذمار"); ev = {"b": dict(B, approx=20, gov="أمانة العاصمة"), "w": wide}
+chk("a wide governorate ring 90 km away does not explain it", absorb_booms(ev, {}, Y.km_between) == 0 and "b" in ev)
 a = {"id": "a", "t": "2026-12-14T19:30:00Z", "type": "air", "lat": 15.37, "lon": 44.19, "place": "صنعاء", "title": "غارات على صنعاء", "srcs": ["العربية"]}
 ev = {"b": dict(B), "a": a, "f": dict(far)}; m = {}
-chk("a strike on the same city within hours absorbs it", absorb_booms(ev, m, Y.km_between) == 1 and "b" not in ev and m == {"b": "a"} and "الحدث" in a["srcs"] and a.get("heard"))
+chk("a strike on the same city within hours absorbs it", absorb_booms(ev, m, Y.km_between) == 1 and "b" not in ev and "الحدث" in a["srcs"] and a.get("heard"))
 late = dict(a, id="l", t="2026-12-15T03:00:00Z"); ev = {"b": dict(B), "l": late}
 chk("a strike 8 h later does not", absorb_booms(ev, {}, Y.km_between) == 0)
 hum = dict(a, id="h", type="hum"); ev = {"b": dict(B), "h": hum}

@@ -1078,7 +1078,7 @@ def main():
             if c["tr"] < hit["tr"]: hit.update(title=c["h"][:220], src=c["s"], tr=c["tr"], url=c["url"])
             continue
         eid = hashlib.sha1((c["k"] + n + c["h"][:50]).encode()).hexdigest()[:10]
-        if eid in ev or eid in merged: continue
+        if eid in ev or (eid in merged and c["k"] != "boom"): continue   # a boom is never kept out by an old merge (absorb_booms re-decides every run)
         nl, ng = finalize(eid, c["p"])
         ev[eid] = {"id": eid, "t": c["t"], "type": c["k"], "lat": nl, "lon": ng, "place": n,
                    "prec": lv, "role": role, "side": fside, "gv": GV, "title": c["h"][:220], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
