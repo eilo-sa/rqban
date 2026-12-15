@@ -1,0 +1,7 @@
+{
+ "slug": "iran",
+ "name": "إيران",
+ "page": "countries/iran/index.html",
+ "_": "Phase 1 only: map data and gazetteer. No lanes, so nothing runs. The country stays OFF until control feed 'country.iran' is true. Neutral monitoring: descriptive actor labels, no zones of control.",
+ "lanes": {}
+}

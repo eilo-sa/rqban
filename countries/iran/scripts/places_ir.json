@@ -1,0 +1,982 @@
+{
+ "_": "Gazetteer of Iran for the event rules. k: city / airport / province / facility / water. acc: 1 = exact site, 2 = within a few km, 3 = city / area level only.",
+ "provinces": [
+  {
+   "ar": "أذربيجان الغربية",
+   "en": "West Azerbaijan"
+  },
+  {
+   "ar": "أذربيجان الشرقية",
+   "en": "East Azerbaijan"
+  },
+  {
+   "ar": "أردبيل",
+   "en": "Ardabil"
+  },
+  {
+   "ar": "جيلان",
+   "en": "Gilan"
+  },
+  {
+   "ar": "كردستان",
+   "en": "Kurdistan"
+  },
+  {
+   "ar": "كرمانشاه",
+   "en": "Kermanshah"
+  },
+  {
+   "ar": "إيلام",
+   "en": "Ilam"
+  },
+  {
+   "ar": "خوزستان",
+   "en": "Khuzestan"
+  },
+  {
+   "ar": "خراسان الشمالية",
+   "en": "North Khorasan"
+  },
+  {
+   "ar": "غلستان",
+   "en": "Golestan"
+  },
+  {
+   "ar": "خراسان رضوي",
+   "en": "Razavi Khorasan"
+  },
+  {
+   "ar": "خراسان جنوبي",
+   "en": "South Khorasan"
+  },
+  {
+   "ar": "سيستان وبلوشستان",
+   "en": "Sistan and Baluchestan"
+  },
+  {
+   "ar": "بوشهر",
+   "en": "Bushehr"
+  },
+  {
+   "ar": "هرمزغان",
+   "en": "Hormozgan"
+  },
+  {
+   "ar": "مازندران",
+   "en": "Mazandaran"
+  },
+  {
+   "ar": "سمنان",
+   "en": "Semnan"
+  },
+  {
+   "ar": "زنجان",
+   "en": "Zanjan"
+  },
+  {
+   "ar": "قزوين",
+   "en": "Qazvin"
+  },
+  {
+   "ar": "مركزي",
+   "en": "Markazi"
+  },
+  {
+   "ar": "أصفهان",
+   "en": "Isfahan"
+  },
+  {
+   "ar": "تشهارمحال وبختياري",
+   "en": "Chaharmahal and Bakhtiari"
+  },
+  {
+   "ar": "كهكيلويه وبوير أحمد",
+   "en": "Kohgiluyeh and Boyer-Ahmad"
+  },
+  {
+   "ar": "فارس",
+   "en": "Fars"
+  },
+  {
+   "ar": "كرمان",
+   "en": "Kerman"
+  },
+  {
+   "ar": "همدان",
+   "en": "Hamadan"
+  },
+  {
+   "ar": "لرستان",
+   "en": "Lorestan"
+  },
+  {
+   "ar": "يزد",
+   "en": "Yazd"
+  },
+  {
+   "ar": "قم",
+   "en": "Qom"
+  },
+  {
+   "ar": "طهران",
+   "en": "Tehran"
+  },
+  {
+   "ar": "ألبرز",
+   "en": "Alborz"
+  }
+ ],
+ "places": [
+  {
+   "ar": "طهران",
+   "en": "Tehran",
+   "lat": 35.6739,
+   "lon": 51.4224,
+   "pop": 7873000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مشهد",
+   "en": "Mashhad",
+   "lat": 36.272,
+   "lon": 59.5681,
+   "pop": 2469000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "أصفهان",
+   "en": "Isfahan",
+   "lat": 32.702,
+   "lon": 51.6981,
+   "pop": 1628000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كرج",
+   "en": "Karaj",
+   "lat": 35.8023,
+   "lon": 50.9681,
+   "pop": 1423000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "تبريز",
+   "en": "Tabriz",
+   "lat": 38.0882,
+   "lon": 46.2993,
+   "pop": 1413000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "شيراز",
+   "en": "Shiraz",
+   "lat": 29.6319,
+   "lon": 52.5681,
+   "pop": 1240000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الأهواز",
+   "en": "Ahvaz",
+   "lat": 31.2819,
+   "lon": 48.7181,
+   "pop": 996000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "قم",
+   "en": "Qom",
+   "lat": 34.652,
+   "lon": 50.9481,
+   "pop": 973000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كرمانشاه",
+   "en": "Kermanshah",
+   "lat": 34.382,
+   "lon": 47.0581,
+   "pop": 828313,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "زاهدان",
+   "en": "Zahedan",
+   "lat": 29.5,
+   "lon": 60.83,
+   "pop": 598887,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "رشت",
+   "en": "Rasht",
+   "lat": 37.3,
+   "lon": 49.63,
+   "pop": 594590,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كرمان",
+   "en": "Kerman",
+   "lat": 30.3,
+   "lon": 57.08,
+   "pop": 577514,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "أرومية",
+   "en": "Urmia",
+   "lat": 37.53,
+   "lon": 45.0,
+   "pop": 577307,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مدينة همدان",
+   "en": "Hamadan",
+   "lat": 34.796,
+   "lon": 48.515,
+   "pop": 528256,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "أراك",
+   "en": "Arak",
+   "lat": 34.0804,
+   "lon": 49.7,
+   "pop": 503647,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "يزد",
+   "en": "Yazd",
+   "lat": 31.9201,
+   "lon": 54.37,
+   "pop": 477905,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "قزوين",
+   "en": "Qazvin",
+   "lat": 36.27,
+   "lon": 50.0,
+   "pop": 464551,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بندر عباس",
+   "en": "Bandar-e-Abbas",
+   "lat": 27.2041,
+   "lon": 56.2721,
+   "pop": 461499,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "خميني شهر",
+   "en": "Khomeini Shahr",
+   "lat": 32.7004,
+   "lon": 51.47,
+   "pop": 437138,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "أردبيل",
+   "en": "Ardabil",
+   "lat": 38.25,
+   "lon": 48.3,
+   "pop": 414603,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "خرم آباد",
+   "en": "Khorramabad",
+   "lat": 33.4804,
+   "lon": 48.35,
+   "pop": 375198,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "عبادان",
+   "en": "Abadan",
+   "lat": 30.3307,
+   "lon": 48.2797,
+   "pop": 370180,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "زنجان",
+   "en": "Zanjan",
+   "lat": 36.67,
+   "lon": 48.5,
+   "pop": 357471,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "سنندج",
+   "en": "Sanandaj",
+   "lat": 35.3,
+   "lon": 47.02,
+   "pop": 349176,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بیرجند",
+   "en": "Birjand",
+   "lat": 32.88,
+   "lon": 59.2199,
+   "pop": 324703,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "دزفول",
+   "en": "Dezful",
+   "lat": 32.3804,
+   "lon": 48.47,
+   "pop": 315482,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "جرجان",
+   "en": "Gorgan",
+   "lat": 36.8303,
+   "lon": 54.48,
+   "pop": 281023,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "ساري",
+   "en": "Sari",
+   "lat": 36.5504,
+   "lon": 53.1,
+   "pop": 271467,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بروجرد",
+   "en": "Borujerd",
+   "lat": 33.92,
+   "lon": 48.8,
+   "pop": 251958,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كاشان",
+   "en": "Kashan",
+   "lat": 33.9804,
+   "lon": 51.58,
+   "pop": 250000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "زابل",
+   "en": "Zabol",
+   "lat": 31.0215,
+   "lon": 61.4815,
+   "pop": 233968,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "سبزوار",
+   "en": "Sabzewar",
+   "lat": 36.22,
+   "lon": 57.63,
+   "pop": 226183,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "نيسابور",
+   "en": "Neyshabur",
+   "lat": 36.22,
+   "lon": 58.82,
+   "pop": 221700,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "آمل",
+   "en": "Amol",
+   "lat": 36.4713,
+   "lon": 52.3633,
+   "pop": 221650,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بجنورد",
+   "en": "Bojnurd",
+   "lat": 37.47,
+   "lon": 57.32,
+   "pop": 208582,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "خوي",
+   "en": "Khvoy",
+   "lat": 38.5304,
+   "lon": 44.97,
+   "pop": 202728,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "ورامين",
+   "en": "Varamin",
+   "lat": 35.3166,
+   "lon": 51.6466,
+   "pop": 179603,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "ملاير",
+   "en": "Malayer",
+   "lat": 34.32,
+   "lon": 48.85,
+   "pop": 176573,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "ساوة",
+   "en": "Saveh",
+   "lat": 35.0218,
+   "lon": 50.3314,
+   "pop": 175533,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "سيرجان",
+   "en": "Sirjan",
+   "lat": 29.47,
+   "lon": 55.73,
+   "pop": 175000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بوشهر",
+   "en": "Bandar-e Bushehr",
+   "lat": 28.92,
+   "lon": 50.83,
+   "pop": 169060,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مهاباد",
+   "en": "Mahabad",
+   "lat": 36.7704,
+   "lon": 45.72,
+   "pop": 162434,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كنبد كاووس",
+   "en": "Gonbad-e Kavus",
+   "lat": 37.2518,
+   "lon": 55.1715,
+   "pop": 159982,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كاشمر",
+   "en": "Kashmar",
+   "lat": 35.1814,
+   "lon": 58.4515,
+   "pop": 157135,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مسجد سليمان",
+   "en": "Masjed Soleyman",
+   "lat": 31.98,
+   "lon": 49.2999,
+   "pop": 153663,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "إيلام",
+   "en": "Ilam",
+   "lat": 33.6304,
+   "lon": 46.43,
+   "pop": 152894,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مراغة",
+   "en": "Maragheh",
+   "lat": 37.4204,
+   "lon": 46.22,
+   "pop": 151385,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "قوتشان",
+   "en": "Quchan",
+   "lat": 37.1118,
+   "lon": 58.5015,
+   "pop": 145531,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "شاهرود",
+   "en": "Shahrud",
+   "lat": 36.4229,
+   "lon": 54.9629,
+   "pop": 131889,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "شهركرد",
+   "en": "Shahrekord",
+   "lat": 32.321,
+   "lon": 50.854,
+   "pop": 129153,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مرودشت",
+   "en": "Marv Dasht",
+   "lat": 29.8014,
+   "lon": 52.8215,
+   "pop": 125000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مدينة سمنان",
+   "en": "Semnan",
+   "lat": 35.5548,
+   "lon": 53.3743,
+   "pop": 124826,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "فسا",
+   "en": "Fasa",
+   "lat": 28.9718,
+   "lon": 53.6715,
+   "pop": 124458,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "شهرضا",
+   "en": "Qomsheh",
+   "lat": 32.0115,
+   "lon": 51.8597,
+   "pop": 118301,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "تربت جام",
+   "en": "Torbat-e Jam",
+   "lat": 35.2233,
+   "lon": 60.6129,
+   "pop": 104578,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "أهر",
+   "en": "Ahar",
+   "lat": 38.4829,
+   "lon": 47.0629,
+   "pop": 103639,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بم",
+   "en": "Bam",
+   "lat": 29.1077,
+   "lon": 58.362,
+   "pop": 99268,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "ياسوج",
+   "en": "Yasuj",
+   "lat": 30.659,
+   "lon": 51.594,
+   "pop": 96786,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بهبهان",
+   "en": "Behbehan",
+   "lat": 30.5818,
+   "lon": 50.2615,
+   "pop": 85707,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "تشابهار",
+   "en": "Chabahar",
+   "lat": 25.3004,
+   "lon": 60.6299,
+   "pop": 65801,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بيجار",
+   "en": "Bijar",
+   "lat": 35.8741,
+   "lon": 47.5937,
+   "pop": 53871,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "قصر شيرين",
+   "en": "Qasr-e Shirin",
+   "lat": 34.5124,
+   "lon": 45.5772,
+   "pop": 11202,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "يزدان",
+   "en": "Yazdan",
+   "lat": 33.5065,
+   "lon": 60.8938,
+   "pop": 2000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مطار الأهواز الدولي",
+   "en": "Ahvaz International Airport",
+   "lat": 31.3432,
+   "lon": 48.7471,
+   "k": "airport",
+   "acc": 2
+  },
+  {
+   "ar": "مطار زاهدان الدولي",
+   "en": "Zahedan Airport",
+   "lat": 29.4753,
+   "lon": 60.9007,
+   "k": "airport",
+   "acc": 2
+  },
+  {
+   "ar": "مطار بندر عباس الدولي",
+   "en": "Bandar Abbas International Airport",
+   "lat": 27.2103,
+   "lon": 56.3689,
+   "k": "airport",
+   "acc": 2
+  },
+  {
+   "ar": "مطار تبريز الدولي",
+   "en": "Tabriz International Airport",
+   "lat": 38.1311,
+   "lon": 46.2447,
+   "k": "airport",
+   "acc": 2
+  },
+  {
+   "ar": "مطار أصفهان الدولي",
+   "en": "Isfahan International Airport",
+   "lat": 32.7461,
+   "lon": 51.8764,
+   "k": "airport",
+   "acc": 2
+  },
+  {
+   "ar": "مطار مشهد الدولي",
+   "en": "Mashhad International Airport",
+   "lat": 36.2276,
+   "lon": 59.6422,
+   "k": "airport",
+   "acc": 2
+  },
+  {
+   "ar": "مطار شيراز الدولي",
+   "en": "Shiraz International Airport",
+   "lat": 29.5458,
+   "lon": 52.5898,
+   "k": "airport",
+   "acc": 2
+  },
+  {
+   "ar": "مطار مهرآباد الدولي",
+   "en": "Mehrabad International Airport",
+   "lat": 35.6914,
+   "lon": 51.3208,
+   "k": "airport",
+   "acc": 2
+  },
+  {
+   "ar": "منشأة نطنز النووية",
+   "en": "Natanz",
+   "lat": 33.7243,
+   "lon": 51.7276,
+   "k": "facility",
+   "type": "nuclear",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "منشأة فوردو",
+   "en": "Fordow",
+   "lat": 34.8844,
+   "lon": 50.9965,
+   "k": "facility",
+   "type": "nuclear",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "محطة بوشهر النووية",
+   "en": "Bushehr NPP",
+   "lat": 28.8286,
+   "lon": 50.8886,
+   "k": "facility",
+   "type": "nuclear",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "مجمع بارتشين",
+   "en": "Parchin",
+   "lat": 35.52,
+   "lon": 51.77,
+   "k": "facility",
+   "type": "military",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "مفاعل أراك (خنداب)",
+   "en": "Arak / Khondab",
+   "lat": 34.37,
+   "lon": 49.24,
+   "k": "facility",
+   "type": "nuclear",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "مركز أصفهان النووي",
+   "en": "Isfahan nuclear centre",
+   "lat": 32.63,
+   "lon": 51.73,
+   "k": "facility",
+   "type": "nuclear",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "جزيرة خارك",
+   "en": "Kharg Island",
+   "lat": 29.2333,
+   "lon": 50.3167,
+   "k": "facility",
+   "type": "oil",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "ميناء بندر عباس",
+   "en": "Bandar Abbas port",
+   "lat": 27.1832,
+   "lon": 56.2666,
+   "k": "facility",
+   "type": "port",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "ميناء تشابهار",
+   "en": "Chabahar",
+   "lat": 25.2919,
+   "lon": 60.643,
+   "k": "facility",
+   "type": "port",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "عسلوية",
+   "en": "Asaluyeh",
+   "lat": 27.4766,
+   "lon": 52.6073,
+   "k": "facility",
+   "type": "oil",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "مصفاة عبادان",
+   "en": "Abadan refinery",
+   "lat": 30.3392,
+   "lon": 48.3043,
+   "k": "facility",
+   "type": "oil",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "مطار الإمام الخميني الدولي",
+   "en": "Imam Khomeini Intl",
+   "lat": 35.4161,
+   "lon": 51.1522,
+   "k": "facility",
+   "type": "airport",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "قاعدة همدان الجوية",
+   "en": "Hamadan air base",
+   "lat": 35.2111,
+   "lon": 48.6525,
+   "k": "facility",
+   "type": "airbase",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "قاعدة دزفول الجوية",
+   "en": "Dezful air base",
+   "lat": 32.4344,
+   "lon": 48.3976,
+   "k": "facility",
+   "type": "airbase",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "قاعدة شيراز الجوية",
+   "en": "Shiraz air base",
+   "lat": 29.5392,
+   "lon": 52.5898,
+   "k": "facility",
+   "type": "airbase",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "قاعدة أصفهان الجوية",
+   "en": "Isfahan air base",
+   "lat": 32.7508,
+   "lon": 51.8613,
+   "k": "facility",
+   "type": "airbase",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "مركز سمنان الفضائي",
+   "en": "Semnan space centre",
+   "lat": 35.23,
+   "lon": 53.92,
+   "k": "facility",
+   "type": "space",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "سجن إيفين",
+   "en": "Evin prison",
+   "lat": 35.8,
+   "lon": 51.39,
+   "k": "facility",
+   "type": "prison",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "مضيق هرمز",
+   "en": "Strait of Hormuz",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "k": "water",
+   "type": "water",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "الخليج العربي",
+   "en": "Persian Gulf",
+   "lat": 27.0,
+   "lon": 51.5,
+   "k": "water",
+   "type": "water",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "خليج عُمان",
+   "en": "Gulf of Oman",
+   "lat": 25.2,
+   "lon": 58.0,
+   "k": "water",
+   "type": "water",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "بحر قزوين",
+   "en": "Caspian Sea",
+   "lat": 38.0,
+   "lon": 51.0,
+   "k": "water",
+   "type": "water",
+   "acc": 3,
+   "approx": true
+  }
+ ]
+}

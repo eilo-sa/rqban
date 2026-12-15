@@ -1,0 +1,225 @@
+{
+ "_": "Curated from public knowledge, NOT surveyed. acc 1 exact, 2 within a few km, 3 area only. Verify before relying on them.",
+ "items": [
+  {
+   "ar": "منشأة نطنز النووية",
+   "en": "Natanz",
+   "lat": 33.7243,
+   "lon": 51.7276,
+   "k": "facility",
+   "type": "nuclear",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "منشأة فوردو",
+   "en": "Fordow",
+   "lat": 34.8844,
+   "lon": 50.9965,
+   "k": "facility",
+   "type": "nuclear",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "محطة بوشهر النووية",
+   "en": "Bushehr NPP",
+   "lat": 28.8286,
+   "lon": 50.8886,
+   "k": "facility",
+   "type": "nuclear",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "مجمع بارتشين",
+   "en": "Parchin",
+   "lat": 35.52,
+   "lon": 51.77,
+   "k": "facility",
+   "type": "military",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "مفاعل أراك (خنداب)",
+   "en": "Arak / Khondab",
+   "lat": 34.37,
+   "lon": 49.24,
+   "k": "facility",
+   "type": "nuclear",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "مركز أصفهان النووي",
+   "en": "Isfahan nuclear centre",
+   "lat": 32.63,
+   "lon": 51.73,
+   "k": "facility",
+   "type": "nuclear",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "جزيرة خارك",
+   "en": "Kharg Island",
+   "lat": 29.2333,
+   "lon": 50.3167,
+   "k": "facility",
+   "type": "oil",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "ميناء بندر عباس",
+   "en": "Bandar Abbas port",
+   "lat": 27.1832,
+   "lon": 56.2666,
+   "k": "facility",
+   "type": "port",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "ميناء تشابهار",
+   "en": "Chabahar",
+   "lat": 25.2919,
+   "lon": 60.643,
+   "k": "facility",
+   "type": "port",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "عسلوية",
+   "en": "Asaluyeh",
+   "lat": 27.4766,
+   "lon": 52.6073,
+   "k": "facility",
+   "type": "oil",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "مصفاة عبادان",
+   "en": "Abadan refinery",
+   "lat": 30.3392,
+   "lon": 48.3043,
+   "k": "facility",
+   "type": "oil",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "مطار الإمام الخميني الدولي",
+   "en": "Imam Khomeini Intl",
+   "lat": 35.4161,
+   "lon": 51.1522,
+   "k": "facility",
+   "type": "airport",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "قاعدة همدان الجوية",
+   "en": "Hamadan air base",
+   "lat": 35.2111,
+   "lon": 48.6525,
+   "k": "facility",
+   "type": "airbase",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "قاعدة دزفول الجوية",
+   "en": "Dezful air base",
+   "lat": 32.4344,
+   "lon": 48.3976,
+   "k": "facility",
+   "type": "airbase",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "قاعدة شيراز الجوية",
+   "en": "Shiraz air base",
+   "lat": 29.5392,
+   "lon": 52.5898,
+   "k": "facility",
+   "type": "airbase",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "قاعدة أصفهان الجوية",
+   "en": "Isfahan air base",
+   "lat": 32.7508,
+   "lon": 51.8613,
+   "k": "facility",
+   "type": "airbase",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "مركز سمنان الفضائي",
+   "en": "Semnan space centre",
+   "lat": 35.23,
+   "lon": 53.92,
+   "k": "facility",
+   "type": "space",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "سجن إيفين",
+   "en": "Evin prison",
+   "lat": 35.8,
+   "lon": 51.39,
+   "k": "facility",
+   "type": "prison",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "مضيق هرمز",
+   "en": "Strait of Hormuz",
+   "lat": 26.5667,
+   "lon": 56.25,
+   "k": "water",
+   "type": "water",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "الخليج العربي",
+   "en": "Persian Gulf",
+   "lat": 27.0,
+   "lon": 51.5,
+   "k": "water",
+   "type": "water",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "خليج عُمان",
+   "en": "Gulf of Oman",
+   "lat": 25.2,
+   "lon": 58.0,
+   "k": "water",
+   "type": "water",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "بحر قزوين",
+   "en": "Caspian Sea",
+   "lat": 38.0,
+   "lon": 51.0,
+   "k": "water",
+   "type": "water",
+   "acc": 3,
+   "approx": true
+  }
+ ]
+}
