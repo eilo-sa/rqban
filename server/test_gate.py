@@ -59,5 +59,12 @@ open(os.path.join(up, "a.py"), "w").write("x = 5\n"); c7 = commit("env")
 chk("a failure the running version also has does not block", G.pull(src, work, check=envfail, healthy=lambda: True) == "deployed")
 open(os.path.join(up, "server", "control.json"), "w").write('{"gate": false}'); open(os.path.join(up, "a.py"), "w").write("def x(:\n"); c8 = commit("gate off")
 chk("gate can be switched off from control.json", G.pull(src, work, check=fast, healthy=lambda: True) == "deployed")
+# deploy announcement: one Telegram message per deployed version, with what changed; once only
+open(os.path.join(up, "server", "control.json"), "w").write('{}'); open(os.path.join(up, "a.py"), "w").write("x = 1\n"); commit("ميزة أولى"); open(os.path.join(up, "a.py"), "w").write("x = 2\n"); c9 = commit("ميزة ثانية")
+msgs = []
+chk("deploy announced", G.pull(src, work, check=fast, healthy=lambda: True, send=lambda t: msgs.append(t) or True) == "deployed" and len(msgs) == 1 and msgs[0].startswith("✅ نزل تحديث جديد") and "ميزة ثانية" in msgs[0] and "ميزة أولى" in msgs[0])
+chk("announced once (start-up after deploy does not repeat it)", G.announce(src, work, msgs.append) is False and len(msgs) == 1)
+st = G.load_state(work); st["deploy"]["announced"] = False; G.save_state(work, st)
+chk("start-up announces a deploy the old code did not", G.announce(src, work, lambda t: msgs.append(t) or True) and len(msgs) == 2)
 shutil.rmtree(root, ignore_errors=True)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

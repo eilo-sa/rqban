@@ -463,6 +463,8 @@ if __name__ == "__main__":
         if gate:
             threading.Thread(target=gate.probation, args=(SRC, WORK, WD.problems, lambda: os._exit(0)), kwargs={"log": log, "send": _tg}, daemon=True, name="gate").start()
             log("deploy gate on (probation %d min)" % gate.PROBATION_MIN)
+            try: gate.announce(SRC, WORK, _tg)   # the deploy that restarted this runner: «✅ نزل تحديث جديد» to Telegram
+            except Exception as _e: log("deploy announce failed:", type(_e).__name__)
         import daily_report as _dr
         _dr.start(WORK, lambda: list(NEW_COUNTRIES), _wd.tg_send if os.environ.get("TG_BOT_TOKEN") and os.environ.get("TG_CHAT_ID") else (lambda t: print("daily report:", t.replace("\n", " | "), flush=True)))
         log("daily quality report scheduled (06:05 Riyadh)")

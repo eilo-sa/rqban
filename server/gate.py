@@ -122,7 +122,29 @@ def pull(src, work, log=print, send=None, healthy=None, check=check_commit):
     except Exception: was_ok = False
     st["deploy"] = {"good": head, "sha": tgt, "at": int(time.time()), "healthy_before": was_ok, "boots": []}
     save_state(work, st); log("gate: deployed", tgt[:7], "(previous good", head[:7] + ")")
+    announce(src, work, send)
     return "deployed"
+
+def announce(src, work, send):
+    """owner, 15 Dec: «بلّغني عبر تيليجرام أول ما ينزل التحديث» — one message per deployed version, listing what changed.
+    Called after a deploy and again at start-up (a deploy that restarts the runner is announced by the new code). Once only."""
+    if not send: return False
+    st = load_state(work); d = st.get("deploy") or {}
+    sha, good = d.get("sha"), d.get("good")
+    if not sha or d.get("announced"): return False
+    try:
+        if json.loads(_git(src, "show", sha + ":server/control.json").stdout or "{}").get("deploy_notify", True) is False: return False
+    except Exception: pass
+    subj = [x.strip() for x in _git(src, "log", "--format=%s", "%s..%s" % (good, sha)).stdout.splitlines() if x.strip()] if good else []
+    lines = ["✅ نزل تحديث جديد على الموقع (%s)" % sha[:7]] + ["• " + (x if len(x) <= 160 else x[:157] + "…") for x in subj[:8]]
+    if len(subj) > 8: lines.append("… و%d تحديثات أخرى" % (len(subj) - 8))
+    ok = False
+    try: ok = bool(send("\n".join(lines)))
+    except Exception: ok = False
+    if ok:
+        st = load_state(work); 
+        if (st.get("deploy") or {}).get("sha") == sha: st["deploy"]["announced"] = True; save_state(work, st)
+    return ok
 
 def rollback(src, work, why, log=print, send=None):
     st = load_state(work); d = st.get("deploy") or {}
