@@ -13,6 +13,8 @@ for rel in ("countries/yemen/index.html", "countries/lebanon/index.html"):
     check(not re.search(r"SHOW2_LIVE\s*=\s*true", h), rel + ": never switched on")
     check("function s2Enabled(){if(/lebanon/i.test(location.pathname))return false;return SHOW2_LIVE===true||/[?&#]show2=1/.test(location.href)}" in h, rel + ": only the private ?show2=1 link or the approved switch enables it; never in Lebanon")
     check("if(s2Enabled()){setTimeout(s2Mk,1800)}" in h, rel + ": nothing is created unless enabled")
+    check(len(re.findall(r"s2Go\(\)(?!\{)", h)) == 1 and "m.addEventListener('click',e=>{e.stopPropagation();s2Go()});" in h, rel + ": show 2 starts only from a tap on the green triangle, never by itself")
+    check("R.querySelector('.skip')" not in h and "e.key==='Escape'){e.stopImmediatePropagation();end()" not in h, rel + ": no skip button or key: show 2 always plays to its end")
 check(os.path.getsize(os.path.join(root, "countries/yemen/show2/voice.mp3")) > 100000, "voice clip present")
 check(os.path.getsize(os.path.join(root, "countries/yemen/show2/portrait.webp")) > 20000, "portrait present")
 check(os.path.getsize(os.path.join(root, "countries/yemen/show2/pix8.woff2")) > 2000, "8-bit pixel font present")
