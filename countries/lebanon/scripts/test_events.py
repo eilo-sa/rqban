@@ -30,6 +30,8 @@ for t, pl in [("مراسل الجزيرة: مناصرو حزب الله يغلق
 # hourly check 15 Dec: the Israeli army's 'we struck underground sites in the Bekaa' is an air strike, not a clash
 chk("Israeli army 'we struck sites' is an air strike", E.kind("الجيش الإسرائيلي: استهدفنا مواقع تحت الأرض تستخدم لتخزين الوسائل القتالية لحزب الله في منطقة البقاع من بينها موقع استخدم سابقا لتصنيع الصواريخ") == "air")
 chk("Israeli army 'we struck a squad with a drone' is not turned into an air strike", E.kind("الجيش الإسرائيلي: استهدفنا خلية بمسيرة في بنت جبيل") != "air")
+chk("Israeli army 'we attacked a while ago in the Bekaa ... sites' is an air strike", E.kind("الجيش الإسرائيلي: هاجمنا قبل قليل في منطقة البقاع بلبنان مواقع تحت الأرض تستخدم لتخزين وسائل قتالية لحزب الله") == "air")
+chk("'the Israeli army announces attacking sites' is an air strike", E.kind("الجيش الإسرائيلي يعلن مهاجمة مواقع تحت الأرض لحزب الله في البقاع شرق لبنان") == "air")
 chk("Israeli army ground raid stays a ground kind", E.kind("الجيش الإسرائيلي: استهدفنا مواقع بعد توغل قوة في كفركلا") != "air")
 chk("politician statement mentioning an investigation is not a marker", E.kind("محفوض: لإنشاء طوق أمني عسكري شرعي على طريق المطار وتنفيذ قرار الحكومة واحترام مسار التحقيق بقضية المتفجرات") is None)
 chk("Zawtar al-Sharqiyya blast", (E.locate("مراسل الجديد: الجيش الاسرائيلي نفذ تفجيرا في بلدة زوطر الشرقية - قضاء النبطية") or {}).get("place") == "زوطر الشرقية")

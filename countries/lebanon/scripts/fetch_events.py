@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 10
+KEEP_H, GV = 72, 11
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -52,7 +52,7 @@ ATTRIB = re.compile(r"^\s*(?:\S+\s+){0,1}?(?:مراسل|مراسله|مراسل�
 REL_DIR = re.compile(r"(?<![\w])(?:الى\s+)?(?:شمال|جنوب|شرق|غرب)ي?\s+(?:العاصمه\s+|مدينه\s+)?\S+")
 # the Israeli army's own statement 'we struck sites / depots / infrastructure ...' deep in Lebanon is an air strike, not a clash
 # (a ground move, artillery or a drone named in the same text keeps its own kind)
-ISR_STRIKE = re.compile(norm(r"(?:الجيش الإسرائيلي|جيش الاحتلال|المتحدث باسم الجيش الإسرائيلي|أدرعي)[^:\n]{0,40}:\s*(?:\S+\s+){0,2}?(?:استهدفنا|هاجمنا|ضربنا|قصفنا|أغرنا|دمرنا)\s+(?:\S+\s+){0,2}?(?:مواقع|موقع|بنى تحتية|بنية تحتية|مخازن|مخزن|مستودع\w*|منصات|منصة|مقر\w*|مباني|مبنى|أهداف|هدف)"))
+ISR_STRIKE = re.compile(norm(r"(?:الجيش الإسرائيلي|جيش الاحتلال|المتحدث باسم الجيش الإسرائيلي|أدرعي)(?:[^:\n]{0,40}:\s*(?:\S+\s+){0,2}?(?:استهدفنا|هاجمنا|ضربنا|قصفنا|أغرنا|دمرنا)|\s+(?:يعلن|أعلن|تعلن)\s+(?:عن\s+)?(?:مهاجمة|استهداف|ضرب|قصف))\s+(?:\S+\s+){0,6}?(?:مواقع|موقع|بنى تحتية|بنية تحتية|مخازن|مخزن|مستودع\w*|منصات|منصة|مقر\w*|مباني|مبنى|أهداف|هدف)"))
 ISR_GROUND = re.compile(norm(r"مدفعي|قذائف|قذيفة|توغل|قوة|قوات|جنود|دبابة|دبابات|اشتباك|مسير|درون"))
 def strip_attrib(t): return ATTRIB.sub(" ", t, count=1)
 def kind(t):
