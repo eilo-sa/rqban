@@ -18,7 +18,7 @@ import os, re, json, time, glob, shutil, subprocess, tempfile, threading, io, ta
 PROBATION_MIN = 20
 STATE = ".gate.json"
 TESTS = ["scripts/test_findings.py", "scripts/test_ksa.py", "scripts/test_review.py", "scripts/test_places.py", "scripts/test_kind_ye.py", "scripts/test_dedupe.py", "server/test_watchdog.py",
-         "server/test_daily_report.py", "server/test_gate.py", "server/test_push.py", "countries/lebanon/scripts/test_events.py",
+         "server/test_daily_report.py", "server/test_gate.py", "server/test_push.py", "server/test_admin_names.py", "countries/lebanon/scripts/test_events.py",
          "countries/lebanon/scripts/test_flights.py"]
 PAGES = ["index.html", "countries/yemen/index.html", "countries/lebanon/index.html", "admin.html", "panel.html", "app/index.html", "legal/index.html"]
 JSONS = ["server/control.json", "server/ops.json"]

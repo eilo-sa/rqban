@@ -60,4 +60,6 @@ chk("choice updated, one record", A.push_mine({"endpoint": EP("ye")})["countries
 # turning off forgets the device
 A.push_unsubscribe({"endpoint": EP("lb")}, "ip")
 chk("unsubscribe forgets device", A.push_mine({"endpoint": EP("lb")})["on"] is False)
+A._ctx["countries"] = lambda: {"lebanon": {"name": "لبنان"}}
+chk("country registry still callable without arguments", A._countries() == {"lebanon": {"name": "لبنان"}})
 print("push checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

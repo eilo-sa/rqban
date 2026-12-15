@@ -653,7 +653,7 @@ def push_cfg_save(b, who):
     n["country"] = old.get("country", "yemen")
     json.dump(n, open(_pf("push_cfg.json"), "w", encoding="utf-8"), ensure_ascii=False); audit(who, "push_cfg", json.dumps(n, ensure_ascii=False)[:200])
 PUSH_ROOMS = ("yemen", "lebanon")
-def _countries(v):
+def _push_countries(v):
     """visitor's choice -> ["*"] (all rooms, future ones too) or a sorted list of known rooms; [] = nothing valid"""
     if v in (None, "*", "all") or (isinstance(v, list) and ("*" in v or "all" in v)): return ["*"]
     if not isinstance(v, list): return []
@@ -682,7 +682,7 @@ def push_subscribe(b, ip):
     # الاشتراك مفتوح لأي جهاز (الأخبار عامة أصلاً)؛ الحماية: CSRF + حد محاولات + قائمة مسموحة للعناوين + سقف للأجهزة
     sub = b.get("sub") or {}; ep = _s(sub.get("endpoint"), 1200)
     if not _wp.endpoint_ok(ep): raise ValueError("عنوان الإشعارات غير مقبول")
-    cs = _countries(b.get("countries"))
+    cs = _push_countries(b.get("countries"))
     if not cs: raise ValueError("اختر دولة واحدة على الأقل")
     old = [x for x in push_subs() if x.get("endpoint") == ep]
     L = [x for x in push_subs() if x.get("endpoint") != ep]
