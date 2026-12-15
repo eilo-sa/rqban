@@ -35,6 +35,11 @@ chk("'the Israeli army announces attacking sites' is an air strike", E.kind("ا�
 chk("Israeli army ground raid stays a ground kind", E.kind("الجيش الإسرائيلي: استهدفنا مواقع بعد توغل قوة في كفركلا") != "air")
 chk("politician statement mentioning an investigation is not a marker", E.kind("محفوض: لإنشاء طوق أمني عسكري شرعي على طريق المطار وتنفيذ قرار الحكومة واحترام مسار التحقيق بقضية المتفجرات") is None)
 chk("Zawtar al-Sharqiyya blast", (E.locate("مراسل الجديد: الجيش الاسرائيلي نفذ تفجيرا في بلدة زوطر الشرقية - قضاء النبطية") or {}).get("place") == "زوطر الشرقية")
+_d1 = {"id": "d1", "type": "doc", "place": "مرفأ بيروت", "lat": 33.9015, "lon": 35.5185, "prec": 2, "gov": "بيروت", "t": "2026-12-14T09:22:00Z", "title": "القضاء اللبناني يستدعي 30 شخصا من بينهم رئيس وزراء سابق ووزراء سابقون بقضية انفجار مرفأ بيروت"}
+_d2 = dict(_d1, id="d2", t="2026-12-15T06:28:00Z", title="استدعاء 30 شخصية للتحقيق في انفجار مرفأ بيروت (الشرق الأوسط)")
+_d3 = dict(_d1, id="d3", t="2026-12-14T17:56:00Z", title="معلومات الجديد: تسلم المحقق العدلي القاضي طارق البيطار التقرير التقني النهائي التي أعدته السلطات القضائية الفرنسية والمتعلق بانفجار مرفأ بيروت")
+chk("the same judicial file re-published next morning is one marker", E.same_incident(_d1, _d2))
+chk("a different development of the same file stays its own marker", not E.same_incident(_d1, _d3) and not E.same_incident(_d3, _d2))
 chk("gathering is unrest", E.kind("أتباع حزب الله يتوافدون إلى شارع الحمرا في بيروت") == "unrest")
 chk("road reopening news is not a closure verb miss", E.kind("فتح طريق المطار بعد ساعات") != "road")
 chk("report on the port blast is a report, not an attack", E.kind("المحقق العدلي بانفجار مرفأ بيروت تسلم التقرير الفرنسي الذي يحدد فنيا أسباب الانفجار") == "doc")

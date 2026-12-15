@@ -234,6 +234,11 @@ def same_incident(a, b):
     """two stored events that report ONE incident: close in time and place, and either the same kind (as build() merges new ones)
     or worded as the same story whatever the kind"""
     dt = _hours(a, b)
+    if a["type"] == b["type"] == "doc" and a["place"] == b["place"] and dt <= 24:   # a judicial / report file re-published next morning (press digest) is the same story
+        from dedupe import tokens
+        A, B = tokens(a["title"]), tokens(b["title"])
+        NA, NB = {x for x in A if x.isdigit()}, {x for x in B if x.isdigit()}
+        if NA and NA == NB and len(A & B) >= 4: return True
     if dt > 12: return False
     d = km((a["lat"], a["lon"]), (b["lat"], b["lon"]))
     area = (a.get("prec", 2) == 1 or b.get("prec", 2) == 1) and a.get("gov") and a.get("gov") == b.get("gov")
