@@ -667,7 +667,7 @@ def build_state():
         "unmapped": _read(os.path.join(ctx["work"], "unmapped_last.json"), {}) or {},
         "held": {"yemen": ((_read(os.path.join(ctx["work"], "breaking.json"), {}) or {}).get("held") or [])[:40],
                  **{s: ((_read(os.path.join(ctx["work"], s, "breaking.json"), {}) or {}).get("held") or [])[:40] for s in _countries()}},
-        "history": sorted(os.listdir(os.path.join(adir(), "history")))[::-1][:30],
+        "history": sorted(os.listdir(os.path.join(adir(), "history")))[::-1][:30], "backups": backups_list(),
         "countries": _country_state(ctx["work"], eff, chans), "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM), "push": push_state_view(),
         "promo": {"yemen": (_read(os.path.join(ctx["work"], "breaking.json"), {}) or {}).get("promo") or [], "lebanon": (_read(os.path.join(ctx["work"], "lebanon", "breaking.json"), {}) or {}).get("promo") or []},
     }
@@ -891,17 +891,18 @@ def push_state_view():
 # ---------------------------------------------------------------- backup (downloadable snapshot)
 _BK_SKIP_DIR = {".git", "__pycache__", "node_modules", "show"}
 _BK_SKIP_FILE = {"secret", "usage.json", "audit.json", ".env"}
-def backup_zip(who):
+def backup_zip(who, dest=None, label=None):
     """one zip with everything needed to restore the platform: the site's source (code, pages, scripts, server), the dashboard-managed settings,
     kinds and show (videos + music). Never contains the admin secret, usage/audit files or any key."""
     import zipfile, tempfile, subprocess
     src = os.environ.get("RQ_SRC", "/opt/rqban"); now = time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())
     try: ver = subprocess.run(["git", "-C", src, "rev-parse", "--short", "HEAD"], capture_output=True, text=True, timeout=10).stdout.strip() or "?"
     except Exception: ver = "?"
-    fd, tmp = tempfile.mkstemp(prefix="rqbk", suffix=".zip"); os.close(fd)
+    if dest: tmp = dest + ".part"
+    else: fd, tmp = tempfile.mkstemp(prefix="rqbk", suffix=".zip"); os.close(fd)
     n = 0
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("MANIFEST.txt", "RQBAN backup\ncreated: %s\nsite version (git): %s\nreference branch: approved-v1 (النسخة المعتمدة)\nfolders: site/ = source of the site · managed/ = dashboard settings, kinds, show videos\n" % (now, ver))
+        z.writestr("MANIFEST.txt", ("RQBAN backup" + ((" · " + label) if label else "")) + "\ncreated: %s\nsite version (git): %s\nreference branch: approved-v1 (النسخة المعتمدة)\nfolders: site/ = source of the site · managed/ = dashboard settings, kinds, show videos\n" % (now, ver))
         if os.path.isdir(src):
             for root, dirs, files in os.walk(src):
                 dirs[:] = [d for d in dirs if d not in _BK_SKIP_DIR]
@@ -919,8 +920,26 @@ def backup_zip(who):
             for f in files:
                 if f.endswith(".tmp") or f.startswith("."): continue
                 fp = os.path.join(root, f); z.write(fp, "managed/show/" + os.path.relpath(fp, sd)); n += 1
-    audit(who, "backup", "%d files, %d KB" % (n, os.path.getsize(tmp) // 1024))
+    audit(who, "backup", "%s%d files, %d KB" % ((label + " · ") if label else "", n, os.path.getsize(tmp) // 1024))
+    if dest: os.replace(tmp, dest); return dest, ver
     return tmp, ver
+
+# fixed, numbered snapshots kept on the server (admin-only download). 1.0 is taken once, the first time this code runs.
+BACKUP_NAMES = {"1.0": "النسخة الاحتياطية رقم 1.0"}
+def _bkdir():
+    d = os.path.join(adir(), "backups"); os.makedirs(d, exist_ok=True); return d
+def backups_list():
+    out = []
+    for v, nm in BACKUP_NAMES.items():
+        fp = os.path.join(_bkdir(), "rqban-backup-%s.zip" % v)
+        if os.path.isfile(fp): out.append({"v": v, "name": nm, "size": os.path.getsize(fp), "created": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(os.path.getmtime(fp)))})
+    return out
+def ensure_backups():
+    for v, nm in BACKUP_NAMES.items():
+        fp = os.path.join(_bkdir(), "rqban-backup-%s.zip" % v)
+        if not os.path.isfile(fp):
+            try: backup_zip("النظام", dest=fp, label=nm)
+            except Exception as e: print("backup %s failed: %s" % (v, e))
 
 # ---------------------------------------------------------------- HTTP
 class H(BaseHTTPRequestHandler):
@@ -968,6 +987,16 @@ class H(BaseHTTPRequestHandler):
             return self._send(200, pipeline_view((q.get("c") or ["yemen"])[0], (q.get("h") or ["6"])[0]))
         if p == "/api/admin/backup":
             if not self._same_origin(): return self._send(403, {"error": "origin"})
+            _v = (urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("v") or [""])[0]
+            if _v:
+                fp = os.path.join(_bkdir(), "rqban-backup-%s.zip" % _v) if _v in BACKUP_NAMES else ""
+                if not fp or not os.path.isfile(fp): return self._send(404, {"error": "النسخة غير موجودة"})
+                audit(s["email"], "backup_download", _v)
+                self.send_response(200); self.send_header("Content-Type", "application/zip"); self.send_header("Cache-Control", "no-store")
+                self.send_header("Content-Disposition", 'attachment; filename="rqban-backup-%s.zip"' % _v)
+                self.send_header("Content-Length", str(os.path.getsize(fp))); self.end_headers()
+                with open(fp, "rb") as fh: shutil.copyfileobj(fh, self.wfile)
+                return
             try: tmp, ver = backup_zip(s["email"])
             except Exception as e: return self._send(500, {"error": "backup failed: " + str(e)[:120]})
             try:
@@ -1088,4 +1117,5 @@ def start(ctx):
     threading.Thread(target=srv.serve_forever, daemon=True, name="admin").start()
     threading.Thread(target=_stats_loop, daemon=True, name="stats").start()
     threading.Thread(target=_push_loop, daemon=True, name="push").start()
+    threading.Thread(target=lambda: (time.sleep(20), ensure_backups()), daemon=True, name="backup1").start()
     return srv
