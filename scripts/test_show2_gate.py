@@ -16,7 +16,7 @@ for rel in ("countries/yemen/index.html", "countries/lebanon/index.html"):
     check("if(s2Enabled()){setTimeout(s2Mk,1800)}" in h, rel + ": nothing is created unless enabled")
     check(len(re.findall(r"s2Go\(\)(?!\{)", h)) == 1 and "m.addEventListener('click',e=>{e.stopPropagation();s2Go()});" in h, rel + ": show 2 starts only from a tap on the green triangle, never by itself")
     check("R.querySelector('.skip')" not in h and "e.key==='Escape'){e.stopImmediatePropagation();end()" not in h, rel + ": no skip button or key: show 2 always plays to its end")
-    check("const fsP=showFS(1);" in h and "await fsP;await s2Run()" in h and "S2.end=null;s2Back();s2Freeze(0);showFS(0);" in h, rel + ": the tap forces full screen and the visitor's own screen state comes back at the end")
+    check("const fsP=showFS(1,true);" in h and "await fsP;await new Promise(r=>S2T(r,40));try{s2Pos()}catch(_){}await s2Run()" in h and "S2.end=null;s2Back();s2Freeze(0);showFS(0);" in h, rel + ": the tap forces full screen and the visitor's own screen state comes back at the end")
 check(os.path.getsize(os.path.join(root, "countries/yemen/show2/voice.mp3")) > 100000, "voice clip present")
 check(os.path.getsize(os.path.join(root, "countries/yemen/show2/portrait.webp")) > 20000, "portrait present")
 check(os.path.getsize(os.path.join(root, "countries/yemen/show2/pix8.woff2")) > 2000, "8-bit pixel font present")
