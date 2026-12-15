@@ -799,6 +799,8 @@ header .sbtn svg{width:20px;height:20px;stroke-width:1.9;flex:none}
 
 @media(max-width:820px){header{gap:6px!important;padding:0 9px!important}header .logo{height:32px!important}.sbtn{width:33px;height:33px;min-width:33px!important;min-height:33px!important;border-radius:10px 3px 10px 3px}.homeb{width:33px!important;padding:0!important}.homeb span{display:none}header .ttl h1{font-size:13px}header .ttl small{display:none}}
 @media(max-width:400px){header{gap:4px!important;padding:0 7px!important}.sbtn{width:30px;height:30px;min-width:30px!important;min-height:30px!important}.homeb{width:30px!important}header .logo{height:28px!important}header .ttl{padding-inline:4px}}
+/* phone held sideways: the wide header used to squeeze the room name down to «غر…»; the feed lights, clock and the home button's word make way for it */
+@media(orientation:landscape) and (max-height:520px){header .feeds,header .clock{display:none!important}header{gap:6px!important}.homeb{width:33px!important;padding:0!important}.homeb span{display:none}header .ttl{flex:1 1 auto!important;min-width:170px!important}header .ttl h1{overflow:visible!important;text-overflow:clip!important}header .ttl small{display:none}}
 
 .thb .mn{display:none}html[data-theme=day] .thb .sn{display:none}html[data-theme=day] .thb .mn{display:inline}
 </style>
