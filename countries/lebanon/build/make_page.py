@@ -75,6 +75,8 @@ i = s.rfind("</style>", 0, s.find("<!-- rq-offline:start") if "<!-- rq-offline:s
 s = s[:i] + CSS + s[i:]
 
 # ------------------------------------------------------------------ embedded geography
+# the movement box is centred on Lebanon with equal margins, so neighbours outside the old clip frame are added (build/geo_nb_wide.json: Natural Earth 50m, outside the frame only)
+G["GEO"]["nb"] = G["GEO"]["nb"] + json.load(open(os.path.join(HERE, "geo_nb_wide.json"), encoding="utf-8"))
 line("const GEO=", "const GEO=" + J(G["GEO"]) + ";")
 OCCA = json.load(open(os.path.join(HERE, "occ_area.json"), encoding="utf-8"))
 # ---- the Israeli-occupied area (blue) becomes the third control category: it is taken out of Hezbollah-influence and government areas
@@ -130,14 +132,15 @@ rep("g+=GEO.sa.concat(GEO.om).map(", "g+=GEO.nb.map(")
 # projection / frame
 rep("LAT0=Math.cos(15*Math.PI/180)", "LAT0=Math.cos(34*Math.PI/180)")
 rep("const X0=41.2,Y1=19.6,S=W0/(55.2-X0);", "const X0=34.4,Y1=35.2,S=W0/(37.4-X0);")
-rep("const H0=(Y1-11.4)*S/LAT0;\nconst BOX=[24,10.4,61,32.6];", "const H0=(Y1-32.6)*S/LAT0;\nconst BOX=null;")
+rep("const H0=(Y1-11.4)*S/LAT0;\nconst BOX=[24.5,-1.5,72.4,32.6];", "const H0=(Y1-32.6)*S/LAT0;\nconst BOX=[31.45,30.28,40.25,37.48];")
+rep(",[e,f]=P(34.4,32.3),[g,h]=P(60,12),sa=Math.min(r.width/(g-e),r.height/(h-f));return Math.min(cov,sa)}", ";return cov}")
 rep("const [x1,y1]=P(41.8,19.1),[x2,y2]=P(54.8,12.0)", "const [x1,y1]=P(35.05,34.72),[x2,y2]=P(36.66,33.03)")
-rep("for(let x=BOX?25:42;x<=(BOX?60:55);x++){", "for(let x=34.5;x<=37;x+=.5){")
+rep("for(let x=BOX?25:42;x<=(BOX?72:55);x++){", "for(let x=32;x<=40;x+=.5){")
 rep("if(gk>.6||x%2===0)g+=", "if(gk>.6||x%1===0)g+=")
-rep("for(let y=BOX?11:12;y<=(BOX?32:19);y++){", "for(let y=33;y<=35;y+=.5){")
-line("function nightSVG(){", "function nightSVG(){const s=sun(new Date());let h='';for(let la=32.6;la<35.2;la+=.05){let run=null;const fl=v=>{if(run&&run.v){const [x1]=P(run.a,0),[x2]=P(v,0),[,y]=P(0,la+.05);h+=`<rect x=\"${x1}\" y=\"${y}\" width=\"${(x2-x1).toFixed(1)}\" height=\"${(.05*S/LAT0+.5).toFixed(1)}\" fill=\"#000814\" opacity=\"${run.v===2?.5:.25}\"/>`}};for(let lo=34.4;lo<=37.45;lo+=.025){const a=alt(la+.025,lo,s),v=a<-6?2:a<0?1:0;if(!run||run.v!==v){fl(lo);run={a:lo,v}}}fl(37.45)}return h}")
+rep("for(let y=BOX?-1:12;y<=(BOX?32:19);y++){", "for(let y=30.5;y<=37.5;y+=.5){")
+line("function nightSVG(){", "function nightSVG(){const s=sun(new Date());let h='';for(let la=30.28;la<37.48;la+=.1){let run=null;const fl=v=>{if(run&&run.v){const [x1]=P(run.a,0),[x2]=P(v,0),[,y]=P(0,la+.1);h+=`<rect x=\"${x1}\" y=\"${y}\" width=\"${(x2-x1).toFixed(1)}\" height=\"${(.1*S/LAT0+.5).toFixed(1)}\" fill=\"#000814\" opacity=\"${run.v===2?.5:.25}\"/>`}};for(let lo=31.45;lo<=40.25;lo+=.1){const a=alt(la+.05,lo,s),v=a<-6?2:a<0?1:0;if(!run||run.v!==v){fl(lo);run={a:lo,v}}}fl(40.25)}return h}")
 rex(r'g\+=`<text class="sea" x="\$\{P\(40\.6,16\.2\)\[0\]\}".*?`;',
-    'g+=`<text class="sea" x="${P(34.62,34.05)[0]}" y="${P(0,34.05)[1]}" font-size="${f11}">البحر المتوسط</text><text class="sea" x="${P(36.95,34.05)[0]}" y="${P(0,34.05)[1]}" font-size="${f11}">سوريا</text><text class="sea" x="${P(35.3,32.85)[0]}" y="${P(0,32.85)[1]}" font-size="${f11}">إسرائيل</text>`;')
+    'g+=`<text class="sea" x="${P(34.62,34.05)[0]}" y="${P(0,34.05)[1]}" font-size="${f11}">البحر المتوسط</text><text class="sea" x="${P(36.95,34.05)[0]}" y="${P(0,34.05)[1]}" font-size="${f11}">سوريا</text><text class="sea" x="${P(35.3,32.85)[0]}" y="${P(0,32.85)[1]}" font-size="${f11}">إسرائيل</text><text class="sea" x="${P(33.0,35.05)[0]}" y="${P(0,35.05)[1]}" font-size="${f11}">قبرص</text><text class="sea" x="${P(36.4,36.8)[0]}" y="${P(0,36.8)[1]}" font-size="${f11}">تركيا</text><text class="sea" x="${P(38.9,33.2)[0]}" y="${P(0,33.2)[1]}" font-size="${f11}">العراق</text><text class="sea" x="${P(32.6,30.8)[0]}" y="${P(0,30.8)[1]}" font-size="${f11}">مصر</text><text class="sea" x="${P(38.4,31.0)[0]}" y="${P(0,31.0)[1]}" font-size="${f11}">السعودية</text><text class="sea" x="${P(36.4,31.4)[0]}" y="${P(0,31.4)[1]}" font-size="${f11}">الأردن</text>`;')
 rep("const gibsU=k=>{const o=GIBS[k],w=k==='night'?1600:1800;", "const gibsU=k=>{const o=GIBS[k],w=k==='night'?1400:1600;")
 rep("BBOX=11.5,41.2,19.6,55.2&amp;WIDTH=${w}&amp;HEIGHT=${Math.round(w*8.1/14)}", "BBOX=32.6,34.4,35.2,37.4&amp;WIDTH=${w}&amp;HEIGHT=${Math.round(w*2.6/3)}")
 rep("function gibsImg(k){const [x0,y0]=P(41.2,19.6),[x1,y1]=P(55.2,11.5);", "function gibsImg(k){const [x0,y0]=P(34.4,35.2),[x1,y1]=P(37.4,32.6);")
