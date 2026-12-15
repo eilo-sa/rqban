@@ -19,7 +19,7 @@ DEADLINE = float(os.environ.get("RQ_TICKER_AI_DEADLINE", "9"))
 PER_RUN = 16
 KEEP_H = 30
 PV = "3"   # 3: owner 15 Dec — a statement is news only if it carries a fact (incident / decision / action / count); stances, opinions, threats, assessments and other rooms' actors are withheld
-COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان"}
+COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران"}
 CLASSES = ["news", "opinion", "analysis", "teaser", "feature", "talkshow", "promo", "stance", "other_room"]
 LABEL_AR = {"opinion": "رأي", "analysis": "تحليل", "teaser": "تشويقي", "feature": "تقرير منوّع", "talkshow": "برنامج حواري", "promo": "ترويج", "stance": "موقف أو تصريح بلا واقعة", "other_room": "يخص غرفة أخرى"}
 # reports attributed to a reporter / news agency / official body are news by construction: not worth a model call
@@ -37,6 +37,7 @@ def schema():
     return {"type": "object", "additionalProperties": False, "required": ["type", "urgent", "why"],
             "properties": {"type": {"type": "string", "enum": CLASSES}, "urgent": {"type": "boolean"}, "why": {"type": "string"}}}
 
+IRAN_NOTE = "\n  (غرفة إيران: رصد محايد، الوصف لا التوصيف. بيان أي طرف (الحرس الثوري، السلطات الإيرانية، إسرائيل، أمريكا) هو news فقط إذا نقل واقعة أو قراراً أو رقماً، وإلا stance. الاحتجاجات والأمن الداخلي والانقطاعات داخل إيران news.)"
 def prompt(country, h, src):
     return f"""أنت محرر شريط الأخبار العاجلة في منصة رصد أحداث {COUNTRY_AR.get(country, country)}. الشريط للأخبار فقط.
 منشور من قناة «{src}»:
@@ -52,7 +53,7 @@ def prompt(country, h, src):
   feature: تقرير منوّعات أو قصة إنسانية أو قائمة أرقام.
   talkshow: كلام ضيف في برنامج حواري تلفزيوني.
   promo: ترويج لنشرة أو برنامج أو بث.
-  عند الشك بين news وغيره اختر news (لا نحجب خبراً صحيحاً).
+  عند الشك بين news وغيره اختر news (لا نحجب خبراً صحيحاً).{IRAN_NOTE if country == "iran" else ""}
   احكم على شكل المنشور فقط لا على موقفه: الألفاظ السياسية (مثل «ميليشيا») والانحياز ليست سبباً لاعتباره رأياً.
   تصريح رسمي أو معلومة منسوبة لمصدر يحمل واقعة أو قرارا أو رقماً = news. التصريح الذي هو موقف فقط = stance.
 - urgent: true فقط إذا كان حدثاً ميدانياً يقع الآن (غارة، قصف، اشتباك، صاروخ/مسيّرة، تفجير، توغل، دوي انفجارات). التصريحات والتحليلات والملفات القضائية والحصائل ليست عاجلة.

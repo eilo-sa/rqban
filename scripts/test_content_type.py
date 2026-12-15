@@ -137,3 +137,10 @@ check(_fs("lebanon", "الحوثي يعلن استهداف سفينة قبالة
 if fails:
     print("FAIL %d/%d" % (len(fails), n[0])); [print(" -", f) for f in fails]; sys.exit(1)
 print("ok", n[0])
+# Iran room guard (phase 3)
+_ir_inc = lambda t: bool(re.search("غارة|انفجار|اعتراض", t))
+check(_fs("iran", "زعيم الحوثيين عبدالملك الحوثي: سنواصل التصعيد"), "Houthi leader is not Iran's room")
+check(_fs("iran", "نعيم قاسم: المقاومة ستنتصر"), "Hezbollah leader is not Iran's room")
+check(not _fs("iran", "الحرس الثوري: التصدي لأهداف معادية في سماء أصفهان"), "IRGC statement stays in the Iran room")
+check(not _fs("iran", "غزة: غارة وانفجار قرب الحدود", _ir_inc), "incident valve keeps a field incident")
+check(not _fs("iran", "دوي انفجار في شيراز"), "plain Iranian incident stays")
