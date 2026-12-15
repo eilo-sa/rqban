@@ -254,7 +254,7 @@ def hou_struck(text, k):
     """the text reports strikes / shelling ON Houthi positions (not by them): the icon must sit on Houthi-held ground"""
     if not HOU_RX.search(text) or not HOU_TGT.search(text): return False
     if k == "air": return True
-    return bool(re.search(r"(?:قصف|قصفنا|استهدف|استهدفنا|استهداف|غارات|غارة|ضربات|ضربة|دك|دكت)\w*\s+(?:\w+\s+){0,3}(?:على\s+|ل)?(?:مواقع|تجمعات|تمركز|تحشيدات|مخازن|معسكر|مقر)", text)) and not re.search(r"(?:قصف|هجوم|استهداف)\s+(?:\w+\s+)?(?:ال)?حوثي", text)
+    return bool(re.search(r"(?:قصف|قصفنا|استهدف|استهدفنا|استهداف|غارات|غارة|ضربات|ضربة|دك|دكت)\w*\s+(?:\w+\s+){0,7}?(?:على\s+|ل)?(?:و)?(?:مواقع|تجمعات|تمركز|تحشيدات|مخازن|معسكر|مقر|تحصينات|آليات|اليات)", text)) and not re.search(r"(?:قصف|هجوم|استهداف)\s+(?:\w+\s+)?(?:ال)?حوثي", text)
 def on_hou(n, la, lo, text, k, rmax=.05):
     """keep a Taiz position honest about sides: strikes on Houthi positions go to the nearest Houthi-held ground (a few km at most)"""
     if hou_struck(text, k) and side_at(lo, la) != "hou":
@@ -769,7 +769,7 @@ def locate(text, k, force_tgt=False):
     ra = None; side0 = None
     if lv == 1 and n in GOVN or (lv == 1 and bg):
         side0 = act if use_org else None
-        if side0 is None and k == "air" and HOU_RX.search(text) and re.search(r"مواقع|معسكر|تجمعات|مخازن|أهداف|آليات|تعزيزات|تحشيدات|عناصر|مليشيات|ميليشيات|للجماعة|شبكات|مخازن", text): side0 = "hou"
+        if side0 is None and (k == "air" or hou_struck(text, k)) and HOU_RX.search(text) and re.search(r"مواقع|معسكر|تجمعات|مخازن|أهداف|آليات|تعزيزات|تحشيدات|عناصر|مليشيات|ميليشيات|للجماعة|شبكات|مخازن", text): side0 = "hou"
         ra = refine_area(text, set(govs) | set(bg or ()), dr, bool(bg), side0, bool(MOUNT.search(text)))
         if ra: la, lo = ra[0], ra[1]
     if lv == 1 and FEAT.search(text):
@@ -781,7 +781,7 @@ def locate(text, k, force_tgt=False):
         if lm: n, la, lo, lv = lm[0], lm[1], lm[2], 3
     want = act if (use_org and not lm) else None
     if lm: return (n, round(la, 5), round(lo, 5), 3, role, None, sorted(govs))
-    if want is None and k == "air" and HOU_RX.search(text) and re.search(r"مواقع|معسكر|تجمعات|مخازن|أهداف|آليات|تعزيزات|تحشيدات|عناصر|مليشيات|ميليشيات|للجماعة", text): want = "hou"   # coalition strikes hit Houthi positions
+    if want is None and (k == "air" or hou_struck(text, k)) and HOU_RX.search(text) and re.search(r"مواقع|معسكر|تجمعات|مخازن|أهداف|آليات|تعزيزات|تحشيدات|عناصر|مليشيات|ميليشيات|للجماعة", text): want = "hou"   # coalition strikes hit Houthi positions
     side = None
     if ra:
         INFER[(n, round(la, 4), round(lo, 4))] = ra[2]

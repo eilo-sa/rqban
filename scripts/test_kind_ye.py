@@ -108,6 +108,9 @@ chk("a ground raid ('عملية إغارة') is a clash, not an air strike", F.k
 chk("a few strikes with civilian deaths stay an air strike", F.kind("مقتل 3 مدنيين في غارة على صعدة") == "air")
 chk("a casualty tally over months is no marker", F.kind("الحكومة اليمنية: حصار الحوثي لتعز أسفر عن 846 قتيلا وجريحا خلال 4 شهور") is None)
 chk("a fresh incident with casualties stays a marker", F.kind("مقتل 3 مدنيين بقصف حوثي على حي سكني في تعز") == "clash")
+_t = "نشر المركز الإعلامي للقوات المسلحة اليمنية مشاهد قال إنها توثق استهداف طائرات مسيرة تابعة للمنطقة العسكرية السادسة آليات وتجمعات وتحصينات للحوثيين في جبهات جنوب شرقي محافظة الجوف."
+_p = F.locate(_t, "drone"); _la, _lo = F.finalize("0323070f53", _p)
+chk("drone strikes ON Houthi positions sit on Houthi-held ground (Jawf)", F.side_at(_lo, _la) == "hou" and F.gov_of(_la, _lo) == "الجوف")
 p = F.locate("مصادر من الحديدة: ضربات جوية تستهدف مواقع عسكرية حوثية بمطار الحديدة", "air")
 chk("'بمطار الحديدة' is placed on Hodeidah airport", p and p[0] == "مطار الحديدة" and abs(p[1] - 14.753) < .01 and abs(p[2] - 42.9763) < .01 and p[3] == 3)
 chk("a facility keeps its real point (no spreading)", F.finalize("6ffa7a4b49", p) == (14.753, 42.9763))
