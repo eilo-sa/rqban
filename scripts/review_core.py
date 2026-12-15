@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Second reader: every new event is shown at once by the rule-based reader, then read again by Claude Haiku within about
+a minute. Haiku only EXTRACTS (incident or not, kind, the incident's place / facility / governorate as written); the
+coordinates always come from our own gazetteer (the country's locate()), never from the model, and every hard guard still
+applies (no point inside the Kingdom, the governorate the text names, events older than 24 h are never touched).
+
+Files (in the lane's work directory, private, never published):
+  reviews.json   id -> {h, at, ai, loc, act, why}   the reviewer's decisions (fetch_events applies them on every run)
+Control (server/control.json, "review"): {"on": true, "apply": false}  apply=false is shadow mode: decisions are logged only.
+Needs ANTHROPIC_API_KEY in the server environment; without it the lane does nothing."""
+import hashlib, json, os, re, subprocess, sys, time
+from datetime import datetime, timezone, timedelta
+
+MODEL = "claude-haiku-5-5"
+REV_F = "reviews.json"
+PER_RUN = 12            # events read per run (runs every 30 s)
+KEEP_H = 48
+WINDOW_H = 24           # older events are never edited (owner rule)
+MOVE_KM = 3.0           # smaller differences are not worth a move
+
+KINDS = {
+    "yemen": {
+        "air": "غارة جوية / ضربة جوية من طائرات حربية",
+        "drone": "هجوم أو تحليق بطائرة مسيّرة، أو صاروخ (إطلاق/اعتراض)",
+        "clash": "اشتباك بري، قصف مدفعي، هجوم بري، استهداف بالأسلحة على الأرض",
+        "sea": "حادث بحري (سفينة، زورق، هجوم في البحر)",
+        "hum": "حدث إنساني (مساعدات، نزوح، إغاثة)",
+        "smg": "تهريب أو ضبط شحنة أسلحة/مخدرات",
+        "mine": "لغم أو عبوة ناسفة أو مخلفات حرب",
+        "arr": "اعتقال أو القبض على خلية",
+        "apl": "نداء أو تحذير من جهة أممية/دولية",
+    },
+    "lebanon": {
+        "air": "غارة جوية إسرائيلية",
+        "drone": "مسيّرة أو صاروخ (إطلاق/اعتراض/استهداف بمسيّرة)",
+        "clash": "اشتباك، قصف مدفعي، إطلاق نار، استهداف بري",
+        "blast": "تفجير/نسف منازل أو مبانٍ",
+        "mov": "تحرك أو توغل قوات/آليات إسرائيلية على الأرض",
+        "road": "قطع أو إغلاق طريق",
+        "unrest": "احتجاج، تظاهر، شغب، تجمعات",
+        "fire": "حريق أو إحراق ممتلكات",
+        "ord": "العثور على ذخائر أو متفجرات أو تفكيكها",
+        "hum": "حدث إنساني (مساعدات، نزوح، إجلاء)",
+    },
+}
+COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان"}
+
+
+def now(): return datetime.now(timezone.utc)
+def ts(s):
+    try: return datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    except Exception: return None
+def th(t): return hashlib.sha1((t or "").encode()).hexdigest()[:12]
+def km(a, b, c, d):
+    import math
+    return math.hypot((a - c) * 111.32, (b - d) * 111.32 * math.cos(math.radians(a)))
+
+
+def control():
+    try: c = json.load(open(os.environ.get("RQ_CONTROL") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "server", "control.json"), encoding="utf-8"))
+    except Exception: c = {}
+    r = c.get("review") or {}
+    return bool(r.get("on", True)), bool(r.get("apply", False))
+
+
+def load_reviews(path=REV_F):
+    try: return json.load(open(path, encoding="utf-8"))
+    except Exception: return {"items": {}}
+
+
+def save_reviews(R, path=REV_F):
+    cut = now() - timedelta(hours=KEEP_H)
+    R["items"] = {k: v for k, v in R.get("items", {}).items() if (ts(v.get("at")) or now()) > cut}
+    tmp = path + ".tmp"; json.dump(R, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(tmp, path)
+
+
+# ---------------------------------------------------------------- the model call (extraction only)
+def schema(country):
+    return {"type": "object", "additionalProperties": False,
+            "required": ["incident", "kind", "place", "facility", "governorate", "confidence"],
+            "properties": {
+                "incident": {"type": "boolean"},
+                "kind": {"type": "string", "enum": sorted(KINDS[country]) + ["other"]},
+                "place": {"type": "string"},
+                "facility": {"type": "string"},
+                "governorate": {"type": "string"},
+                "confidence": {"type": "string", "enum": ["high", "medium", "low"]}}}
+
+
+def prompt(country, title):
+    kinds = "\n".join(f"- {k}: {v}" for k, v in KINDS[country].items())
+    return f"""أنت مدقق خرائط لمنصة رصد أحداث في {COUNTRY_AR[country]}. اقرأ الخبر العاجل التالي واستخرج منه فقط ما يقوله النص، دون أي تخمين أو معرفة خارجية.
+
+الخبر:
+«{title}»
+
+المطلوب:
+- incident: هل يصف الخبر حدثاً ميدانياً محدداً وقع في مكان محدد (وليس تصريحاً عاماً أو تحليلاً أو حصيلة أو خبراً مالياً/سياسياً)؟
+- kind: نوع الحدث من القائمة:
+{kinds}
+- other: أي شيء آخر
+- place: أدق مكان وقع فيه الحدث نفسه، منسوخاً حرفياً من النص (قرية، بلدة، حي، مديرية، مدينة). انتبه: «مصادر من الحديدة» أو «مراسلنا في صنعاء» تعني مكان المصدر وليس مكان الحدث. إن لم يذكر النص مكان الحدث فاتركه فارغاً.
+- facility: إن ذكر النص منشأة محددة هي مكان الحدث (مطار، ميناء، معسكر، قاعدة، مستشفى، جسر...) فانسخ اسمها حرفياً مع اسم المدينة إن ذُكر، مثل «مطار الحديدة»، وإلا اتركه فارغاً.
+- governorate: المحافظة التي وقع فيها الحدث بالعربية إن ذكرها النص أو كانت واضحة من المكان المذكور، وإلا فارغ.
+- confidence: high إذا كان النص صريحاً، medium إذا احتاج قليلاً من الاستنتاج، low إذا كان غامضاً."""
+
+
+_CLIENT = None
+def client():
+    global _CLIENT
+    if _CLIENT is None:
+        ensure_sdk()
+        import anthropic
+        _CLIENT = anthropic.Anthropic(max_retries=2, timeout=30.0)
+    return _CLIENT
+
+
+def ensure_sdk():
+    """the Anthropic SDK is installed once into the work directory (no system change); later runs just import it"""
+    lib = os.path.abspath(os.environ.get("RQ_PYLIB") or os.path.join(os.path.expanduser("~"), ".rqban-pylib"))
+    if lib not in sys.path: sys.path.insert(0, lib)
+    try:
+        import anthropic  # noqa: F401
+        return
+    except ImportError: pass
+    mark = lib + ".tried"
+    if os.path.isfile(mark) and time.time() - os.path.getmtime(mark) < 3600: raise RuntimeError("anthropic SDK missing (install retried hourly)")
+    os.makedirs(os.path.dirname(mark), exist_ok=True); open(mark, "w").close()
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "--target", lib, "--break-system-packages", "anthropic"], capture_output=True, timeout=240)
+    import importlib; importlib.invalidate_caches()
+    import anthropic  # noqa: F401
+
+
+def ask(country, title):
+    r = client().messages.create(
+        model=MODEL, max_tokens=1024,
+        output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema(country)}},
+        messages=[{"role": "user", "content": prompt(country, title)}])
+    if r.stop_reason == "refusal": return None, r.usage
+    txt = "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
+    try: return json.loads(txt), r.usage
+    except ValueError: return None, r.usage
+
+
+# ---------------------------------------------------------------- our own gazetteer gives the coordinates
+def locate_with(country, F, q, kind_hint):
+    """-> (place, lat, lon, prec, gov) from the country's own locator, or None"""
+    try:
+        if country == "yemen":
+            p = F.locate(q, kind_hint or "air")
+            if not p: return None
+            fin = F.finalize("rv:" + q, p)
+            return p[0], fin[0], fin[1], p[3], (p[6][0] if p[6] else F.gov_of(fin[0], fin[1]))
+        p = F.locate(q)
+        if not p: return None
+        return p["place"], p["lat"], p["lon"], p.get("prec", 1), p.get("gov")
+    except Exception as ex:
+        print("locate failed:", str(ex)[:80]); return None
+
+
+def decide(country, F, e, ai, in_ksa):
+    """-> (act, loc, why). act: move | type | move+type | keep | skip"""
+    if not ai: return "skip", None, "no answer"
+    if not ai.get("incident"): return "keep", None, "model: not an incident (logged only)"
+    if ai.get("confidence") != "high": return "keep", None, "model not confident"
+    new_type = ai["kind"] if ai.get("kind") in KINDS[country] and ai["kind"] != e.get("type") else None
+    where = (ai.get("facility") or ai.get("place") or "").strip()
+    loc = None; act = []
+    if where:
+        q = where + ((" في " + ai["governorate"]) if ai.get("governorate") and ai["governorate"] not in where else "")
+        loc = locate_with(country, F, q, ai.get("kind"))
+    if loc:
+        pl, la, lo, prec, gov = loc
+        d = km(la, lo, e["lat"], e["lon"])
+        if in_ksa(la, lo): return "keep", loc, "reviewer point inside the Kingdom: refused"
+        if ai.get("governorate") and gov and norm_g(gov) != norm_g(ai["governorate"]): return "keep", loc, "gazetteer place outside the governorate the text names"
+        if (prec or 0) < (e.get("prec") or 0): pass   # the rule reader already had a more precise place
+        elif d >= MOVE_KM: act.append("move")
+    if new_type: act.append("type")
+    return ("+".join(act) or "keep"), loc, ""
+
+
+def norm_g(g): return re.sub(r"^محافظة\s+", "", (g or "").strip()).replace("أ", "ا").replace("إ", "ا")
+
+
+# ---------------------------------------------------------------- the lane
+def run(country):
+    on, apply_ = control()
+    if not on: print("review off"); return 0
+    if not os.environ.get("ANTHROPIC_API_KEY", "").strip(): return 0   # quiet until the key is added
+    try: ev = json.load(open("events.json", encoding="utf-8"))
+    except Exception: return 0
+    import fetch_events as F
+    from ksa import in_ksa
+    R = load_reviews(); items = R.setdefault("items", {}); st = R.setdefault("stats", {})
+    cut = now() - timedelta(hours=WINDOW_H)
+    todo = [e for e in ev.get("items", []) if (ts(e.get("t")) or now()) > cut and items.get(e["id"], {}).get("h") != th(e.get("title"))]
+    todo.sort(key=lambda e: e.get("t", ""), reverse=True)   # newest first: a new event is corrected within the next run
+    n = 0
+    for e in todo[:PER_RUN]:
+        try: ai, usage = ask(country, e["title"])
+        except Exception as ex:
+            print("review call failed:", type(ex).__name__, str(ex)[:120]); break
+        act, loc, why = decide(country, F, e, ai, in_ksa)
+        items[e["id"]] = {"h": th(e.get("title")), "at": now().strftime("%Y-%m-%dT%H:%M:%SZ"), "ai": ai, "act": act, "why": why,
+                          "loc": list(loc) if loc else None, "was": [e.get("type"), e.get("place"), e.get("lat"), e.get("lon"), e.get("prec")]}
+        day = now().strftime("%Y-%m-%d"); s = st.setdefault(day, {"n": 0, "in": 0, "out": 0, "move": 0, "type": 0})
+        s["n"] += 1; s["in"] += getattr(usage, "input_tokens", 0) or 0; s["out"] += getattr(usage, "output_tokens", 0) or 0
+        s["move"] += "move" in act; s["type"] += "type" in act
+        n += 1
+    R["apply"] = apply_; R["updated"] = now().strftime("%Y-%m-%dT%H:%M:%SZ")
+    for k in sorted(st)[:-14]: st.pop(k, None)
+    save_reviews(R)
+    if n: print("reviewed", n, "apply" if apply_ else "shadow")
+    return n
+
+
+def apply(items, now_=None, path=REV_F):
+    """called by fetch_events on every run, just before it writes events.json: puts each reviewed event on the
+    reviewer's place / kind (apply mode only) and marks it rv=ok|fix. Returns {"on": bool} for the page."""
+    R = load_reviews(path)
+    if not R.get("items"): return {"on": False}
+    fresh = (ts(R.get("updated")) or datetime(2000, 1, 1, tzinfo=timezone.utc)) > (now_ or now()) - timedelta(minutes=10)
+    try: from ksa import in_ksa
+    except Exception: in_ksa = lambda a, b: False
+    cut = (now_ or now()) - timedelta(hours=WINDOW_H)
+    for e in items:
+        r = R["items"].get(e["id"])
+        if not r or r.get("h") != th(e.get("title")): e.pop("rv", None); continue
+        if not R.get("apply"): continue
+        if (ts(e.get("t")) or cut) < cut: continue
+        act = r.get("act", "keep"); loc = r.get("loc"); fixed = False
+        if "move" in act and loc and not in_ksa(loc[1], loc[2]):
+            e.update(place=loc[0], lat=round(loc[1], 5), lon=round(loc[2], 5), prec=loc[3]); e.pop("approx", None); fixed = True
+        if "type" in act and (r.get("ai") or {}).get("kind"):
+            e["type"] = r["ai"]["kind"]; fixed = True
+        e["rv"] = "fix" if fixed else "ok"
+    return {"on": bool(fresh and R.get("apply"))}
+
+
+if __name__ == "__main__":
+    sys.exit(0 if run(os.environ.get("RQ_COUNTRY") or "yemen") >= 0 else 1)

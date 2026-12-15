@@ -1017,6 +1017,7 @@ def main():
     old = [e for e in old if kind(e["title"])]
     fixed = 0
     for e in old:   # continuous verification: every run re-checks every stored event against the current rules and the map
+        if e.get("rv") == "fix": continue   # the second reader (review_core) already put it on its checked place / kind
         k = kind(e["title"]); p, fl, frm = resolve(re.sub(r"\s+", " ", e["title"]), k) if k else (None, None, None)
         if not p:
             if e.get("gv") != GV:   # the current rules can no longer place it (e.g. a common word was read as a village): it leaves the map
@@ -1092,9 +1093,16 @@ def main():
     if nm: print("merged duplicate reports of the same incident:", nm)
     merged = {k: v for k, v in list(merged.items())[-400:]}
     items = sorted(ev.values(), key=lambda e: e["t"], reverse=True)[:120]
-    if not fixed and not purged and old0 == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
+    try:
+        import review_core; review = review_core.apply(items)
+    except Exception as ex: print("review apply skipped:", ex); review = {"on": False}
+    try: prev = json.load(open(OUT, encoding="utf-8"))
+    except Exception: prev = {}
+    sig = lambda L: [(e.get("id"), e.get("rv"), e.get("lat"), e.get("lon"), e.get("type"), e.get("place")) for e in L]
+    rv_same = sig(prev.get("items") or []) == sig(items) and (prev.get("review") or {"on": False}) == review
+    if rv_same and not fixed and not purged and old0 == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
         print("no change", len(items)); return
-    json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "checked": len(items), "corrected_last_run": fixed, "skipped": SKIPPED[-40:]}, "merged": merged, "items": items},
+    json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "checked": len(items), "corrected_last_run": fixed, "skipped": SKIPPED[-40:]}, "merged": merged, "review": review, "items": items},
               open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     from collections import Counter
     print("saved", len(items), dict(Counter(e["type"] for e in items)))

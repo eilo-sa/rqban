@@ -289,7 +289,7 @@ def main():
         try: age = (now - datetime.fromisoformat(e["t"].replace("Z", "+00:00"))).total_seconds() / 3600
         except Exception: continue
         if e["id"] not in have and age < 24.5:   # inside the 24 h map window: re-checked against the CURRENT rules (a new geocoder version re-checks, never deletes)
-            why = reverify(e); e["gv"] = GV
+            why = None if e.get("rv") == "fix" else reverify(e); e["gv"] = GV   # the second reader already put a 'fix' event on its checked place
             if why == "drop": fixes.append({"id": e["id"], "what": "removed", "why": "no longer an incident under the current rules", "place": e.get("place"), "src": e.get("src")}); continue
             if why: fixes.append(dict(why, id=e["id"], src=e.get("src")))
             ev.append(e)
@@ -306,11 +306,14 @@ def main():
         why = sanity(e)
         if why: ev.remove(e); flagged.append({"t": e["t"], "place": e.get("place"), "type": e["type"], "why": why, "h": e.get("title", "")[:120]})
     ev.sort(key=lambda e: e["t"], reverse=True)
-    doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "audit": {"geocoder": GV, "places": len(PL), "unplaced": unplaced, "no_kind": nokind, "input": len(items), "skipped": SKIPPED[-30:][::-1], "flagged": flagged[:20]}, "items": ev[:80]}
+    try:
+        import review_core; review = review_core.apply(ev)
+    except Exception as ex: print("review apply skipped:", ex); review = {"on": False}
+    doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "review": review, "audit": {"geocoder": GV, "places": len(PL), "unplaced": unplaced, "no_kind": nokind, "input": len(items), "skipped": SKIPPED[-30:][::-1], "flagged": flagged[:20]}, "items": ev[:80]}
     prev = {}
     try: prev = json.load(open("events.json", encoding="utf-8"))
     except Exception: pass
-    if prev.get("items") == doc["items"] and prev.get("audit") == doc["audit"]: print("no change"); return
+    if prev.get("items") == doc["items"] and prev.get("audit") == doc["audit"] and prev.get("review") == doc["review"]: print("no change"); return
     json.dump(doc, open("events.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print("saved", len(ev), "events; unplaced", unplaced)
 if __name__ == "__main__": main()

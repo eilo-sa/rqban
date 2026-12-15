@@ -21,7 +21,7 @@ except Exception as _e:
     gate = None; print("gate unavailable:", _e, flush=True)
 SITE = ["index.html", "panel.html", "admin.html", "sw.js", "manifest.webmanifest", "icon-180-v2.png", "icon-192-v2.png", "icon-512-v2.png", "favicon-16-v2.png", "favicon-32-v2.png",
         "icon-maskable-512-v2.png", "app/index.html", "legal/index.html"]   # app/ = install page (rqban.app/app)
-PRIVATE = {"usage.json", "audit.json", "show_audit.json", "findings.json", "autofix.json",
+PRIVATE = {"reviews.json", "usage.json", "audit.json", "show_audit.json", "findings.json", "autofix.json",
            "places_queue.json", "gazetteer_status.json", "ocha_status.json", "geo_ye.partial.json"}   # places unit: research queue + build state stay private
 # Countries: each one is a fully separate page + data folder (WWW/<slug>/index.html, WWW/<slug>/data/*.json,
 # WWW/<slug>/show/). The root index.html is only the world landing page and holds no country data.
@@ -51,7 +51,8 @@ LANES = {
     "roads":    [("fetch_roads.py", 1800, 1500)],  # own lane so a slow gazetteer/overture never blocks it; retries every 30 min until built
     "ais":      [("fetch_ais.py", 1200, 150)],  # listens ~75s per run, so it gets its own lane
     "paid":     [("fetch_flights.py", 60, 120), ("fetch_airports.py", 300, 180), ("fetch_mst.py", 300, 120)],
-    "audit":    [("audit_map.py", 60, 120)],   # continuous accuracy audit of everything on the map (free, no AI)
+    "audit":    [("audit_map.py", 60, 120)],
+    "review":   [("review_events.py", 30, 120)],   # second reader: Claude Haiku re-reads each new event within a minute (needs ANTHROPIC_API_KEY)   # continuous accuracy audit of everything on the map (free, no AI)
     "misc":     [("fetch_ukmto.py", 300, 60), ("fetch_net.py", 300, 60), ("fetch_fires.py", 900, 120),
                  ("fetch_sats.py", 3600, 120), ("fetch_transits.py", 3600, 120), ("fetch_gibs.py", 3600, 120)],
 }
@@ -61,7 +62,7 @@ SCRIPT_FEED = {
     "fetch_ticker.py": "news", "fetch_events.py": "events", "fetch_flights.py": "flights",
     "fetch_airports.py": "airports", "fetch_mst.py": "ships", "fetch_ais.py": "ships", "fetch_ukmto.py": "ukmto",
     "fetch_net.py": "net", "fetch_fires.py": "fires", "fetch_sats.py": "sats",
-    "fetch_transits.py": "transits", "fetch_gibs.py": "gibs",
+    "fetch_transits.py": "transits", "fetch_gibs.py": "gibs", "review_events.py": "events",
     "fetch_gazetteer.py": "events", "fetch_overture.py": "events", "fetch_ocha.py": "events", "build_geo_index.py": "events", "fetch_roads.py": "events",
 }
 # feeds whose output must be emptied while the feed is OFF, so nothing stale/unvetted is served
