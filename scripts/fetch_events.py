@@ -82,7 +82,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 17  # geocoder version: bump to re-validate every stored event on the next run
+GV = 18  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -878,6 +878,7 @@ def finalize(eid, p):
         sp = snap(la2, lo2, side, govs or None, .08 if lv <= 1 else NAMED_SNAP)
         la2, lo2 = sp if sp else (la, lo)
     if govs: la2, lo2 = fit_gov(la2, lo2, [g for g in govs if g in _GOV])
+    if not gov_of(la2, lo2) and gov_of(la, lo): la2, lo2 = la, lo   # the spread never pushes a point off the land into the sea (Aden, 15 Dec)
     return round(la2, 4), round(lo2, 4)
 
 # ---- the same incident reported by several outlets must be ONE icon; separate incidents must stay separate ----------------

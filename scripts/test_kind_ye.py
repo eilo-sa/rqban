@@ -98,6 +98,10 @@ _a = {"type": "air", "t": "2026-12-15T06:31:00Z", "place": "تعز", "lat": 13.3
 _b = {"type": "air", "t": "2026-12-15T08:57:00Z", "place": "مدينة تعز", "lat": 13.5589, "lon": 43.9478, "prec": 2, "approx": 8, "title": "مراسل الحدث: 4 غارات استهدفت تجمعات ميليشيا الحوثي في غربي مدينة تعز"}
 chk("the same 4 raids given once at governorate level and once west of the city are one incident", F.same_incident(_a, _b))
 chk("a far-away strike with another count stays separate", not F.same_incident(_a, dict(_b, title="مراسل الحدث: 7 غارات على مواقع الحوثي في صعدة", place="صعدة", lat=16.94, lon=43.76)))
+chk("'انفجارات تهز مدينة عدن' (no cause) is a boom, not a clash", F.kind("مراسل الجزيرة: انفجارات تهز مدينة عدن") == "boom")
+chk("explosions with a named cause keep the cause's kind", F.kind("انفجارات تهز عدن إثر هجوم بمسيرة حوثية") == "drone")
+_la, _lo = F.finalize("f6f178e344", ("عدن", 12.785, 45.018, 1, None, None, ["عدن"]))
+chk("the spread never leaves a governorate point in the sea (Aden)", F.gov_of(_la, _lo) == "عدن")
 p = F.locate("مصادر من الحديدة: ضربات جوية تستهدف مواقع عسكرية حوثية بمطار الحديدة", "air")
 chk("'بمطار الحديدة' is placed on Hodeidah airport", p and p[0] == "مطار الحديدة" and abs(p[1] - 14.753) < .01 and abs(p[2] - 42.9763) < .01 and p[3] == 3)
 chk("a facility keeps its real point (no spreading)", F.finalize("6ffa7a4b49", p) == (14.753, 42.9763))

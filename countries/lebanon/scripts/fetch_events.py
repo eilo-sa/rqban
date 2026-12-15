@@ -56,6 +56,8 @@ ISR_STRIKE = re.compile(norm(r"(?:الجيش الإسرائيلي|جيش الا�
 ISR_GROUND = re.compile(norm(r"مدفعي|قذائف|قذيفة|توغل|قوة|قوات|جنود|دبابة|دبابات|اشتباك|مسير|درون"))
 def strip_attrib(t): return ATTRIB.sub(" ", t, count=1)
 from boom import heard_only, absorb_booms
+# a protest announced / still to come ('قبيل الوقفة الاحتجاجية التي ينظمها…', 'قبل التظاهرة') is not unrest on the ground yet
+PRE_PROTEST = re.compile(norm(r"(?:قبيل|قبل|استعدادا ل|تحضيرا ل)\s*(?:\S+\s+){0,1}?\S*(?:احتجاج|تظاهر|مظاهر|وقف|اعتصام|تحرك)\S*(?:\s+\S+){0,4}"))
 # 'بعد قطع طريق الكوستا برافا... تكدس للنفايات في بيروت': a leading 'after X' clause is the background; the story is what follows
 AFTER_BG = re.compile(r"^\s*(?:و)?بعد\s+[^\n]{3,80}?(?:\.\.\.|…|،|:)\s*")
 def kind(t):
@@ -71,6 +73,7 @@ def kind(t):
     if ISR_STRIKE.search(t) and not ISR_GROUND.search(t): return "air"
     for k, rx in RULES:
         if rx.search(t):
+            if k == "unrest" and not rx.search(PRE_PROTEST.sub(" ", t)): continue   # only a protest still to come ('قبيل الوقفة الاحتجاجية')
             if k == "drone" and NOT_DRONE.search(t) and not re.search(r"صاروخ|صواريخ", t): continue
             if k == "drone" and WEAPON_SITE.search(t) and not re.search(norm(r"مسير\w*\s+(?:اسرائيلي|تستهدف|استهدفت)|اطلاق|اطلق|اعتراض|اعترض"), WEAPON_SITE.sub(" ", t)): continue
             return k
