@@ -147,7 +147,7 @@ rep("const YE_BB=[41.8,12,54.6,19.1];", "const YE_BB=[35.0,33.0,36.7,34.75];")
 rep("const EMBED=!/claude|frame/.test(location.hostname);",
     "const EMBED=!/claude|frame/.test(location.hostname);\n"
     "/* Lebanon: features that do not apply here are switched off, not deleted, so they can be enabled later */\n"
-    "const FEAT={coal:0,show:0,cd:0,ships:0,uk:0,flights:0,airports:0,trn:0};")
+    "const FEAT={coal:0,show:0,cd:0,ships:0,uk:0,flights:1,airports:0,trn:0};")
 for fn, k in [("async function coalPoll(first){", "coal"), ("async function cdPoll(first){", "cd"), ("function cdStart(){", "cd"),
               ("async function ukLoad(){", "uk"), ("async function fltLoad(){", "flights"), ("async function apLoad(){", "airports"),
               ("async function trnLoad(){", "trn"), ("async function shipLoad(){", "ships"), ("async function showRun(){", "show"), ("function showPre(){", "show")]:
@@ -155,15 +155,15 @@ for fn, k in [("async function coalPoll(first){", "coal"), ("async function cdPo
 rex(r"const JETIMG='data:image/webp;base64,[^']*';", "const JETIMG='';")
 rex(r"const JETSND='data:audio/mpeg;base64,[^']*';", "const JETSND='';")
 rep("lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:true,sats:true,rings:false,track:true,cities:true,lane:true,flights:true,ships:true,ukmto:true,airports:true,hires:true};",
-    "lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:false,sats:true,rings:false,track:true,cities:true,lane:false,flights:false,ships:false,ukmto:false,airports:false,hires:true};")
+    "lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:false,sats:true,rings:false,track:true,cities:true,lane:false,flights:true,ships:false,ukmto:false,airports:false,hires:true};")
 rep(" const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',cables:'كابلات بحرية',sats:'أقمار صناعية',rings:'المسافات',flights:'الطيران',ships:'السفن',ukmto:'حوادث بحرية',airports:'المطارات',hires:'صورة عالية الدقة',cities:'المدن',lane:'ممر الملاحة'};",
-    " const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',sats:'أقمار صناعية',rings:'المسافات',hires:'صورة عالية الدقة',cities:'المدن'};")
+    " const L={roads:'الطرق',nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية',zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',night:'الليل والنهار',gps:'تشويش GPS',fires:'رصد حراري',sats:'أقمار صناعية',flights:'الطيران',rings:'المسافات',hires:'صورة عالية الدقة',cities:'المدن'};")
 rep("zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري'", "zones:'مناطق السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري'")
 rep("airports:'المطارات اليمنية'", "airports:'المطارات'")
 rep("['الأجواء والبحر',['flights','airports','ships','ukmto','lane','sats']],['البيئة والاتصالات',['night','gps','cables']]]",
-    "['الفضاء',['sats']],['البيئة والاتصالات',['night','gps']]]")
+    "['الأجواء والفضاء',['flights','sats']],['البيئة والاتصالات',['night','gps']]]")
 rep(",flights:['الطيران',FLIGHTS.length],ships:['الملاحة',SHIPS.length||UK.length||''],tv:['البث',''],coal:['التحالف',''],",
-    ",tv:['البث',''],")
+    ",flights:['الطيران',FLIGHTS.length],tv:['البث',''],")
 rep("[FLIGHTS.length,'طائرة',FLTLIVE?1:0],", "")
 rep("[TRN?Math.round(TRN.avg7):'—','عبور باب المندب/يوم',TRN?1:0],", "")
 rep("const CI=['ev','net','gps','fire','fl','sat','st',", "const CI=['ev','net','gps','fire','sat',")
@@ -178,7 +178,7 @@ rep("h+=lgSec('⚠','إنذارات الدفاع المدني · السعودي�
 rep("h+=lgSec('⚓','البحر',", "if(FEAT.uk)h+=lgSec('⚓','البحر',")
 m = re.search(r"(?m)^ h\+=lgSec\('✈','الأجواء',(\[\['civ'.*)$", s)
 if not m: sys.exit("template mismatch: flights legend line")
-s = s[:m.start()] + " h+=lgSec('✈','الفضاء',(FEAT.flights?" + m.group(1) + ":'')" + s[m.end():]
+s = s[:m.start()] +  " h+=lgSec('✈','الأجواء',(FEAT.flights?" + m.group(1).replace("[['civ','تجاري','#fde047'],['cargo','شحن جوي','#e5e7eb']]", "[['civ','تجاري','#fde047'],['cargo','شحن جوي','#e5e7eb'],['mil','عسكري إسرائيلي','#fb923c']]") + ":'')" + s[m.end():]
 rep("lgItem(LGS.cont(),'خط كنتور','كل 500 متر ارتفاع'", "lgItem(LGS.cont(),'خط كنتور','كل 250 متر ارتفاع'")
 rep("if(gk/base>2.8)g+=`<use href=\"#tcn\" class=\"tcn${gk/base>5.5?' fine':''}\"/>`", "if(gk/base>1.4)g+=`<use href=\"#tcn\" class=\"tcn${gk/base>3?' fine':''}\"/>`")
 
@@ -276,6 +276,15 @@ for a, b in [("أجواء اليمن", "أجواء لبنان"), ("فوق الي
              ("مطارات اليمن اليوم", "مطارات لبنان اليوم"), ("الأوقات بتوقيت اليمن", "الأوقات بتوقيت بيروت"),
              ("'اليمن · الموقع غير محدد'", "'لبنان · الموقع غير محدد'")]:
     if a in s: s = s.replace(a, b)
+
+# ------------------------------------------------------------------ flights layer (free adsb.lol feed): Israeli military aircraft are shown here only
+rep("j.ac.filter(a=>a.k!=='mil'&&(", "j.ac.filter(a=>(")   # the Lebanon feed already keeps only Israeli military; coalition and anything inside the Kingdom are dropped server-side
+rep('const AK={civ:"تجاري",cargo:"شحن جوي",mil:"عسكري / دورية"};', 'const AK={civ:"تجاري",cargo:"شحن جوي",mil:"عسكري إسرائيلي"};')
+rep("فوق الأجواء لبنانية", "فوق الأجواء اللبنانية", 2)
+rep("طائرات حقيقية فوق لبنان والبحر الأحمر", "طائرات حقيقية فوق لبنان وشرق المتوسط")
+rex(r"شبكات الاستقبال المجانية لا تملك محطات تقريباً في لبنان[^<]*الطائرات المدنية التي تُلتقط فعلاً\. الطائرات العسكرية لا تُعرض\.",
+    "تظهر هنا فقط الطائرات التي تبث إشارتها وتلتقطها شبكة الاستقبال المجتمعية. معظم الطائرات الحربية والمسيّرات الإسرائيلية تطفئ إشارتها، فغيابها عن الخريطة لا يعني أنها غير موجودة.")
+rep("<h3>لا توجد تغطية استقبال حالياً فوق لبنان</h3>", "<h3>لا توجد طائرات ملتقطة حالياً فوق لبنان</h3>")
 
 # ------------------------------------------------------------------ occupation positions: only from the dashboard, each with a named source
 rep('data-idf="${esc(q.n)}">', 'data-idf="${esc(q.n)}"><title>${esc(q.n+" · "+(q.d||"")+" · المصدر: "+(q.s||""))}</title>')
