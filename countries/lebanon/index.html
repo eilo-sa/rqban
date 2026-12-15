@@ -1054,17 +1054,19 @@ function brkSync(){const el=$('brk');if(!el)return;const all=NEWS.filter(isB).sl
  if(!fr.length&&!bT&&BQ.length)brkNext()}
 const BXG=[['البحر المتوسط',34.9,33.9],['الضاحية الجنوبية',35.51,33.85],['الضاحية',35.51,33.85],['جبل الشيخ',35.86,33.42],['مزارع شبعا',35.74,33.28],['إقليم التفاح',35.5,33.47],['البقاع الغربي',35.73,33.6],['الجنوب اللبناني',35.4,33.25]];
 let BGZ=null;
-function brkGaz(){if(BGZ)return BGZ;const L=[];CITIES.forEach(c=>L.push([c[0],c[1],c[2]]));BXG.forEach(x=>L.push(x));
+const BHOME=[35.85,33.85],BXG2=[];const _BX2=[['الرياض',46.72,24.71],['جدة',39.17,21.54],['مكة المكرمة',39.83,21.42],['المدينة المنورة',39.61,24.47],['جازان',42.55,16.89],['جيزان',42.55,16.89],['نجران',44.13,17.49],['أبها',42.5,18.22],['خميس مشيط',42.73,18.3],['الطائف',40.42,21.27],['ظهران الجنوب',43.5,17.67],['الدمام',50.1,26.43],['الظهران',50.15,26.29],['ينبع',38.06,24.09],['تبوك',36.57,28.38],['إيلات',34.95,29.56],['أم الرشراش',34.95,29.56]];
+function brkGaz(){if(BGZ)return BGZ;const L=[];CITIES.forEach(c=>L.push([c[0],c[1],c[2]]));BXG.forEach(x=>L.push(x));BXG2.forEach(x=>L.push(x));
  try{GEO.lb.forEach(f=>{const nm=AR[f.n];if(!nm)return;const r=(f.t==='Polygon'?[f.c]:f.c).map(p=>p[0]).sort((a,b)=>b.length-a.length)[0];if(!r)return;let a=1e9,b=-1e9,c=1e9,d=-1e9;r.forEach(([x,y])=>{a=Math.min(a,x);b=Math.max(b,x);c=Math.min(c,y);d=Math.max(d,y)});L.push([nm,(a+b)/2,(c+d)/2])})}catch(_){}
  return BGZ=L.filter(x=>x[0].length>=3).map(x=>{const nm=x[0].replace(/^ال/,'');return {n:x[0],lon:x[1],lat:x[2],re:new RegExp('(^|[^\\u0621-\\u064A])[وفبلك]?(?:ال)?'+nm.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\u0621-\\u064A])')}})}
-function brkGeo(t){let best=null;for(const g of brkGaz()){const m=g.re.exec(t);if(!m)continue;const sc=g.n.length*100-m.index/10;if(!best||sc>best.sc)best={sc,lon:g.lon,lat:g.lat,n:g.n}}return best}
+function brkGeo(t){t=String(t||'').replace(/[\u064B-\u065F\u0670\u0640]/g,'');let best=null;for(const g of brkGaz()){const m=g.re.exec(t);if(!m)continue;const sc=g.n.length*100-m.index/10;if(!best||sc>best.sc)best={sc,lon:g.lon,lat:g.lat,n:g.n}}return best}
 function brkFlash(){try{const host=mw.parentNode||mw;host.querySelectorAll('.bkfl').forEach(x=>x.remove());const d=document.createElement('div');d.className='bkfl';host.appendChild(d);setTimeout(()=>d.remove(),3600)}catch(_){}}
-function brkMap(n){const g=brkGeo(n.h);if(!g)return null;brkFlash();const ring=()=>{try{const fx=$('fx');if(fx){const [x,y]=P(g.lon,g.lat),c='#ff3b4d',R1=70/SQ(view.k);
+function brkWhere(n){try{if(Array.isArray(n.g)&&isFinite(n.g[0])&&isFinite(n.g[1]))return {lat:+n.g[0],lon:+n.g[1],n:n.g[2]||''}}catch(_){}return brkGeo(n.h)}
+function brkMap(n){let g=brkWhere(n);const none=!g;if(none)g={lon:BHOME[0],lat:BHOME[1],n:''};brkFlash();const ring=()=>{if(none)return;try{const fx=$('fx');if(fx){const [x,y]=P(g.lon,g.lat),c='#ff3b4d',R1=70/SQ(view.k);
   fx.insertAdjacentHTML('beforeend',`<g>${[0,.35,.7,1.05].map(d=>`<circle class="sh" cx="${x}" cy="${y}" r="0" stroke="${c}"><animate attributeName="r" from="0" to="${R1}" dur="2s" begin="${d}s" fill="freeze"/><animate attributeName="opacity" from="1" to="0" dur="2s" begin="${d}s" fill="freeze"/></circle>`).join('')}<circle cx="${x}" cy="${y}" r="${4.5/SQ(view.k)}" fill="${c}"><animate attributeName="opacity" values="1;.2;1" dur=".4s" repeatCount="12"/></circle></g>`);const ge=fx.lastElementChild;setTimeout(()=>ge.remove(),6500)}}catch(_){}};
  try{const ready=lay.track&&!$('boot')&&!cv.classList.contains('on')&&!document.hidden;
  if(ready){const t0=Date.now(),v0={x:view.x,y:view.y,k:view.k};sel=null;selT=null;follow=false;try{gpHide();evpHide()}catch(_){}try{if(mq.matches&&sst!=='peek'&&sst!=='min')sheet('peek')}catch(_){}
-  const [mx,my]=P(g.lon,g.lat),sea=/^(البحر|بحر)/.test(g.n);flyTo(mx,my,Math.max(view.k,base*(sea?1.7:2.6)),2400);setTimeout(ring,2000);setTimeout(ring,4500);
-  setTimeout(()=>{if(uiT<=t0+60&&!sel&&selT===null){const r=mw.getBoundingClientRect();flyTo((r.width/2-v0.x)/v0.k,(viewH()/2-v0.y)/v0.k,v0.k,1800,1)}},15000)}else{ring();setTimeout(ring,2500)}}catch(_){ring()}return g}
+  const [mx,my]=P(g.lon,g.lat),sea=/^(البحر|بحر)/.test(g.n);flyTo(mx,my,none?base:Math.max(view.k,base*(sea?1.7:2.6)),2400);setTimeout(ring,2000);setTimeout(ring,4500);
+  setTimeout(()=>{if(uiT<=t0+60&&!sel&&selT===null){const r=mw.getBoundingClientRect();flyTo((r.width/2-v0.x)/v0.k,(viewH()/2-v0.y)/v0.k,v0.k,1800,1)}},15000)}else{ring();setTimeout(ring,2500)}}catch(_){ring()}return none?null:g}
 const BAQ=[];let BAON=0;
 function brkAlert(n,done){BAQ.push([n,done]);if(!BAON)brkAlertRun()}
 function brkAlertRun(){const it=BAQ.shift();if(!it){BAON=0;return}BAON=1;const [n,done]=it,st=$('brk');
@@ -1072,7 +1074,7 @@ function brkAlertRun(){const it=BAQ.shift();if(!it){BAON=0;return}BAON=1;const [
  if(document.hidden||!st){fin();return}
  st.classList.add('hold');const gg=brkMap(n);
  alRec({kind:'brk',tag:'عاجل',title:n.h,onclick:()=>{const b=document.querySelector('[data-tab=news]');if(b)b.click();try{sheet('half')}catch(_){}}});
- if(SND){try{SFX.brk()}catch(_){}}try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(_){}
+ if(SND){try{sPlay('brk')}catch(_){}}try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(_){}
  const m=nwM(n),ttl=Math.min(22000,Math.max(9000,6500+n.h.length*95));
  const d=document.createElement('div');d.className='bka';d.setAttribute('role','alert');d.style.setProperty('--ttl',ttl+'ms');
  d.innerHTML=`<div class="bkh"><span class="bkd"></span><b>عاجل</b><span class="bks">${esc(n.s||'')}</span>${gg?`<span class="bkl">📍 ${esc(gg.n)}</span>`:''}<i>${m<1?'الآن':'قبل '+m+' د'}</i></div><div class="bkt">${esc(n.h)}</div><div class="bkb"></div>`;
@@ -1502,7 +1504,7 @@ function satDetail(o,sim){if(!o)return;const m=satMeta(o),cat=m?m.cat:(o.type===
  <div class="sdr"><b>المصدر:</b> ${src}</div><div class="sdf"><button class="sdm">التفاصيل الكاملة ◂</button></div></div>`;
  document.body.appendChild(w);const d=w.querySelector('.sdd');
  SDD={o,w,d,ln:w.querySelector('.sdln'),pt:w.querySelector('.sdpt'),held:0};
- if(SND){try{SFX.note()}catch(_){}}
+ if(SND){try{sPlay('note')}catch(_){}}
  requestAnimationFrame(()=>{sddPos();requestAnimationFrame(()=>w.classList.add('in'))});requestAnimationFrame(sddLoop);
  const close=()=>{clearTimeout(SDD&&SDD.t);sddClose();if(SATF&&SATF.o===o)satFollowEnd(1)};
  w.querySelector('.sdx').onclick=close;w.querySelector('.sdm').onclick=()=>{close();showSat(ORB.indexOf(o))};
@@ -1786,10 +1788,29 @@ function unlock(){
  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();const cp=AC.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;MG=AC.createGain();MG.gain.value=1;MG.connect(cp).connect(AC.destination)}catch(_){return}}
  if(AC.state!=='running')AC.resume().catch(()=>{});
  if(!unlocked){try{const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)}catch(_){}
-  try{const a=new Audio(SIL);a.setAttribute('playsinline','');a.volume=.01;a.play().then(()=>{unlocked=true;sHint()}).catch(()=>{})}catch(_){}
   if(AC.state==='running'){unlocked=true;sHint()}}
+ haBless();sKeep();
 }
 ['touchend','click','pointerup','keydown'].forEach(ev=>addEventListener(ev,unlock,{capture:true,passive:true}));
+/* Sound stays on from entry until the mute button (owner rule). Browsers suspend the audio engine when the tab or the
+   installed web app goes to the background, the phone locks or another app takes the audio; it is woken again on every
+   return, and the alert sounds (breaking, warnings, notes) also exist as small recordings played through a media element
+   unlocked at the first touch, so an alert is heard even while the engine is still asleep. */
+let HA=null,HAok=false,SKON=0;const SWAV={};
+function haBless(){if(HAok&&HA)return;try{if(!HA){HA=new Audio(SIL);HA.setAttribute('playsinline','');HA.preload='auto'}HA.src=SIL;HA.volume=.01;const q=HA.play();if(q&&q.then)q.then(()=>{HAok=true;unlocked=true;sHint();sPre()}).catch(()=>{})}catch(_){}}
+function sWake(){if(!SND)return;try{if(!AC)unlock();else if(AC.state!=='running'&&!document.hidden)AC.resume().then(()=>{unlocked=true;sHint()}).catch(()=>{})}catch(_){}}
+function sKeep(){if(SKON||!AC)return;SKON=1;try{AC.onstatechange=()=>{if(AC.state==='running'){unlocked=true;sHint()}else if(!document.hidden)setTimeout(sWake,250)}}catch(_){}
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){sWake();setTimeout(sWake,600)}});addEventListener('pageshow',sWake);addEventListener('focus',sWake);addEventListener('online',sWake);setInterval(sWake,8000)}
+function wavOf(b){const n=b.length,ch=Math.min(2,b.numberOfChannels),sr=b.sampleRate,buf=new ArrayBuffer(44+n*ch*2),v=new DataView(buf);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*ch*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,sr,true);v.setUint32(28,sr*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*ch*2,true);
+ const d=[];for(let c=0;c<ch;c++)d.push(b.getChannelData(c));let o=44;for(let i=0;i<n;i++)for(let c=0;c<ch;c++){const x=Math.max(-1,Math.min(1,d[c][i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}return new Blob([buf],{type:'audio/wav'})}
+async function sRender(k,dur){if(SWAV[k]||!SFX[k])return;const OC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OC)return;const sr=44100,o=new OC(2,Math.ceil(sr*dur),sr);
+ const A0=AC,M0=MG,R0=RV,S0=SND;try{AC=o;const cp=o.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;MG=o.createGain();MG.connect(cp).connect(o.destination);RV=null;SND=true;SFX[k]()}catch(_){}finally{AC=A0;MG=M0;RV=R0;SND=S0}
+ try{const b=await o.startRendering();SWAV[k]=URL.createObjectURL(wavOf(b))}catch(_){}}
+let SPRE=0;async function sPre(){if(SPRE)return;SPRE=1;for(const [k,d] of [['brk',3.2],['note',1.6],['cdw',3.4],['cdc',1.8],['alert',1.4]])await sRender(k,d)}
+function sPlay(k){if(!SND)return;try{if(AC&&AC.state==='running'){SFX[k]();return}}catch(_){}sWake();
+ try{if(HA&&HAok&&SWAV[k]){HA.pause();HA.src=SWAV[k];HA.volume=1;HA.currentTime=0;HA.play().catch(()=>{try{SFX[k]()}catch(_){}});return}}catch(_){}
+ setTimeout(()=>{try{if(AC&&AC.state==='running')SFX[k]()}catch(_){}},350)}
 function tone(f,d,o={}){if(!SND||!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});const t=AC.currentTime+(o.at||0),g=AC.createGain(),os=AC.createOscillator(),fl=AC.createBiquadFilter();os.type=o.type||'square';os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);fl.type='lowpass';fl.frequency.value=o.lp||2400;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v||.06,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);os.connect(fl).connect(g).connect(MG||AC.destination);os.start(t);os.stop(t+d+.02)}
 function noise(d,o={}){if(!SND||!AC)return;if(AC.state!=='running')AC.resume().catch(()=>{});const t=AC.currentTime,b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='bandpass';f.Q.value=1.2;f.frequency.setValueAtTime(o.f0||300,t);f.frequency.exponentialRampToValueAtTime(o.f1||2400,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v||.12,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);s.connect(f).connect(g).connect(MG||AC.destination);s.start(t)}
 let RV=null,NB={};
@@ -1827,6 +1848,7 @@ const SFX={
 const sb=$('snd'),sIco=()=>{sb.setAttribute('aria-pressed',SND);$('sw1').style.display=SND?'':'none'};sIco();
 function sHint(){sb.classList.toggle('hint',SND&&!unlocked)}sHint();
 sb.onclick=()=>{if(SND&&!unlocked){unlock();setTimeout(SFX.ok,60);return}SND=!SND;try{localStorage.setItem('rq-snd',SND?'1':'0')}catch(_){}sIco();sHint();unlock();if(SND)setTimeout(SFX.ok,60)};
+try{unlock()}catch(_){}
 document.addEventListener('click',e=>{if(e.target.closest('.chip,.tab,.btn,#feed li,.dial button'))SFX.click()});
 const GL='█▓▒░#%&@01ABCDEFXZ<>/';
 function decrypt(el,txt,ms=650){if(RM||!el){if(el)el.textContent=txt;return}const t0=performance.now();const f=now=>{const q=Math.min(1,(now-t0)/ms),n=Math.floor(txt.length*q);el.textContent=txt.slice(0,n)+[...txt.slice(n)].map(c=>c===' '?' ':GL[Math.random()*GL.length|0]).join('').slice(0,Math.max(0,Math.min(14,txt.length-n)));if(q<1)requestAnimationFrame(f);else el.textContent=txt};requestAnimationFrame(f)}
@@ -1860,7 +1882,7 @@ const CHK='<svg class="tri" viewBox="0 0 34 31" aria-hidden="true"><circle cx="1
 let cdF=0;function cdBanner(x,sound){cdF=Date.now();const clr=x.type==='clear',rg=(x.regions||[]).slice(0,6),rk=rg.filter(r=>SAR[r]),tx=String(x.text||'').replace(/#(\S+)/g,(m,w)=>w.replace(/_/g,' '));
  notify({kind:clr?'cd ncap-clr':'cd',key:'cd',prio:1,ttl:clr?6000:9000,cls:x.demo?'demo':'',icon:clr?CHK:TRI,tag:`${clr?'زوال الخطر':'إنذار مبكر'} <em>${x.demo?'عيّنة':'الدفاع المدني'}</em>`,title:esc(rg.join(' · ')||(clr?'زوال الخطر':'إنذار مبكر')),
   more:`${rg.length?`<span class="rg">${rg.map(r=>`<i>${esc(r)}</i>`).join('')}</span>`:''}${x.demo?'عيّنة لشكل التنبيه — ليست إنذاراً حقيقياً':esc(tx)}${x.created_at?`<br><span style="opacity:.7">${esc(fmtT(x.created_at))}</span>`:''}${x.url?` · <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">المصدر ↗</a>`:''}`});
- if(sound&&SND){(clr?SFX.cdc:SFX.cdw)();try{navigator.vibrate&&navigator.vibrate(clr?[80]:[200,100,200])}catch(_){}}
+ if(sound&&SND){sPlay(clr?'cdc':'cdw');try{navigator.vibrate&&navigator.vibrate(clr?[80]:[200,100,200])}catch(_){}}
  if(!clr&&rk.length){CD.flash={r:rk,until:Date.now()+9000};setTimeout(draw,9100);if(lay.track&&Date.now()-uiT>20000&&!sel&&selT===null){const ps=rk.map(r=>P(...SAR[r])),mx=ps.reduce((s,p)=>s+p[0],0)/ps.length,my=ps.reduce((s,p)=>s+p[1],0)/ps.length;setTimeout(()=>flyTo(mx,my,Math.max(base*1.4,Math.min(view.k,base*2.2))),400)}}
  if(clr&&rk.length){CD.cflash={r:rk,until:Date.now()+7000};setTimeout(draw,7100)}
  draw()}
@@ -1909,7 +1931,7 @@ function capBadge(){const c=NQ.cur;if(c){const q=c.el.querySelector('.ncq');q.te
 function nstFollow(){nstPos();const n=$('nst');if(n&&n.children.length)requestAnimationFrame(nstFollow)}
 function capRun(){if(NQ.cur||!NQ.q.length)return;const o=NQ.q.shift(),el=$('nst');if(!el)return;nstPos();requestAnimationFrame(nstFollow);
  let ttl=o.ttl||6000;{const L=alTxt(o.decrypt||o.title).length;ttl=Math.min(24000,Math.max(ttl*1.35,4500+L*80))}if(NQ.q.length)ttl=Math.max(6000,ttl*.8);
- if(SND&&String(o.kind).slice(0,2)!=='cd'&&!o.mute){try{SFX.note()}catch(_){}}
+ if(SND&&String(o.kind).slice(0,2)!=='cd'&&!o.mute){try{sPlay('note')}catch(_){}}
  const d=document.createElement('div');d.className='ncap ncap-'+o.kind+(o.cls?' '+o.cls:'');d.style.setProperty('--ttl',ttl+'ms');d.setAttribute('role','status');
  d.innerHTML=`<span class="nci"><svg class="ncring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18.5"/></svg><span class="ncic">${o.icon||''}</span></span><span class="ncb"><span class="nck">${o.tag||''}</span><span class="ncm"><span class="ncmi">${o.title||''}</span></span></span><span class="ncq"></span><button class="ncd" aria-label="إغلاق">✕</button>${o.more?`<span class="ncx">${o.more}</span>`:''}`;
  el.appendChild(d);const cur={o,el:d,t:0,left:ttl,t0:performance.now()};NQ.cur=cur;capBadge();
@@ -1921,7 +1943,7 @@ function capRun(){if(NQ.cur||!NQ.q.length)return;const o=NQ.q.shift(),el=$('nst'
 function ntClose(key){if(NQ.cur&&NQ.cur.o.key===key)NQ.cur.close();NQ.q=NQ.q.filter(x=>x.key!==key)}
 let tq=0;function alertSim(e0){return;
  const E=data.events;if(!E.length||document.hidden)return;const e=e0||E[tq++%E.length],fx=$('fx');if(!fx)return;
- SFX.alert();try{navigator.vibrate&&navigator.vibrate([70,50,70])}catch(_){}const gi=GEO.lb.findIndex(f=>inside(e,f)),gn=gi>=0?GEO.lb[gi].n:null,place=gn?(AR[gn]||gn):(e.place||'البحر');
+ sPlay('alert');try{navigator.vibrate&&navigator.vibrate([70,50,70])}catch(_){}const gi=GEO.lb.findIndex(f=>inside(e,f)),gn=gi>=0?GEO.lb[gi].n:null,place=gn?(AR[gn]||gn):(e.place||'البحر');
  const trk=lay.track&&Date.now()-cdF>15000&&!$('boot')&&!cv.classList.contains('on')&&Date.now()-uiT>20000&&!sel&&selT===null&&!flyA;
  notify({kind:'al',key:'al',ttl:5200,icon:IC_AL,tag:`${trk?'TRACK':'ALERT'} <em>${esc(place)}</em>`,decrypt:e.title,more:esc(`${TYP[e.t]?.n||''} · ${e.place||''} · ${e0?(e.src||'')+(e.srcs&&e.srcs.length>1?' +'+(e.srcs.length-1):''):'محاكاة للعرض'}`),onclick:()=>{const i=evs().indexOf(e);if(i>=0)showEv(i,1)}});
  if(trk){const g=(gn&&GS[gn])||{a:10000},[mx,my]=P(e.lon,e.lat);flyTo(mx,my,base*(g.a>30000?1.7:g.a>8000?2.3:3.1));

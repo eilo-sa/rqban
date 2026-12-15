@@ -111,6 +111,32 @@ def ticker_rules(country):
         print("ticker rules unavailable:", e)
         return None, None
 
+TASH = re.compile(r"[\u064B-\u065F\u0670\u0640]")
+def untash(t):
+    """drop Arabic diacritics and tatweel: «تَعِز» is تعز for every rule and every place name"""
+    return TASH.sub("", t or "")
+
+def ticker_place(country):
+    """h -> [lat, lon, name] of the incident's place (the map's own gazetteer), or None. The page flies the map there when the
+    urgent item is shown; an item with no place still moves the map (to the country) on the page."""
+    try:
+        import fetch_events as F
+    except Exception as e:
+        print("ticker place unavailable:", e); return None
+    # the ticker never waits on the network: offline gazetteer only (this process builds no map events)
+    for _f in ("nominatim_refine", "google_refine", "feature_refine"):
+        if hasattr(F, _f): setattr(F, _f, lambda *a, **k: None)
+    def where(h):
+        try:
+            if country == "lebanon":
+                r = F.locate(h)
+                return [round(r["lat"], 4), round(r["lon"], 4), r.get("place") or ""] if r else None
+            r = F.locate(h, F.kind(h)) or F.place(h)
+            return [round(r[1], 4), round(r[2], 4), r[0]] if r else None
+        except Exception:
+            return None
+    return where
+
 def hold(lst, h, src, t, url, cls, why, keep=80):
     """remember a withheld post (newest first, no duplicates) for the report — never deleted silently"""
     k = re.sub(r"\W", "", h or "")[:50]

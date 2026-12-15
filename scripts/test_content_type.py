@@ -110,6 +110,14 @@ for h in ["ترمب: لا ينبغي للحوثيين الاستمرار في ه
     check(not urg(h), "YE should NOT be urgent: " + h)
 import fetch_events as F
 check(F.kind("إسرائيل تغير قواعد اللعبة على الحدود") is None, "'تغير' is not an air strike")
+# diacritics never hide a place (live 15 Dec: «مدينة تَعِز» did not move the map); Riyadh is a known place for the map
+from content_type import untash, ticker_place
+check(untash("غربي مدينة تَعِز") == "غربي مدينة تعز", "untash strips tashkeel")
+_W = ticker_place("yemen")
+_g = _W(untash("مراسل الحدث: 4 غارات استهدفت تجمعات ميليشيا الحوثي في غربي مدينة تَعِز"))
+check(bool(_g) and abs(_g[0] - 13.56) < .3 and abs(_g[1] - 44.0) < .3, "Taiz with diacritics is placed: %s" % (_g,))
+_g = _W("التحالف: الدفاع الجوي اعترض ودمر صاروخ باليستي أطلقته الميليشيا الحوثية باتجاه الرياض")
+check(bool(_g) and _g[2] == "الرياض", "Riyadh is placed: %s" % (_g,))
 
 if fails:
     print("FAIL %d/%d" % (len(fails), n[0])); [print(" -", f) for f in fails]; sys.exit(1)

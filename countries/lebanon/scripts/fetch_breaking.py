@@ -5,7 +5,7 @@ import json, os, re, sys, hashlib, urllib.request
 from datetime import datetime, timezone, timedelta
 from lb_common import lb_channels, TG, iso, banned, KEY, SKIP, foreign_only
 from promo import is_promo, untag, note
-from content_type import classify, strip_decor, ticker_rules, hold
+from content_type import classify, strip_decor, ticker_rules, hold, untash, ticker_place
 OUT = "breaking.json"
 CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in lb_channels()}
 # what a post IS (news / opinion / teaser …) and whether it is urgent come from scripts/content_type.py and the map's own
@@ -26,7 +26,7 @@ def tidy(x):
 def clean(t):
     t = re.sub(r"https?://\S+", " ", t)
     t = re.sub(r"#(\w+)", lambda m: m.group(1).replace("_", " "), t)
-    t = t.replace("‏", "").replace("‎", "")
+    t = untash(t.replace("‏", "").replace("‎", ""))
     paras = [re.sub(r"\s+", " ", p).strip(" |:-") for p in re.split(r"\n\s*\n", t.strip())]
     paras = [p for p in paras if p]
     out = paras[0] if paras else ""
@@ -39,6 +39,7 @@ now = datetime.now(timezone.utc)
 try: _OLD = json.load(open(OUT, encoding="utf-8"))
 except Exception: _OLD = {}
 old = _OLD.get("items", []); PROMO = _OLD.get("promo", []); HELD = _OLD.get("held", [])
+for _o in old: _o["h"] = untash(_o.get("h", ""))
 for _x in old:
     if is_promo(_x.get("h", "")): note(PROMO, _x["h"], _x.get("s"), _x.get("t"))
 for _x in old: _x["h"] = strip_decor(tidy(_x.get("h", "")))
@@ -96,6 +97,12 @@ try:
 except Exception as _e: print("latency log failed:", _e)
 # AI reader (scripts/ticker_ai.py): what the rules let through but could not settle is read before it is shown;
 # a field incident never waits. An urgent post with no place found is flagged q=1 for the «عاجل مشكوك فيه» report.
+# where an urgent item happened, so the page can fly the map to it the moment it is shown (kept once found)
+WHERE = ticker_place("lebanon")
+for _x in by.values():
+    if _x.get("u") and not _x.get("g") and WHERE:
+        _g = WHERE(_x["h"])
+        if _g: _x["g"] = _g
 import ticker_ai
 AIC = ticker_ai.load()
 try:

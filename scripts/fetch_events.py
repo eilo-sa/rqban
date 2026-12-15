@@ -335,6 +335,7 @@ def actor(text):
     return None
 
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
+TASH = re.compile(r"[\u064B-\u065F\u0670\u0640]")
 def norm(x): return re.sub(r"[\u064B-\u065F\u0670]", "", x).translate(_NORM)
 STOP = set(norm(w) for w in "الجبل المدينة المحافظة المديرية الحوثي الحوثيين الجيش القوات الحكومة الشرعية السعودية الإمارات اليمن اليمني الوطني الطريق الشارع المركز الميناء الوادي الساحل الحدود الجبهة الجنوبية الشمالية الغربية الشرقية الوسطى العاصمة المنطقة القرية الحي المستشفى المدرسة الجامعة المطار البحر الأحمر العربي الرئاسي الانتقالي التحالف الأمم المتحدة".split())
 _GI = None
@@ -1015,6 +1016,7 @@ def main():
             old = purge_disabled(old, src, allowed)
             purged = sig0 != [(e["id"], tuple(e.get("srcs") or []), e.get("src")) for e in old]
     except Exception as ex: print("purge skipped:", ex)
+    for e in old: e["title"] = TASH.sub("", e.get("title", ""))
     old0 = [e["id"] for e in old]
     FIXES.clear()
     FIXES.extend({"id": e["id"], "what": "removed", "why": "no longer an incident under the current rules", "place": e.get("place"), "src": e.get("src")} for e in old if not kind(e["title"]))
@@ -1052,7 +1054,7 @@ def main():
         except Exception as ex: print("fix log failed:", ex)
     cand = []; SKIPPED.clear()
     for it in src:
-        h = re.sub(r"\s+", " ", it.get("h", "")).strip()
+        h = re.sub(r"\s+", " ", TASH.sub("", it.get("h", ""))).strip()   # «تَعِز» is تعز
         if not h or not KEY.search(h + " ") or BAN.search(h): continue
         k = kind(h); p, fl, frm = resolve(h, k) if k else (None, None, None)
         why = "no_kind" if not k else "no_place" if not p else "weak_place" if (p[3] == 0 and k not in ("sea", "drone", "air")) else "low_tier" if (it.get("tr", 9) == 5 and k != "air") else None

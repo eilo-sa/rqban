@@ -6,7 +6,7 @@ from datetime import datetime, timezone, timedelta
 from fetch_civil import TG, iso
 from fetch_ticker import BAN, channels
 from promo import is_promo, untag, note
-from content_type import classify, strip_decor, ticker_rules, hold
+from content_type import classify, strip_decor, ticker_rules, hold, untash, ticker_place
 OUT = "breaking.json"
 # channel -> (display name, tier, whole channel is breaking-only). Defined in server/control.json.
 CH = {c["ch"]: (c["name"], c["tier"], c["brk"]) for c in channels()}
@@ -20,7 +20,7 @@ def clean(t):
     t = re.sub(r"%0[AaDd]|%20", " ", t)            # a raw url-encoded newline that some posts carry
     t = re.sub(r"https?://\S+", " ", t)
     t = re.sub(r"#(\w+)", lambda m: m.group(1).replace("_", " "), t)
-    t = t.replace("‏", "").replace("‎", "")
+    t = untash(t.replace("‏", "").replace("‎", ""))
     paras = [re.sub(r"\s+", " ", p).strip(" |:-") for p in re.split(r"\n\s*\n", t.strip())]
     paras = [p for p in paras if p]
     out = paras[0] if paras else ""
@@ -33,6 +33,7 @@ now = datetime.now(timezone.utc)
 try: _OLD = json.load(open(OUT, encoding="utf-8"))
 except Exception: _OLD = {}
 old = _OLD.get("items", []); PROMO = _OLD.get("promo", []); HELD = _OLD.get("held", [])
+for _o in old: _o["h"] = untash(_o.get("h", ""))
 for _x in old: _x["h"] = strip_decor(re.sub(r"\s*%0[AaDd]|%20", " ", _x.get("h", "")).strip())
 from banned_sources import banned
 by = {x["id"]: x for x in old if x.get("s") in {v[0] for v in CH.values()} and not banned(name=x.get("s"), url=x.get("url")) and len(x["h"].split()) >= 6 and KEY.search(x["h"]) and not SKIP.search(x["h"]) and not BAN.search(x["h"]) and not is_promo(x["h"]) and classify(x["h"], INC)[0] == "news" and now - datetime.fromisoformat(x["t"].replace("Z", "+00:00")) < timedelta(hours=24)}
@@ -82,6 +83,12 @@ for ch, (name, tier, brk) in CH.items():
         if by[pid]["id"] not in had and had: NEWD.append(now.timestamp() - datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp())
 # AI reader (scripts/ticker_ai.py): what the rules let through but could not settle is read before it is shown;
 # a field incident never waits. An urgent post with no place found is flagged q=1 for the «عاجل مشكوك فيه» report.
+# where an urgent item happened, so the page can fly the map to it the moment it is shown (kept once found)
+WHERE = ticker_place("yemen")
+for _x in by.values():
+    if _x.get("u") and not _x.get("g") and WHERE:
+        _g = WHERE(_x["h"])
+        if _g: _x["g"] = _g
 import ticker_ai
 AIC = ticker_ai.load()
 try:
