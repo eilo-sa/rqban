@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لوحة تحكم رقبان</title><meta name="robots" content="noindex,nofollow">
+<meta name="claude:search" content="نموذج بصري للوحة تحكم منصة خرائط داكنة بطابع غرفة العمليات. يتنقل المشرف بين مركز القيادة والخريطة والأحداث والأخبار والمصادر والدقة والإنذار والموقع والنظام، ويعدّل الإعدادات ويحفظها مع تأكيد التطبيق. لوحة إدارة عربية من اليمين لليسار تشبه لوحات مراقبة العمليات.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#030605;--p:#07110d;--p2:#0b1a14;--p3:#0f231a;--ln:rgba(61,255,154,.14);--ln2:rgba(61,255,154,.28);--ui:#3dff9a;--ui2:#22d07a;--tx:#dff5ea;--mu:#7fa592;--dim:#4f6f60;--rd:#ff4d6a;--yl:#ffc93d;--bl:#4db8ff;--vi:#b18cff;--or:#ff8a3d;--r:14px;--sb:264px;--mono:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--ui);text-decoration:none}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+:focus-visible{outline:2px solid var(--ui);outline-offset:2px;border-radius:8px}
+/* shell */
+.app{display:grid;grid-template-columns:var(--sb) minmax(0,1fr);min-height:100%}
+aside.sb{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#06120d,#030806);border-inline-start:1px solid var(--ln);padding:14px 12px;gap:6px;overflow-y:auto;scrollbar-width:thin}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px}
+.brand b{font-size:19px;letter-spacing:.5px}.brand small{display:block;color:var(--mu);font-size:12px;margin-top:-3px}
+.logo{width:36px;height:36px;border-radius:10px;background:radial-gradient(circle at 50% 50%,rgba(61,255,154,.35),transparent 70%),#06140e;border:1px solid var(--ln2);display:grid;place-items:center;color:var(--ui)}
+.scope{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#040b08;border:1px solid var(--ln);border-radius:12px;padding:4px;margin-bottom:8px}
+.scope button{border:0;background:transparent;color:var(--mu);border-radius:9px;padding:7px 4px;font-size:13px;font-weight:600}
+.scope button.on{background:var(--p3);color:var(--tx);box-shadow:inset 0 0 0 1px var(--ln2)}
+.navh{font-size:12px;color:var(--dim);padding:10px 10px 4px}
+.nv{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:var(--mu);padding:10px 11px;border-radius:11px;text-align:start;font-weight:500;position:relative}
+.nv:hover{background:#0a1712;color:var(--tx)}
+.nv.on{background:linear-gradient(90deg,transparent,rgba(61,255,154,.09));color:#effff6;box-shadow:inset 0 0 0 1px var(--ln)}
+.nv.on::before{content:"";position:absolute;inset-inline-start:-12px;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--ui);box-shadow:0 0 10px var(--ui)}
+.nv .bd{margin-inline-start:auto;font:600 11px var(--mono);padding:1px 7px;border-radius:20px;background:rgba(255,201,61,.14);color:var(--yl)}
+.nv .bd.r{background:rgba(255,77,106,.15);color:#ff8ea1}
+.sbf{margin-top:auto;padding:10px;border-radius:12px;background:#050d09;border:1px solid var(--ln);font-size:12.5px;color:var(--mu);display:grid;gap:6px}
+.sbf .row{display:flex;justify-content:space-between;gap:8px}
+/* top bar */
+main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px clamp(14px,2.4vw,28px);background:rgba(3,6,5,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+.menu{display:none;border:1px solid var(--ln);background:var(--p);border-radius:10px;width:42px;height:42px;place-items:center;color:var(--tx)}
+.srch{flex:1;max-width:560px;display:flex;align-items:center;gap:9px;border:1px solid var(--ln);background:#050c09;border-radius:12px;padding:0 12px;height:42px;color:var(--mu)}
+.srch span{flex:1;text-align:start;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srch kbd{font:11px var(--mono);border:1px solid var(--ln2);border-radius:6px;padding:1px 6px;color:var(--mu)}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);border:1px solid var(--ln);border-radius:12px;padding:0 12px;height:42px;background:#050c09}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ui);box-shadow:0 0 0 0 rgba(61,255,154,.6);animation:pl 2s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 8px rgba(61,255,154,0)}100%{box-shadow:0 0 0 0 rgba(61,255,154,0)}}
+.av{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--p3);border:1px solid var(--ln2);font-weight:700;color:var(--ui)}
+/* page */
+.pg{padding:clamp(16px,2.4vw,28px);padding-bottom:120px;display:grid;gap:18px;max-width:1400px;width:100%}
+.crumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);flex-wrap:wrap}
+.crumb button{border:0;background:none;color:var(--mu);padding:0}
+.crumb button:hover{color:var(--ui)}
+.ph{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.ph h1{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.1;font-weight:700}
+.ph p{margin:6px 0 0;color:var(--mu);max-width:70ch}
+.ph .act{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;background:none;color:var(--mu);padding:10px 14px;border-bottom:2px solid transparent;white-space:nowrap;font-weight:500;display:flex;align-items:center;gap:7px}
+.tabs button.on{color:var(--tx);border-color:var(--ui)}
+.tabs .c{font:600 11px var(--mono);color:var(--dim)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ln2);background:var(--p2);color:var(--tx);border-radius:11px;padding:0 14px;min-height:40px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--ui)}
+.btn.pri{background:var(--ui);color:#022213;border-color:var(--ui);font-weight:700}
+.btn.pri:hover{background:#7dffbd}
+.btn.gh{background:transparent}
+.btn.dg{border-color:rgba(255,77,106,.45);color:#ff9fb0;background:transparent}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px;border-radius:9px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.card{background:linear-gradient(180deg,var(--p),#050d0a);border:1px solid var(--ln);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font-size:15px;font-weight:600;display:flex;align-items:center;gap:9px}
+.card h3 .more{margin-inline-start:auto;font-size:13px;font-weight:500;color:var(--ui);border:0;background:none;display:flex;align-items:center;gap:4px}
+.card .sub{color:var(--mu);font-size:13px;margin-top:-8px}
+.kpi{position:relative;overflow:hidden;cursor:pointer;text-align:start;border:1px solid var(--ln);color:var(--tx)}
+.kpi:hover{border-color:var(--ln2)}
+.kpi .lb{color:var(--mu);font-size:13px;display:flex;align-items:center;gap:7px}
+.kpi .v{font:600 34px/1 var(--mono);letter-spacing:-1px}
+.kpi .d{font-size:12.5px;color:var(--mu)}
+.kpi .d b{font-weight:600}
+.up{color:var(--ui)}.dn{color:var(--rd)}
+.kpi svg.sp{position:absolute;inset-inline:0;bottom:0;width:100%;height:46px;opacity:.55}
+/* feed health strip */
+.hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.hf{display:flex;align-items:center;gap:9px;border:1px solid var(--ln);background:#050d09;border-radius:11px;padding:9px 11px;text-align:start;color:var(--tx)}
+.hf:hover{border-color:var(--ln2)}
+.hf .st{width:9px;height:9px;border-radius:50%;flex:none}
+.hf b{font-size:13.5px;font-weight:600;display:block}
+.hf small{color:var(--mu);font-size:12px}
+.ok{background:var(--ui);box-shadow:0 0 8px rgba(61,255,154,.7)}.wn{background:var(--yl);box-shadow:0 0 8px rgba(255,201,61,.6)}.er{background:var(--rd);box-shadow:0 0 8px rgba(255,77,106,.7)}.off{background:#36473f}
+/* lists */
+.list{display:flex;flex-direction:column}
+.it{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-top:1px solid rgba(61,255,154,.07)}
+.it:first-child{border-top:0}
+.it .tx{flex:1;display:grid;gap:3px}
+.it .tx b{font-weight:600;font-size:14.5px}
+.it .tx small{color:var(--mu);font-size:12.5px}
+.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;border:1px solid}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:20px;border:1px solid var(--ln2);color:var(--mu);white-space:nowrap}
+.chip.y{color:var(--yl);border-color:rgba(255,201,61,.35)}.chip.r{color:#ff8ea1;border-color:rgba(255,77,106,.4)}.chip.g{color:var(--ui);border-color:var(--ln2)}.chip.b{color:var(--bl);border-color:rgba(77,184,255,.35)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+/* table */
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--mu);font-size:12.5px;text-align:start;padding:10px 12px;background:#06100c;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid rgba(61,255,154,.07);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}tbody tr:hover td{background:rgba(61,255,154,.035)}
+tr.sel td{background:rgba(61,255,154,.07)}
+.kd{display:inline-flex;align-items:center;gap:7px;font-weight:500}
+.kd i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-style:normal}
+/* toolbar */
+.tb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fld{display:flex;align-items:center;gap:8px;border:1px solid var(--ln);background:#050c09;border-radius:11px;padding:0 11px;min-height:40px;color:var(--mu)}
+.fld input,.fld select{border:0;background:transparent;outline:0;color:var(--tx);font-size:16px;min-height:38px;width:100%}
+select option{background:#07110d}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:11px;padding:3px;background:#050c09;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--mu);padding:6px 11px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:6px}
+.seg button.on{background:var(--p3);color:var(--tx)}
+/* switch */
+.sw{position:relative;width:46px;height:26px;flex:none;border-radius:20px;border:1px solid var(--ln2);background:#0a1511;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#4c6b5d;transition:.2s}
+.sw[aria-checked=true]{background:rgba(61,255,154,.22);border-color:var(--ui)}
+.sw[aria-checked=true]::after{inset-inline-start:23px;background:var(--ui);box-shadow:0 0 8px var(--ui)}
+.sw.lk{opacity:.5;cursor:not-allowed}
+/* settings rows */
+.set{display:flex;align-items:center;gap:14px;padding:13px 2px;border-top:1px solid rgba(61,255,154,.07)}
+.set:first-child{border-top:0}
+.set .tx{flex:1;display:grid;gap:2px}.set .tx b{font-weight:600}.set .tx small{color:var(--mu);font-size:13px}
+.dirty{box-shadow:inset 3px 0 0 var(--yl)}
+/* bars */
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:13.5px}
+.bar .t{height:10px;border-radius:6px;background:#0b1913;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px}
+.bar .n{font:600 13px var(--mono);text-align:end}
+/* timeline */
+.tl{display:grid;gap:0}
+.tl .e{display:grid;grid-template-columns:52px 18px minmax(0,1fr);gap:10px;align-items:start;padding:7px 0}
+.tl .e time{font:12px var(--mono);color:var(--mu);padding-top:2px;text-align:end}
+.tl .e .p{width:10px;height:10px;border-radius:50%;margin:6px auto 0;position:relative}
+.tl .e .p::after{content:"";position:absolute;top:12px;left:4px;width:2px;height:34px;background:rgba(61,255,154,.12)}
+.tl .e:last-child .p::after{display:none}
+.tl .e div{font-size:13.5px}.tl .e div small{display:block;color:var(--mu);font-size:12.5px}
+/* related */
+.rel{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:4px}
+.rel span{color:var(--dim);font-size:13px;margin-inline-end:4px}
+.rl{display:inline-flex;align-items:center;gap:7px;border:1px dashed var(--ln2);border-radius:10px;padding:6px 11px;background:transparent;color:var(--mu);font-size:13px}
+.rl:hover{color:var(--ui);border-style:solid}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;opacity:0;pointer-events:none;transition:.2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(460px,100%);background:#06100c;border-inline-start:1px solid var(--ln2);z-index:61;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+[dir=rtl] .dr{transform:translateX(-102%)}
+.dr.on{transform:none}
+.drh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--ln)}
+.drh h2{margin:0;font-size:18px;flex:1}
+.drb{padding:18px;overflow-y:auto;display:grid;gap:16px;align-content:start}
+.drf{padding:14px 18px;border-top:1px solid var(--ln);display:flex;gap:8px;flex-wrap:wrap}
+.x{border:1px solid var(--ln);background:transparent;color:var(--mu);border-radius:10px;width:40px;height:40px;display:grid;place-items:center}
+.lbl{font-size:12.5px;color:var(--mu);margin-bottom:6px;display:block}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kopt{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--ln);background:#050c09;border-radius:11px;padding:10px 4px;font-size:12.5px;color:var(--mu)}
+.kopt.on{border-color:var(--ui);color:var(--tx);background:rgba(61,255,154,.07)}
+.mini{height:150px;border-radius:12px;border:1px solid var(--ln);background:radial-gradient(circle at 60% 40%,rgba(61,255,154,.08),transparent 60%),#040a07;position:relative;overflow:hidden}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.quote{border-inline-start:3px solid var(--ln2);padding:4px 12px;color:var(--tx);font-size:14.5px;background:#050c09;border-radius:0 10px 10px 0}
+/* save bar + toast */
+.save{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:min(640px,calc(100% - 28px));z-index:50;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:16px;background:#0d1d16;border:1px solid var(--yl);box-shadow:0 20px 50px rgba(0,0,0,.6);transform:translateY(calc(100% + 110px));opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.save.on{transform:none;opacity:1;pointer-events:auto}
+.save .tx{flex:1;font-size:14px}.save .tx small{display:block;color:var(--mu);font-size:12.5px}
+.prog{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mu)}
+.prog i{width:8px;height:8px;border-radius:50%;background:#26372f}
+.prog i.d{background:var(--ui)}
+.toast{position:fixed;top:72px;inset-inline-end:20px;z-index:70;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:13px;background:#0b1d15;border:1px solid var(--ui);box-shadow:0 18px 40px rgba(0,0,0,.55);transform:translateY(-20px);opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 40px)}
+.toast.on{transform:none;opacity:1;pointer-events:auto}
+/* palette */
+.pal{position:fixed;inset:0;z-index:80;display:grid;place-items:start center;padding-top:12vh;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+.palb{width:min(640px,calc(100% - 28px));background:#06100c;border:1px solid var(--ln2);border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.7)}
+.palb .fld{border:0;border-bottom:1px solid var(--ln);border-radius:0;min-height:54px;background:transparent}
+.pr{max-height:52vh;overflow-y:auto;padding:6px}
+.pr h4{margin:8px 10px 4px;font-size:12px;color:var(--dim);font-weight:500}
+.po{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;color:var(--tx);padding:10px;border-radius:10px;text-align:start}
+.po small{color:var(--mu);margin-inline-start:auto;font-size:12px}
+.po.on,.po:hover{background:var(--p3)}
+/* misc */
+.note{font-size:12.5px;color:var(--dim)}
+.empty{color:var(--mu);text-align:center;padding:26px}
+.lock{display:inline-flex;align-items:center;gap:5px;color:#ff8ea1;font-size:12.5px}
+.chart{width:100%;height:170px;display:block}
+.score{display:flex;align-items:center;gap:16px}
+.ring{width:92px;height:92px;flex:none}
+.bnav{display:none}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.c21{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ aside.sb{position:fixed;inset-block:0;inset-inline-start:0;width:min(300px,86%);z-index:62;transform:translateX(102%);transition:transform .28s}
+ aside.sb.on{transform:none}
+ .menu{display:grid}
+ .live .lt{display:none}
+ .srch kbd{display:none}
+ .g3,.g2{grid-template-columns:minmax(0,1fr)}
+ .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;inset-inline:0;z-index:40;background:rgba(4,9,7,.95);backdrop-filter:blur(10px);border-top:1px solid var(--ln);padding:6px 6px max(6px,env(safe-area-inset-bottom))}
+ .bnav button{border:0;background:none;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 0;min-height:48px}
+ .bnav button.on{color:var(--ui)}
+ .save{bottom:76px}
+ .bar{grid-template-columns:90px minmax(0,1fr) 40px}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid rgba(61,255,154,.08)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--mu);font-size:12px;white-space:normal}.stack td:empty{display:none}.g4{gap:10px}.kpi .v{font-size:28px}.ph .act{width:100%}}
+.stk{display:flex;height:16px;border-radius:9px;overflow:hidden;background:#0b1913;gap:2px}.stk i{display:block;height:100%}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mu);margin-top:8px}.lgd span{display:flex;align-items:center;gap:6px}.lgd i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.chn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.chn .s{border:1px solid var(--ln);border-radius:12px;background:#050d09;padding:11px 12px;display:grid;gap:3px}.chn .s b{font-size:13.5px}.chn .s .tm{font:600 20px var(--mono);color:var(--ui)}.chn .s small{color:var(--mu);font-size:12px}
+.lay{display:grid;gap:10px;border:1px solid var(--ln);border-radius:16px;padding:14px;background:linear-gradient(180deg,#06100c,#040a07)}.lay>h4{margin:0;display:flex;align-items:center;gap:10px;font-size:15.5px}.lay>h4 .no{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--p3);border:1px solid var(--ln2);font:700 13px var(--mono);color:var(--ui)}.lay>p{margin:0;color:var(--mu);font-size:13.5px}
+.nd{border:1px solid var(--ln);border-radius:12px;background:#050d09;padding:11px 12px;display:grid;gap:6px;align-content:start}.nd b{font-size:14px}.nd p{margin:0;color:var(--mu);font-size:12.8px;line-height:1.6}.nd .mt{display:flex;gap:5px;flex-wrap:wrap}
+.dwn{display:grid;place-items:center;color:var(--dim);height:22px}
+.mini{display:flex;height:8px;border-radius:5px;overflow:hidden;gap:1px;min-width:110px;background:#0b1913;margin-top:4px}.mini i{display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+ <aside class="sb" id="sb" aria-label="الأقسام">
+  <div class="brand"><div class="logo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5V7M12 17v3.5M3.5 12H7M17 12h3.5"/></svg></div><div><b>رقبان</b><small>لوحة التحكم</small></div></div>
+  <div class="scope" id="scope" role="tablist" aria-label="النطاق"></div>
+  <nav id="nav"></nav>
+  <div class="sbf" id="sbf"></div>
+ </aside>
+ <main>
+  <div class="top">
+   <button class="menu" id="menu" aria-label="القائمة"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+   <button class="srch" id="srch" aria-label="بحث"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>ابحث أو انتقل إلى أي شيء…</span><kbd>Ctrl K</kbd></button>
+   <div class="live"><i class="dot"></i><span class="lt">الموقع متصل</span><span class="mono" id="ver">—</span></div>
+   <div class="av" title="المشرف">م</div>
+  </div>
+  <div class="pg" id="pg"></div>
+ </main>
+</div>
+<div class="bnav" id="bnav"></div>
+<div class="scrim" id="scrim"></div>
+<div class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="drt"><div class="drh"><h2 id="drt"></h2><button class="x" id="drx" aria-label="إغلاق"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="drb" id="drb"></div><div class="drf" id="drf"></div></div>
+<div class="save" id="save" role="status"><div class="tx" id="savet"></div><button class="btn gh sm" id="disc">تجاهل</button><button class="btn pri" id="apply">حفظ وتطبيق على الموقع</button></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="pal" id="pal" hidden><div class="palb"><label class="fld"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="pq" placeholder="اكتب: مصدر، حدث، نوع، إعداد، صفحة…" autocomplete="off"></label><div class="pr" id="pr"></div></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const P={
+ home:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="4.5" rx="1.5"/><rect x="13.5" y="11" width="7" height="9.5" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>',
+ map:'<path d="M9 4.5l-5 2v13l5-2 6 2 5-2v-13l-5 2z"/><path d="M9 4.5v13M15 6.5v13"/>',
+ news:'<path d="M5 19a2 2 0 0 1-2-2V6h14v11a2 2 0 0 0 2 2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M6.5 9.5h7M6.5 13h7M6.5 16.5h4"/>',
+ target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
+ bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+ globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.5 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.5-3.5-8.5s1-5.9 3.5-8.5z"/>',
+ cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+ chev:'<path d="M14.5 6l-6 6 6 6"/>',
+ arrow:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+ ext:'<path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ play:'<path d="M8 5.5v13l10.5-6.5z"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14.6-4.5M4 13a8 8 0 0 0 14.6 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+ undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ shield:'<path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>',
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+ wrench:'<path d="M14.5 6.5a4.5 4.5 0 0 0 5.6 5.6L13 19.2a2.3 2.3 0 0 1-3.2-3.2l7.1-7.1zM4 20l3.5-3.5"/>',
+ box:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
+ film:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9h17M3.5 15h17M8 5v14M16 5v14"/>',
+ megaphone:'<path d="M4 10v4h3l8 4V6L7 10z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
+ wallet:'<rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M16 12.5h4.5M3.5 9h17"/>',
+ log:'<path d="M6 3.5h9l4 4v13H6z"/><path d="M15 3.5v4h4M9 12h7M9 15.5h7M9 9h3"/>',
+ book:'<path d="M4 5.5A2 2 0 0 1 6 3.5h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20.5a2 2 0 0 1 2-2h13"/>',
+ layers:'<path d="M12 3.5l9 5-9 5-9-5z"/><path d="M3 13.5l9 5 9-5"/>',
+ shapes:'<circle cx="7.5" cy="7.5" r="4"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.5"/><path d="M16.75 3.5l4 6.5h-8z"/>',
+ road:'<path d="M7 3.5L4 20.5M17 3.5l3 17M12 4.5v3M12 10.5v3M12 16.5v3"/>',
+ filter:'<path d="M4 5h16l-6.5 7.5v6l-3 1.5v-7.5z"/>',
+ ban:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+ radio:'<circle cx="12" cy="12" r="2"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 18.6a9.4 9.4 0 0 1 0-13.2M18.6 5.4a9.4 9.4 0 0 1 0 13.2"/>',
+ brain:'<path d="M9 4.5a3 3 0 0 0-3 3 3 3 0 0 0-2 5.2A3 3 0 0 0 7 17.5a2.5 2.5 0 0 0 5 .5V6a1.5 1.5 0 0 0-3-1.5zM15 4.5a3 3 0 0 1 3 3 3 3 0 0 1 2 5.2 3 3 0 0 1-3 4.8 2.5 2.5 0 0 1-5 .5"/>',
+ siren:'<path d="M6 18v-5a6 6 0 0 1 12 0v5M4 18h16v2.5H4zM12 3v2M4.5 6l1.5 1.5M19.5 6L18 7.5"/>',
+ dots:'<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
+ plane:'<path d="M10.5 3.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5v5.5l7.5 4.5v2l-7.5-2.3v4.8l2 1.5V21L12 20l-3.5 1v-1.5l2-1.5v-4.8L3 15.5v-2L10.5 9z"/>',
+ trash:'<path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l1 14h9l1-14"/>',
+ merge:'<path d="M6 3.5v4a5 5 0 0 0 5 5h2a5 5 0 0 1 5 5v3M18 3.5v4a5 5 0 0 1-5 5"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5"/>',
+ activity:'<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>'
+};
+const ic=(k,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${P[k]||''}</svg>`;
+
+/* ---------- sample data (يُستبدل ببيانات الخادم الحية عند الربط) ---------- */
+const KINDS={air:{n:'غارة جوية',c:'#ff4d4d'},drone:{n:'مسيّرة / صاروخ',c:'#c084fc'},clash:{n:'اشتباكات',c:'#ffb020'},sea:{n:'حادث بحري',c:'#22d3ee'},hum:{n:'إنساني',c:'#e5e7eb'},boom:{n:'دوي انفجارات',c:'#facc15'},smg:{n:'تهريب وضبط',c:'#fbbf24'},mine:{n:'ألغام وعبوات',c:'#fb923c'},arr:{n:'ضبط واعتقال',c:'#a3e635'},apl:{n:'مناشدة / نداء',c:'#38bdf8'},blast:{n:'نسف وتفجير',c:'#f59e0b'},mov:{n:'تحرك قوات',c:'#38bdf8'},road:{n:'قطع طرق',c:'#fb923c'},unrest:{n:'احتجاج',c:'#f472b6'}};
+const KINDGL={air:'<path d="M12 3l2 6 6 1-5 4 1.5 6.5L12 17l-4.5 3.5L9 14 4 10l6-1z"/>',drone:'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8 8l8 8M16 8l-8 8"/>',clash:'<path d="M4 20l9-9M13 11l3-6 3 3-6 3M20 20l-9-9"/>',sea:'<path d="M3 15h18l-3 5H6zM7 15v-5h10v5M12 10V4l4 3h-4"/>',hum:'<rect x="4" y="8" width="16" height="12" rx="1.5"/><path d="M12 11v6M9 14h6M8 8l4-4 4 4"/>',boom:'<path d="M12 3l1.7 4.3L18 5.7l-1.7 4.2 4.3 1.9-4.4 1.3 1.4 4.4-4.1-2.1L12 20.8l-1.5-4.4-4.1 2.1 1.4-4.4-4.4-1.3 4.3-1.9L6 5.7l4.3 1.6z"/>',smg:'<path d="M3.5 8.5L12 4l8.5 4.5v8L12 21l-8.5-4.5zM3.5 8.5L12 13l8.5-4.5M12 13v8"/>',mine:'<circle cx="12" cy="13" r="5"/><path d="M12 4v3M3 13h3M18 13h3M5.8 6.8L8 9M18.2 6.8L16 9"/>',arr:'<circle cx="7.5" cy="14.5" r="4"/><circle cx="16.5" cy="14.5" r="4"/><path d="M9.5 10.8h5"/>',apl:'<path d="M3 10v4h3.5l6.5 4V6L6.5 10z"/>',blast:'<path d="M12 2.5l2 5 5-2-2 5 5 2-5 2 2 5-5-2-2 5-2-5-5 2 2-5-5-2 5-2-2-5 5 2z"/>',mov:'<rect x="3" y="13" width="18" height="5" rx="2.5"/><path d="M7 13v-3h8l2 3M14 9h8"/>',road:'<rect x="3" y="9" width="18" height="5" rx="1"/><path d="M6.5 9l-2 5M11.5 9l-2 5M16.5 9l-2 5"/>',unrest:'<path d="M4 20l4-12 4 8 4-6 4 10"/>'};
+const kIcon=(k,s=13)=>{const K=KINDS[k]||{c:'#94a3b8'};return `<i style="background:${K.c}22;border:1px solid ${K.c}88;color:${K.c}"><svg class="i" viewBox="0 0 24 24" style="width:${s}px;height:${s}px">${KINDGL[k]||''}</svg></i>`};
+const D={
+ yemen:{n:'اليمن',
+  feeds:[['breaking','الأخبار العاجلة','ok','قبل 1 د','كل دقيقة'],['events','الأحداث','ok','قبل 1 د','كل دقيقة'],['civil','الإنذار المبكر','ok','قبل 6 د','كل 5 د'],['coalition','بيانات التحالف','wn','قبل 4 أيام','كل 15 د'],['flights','الطيران','ok','قبل 3 د','كل 2 د'],['ships','السفن','ok','قبل 2 د','كل 2 د'],['sats','الأقمار','ok','قبل 9 د','كل 10 د'],['fires','النقاط الحرارية','ok','قبل 9 د','كل 30 د'],['net','الإنترنت','ok','قبل 4 د','كل 5 د'],['review','المدقق الآلي','ok','قبل 1 د','كل دقيقة']],
+  events:[
+   {id:'e1',t:'10:02',k:'boom',pl:'صنعاء',gov:'أمانة العاصمة',ti:'مصادر من صنعاء: سماع دوي انفجارات في المدينة',src:['الحدث'],prec:'محافظة'},
+   {id:'e2',t:'09:48',k:'air',pl:'ذمار',gov:'ذمار',ti:'سكان في ذمار: سماع دوي 5 انفجارات بالتزامن مع تحليق للطيران الحربي',src:['الحدث'],prec:'محافظة'},
+   {id:'e3',t:'09:43',k:'air',pl:'جبل صبر',gov:'تعز',ti:'مراسل الحدث: غارات مستمرة على تجمعات لميليشيا الحوثي في جبهة صبر بتعز',src:['الحدث','العربية'],prec:'مديرية'},
+   {id:'e4',t:'09:27',k:'air',pl:'رأس عيسى',gov:'الحديدة',ti:'مصادر من الحديدة: قصف يستهدف قدرات تشغيلية لميليشيا الحوثي في ميناء رأس عيسى',src:['الحدث','الجزيرة','الشرق'],prec:'منشأة'},
+   {id:'e5',t:'08:15',k:'clash',pl:'مدينة تعز',gov:'تعز',ti:'قصف حوثي على أحياء سكنية شرق مدينة تعز',src:['الجزيرة'],prec:'مديرية'},
+   {id:'e6',t:'07:40',k:'drone',pl:'مأرب',gov:'مأرب',ti:'اعتراض طائرة مسيّرة أطلقت باتجاه مأرب',src:['العربية'],prec:'محافظة'},
+   {id:'e7',t:'06:55',k:'sea',pl:'البحر الأحمر',gov:'—',ti:'UKMTO: الإبلاغ عن اقتراب زوارق مشبوهة من سفينة تجارية',src:['UKMTO'],prec:'بحري'},
+   {id:'e8',t:'05:30',k:'hum',pl:'عدن',gov:'عدن',ti:'وصول قافلة مساعدات طبية إلى مستشفيات عدن',src:['الشرق'],prec:'محافظة'}],
+  unmapped:[
+   {id:'u1',t:'03:31',s:'الحدث',h:'التحالف: الدفاع الجوي اعترض ودمر صاروخاً باليستياً أطلقته الميليشيا الحوثية باتجاه الرياض',why:'الهدف داخل المملكة: الخريطة لا تضع نقاطاً داخل الأراضي السعودية',k:'drone',tag:'سياسة'},
+   {id:'u2',t:'18:13',s:'الجزيرة',h:'التحالف: إحباط محاولة اعتداء على أحد الأعيان المدنية في الرياض بمسيرة أطلقتها المليشيا الحوثية',why:'الهدف داخل المملكة',k:'drone',tag:'سياسة'},
+   {id:'u3',t:'10:25',s:'الجزيرة',h:'القوات الحكومية: نواصل القتال مع الحوثيين في جبهات صبر لليوم الثاني و54 غارة على مواقعهم في تعز أمس',why:'ملخص لأحداث يوم سابق',k:null,tag:'ملخص'}],
+  sources:[['alhadath_brk','الحدث عاجل',1,true,46,'قبل 2 د'],['AlHadath','الحدث',1,true,31,'قبل 5 د'],['AlArabiya','العربية',1,true,28,'قبل 4 د'],['ajanews','الجزيرة',1,true,52,'قبل 1 د'],['asharqnews','الشرق',1,true,19,'قبل 11 د']],
+  kpi:{ev:47,evd:'+6',news:19,acc:96,unm:3}},
+ lebanon:{n:'لبنان',
+  feeds:[['breaking','الأخبار العاجلة','ok','قبل 1 د','كل دقيقة'],['events','الأحداث','ok','قبل 1 د','كل دقيقة'],['flights','الطيران والمطارات','ok','قبل 4 د','كل 2 د'],['roads','حالة الطرق','ok','قبل 12 د','كل 10 د'],['occ','مواقع الاحتلال','ok','قبل يوم','يدوي'],['review','المدقق الآلي','ok','قبل 1 د','كل دقيقة']],
+  events:[
+   {id:'l1',t:'04:13',k:'air',pl:'البقاع',gov:'البقاع',ti:'غارات إسرائيلية تضرب مواقع عسكرية لحزب الله شرقي لبنان',src:['الحدث','الشرق'],prec:'محافظة'},
+   {id:'l2',t:'03:20',k:'air',pl:'كفر تبنيت',gov:'النبطية',ti:'مراسل الحدث: غارة إسرائيلية تستهدف كفرتبنيت جنوبي لبنان',src:['الحدث'],prec:'قرية'},
+   {id:'l3',t:'00:28',k:'road',pl:'جسر الرينغ',gov:'بيروت',ti:'أتباع حزب الله يقطعون طريق جسر الرينغ في بيروت',src:['الحدث','LBCI'],prec:'طريق'},
+   {id:'l4',t:'23:10',k:'boom',pl:'البقاع',gov:'البقاع',ti:'سماع دوي في منطقة البقاع جاري المتابعة',src:['الجديد'],prec:'محافظة'},
+   {id:'l5',t:'21:45',k:'mov',pl:'كفركلا',gov:'النبطية',ti:'تحرك آليات إسرائيلية عند أطراف كفركلا',src:['MTV'],prec:'قرية'}],
+  unmapped:[
+   {id:'v1',t:'00:41',s:'الحدث',h:'الجيش الإسرائيلي: بلاغات من سكان يقطنون قرب موقع حزب الله ساهمت بتنفيذ الهجوم',why:'تعليق على حدث مرسوم مسبقاً (غارات البقاع)',k:null,tag:'تابع لحدث'},
+   {id:'v2',t:'00:57',s:'الجزيرة',h:'معاريف: الهجوم الإسرائيلي في البقاع هو الأول الذي تصدق عليه حكومة آيزنكوت',why:'تحليل صحفي، ليس حدثاً ميدانياً',k:null,tag:'تحليل'}],
+  sources:[['LBCI_NEWS','LBCI',2,true,64,'قبل 1 د'],['aljadeed_news','الجديد',2,true,58,'قبل 2 د'],['MTVLebanoNews','MTV لبنان',2,true,41,'قبل 3 د'],['alhadath_brk','الحدث عاجل',1,true,22,'قبل 2 د'],['ajanews','الجزيرة',1,true,17,'قبل 1 د']],
+  kpi:{ev:18,evd:'+3',news:80,acc:94,unm:2}}
+};
+const BANNED=[['almasdaronline','المصدر أونلاين','قرار المالك 15 ديسمبر 2026: محظور نهائياً من كل المنصة']];
+const LOG=[
+ ['10:06','ui','حفظ','تفعيل علامة «دوي انفجارات» لليمن ولبنان','المشرف'],
+ ['09:52','ui','تصحيح آلي','دمج 3 تقارير عن غارة رأس عيسى في حدث واحد','الخادم'],
+ ['09:31','yl','تنبيه','مصدر «بيانات التحالف» هادئ منذ 4 أيام','المراقب'],
+ ['09:03','ui','فحص ساعي','لا أخطاء جديدة · أُرسل التقرير لتيليجرام','الفحص الساعي'],
+ ['08:47','bl','نشر','الإصدار 7a93fb8 اجتاز بوابة النشر','بوابة النشر'],
+ ['08:20','rd','حظر','حذف «المصدر أونلاين» نهائياً','المشرف']];
+const VIS=[412,388,455,501,470,622,690,640,598,712,804,760,845,912];
+const SVC=[['runner','مشغّل الجلب','ok','يعمل منذ 2 س'],['admin','خادم اللوحة','ok','يعمل'],['gate','بوابة النشر','ok','آخر فحص ناجح 08:47'],['watchdog','المراقب الصحي','ok','كل 60 ث'],['push','الإشعارات','ok','38 جهازاً'],['unmapped','تقرير الأخبار غير المضافة','ok','كل ساعة']];
+
+/* ---------- navigation model: sections → pages, each linked to related pages ---------- */
+const NAV=[
+ {k:'cmd',n:'مركز القيادة',i:'home',pages:[['overview','نظرة عامة']]},
+ {k:'map',n:'الخريطة والأحداث',i:'map',pages:[['events','الأحداث'],['kinds','الأنواع والأيقونات'],['layers','طبقات الخريطة'],['occ','مواقع الاحتلال','lebanon'],['roads','حالة الطرق','lebanon']]},
+ {k:'src',n:'الأخبار والمصادر',i:'news',pages:[['sources','المصادر المعتمدة'],['banned','المحظورة'],['filters','الفلاتر والكلمات'],['schedule','جدول الجلب']]},
+ {k:'qa',n:'الدقة والجودة',i:'target',pages:[['unmapped','أخبار لم تُضف'],['score','مؤشر الدقة'],['fixes','التصحيحات الآلية'],['ai','المدقق الذكي']]},
+ {k:'flow',n:'مسار المعالجة',i:'activity',pages:[['pipeline','زمن الوصول'],['trace','تتبّع المنشورات'],['arch','هيكلة المنصة']]},
+ {k:'alr',n:'الإنذار والإشعارات',i:'bell',pages:[['civil','الإنذار المبكر'],['push','إشعارات الجوال']]},
+ {k:'site',n:'الموقع والزوار',i:'globe',pages:[['visitors','الزوار'],['maint','الصيانة والإعلان'],['show','العرض المفاجئ'],['gate','بوابة الدخول']]},
+ {k:'sys',n:'النظام',i:'cpu',pages:[['health','الخدمات والنشر'],['log','سجل العمليات'],['backup','النسخ الاحتياطية'],['budget','الميزانية'],['guide','دليل المنصة']]}
+];
+const REL={pipeline:[['flow','trace'],['flow','arch'],['sys','health']],trace:[['flow','pipeline'],['flow','arch'],['qa','unmapped']],arch:[['flow','pipeline'],['sys','health'],['src','sources']],events:[['qa','unmapped'],['map','kinds'],['src','sources']],kinds:[['map','events'],['qa','unmapped']],sources:[['src','banned'],['src','schedule'],['qa','unmapped']],banned:[['src','sources'],['sys','log']],unmapped:[['map','events'],['map','kinds'],['src','filters']],overview:[['qa','unmapped'],['sys','health'],['sys','log']],health:[['sys','log'],['src','schedule']],log:[['sys','backup'],['sys','health']],filters:[['src','sources'],['qa','unmapped']],schedule:[['sys','health'],['src','sources']],visitors:[['site','maint']],maint:[['site','show'],['site','gate']],push:[['alr','civil']],civil:[['alr','push']],score:[['qa','fixes'],['qa','unmapped']],fixes:[['qa','score'],['sys','log']]};
+
+let S={scope:'yemen',sec:'cmd',page:'overview',q:'',kf:'all',sel:null};
+let dirty=[]; let hist=[];
+const C=()=>D[S.scope==='all'?'yemen':S.scope];
+const pageName=(sec,pg)=>{const s=NAV.find(x=>x.k===sec);const p=s&&s.pages.find(x=>x[0]===pg);return p?p[1]:''};
+const secOf=pg=>NAV.find(s=>s.pages.some(p=>p[0]===pg));
+
+/* ---------- shell ---------- */
+function renderScope(){$('#scope').innerHTML=[['yemen','اليمن'],['lebanon','لبنان'],['all','المنصة']].map(([k,n])=>`<button role="tab" aria-selected="${S.scope===k}" class="${S.scope===k?'on':''}" data-scope="${k}">${n}</button>`).join('')}
+function badge(k){if(k==='qa')return `<span class="bd r">${C().unmapped.length}</span>`;if(k==='src'&&C().feeds.some(f=>f[2]==='wn'))return '<span class="bd">1</span>';return ''}
+function renderNav(){
+ $('#nav').innerHTML='<div class="navh">الأقسام</div>'+NAV.map(s=>`<button class="nv ${S.sec===s.k?'on':''}" data-sec="${s.k}">${ic(s.i)}<span>${s.n}</span>${badge(s.k)}</button>`).join('');
+ const c=C();$('#sbf').innerHTML=`<div class="row"><span>الإصدار المنشور</span><b class="mono">${esc(String(SD.version||'—').slice(0,8))}</b></div><div class="row"><span>آخر مزامنة</span><b>${LASTLOAD?Math.max(0,Math.round((Date.now()-LASTLOAD)/1000))+' ث':'—'}</b></div><div class="row"><span>الأحداث على الخريطة</span><b class="mono">${c.kpi.ev}</b></div><div class="note">لوحة جديدة · قراءة فقط</div>`;
+ $('#bnav').innerHTML=NAV.slice(0,4).map(s=>`<button class="${S.sec===s.k?'on':''}" data-sec="${s.k}">${ic(s.i,20)}<span>${({cmd:'القيادة',map:'الخريطة',src:'الأخبار',qa:'الدقة'})[s.k]}</span></button>`).join('')+`<button data-menu="1">${ic('dots',20)}<span>المزيد</span></button>`;
+}
+function go(sec,page,push=true){S.sec=sec;S.page=page||NAV.find(x=>x.k===sec).pages.filter(p=>!p[2]||p[2]===S.scope)[0][0];S.sel=null;if(push){try{history.replaceState(null,'','#'+S.page)}catch(e){}}closeSb();render();scrollTo({top:0})}
+function closeSb(){$('#sb').classList.remove('on');if(!$('#dr').classList.contains('on'))$('#scrim').classList.remove('on')}
+
+/* ---------- small builders ---------- */
+const card=(t,body,more,sub)=>`<section class="card"><h3>${t}${more?`<button class="more" data-go="${more[0]}:${more[1]}">${more[2]||'عرض الكل'} ${ic('chev',14)}</button>`:''}</h3>${sub?`<div class="sub">${sub}</div>`:''}${body}</section>`;
+const sw=(id,on,lk)=>`<button class="sw${lk?' lk':''}" role="switch" aria-checked="${on}" data-sw="${id}"${lk?' aria-disabled="true"':''} aria-label="تشغيل/إيقاف"></button>`;
+const set=(id,t,d,ctl)=>`<div class="set${dirty.some(x=>x.id===id)?' dirty':''}"><div class="tx"><b>${t}</b>${d?`<small>${d}</small>`:''}</div>${ctl}</div>`;
+function spark(vals,col){const mx=Math.max(...vals),mn=Math.min(...vals);const pts=vals.map((v,i)=>`${(i/(vals.length-1)*100).toFixed(1)},${(40-(v-mn)/(mx-mn||1)*34).toFixed(1)}`).join(' ');return `<svg class="sp" viewBox="0 0 100 42" preserveAspectRatio="none"><polygon points="0,42 ${pts} 100,42" fill="${col}" opacity=".12"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>`}
+const related=()=>{const r=REL[S.page];if(!r)return '';return `<div class="rel"><span>مرتبط بهذه الصفحة:</span>${r.map(([s,p])=>`<button class="rl" data-go="${s}:${p}">${ic(NAV.find(x=>x.k===s).i,15)}${pageName(s,p)}</button>`).join('')}</div>`};
+const header=(title,desc,act='')=>{const s=NAV.find(x=>x.k===S.sec);const pages=s.pages.filter(p=>!p[2]||p[2]===S.scope||S.scope==='all');
+ return `<div class="crumb"><button data-go="cmd:overview">${ic('home',14)}</button>${ic('chev',13)}<button data-go="${s.k}:">${s.n}</button>${ic('chev',13)}<span>${title}</span><span class="chip ${S.scope==='all'?'b':'g'}" style="margin-inline-start:6px">${S.scope==='all'?'كل المنصة':C().n}</span></div>
+ <div class="ph"><div><h1>${title}</h1>${desc?`<p>${desc}</p>`:''}</div><div class="act">${act}</div></div>
+ ${pages.length>1?`<div class="tabs" role="tablist">${pages.map(p=>`<button role="tab" aria-selected="${p[0]===S.page}" class="${p[0]===S.page?'on':''}" data-go="${s.k}:${p[0]}">${p[1]}${tabCount(p[0])}</button>`).join('')}</div>`:''}`};
+function tabCount(p){const c=C();const n={events:c.events.length,unmapped:c.unmapped.length,sources:c.sources.length,banned:BANNED.length}[p];return n!=null?`<span class="c">${n}</span>`:''}
+
+/* ---------- pages ---------- */
+const PAGES={
+overview(){const c=C();const k=c.kpi;const warn=c.feeds.filter(f=>f[2]!=='ok');
+ return header('مركز القيادة','حالة '+(S.scope==='all'?'المنصة كاملة':'خريطة '+c.n)+' الآن، وما يحتاج قرارك. كل بطاقة تفتح صفحتها.',`<button class="btn" data-act="runall">${ic('refresh')}تحديث كل المصادر</button><button class="btn pri" data-go="qa:unmapped">${ic('target')}راجع ${c.unmapped.length} أخبار</button>`)+
+ `<div class="grid g4">
+  <button class="card kpi" data-go="map:events"><span class="lb">${ic('pin',16)}أحداث على الخريطة · 24 س</span><span class="v">${k.ev}</span><span class="d"><b class="up">${k.evd}</b> منذ الصباح</span>${spark([30,33,31,36,38,41,40,44,47],'#3dff9a')}</button>
+  <button class="card kpi" data-go="src:sources"><span class="lb">${ic('news',16)}أخبار في الشريط</span><span class="v">${k.news}</span><span class="d">من ${c.sources.length} مصادر معتمدة</span>${spark([12,15,14,18,16,19,17,20,19],'#4db8ff')}</button>
+  <button class="card kpi" data-go="qa:score"><span class="lb">${ic('target',16)}مؤشر الدقة</span><span class="v">${k.acc}<small style="font-size:18px">%</small></span><span class="d"><b class="up">+2</b> عن أمس</span>${spark([90,91,93,92,94,95,94,96,k.acc],'#3dff9a')}</button>
+  <button class="card kpi" data-go="qa:unmapped" style="border-color:rgba(255,201,61,.35)"><span class="lb" style="color:var(--yl)">${ic('bell',16)}يحتاج قرارك</span><span class="v" style="color:var(--yl)">${k.unm}</span><span class="d">أخبار لم تُضف للخريطة</span></button>
+ </div>`+
+ card(`${ic('activity')}صحة المصادر`,`<div class="hs">${c.feeds.map(f=>`<button class="hf" data-go="src:schedule" title="${f[1]}"><i class="st ${f[2]}"></i><span><b>${f[1]}</b><small>${f[3]}</small></span></button>`).join('')}</div>`,['src','schedule','جدول الجلب'],warn.length?`${warn.length} مصدر يحتاج انتباه: ${warn.map(f=>f[1]).join('، ')}`:'كل المصادر تعمل')+
+ `<div class="grid c21">`+
+ card(`${ic('target')}يحتاج قرارك`,`<div class="list">${c.unmapped.map(u=>`<div class="it"><div class="ic" style="border-color:rgba(255,201,61,.4);color:var(--yl)">${ic('bell',16)}</div><div class="tx"><b>${esc(u.h)}</b><small>${esc(u.s)} · ${u.t} · ${esc(u.why)}</small></div><button class="btn sm" data-unm="${u.id}">قرار</button></div>`).join('')}</div>`,['qa','unmapped'])+
+ card(`${ic('clock')}آخر ما حدث`,`<div class="tl">${LOG.slice(0,5).map(l=>`<div class="e"><time>${l[0]}</time><i class="p" style="background:var(--${l[1]==='ui'?'ui':l[1]})"></i><div>${esc(l[3])}<small>${l[2]} · ${l[4]}</small></div></div>`).join('')}</div>`,['sys','log','السجل الكامل'])+
+ `</div><div class="grid g2">`+
+ card(`${ic('map')}الأحداث حسب النوع · 24 س`,kindBars(c.events),['map','events'])+
+ card(`${ic('users')}الزوار · 14 يوماً`,`<svg class="chart" id="vchart" aria-label="رسم الزوار"></svg><div class="note">اليوم <b class="mono">${VIS.at(-1)}</b> زائر · <span class="up">+8%</span> عن أمس</div>`,['site','visitors'])+
+ `</div>`+related()},
+events(){const c=C();const ks=['all',...new Set(c.events.map(e=>e.k))];const q=S.q.trim();
+ const list=c.events.filter(e=>(S.kf==='all'||e.k===S.kf)&&(!q||(e.ti+e.pl+e.gov+e.src.join(' ')).includes(q)));
+ return header('الأحداث على الخريطة','كل حدث ظاهر الآن على خريطة '+c.n+'. اضغط أي حدث لتعديل نوعه أو مكانه أو إخفائه، ويتحدّث الموقع فور الحفظ.',`<button class="btn" data-act="openmap">${ic('ext')}افتح الخريطة</button><button class="btn pri" data-act="newev">${ic('plus')}إضافة حدث يدوياً</button>`)+
+ `<div class="tb"><label class="fld" style="flex:1;min-width:200px">${ic('filter',16)}<input id="q" value="${esc(S.q)}" placeholder="ابحث في العنوان أو المكان أو المصدر"></label><div class="seg">${ks.map(k=>`<button class="${S.kf===k?'on':''}" data-kf="${k}">${k==='all'?'الكل':kIcon(k,11).replace('<i ','<i class="" ')+KINDS[k].n}</button>`).join('')}</div></div>
+ <div class="tw"><table class="stack"><thead><tr><th>الوقت</th><th>النوع</th><th>الحدث</th><th>المكان</th><th>المصادر</th><th>الدقة</th></tr></thead><tbody>${list.map(e=>`<tr data-ev="${e.id}" class="${S.sel===e.id?'sel':''}"><td class="mono">${e.t}</td><td><span class="kd">${kIcon(e.k)}${KINDS[e.k].n}</span></td><td>${esc(e.ti)}</td><td>${esc(e.pl)}<br><small style="color:var(--mu)">${esc(e.gov)}</small></td><td><div class="chips">${e.src.map(s=>`<span class="chip">${esc(s)}</span>`).join('')}</div></td><td><span class="chip ${e.prec==='منشأة'||e.prec==='قرية'?'g':e.prec==='محافظة'?'y':''}">${e.prec}</span></td></tr>`).join('')||`<tr><td colspan="6" class="empty">لا أحداث تطابق البحث</td></tr>`}</tbody></table></div>
+ <div class="note">ألوان الدقة: أخضر = موقع محدّد (قرية أو منشأة) · أصفر = تقريبي على مستوى المحافظة.</div>`+related()},
+kinds(){const used=new Set(C().events.map(e=>e.k));
+ return header('الأنواع والأيقونات','كل نوع حدث وأيقونته ولونه وقاعدة التعرّف عليه. الأنواع الأساسية ثابتة؛ الأنواع المضافة تُعدَّل وتُضاف من هنا.',`<button class="btn pri" data-act="newkind">${ic('plus')}نوع جديد</button>`)+
+ `<div class="grid g3">${Object.entries(KINDS).filter(([k])=>S.scope==='lebanon'?!['smg','mine','arr','apl','sea'].includes(k):!['blast','mov','road','unrest'].includes(k)).map(([k,K])=>`<section class="card"><h3><span class="kd">${kIcon(k,16).replace('width:16px','width:18px')}</span>${K.n}${['air','drone','clash','sea','hum','boom'].includes(k)?'<span class="chip" style="margin-inline-start:auto">أساسي</span>':'<span class="chip g" style="margin-inline-start:auto">مضاف</span>'}</h3><div class="sub">${used.has(k)?`<b class="mono">${C().events.filter(e=>e.k===k).length}</b> على الخريطة الآن`:'لا أحداث حالياً'}</div><div class="chips"><button class="rl" data-go="map:events" data-kf2="${k}">${ic('eye',14)}أحداثه</button><button class="rl" data-act="editkind">${ic('edit',14)}تعديل</button></div></section>`).join('')}</div>`+related()},
+layers(){return header('طبقات الخريطة','ما يراه الزائر على الخريطة. الإيقاف يخفي الطبقة عن الزوار فوراً.')+
+ card(`${ic('layers')}الطبقات الظاهرة للزائر`,[['l_events','الأحداث','مستخرجة من المصادر المعتمدة',true],['l_flights','الطيران','الطائرات المدنية والعسكرية فوق المنطقة',true],['l_ships','السفن','حركة الملاحة في البحر الأحمر وخليج عدن',true],['l_sats','الأقمار','الأقمار الصناعية فوق المنطقة',true],['l_fires','النقاط الحرارية','حرائق مرصودة بالأقمار',false],['l_ctrl','مناطق السيطرة','الحدود المرجعية المعتمدة',true]].map(([id,t,d,on])=>set(id,t,d,sw(id,val(id,on)))).join(''))+related()},
+occ(){return header('مواقع جيش الاحتلال','المواقع الخمسة داخل الأراضي اللبنانية ونقاط المراقبة، تُعدَّل يدوياً.')+card(`${ic('shield')}المواقع`,`<div class="list">${['تلة الحمامص','تلة العويضة','جبل بلاط','اللبونة','العزية'].map(n=>`<div class="it"><div class="ic" style="border-color:rgba(77,184,255,.4);color:var(--bl)">${ic('shield',16)}</div><div class="tx"><b>${n}</b><small>موقع ثابت · محدّث يدوياً</small></div><button class="btn sm">${ic('edit',14)}تعديل</button></div>`).join('')}</div>`)},
+roads(){return header('حالة الطرق','الطرق المقطوعة والمعاد فتحها، مستخرجة من الأخبار ويمكن تصحيحها.')+card(`${ic('road')}الطرق الآن`,`<div class="list">${[['جسر الرينغ — بيروت','مقطوع','r'],['أوتوستراد الجية','حركة بطيئة','y'],['طريق المطار','أُعيد فتحه','g']].map(r=>`<div class="it"><div class="ic" style="border-color:var(--ln2);color:var(--mu)">${ic('road',16)}</div><div class="tx"><b>${r[0]}</b><small>آخر تحديث قبل 40 د</small></div><span class="chip ${r[2]}">${r[1]}</span></div>`).join('')}</div>`)},
+sources(){const c=C();
+ return header('المصادر المعتمدة','القنوات اللي تُقرأ منها الأخبار. الإيقاف يوقف القراءة فوراً، والحفظ يطبّق على الموقع مباشرة.',`<button class="btn pri" data-act="addsrc">${ic('plus')}إضافة مصدر</button>`)+
+ `<div class="tw"><table class="stack"><thead><tr><th>المصدر</th><th>القناة</th><th>الثقة</th><th>أخبار اليوم</th><th>آخر منشور</th><th>يعمل</th></tr></thead><tbody>${c.sources.map(s=>`<tr data-src="${s[0]}"><td><b>${esc(s[1])}</b></td><td class="mono">@${esc(s[0])}</td><td><span class="chip ${s[2]===1?'g':'b'}">${s[2]===1?'عالية':'متوسطة'}</span></td><td class="mono">${s[4]}</td><td>${s[5]}</td><td>${sw('src_'+s[0],val('src_'+s[0],s[3]))}</td></tr>`).join('')}</tbody></table></div>`+
+ card(`${ic('ban')}المحظورة نهائياً`,BANNED.map(b=>`<div class="it"><div class="ic" style="border-color:rgba(255,77,106,.45);color:#ff8ea1">${ic('lock',16)}</div><div class="tx"><b>${b[1]} <span class="mono" style="color:var(--mu)">@${b[0]}</span></b><small>${b[2]}</small></div><span class="lock">${ic('lock',14)}مقفل</span></div>`).join(''),['src','banned'])+related()},
+banned(){return header('المصادر المحظورة','مصادر لا تُقرأ ولا تظهر ولا يمكن إضافتها من أي مكان، حتى باسم أو معرّف آخر.')+card(`${ic('lock')}القائمة`,BANNED.map(b=>`<div class="it"><div class="ic" style="border-color:rgba(255,77,106,.45);color:#ff8ea1">${ic('ban',16)}</div><div class="tx"><b>${b[1]}</b><small>${b[2]} · يُرفض بالمعرّف @${b[0]} وبالاسم بكل كتاباته</small></div>${sw('ban',true,true)}</div>`).join(''))+related()},
+filters(){return header('الفلاتر والكلمات','كلمات وعبارات تمنع الخبر من الظهور، وفلاتر الإعلانات. الفلاتر الأساسية في الكود لا تضعف، هذه تضيف عليها.')+
+ `<div class="grid g2">`+card(`${ic('filter')}عبارات ممنوعة إضافية`,`<div class="chips">${['العدوان السعودي','المرتزقة','قوى العدوان','صنعاء الحرة'].map(w=>`<span class="chip r">${w} ${ic('trash',12)}</span>`).join('')}</div><label class="fld">${ic('plus',16)}<input placeholder="أضف عبارة واضغط Enter"></label>`)+
+ card(`${ic('megaphone')}إعلانات مستبعدة من الشريط`,`<div class="list">${['عروض ترينديول — خصومات 90%','اشترك في القناة الثانية'].map(a=>`<div class="it"><div class="tx"><b>${a}</b><small>استُبعد آلياً</small></div><button class="btn sm gh">إظهار</button></div>`).join('')}</div>`)+`</div>`+related()},
+schedule(){const c=C();return header('جدول الجلب','كل مصدر بيانات، متى جُلب آخر مرة، وكل كم دقيقة. شغّله الآن أو غيّر الفاصل.')+
+ `<div class="tw"><table class="stack"><thead><tr><th>الحالة</th><th>المصدر</th><th>آخر جلب</th><th>الفاصل</th><th></th></tr></thead><tbody>${c.feeds.map(f=>`<tr><td><i class="st ${f[2]}" style="display:inline-block;width:9px;height:9px;border-radius:50%"></i> ${f[2]==='ok'?'يعمل':'يحتاج انتباه'}</td><td><b>${f[1]}</b></td><td>${f[3]}</td><td><span class="chip">${f[4]}</span></td><td><button class="btn sm" data-act="run" data-f="${f[1]}">${ic('play',14)}شغّل الآن</button></td></tr>`).join('')}</tbody></table></div>`+related()},
+unmapped(){const c=C();return header('أخبار لم تُضف على الخريطة','كل خبر من مصدر معتمد ما ظهر على الخريطة، وسببه. القرار هنا يصلّح القاعدة نفسها، فما يتكرر الخلل. نفس القائمة تصلك على تيليجرام كل ساعة.',`<button class="btn" data-act="tg">${ic('ext')}آخر رسالة تيليجرام</button>`)+
+ `<div class="grid">${c.unmapped.map(u=>`<section class="card" style="border-color:rgba(255,201,61,.28)"><div class="chips"><span class="chip y">${esc(u.tag)}</span><span class="chip">${esc(u.s)}</span><span class="chip mono">${u.t}</span></div><div class="quote">${esc(u.h)}</div><div class="sub" style="margin:0">${ic('target',14)} السبب: ${esc(u.why)}</div><div class="tb"><button class="btn pri sm" data-unm="${u.id}">${ic('pin',14)}أضفه للخريطة</button><button class="btn sm" data-act="rule">${ic('edit',14)}صحّح القاعدة</button><button class="btn sm gh" data-act="okskip" data-u="${u.id}">${ic('check',14)}الاستبعاد صحيح</button></div></section>`).join('')||'<div class="card empty">كل أخبار المصادر المعتمدة على الخريطة ✓</div>'}</div>`+related()},
+score(){return header('مؤشر الدقة','كم من أخبار المصادر المعتمدة وصل للخريطة في مكانه ونوعه الصحيح، يومياً.')+`<div class="grid g2">`+card(`${ic('target')}اليوم`,`<div class="score"><svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#0e1f18" stroke-width="10"/><circle cx="50" cy="50" r="42" fill="none" stroke="#3dff9a" stroke-width="10" stroke-linecap="round" stroke-dasharray="${2.64*C().kpi.acc} 264" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle" fill="#dff5ea" font-size="22" font-family="JetBrains Mono">${C().kpi.acc}%</text></svg><div class="bars" style="flex:1">${[['النوع صحيح',98],['المكان صحيح',95],['بدون تكرار',97],['وصل للخريطة',C().kpi.acc]].map(b=>`<div class="bar"><span>${b[0]}</span><span class="t"><i style="width:${b[1]}%;background:var(--ui)"></i></span><span class="n">${b[1]}%</span></div>`).join('')}</div></div>`)+card(`${ic('activity')}آخر 7 أيام`,`<div class="bars">${[['الإثنين',91],['الثلاثاء',92],['الأربعاء',94],['الخميس',93],['الجمعة',95],['السبت',94],['اليوم',C().kpi.acc]].map(b=>`<div class="bar"><span>${b[0]}</span><span class="t"><i style="width:${b[1]}%;background:linear-gradient(90deg,#1f8f5a,#3dff9a)"></i></span><span class="n">${b[1]}%</span></div>`).join('')}</div>`)+`</div>`+related()},
+fixes(){return header('التصحيحات الآلية','ما صحّحه الخادم بنفسه: دمج تكرار، تصحيح مكان، إعادة تصنيف. كل واحد قابل للتراجع.')+card(`${ic('wrench')}آخر التصحيحات`,`<div class="list">${[['دمج 3 تقارير عن غارة رأس عيسى','قبل 14 د'],['نقل حدث «الكريفات» من المحافظة إلى المديرية','قبل ساعة'],['إعادة تصنيف «استهدفنا بالمدفعية» من غارة إلى اشتباك','قبل 3 س']].map(f=>`<div class="it"><div class="ic" style="border-color:var(--ln2);color:var(--ui)">${ic('wrench',16)}</div><div class="tx"><b>${f[0]}</b><small>${f[1]} · الخادم</small></div><button class="btn sm gh" data-act="undo1">${ic('undo',14)}تراجع</button></div>`).join('')}</div>`)+related()},
+ai(){return header('المدقق الذكي','قارئ ثانٍ يراجع تصنيف الأحداث ويقترح التصحيح. في وضع الظل: يقترح ولا يطبّق.')+card(`${ic('brain')}الوضع`,set('ai_apply','تطبيق اقتراحاته تلقائياً','حالياً في وضع الظل: يقترح فقط',sw('ai_apply',val('ai_apply',false)))+set('ai_min','أقل ثقة للتطبيق','تُطبَّق الاقتراحات فوق هذه النسبة فقط',`<label class="fld" style="width:110px"><input type="number" value="85" min="50" max="100"></label>`))+card(`${ic('log')}آخر الاقتراحات`,`<div class="list">${[['رأس عيسى','اشتباك','غارة','رُفض: القصف على منشأة بعيدة عن الجبهة غارة'],['البقاع','اشتباك','غارة','صحيح']].map(a=>`<div class="it"><div class="tx"><b>${a[0]}: ${a[1]} ← ${a[2]}</b><small>${a[3]}</small></div></div>`).join('')}</div>`)},
+civil(){return header('الإنذار المبكر','تنبيهات الدفاع المدني وزوال الخطر، كما تصل للزوار.')+card(`${ic('siren')}الإعدادات`,set('cv_on','عرض الإنذارات على الخريطة','',sw('cv_on',val('cv_on',true)))+set('cv_push','إرسال إشعار للجوالات عند كل إنذار','',sw('cv_push',val('cv_push',true))))+related()},
+push(){return header('إشعارات الجوال','الأجهزة المربوطة وما يصلها من إشعارات.',`<button class="btn" data-act="pushtest">${ic('bell')}إشعار تجريبي</button><button class="btn pri" data-act="pair">${ic('phone')}ربط جوال</button>`)+`<div class="grid g3">${[['أجهزة مربوطة','38'],['أُرسل اليوم','112'],['نسبة الوصول','99%']].map(k=>`<section class="card kpi"><span class="lb">${k[0]}</span><span class="v">${k[1]}</span></section>`).join('')}</div>`+card(`${ic('bell')}ما يُرسل`,set('p_ev','الأحداث الكبيرة','غارة أو مسيّرة أو اعتراض',sw('p_ev',val('p_ev',true)))+set('p_boom','دوي الانفجارات','قد يكون كثيراً',sw('p_boom',val('p_boom',false)))+set('p_civ','الإنذار المبكر','',sw('p_civ',val('p_civ',true))))+related()},
+visitors(){return header('الزوار','عدد الزوار والصفحات والأجهزة. بدون ملفات تعريف ولا تتبع شخصي.')+`<div class="grid g4">${[['اليوم',VIS.at(-1)],['هذا الأسبوع','5,371'],['جوال','78%'],['متوسط الجلسة','4:12']].map(k=>`<section class="card kpi"><span class="lb">${k[0]}</span><span class="v">${k[1]}</span></section>`).join('')}</div>`+card(`${ic('users')}آخر 14 يوماً`,`<svg class="chart" id="vchart" aria-label="رسم الزوار"></svg>`)+card(`${ic('globe')}الصفحات`,`<div class="bars">${[['اليمن',61],['لبنان',27],['الرئيسية',9],['التثبيت',3]].map(b=>`<div class="bar"><span>${b[0]}</span><span class="t"><i style="width:${b[1]}%;background:var(--bl)"></i></span><span class="n">${b[1]}%</span></div>`).join('')}</div>`)+related()},
+maint(){return header('الصيانة والإعلان','إيقاف الموقع مؤقتاً للزوار، وشريط إعلان أعلى الصفحات.')+card(`${ic('wrench')}وضع الصيانة`,set('mt_on','تفعيل وضع الصيانة','يرى الزوار صفحة «نعود قريباً» والمشرف يرى الموقع عادي',sw('mt_on',val('mt_on',false))))+card(`${ic('megaphone')}شريط الإعلان`,set('bn_on','إظهار الشريط','',sw('bn_on',val('bn_on',false)))+`<label class="lbl" for="bn_t">نص الإعلان</label><label class="fld"><input id="bn_t" placeholder="مثال: تحديث جديد للخريطة"></label>`)+related()},
+show(){return header('العرض المفاجئ','فيديو يظهر للزوار في وقت محدد.')+card(`${ic('film')}الإعدادات`,set('sh_on','تفعيل العرض','',sw('sh_on',val('sh_on',false)))+set('sh_t','وقت العرض','',`<label class="fld" style="width:140px"><input type="time" value="21:00"></label>`))},
+gate(){return header('بوابة الدخول','رمز يطلبه الموقع قبل الدخول، قبل الإطلاق العام.')+card(`${ic('key')}الرمز`,set('pin_on','طلب الرمز من الزوار','',sw('pin_on',val('pin_on',true)))+set('pin_c','تغيير الرمز','يُحفظ مشفّراً على الخادم ولا يُنشر',`<button class="btn sm">${ic('key',14)}تغيير</button>`))},
+health(){return header('الخدمات والنشر','كل خدمات الخادم، والإصدار المنشور، وبوابة النشر اللي تمنع أي تحديث فيه خطأ.',`<button class="btn" data-act="pull">${ic('refresh')}سحب آخر تحديث</button><button class="btn dg" data-act="restart">${ic('refresh')}إعادة تشغيل</button>`)+
+ `<div class="grid g3">${SVC.map(s=>`<section class="card"><h3><i class="st ${s[2]}" style="display:inline-block;width:9px;height:9px;border-radius:50%"></i>${s[1]}</h3><div class="sub">${s[3]}</div></section>`).join('')}</div>`+card(`${ic('shield')}آخر عمليات النشر`,`<div class="list">${[['7a93fb8','دوي الانفجارات: الدمج داخل نفس المحافظة','اجتاز البوابة · 08:47'],['d6142d0','علامة دوي الانفجارات وتقرير تيليجرام','اجتاز البوابة · 07:58'],['d4817ef','حظر المصدر أونلاين نهائياً','اجتاز البوابة · 06:47']].map(d=>`<div class="it"><div class="ic" style="border-color:var(--ln2);color:var(--ui)">${ic('check',16)}</div><div class="tx"><b><span class="mono">${d[0]}</span> · ${d[1]}</b><small>${d[2]}</small></div></div>`).join('')}</div>`)+related()},
+log(){return header('سجل العمليات','كل تعديل من المشرف أو الخادم أو الفحص الساعي، مع التراجع عن تعديلات المشرف.')+card(`${ic('log')}اليوم`,`<div class="tl">${[...hist.map(h=>['الآن','ui','حفظ',h,'المشرف']),...LOG].map(l=>`<div class="e"><time>${l[0]}</time><i class="p" style="background:var(--${l[1]})"></i><div>${esc(l[3])}<small>${l[2]} · ${l[4]}${l[4]==='المشرف'?` · <button class="rl" style="padding:1px 8px" data-act="undo1">${ic('undo',12)}تراجع</button>`:''}</small></div></div>`).join('')}</div>`)+related()},
+backup(){return header('النسخ الاحتياطية','نسخة كاملة من الإعدادات والبيانات، واستعادة أي نسخة سابقة من الإعدادات.',`<button class="btn pri" data-act="bk">${ic('box')}تنزيل نسخة الآن</button>`)+card(`${ic('clock')}نسخ الإعدادات السابقة`,`<div class="list">${['اليوم 10:06','اليوم 06:47','أمس 22:15','أمس 14:02'].map(v=>`<div class="it"><div class="tx"><b>${v}</b><small>حُفظت تلقائياً عند التعديل</small></div><button class="btn sm">${ic('undo',14)}استعادة</button></div>`).join('')}</div>`)},
+budget(){return header('الميزانية','الخدمات المدفوعة واستهلاكها.')+`<div class="grid g2">`+card(`${ic('plane')}رصيد Flightradar24`,`<div class="bars"><div class="bar"><span>المستهلك</span><span class="t"><i style="width:42%;background:var(--bl)"></i></span><span class="n">42%</span></div></div><div class="note">8,400 من 20,000 وحدة هذا الشهر</div>`)+card(`${ic('wallet')}الإجمالي هذا الشهر`,`<span class="v mono" style="font-size:32px">$18.40</span><div class="note">ضمن الحد المحدد</div>`)+`</div>`},
+guide(){return header('دليل المنصة','كيف تقرأ اللوحة، وما معنى كل لون وأيقونة.')+card(`${ic('book')}الألوان`,`<div class="list">${[['ok','يعمل','المصدر يجلب بانتظام'],['wn','يحتاج انتباه','المصدر هادئ أو متأخر'],['er','معطّل','فشل الجلب مرتين متتاليتين']].map(g=>`<div class="it"><i class="st ${g[0]}" style="width:10px;height:10px;border-radius:50%;margin-top:7px"></i><div class="tx"><b>${g[1]}</b><small>${g[2]}</small></div></div>`).join('')}</div>`)+card(`${ic('shapes')}أنواع الأحداث`,`<div class="chips">${Object.keys(KINDS).map(k=>`<span class="kd chip">${kIcon(k,11)}${KINDS[k].n}</span>`).join('')}</div>`)}
+};
+function kindBars(evs){const n={};evs.forEach(e=>n[e.k]=(n[e.k]||0)+1);const mx=Math.max(...Object.values(n));return `<div class="bars">${Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><span class="kd">${kIcon(k,11)}${KINDS[k].n}</span><span class="t"><i style="width:${v/mx*100}%;background:${KINDS[k].c}"></i></span><span class="n">${v}</span></div>`).join('')}</div>`}
+function vchart(){const s=$('#vchart');if(!s)return;const w=s.clientWidth||600,h=170,p=24;const mx=Math.max(...VIS)*1.1;const x=i=>p+i*(w-2*p)/(VIS.length-1),y=v=>h-p-v/mx*(h-2*p);
+ const pts=VIS.map((v,i)=>`${x(i)},${y(v)}`).join(' ');
+ s.setAttribute('viewBox',`0 0 ${w} ${h}`);s.innerHTML=`<defs><linearGradient id="vg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3dff9a" stop-opacity=".28"/><stop offset="1" stop-color="#3dff9a" stop-opacity="0"/></linearGradient></defs>${[0,.5,1].map(f=>`<line x1="${p}" x2="${w-p}" y1="${y(mx/1.1*f)}" y2="${y(mx/1.1*f)}" stroke="rgba(61,255,154,.08)"/>`).join('')}<polygon points="${x(0)},${h-p} ${pts} ${x(VIS.length-1)},${h-p}" fill="url(#vg)"/><polyline points="${pts}" fill="none" stroke="#3dff9a" stroke-width="2"/>${VIS.map((v,i)=>i===VIS.length-1?`<circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="#3dff9a"/><text x="${x(i)+8}" y="${y(v)-8}" fill="#dff5ea" font-size="12" font-family="JetBrains Mono">${v}</text>`:'').join('')}`}
+const vr=new ResizeObserver(()=>vchart());
+
+/* ---------- state: settings, dirty, save → apply ---------- */
+const VAL={};
+function val(id,def){return id in VAL?VAL[id]:def}
+function toggle(id,cur,label){VAL[id]=!cur;const i=dirty.findIndex(d=>d.id===id);if(i>=0)dirty.splice(i,1);else dirty.push({id,label:label+(VAL[id]?': تشغيل':': إيقاف'),prev:cur});saveBar();render(false)}
+function saveBar(){const b=$('#save');b.classList.toggle('on',dirty.length>0);$('#savet').innerHTML=`<b>${dirty.length} ${dirty.length===1?'تعديل':'تعديلات'} غير محفوظة</b><small>${esc(dirty.map(d=>d.label).slice(0,2).join(' · '))}${dirty.length>2?' …':''}</small>`}
+async function apply(){const b=$('#save');const steps=['حفظ','تحقق','تطبيق على الموقع','تأكيد'];$('#apply').disabled=true;$('#disc').disabled=true;
+ for(let i=0;i<=steps.length;i++){$('#savet').innerHTML=`<b>${i<steps.length?steps[i]+'…':'تم'}</b><div class="prog">${steps.map((s,j)=>`<i class="${j<i?'d':''}"></i>`).join('')}<span>${steps.map((s,j)=>j<i?'✓ '+s:'').filter(Boolean).at(-1)||''}</span></div>`;await new Promise(r=>setTimeout(r,i<steps.length?420:250))}
+ const done=dirty.slice();hist.unshift(...done.map(d=>d.label));dirty=[];b.classList.remove('on');$('#apply').disabled=false;$('#disc').disabled=false;
+ toast(`${ic('check')}<span><b>طُبّق على الموقع خلال 1.7 ث</b><br><small style="color:var(--mu)">${esc(done.map(d=>d.label).join(' · '))}</small></span><button class="btn sm" id="tundo">${ic('undo',14)}تراجع</button>`,done);render(false)}
+let tt;function toast(h,done){const t=$('#toast');t.innerHTML=h;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),6000);const u=$('#tundo');if(u&&done)u.onclick=()=>{done.forEach(d=>VAL[d.id]=d.prev);hist.unshift('تراجع: '+done.map(d=>d.label).join(' · '));t.classList.remove('on');render(false);toast(`${ic('undo')}<span><b>أُعيد الوضع السابق على الموقع</b></span>`)}}
+
+/* ---------- drawer: event inspector & decisions ---------- */
+function openDr(t,body,foot){$('#drt').textContent=t;$('#drb').innerHTML=body;$('#drf').innerHTML=foot;$('#dr').classList.add('on');$('#scrim').classList.add('on')}
+function closeDr(){$('#dr').classList.remove('on');$('#scrim').classList.remove('on');S.sel=null}
+function miniMap(){return `<div class="mini"><svg viewBox="0 0 300 150"><path d="M30 40 L120 20 L210 35 L270 70 L240 120 L150 132 L60 115 Z" fill="rgba(61,255,154,.05)" stroke="rgba(61,255,154,.35)" stroke-width="1"/><path d="M120 20 L130 75 L60 115 M130 75 L240 120 M130 75 L210 35" stroke="rgba(61,255,154,.15)" fill="none"/><circle cx="135" cy="70" r="18" fill="rgba(250,204,21,.12)" stroke="rgba(250,204,21,.5)" stroke-dasharray="3 3"/><circle cx="135" cy="70" r="5" fill="#facc15"/></svg></div>`}
+function inspect(e){S.sel=e.id;render(false);
+ openDr('تعديل الحدث',`<div class="quote">${esc(e.ti)}</div>
+ <div><span class="lbl">النوع</span><div class="kgrid">${Object.keys(KINDS).filter(k=>['air','drone','clash','sea','hum','boom'].includes(k)||k===e.k).map(k=>`<button class="kopt ${k===e.k?'on':''}" data-pk="${k}">${kIcon(k,16)}${KINDS[k].n}</button>`).join('')}</div></div>
+ <div><span class="lbl">المكان</span><label class="fld">${ic('pin',16)}<input id="evpl" value="${esc(e.pl)}"></label><div class="note" style="margin-top:6px">${esc(e.gov)} · دقة: ${e.prec}</div></div>${miniMap()}
+ <div><span class="lbl">المصادر (${e.src.length})</span><div class="chips">${e.src.map(s=>`<span class="chip g">${esc(s)} ${ic('ext',11)}</span>`).join('')}</div></div>
+ <div class="rel"><span>انتقل إلى:</span><button class="rl" data-go="map:kinds">${ic('shapes',14)}قاعدة نوع «${KINDS[e.k].n}»</button><button class="rl" data-go="src:sources">${ic('news',14)}المصادر</button></div>`,
+ `<button class="btn pri" data-act="evsave">${ic('check')}حفظ وتطبيق</button><button class="btn" data-act="evmerge">${ic('merge')}دمج مع حدث</button><button class="btn dg" data-act="evhide">${ic('eye')}إخفاء</button>`)}
+function decide(u){openDr('قرار: خبر لم يُضف',`<div class="quote">${esc(u.h)}</div><div class="chips"><span class="chip">${esc(u.s)}</span><span class="chip mono">${u.t}</span><span class="chip y">${esc(u.tag)}</span></div><div class="card" style="padding:12px"><b style="font-size:14px">لماذا لم يُضف؟</b><div class="sub" style="margin:0">${esc(u.why)}</div></div>
+ <div><span class="lbl">ماذا تريد؟</span><div class="list">${[['pin','أضفه للخريطة الآن','يُرسم بالنوع والمكان اللي تحدده، ويتعلم النظام من القرار'],['edit','صحّح القاعدة','كل خبر مشابه مستقبلاً يُعامل بنفس الطريقة'],['check','الاستبعاد صحيح','يُعلَّم ولا يتكرر في القائمة']].map(o=>`<button class="it" style="width:100%;border:1px solid var(--ln);border-radius:12px;padding:12px;margin-bottom:8px;background:#050c09;color:var(--tx);text-align:start" data-act="decide">${`<div class="ic" style="border-color:var(--ln2);color:var(--ui)">${ic(o[0],16)}</div>`}<div class="tx"><b>${o[1]}</b><small>${o[2]}</small></div></button>`).join('')}</div></div>`,`<button class="btn gh" data-act="closedr">إغلاق</button>`)}
+
+/* ---------- مسار المعالجة: زمن كل مرحلة من المصدر حتى الشاشة + هيكلة المنصة ----------
+   شكل البيانات هو نفسه شكل ردّ الخادم /api/admin/pipeline (server/pipeline.py)، فالربط الحي استبدال لمصدر البيانات فقط. */
+const fmtS=s=>{if(s==null)return '—';s=+s;if(s<10)return s.toFixed(1)+' ث';if(s<60)return Math.round(s)+' ث';if(s<3600){const m=Math.floor(s/60),r=Math.round(s%60);return m+' د'+(r?' '+r+' ث':'')}return Math.floor(s/3600)+' س '+Math.round(s%3600/60)+' د'};
+const clk=ts=>ts==null?'—':new Date(ts*1000).toLocaleTimeString('en-GB',{hour12:false,timeZone:'Asia/Riyadh'});
+const stg=(st,t)=>{const g=k=>st[k],d=(a,b)=>a!=null&&b!=null?Math.round((b-a)*10)/10:null;return{tk_wait:d(t,g('tk0')),tk_proc:d(g('tk0'),g('tk_out')),tk_pub:d(g('tk_out'),g('tk_pub')),tk_total:d(t,g('tk_pub')),ev_wait:d(t,g('ev0')),ev_proc:d(g('ev0'),g('ev_out')),ev_rv:d(g('ev_out'),g('rv')),ev_pub:d(g('ev_out'),g('ev_pub')),ev_total:d(t,g('ev_pub')),tk_to_ev:d(g('tk_pub'),g('ev_pub'))}};
+/* هدف كل مرحلة (مقترح، يُعدَّل بقرارك): ثوانٍ */
+const HOPS=[
+ ['tk_wait','شريط الأخبار','من المنشور إلى بدء دورة الجلب','يشمل تأخر القناة نفسها وانتظار الدورة التالية',30],
+ ['tk_proc','شريط الأخبار','المعالجة','تنزيل القنوات، التنظيف، المرشّحات، المصنّف، القارئ الآلي، الدمج، الكتابة',20],
+ ['tk_pub','شريط الأخبار','النشر للموقع','نسخ الملف لمجلد الموقع بعد فلتر الحذف',3],
+ ['tk_total','شريط الأخبار','الإجمالي حتى ملف الموقع','قبل أن تستعلم صفحة الزائر (حتى 10 ث)',60],
+ ['ev_wait','الخريطة','من المنشور إلى بدء دورة الأحداث','',45],
+ ['ev_proc','الخريطة','بناء الحدث','النوع، المكان، حراس المنطق، إعادة التحقق، الدمج',30],
+ ['ev_pub','الخريطة','النشر للموقع','',3],
+ ['ev_total','الخريطة','الإجمالي حتى ملف الموقع','قبل أن تستعلم صفحة الزائر (حتى 30 ث)',150],
+ ['ev_rv','التدقيق','المراجعة الثانية (بعد النشر)','القارئ الآلي الثاني؛ لا تؤخر ظهور الحدث',120],
+ ['tk_to_ev','الفرق','تأخّر الخريطة عن الشريط','المدة بين ظهور الخبر في الشريط وظهوره على الخريطة',90]];
+function samplePipe(){const now=Date.now()/1000;
+ const mk=(age,u,s,h,ty,w,p,pb,w2,p2,rv,pb2)=>{const t=now-age,st={tk0:t+w,tk_out:t+w+p,tk_pub:t+w+p+pb};if(w2!=null){st.ev0=t+w2;st.ev_out=t+w2+p2;if(rv!=null)st.rv=t+w2+p2+rv;st.ev_pub=t+w2+p2+pb2}return{k:'https://t.me/'+s+'/'+Math.round(age),h,s,ty,u,t,st}};
+ const rows=[
+  mk(70,1,'الحدث','مصادر يمنية: ميليشيا الحوثي تطلق صاروخا باليستيا على منزل مواطن بعزلة الشعوبة','drone',9,6.2,.7,12,8.8,31,1.0),
+  mk(260,1,'الحدث','مراسل الحدث: 4 غارات استهدفت تجمعات ميليشيا الحوثي في غربي مدينة تعز','air',14,5.9,.8,17,9.4,28,.9),
+  mk(540,0,'الشرق','زار رئيس مجلس القيادة الرئاسي اليمني قيادة القوات المشتركة بالرياض',null,22,7.1,.8),
+  mk(900,1,'الجزيرة','التحالف: الدفاع الجوي اعترض ودمر صاروخ باليستي باتجاه الرياض','drone',48,11.8,.9,52,13,66,1.2),
+  mk(1260,1,'الحدث','مصادر من الحديدة: ضربات جوية تستهدف مواقع عسكرية حوثية بمطار الحديدة','air',11,6.0,.7,15,9.1,24,.8),
+  mk(1500,0,'الحدث','الرئيس العليمي يثمن جهود قيادة القوات المشتركة للتحالف',null,19,6.4,.7),
+  mk(2100,1,'الحدث','سكان في ذمار باليمن: سماع دوي 5 انفجارات بالتزامن مع تحليق للطيران الحربي','boom',8,5.5,.7,13,8.2,29,1.1),
+  mk(2700,1,'الجزيرة','القوات الحكومية اليمنية: نفذنا 10 غارات على مواقع للحوثيين جنوبي تعز','air',121,9.8,.9,126,12.6,40,1.0)];
+ rows.forEach(r=>r.d=stg(r.st,r.t));
+ const rs=(a,b,c,d,e,f,g,fail)=>({n:30,fail,last0:now-a,last1:now-a+b,rc:0,dur:{n:30,p50:b,p90:c,max:d},gap:{n:30,p50:e,p90:f,max:g}});
+ return{country:'yemen',hours:6,now,source:'sample',
+  trace:{hours:6,n:41,backfill:6,
+   stats:{tk_wait:{n:41,p50:12,p90:41,max:121},tk_proc:{n:41,p50:6.1,p90:11.8,max:19},tk_pub:{n:41,p50:.8,p90:1.2,max:2.1},tk_total:{n:41,p50:19,p90:54,max:148},ev_wait:{n:38,p50:16,p90:55,max:126},ev_proc:{n:38,p50:9.2,p90:14,max:31},ev_rv:{n:30,p50:29,p90:66,max:140},ev_pub:{n:38,p50:1,p90:1.4,max:2.4},ev_total:{n:38,p50:27,p90:79,max:176},nw_total:{n:0},tk_to_ev:{n:38,p50:8,p90:36,max:70}},
+   rows,slow:rows.filter(r=>r.u).sort((a,b)=>(b.d.ev_total||b.d.tk_total)-(a.d.ev_total||a.d.tk_total)).slice(0,4),
+   runs:{'fetch_breaking.py':rs(3,6.1,11.8,19,7.2,9.4,14,0),'fetch_events.py':rs(9,9.2,14,31,10.4,13,35,0),'fetch_ticker.py':rs(40,4,6,9,60,62,70,0),'review_events.py':rs(12,5.2,8,15,31,36,55,0),'audit_map.py':rs(31,18,26,41,61,66,90,1),'fetch_civil.py':rs(5,3.4,5,8,4.4,6,9,0),'fetch_flights.py':rs(22,5,9,14,61,65,80,0)}},
+  lanes:{civil:[['fetch_civil.py',1,40]],breaking:[['fetch_breaking.py',1,60]],news:[['fetch_news.py',1,90],['fetch_ticker.py',1,60],['fetch_events.py',1,90]],audit:[['audit_map.py',60,120]],review:[['review_events.py',30,120]],paid:[['fetch_flights.py',60,120],['fetch_airports.py',300,180],['fetch_mst.py',300,120]],misc:[['fetch_ukmto.py',300,60],['fetch_net.py',300,60],['fetch_fires.py',900,120],['fetch_sats.py',3600,120],['fetch_transits.py',3600,120],['fetch_gibs.py',3600,120]]},
+  intervals:{},poll:120}}
+let PIPE=null,PLIVE=false;
+async function pipeLoad(){if(!window.__LIVE)return;try{const r=await fetch('/api/admin/pipeline?c='+(S.scope==='lebanon'?'lebanon':'yemen')+'&h=6',{credentials:'same-origin'});if(!r.ok)throw 0;PIPE=await r.json();PLIVE=true;if(['pipeline','trace'].includes(S.page))render(false)}catch(e){}}
+setInterval(pipeLoad,15000);pipeLoad();
+const getP=()=>PIPE||(PIPE=samplePipe());
+const stack=seg=>{const tot=seg.reduce((a,x)=>a+(x[1]||0),0)||1;return `<div class="stk">${seg.map(x=>`<i style="width:${Math.max(2,(x[1]||0)/tot*100).toFixed(1)}%;background:${x[2]}" title="${x[0]}: ${fmtS(x[1])}"></i>`).join('')}</div><div class="lgd">${seg.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} <b class="mono">${fmtS(x[1])}</b></span>`).join('')}</div>`};
+const mini=d=>{const a=d.tk_total!=null?[['w',d.tk_wait,'#7fa592'],['p',d.tk_proc,'#4db8ff'],['b',d.tk_pub,'#3dff9a']]:[];const tot=a.reduce((s,x)=>s+(x[1]||0),0)||1;return a.length?`<div class="mini">${a.map(x=>`<i style="width:${Math.max(3,(x[1]||0)/tot*100).toFixed(1)}%;background:${x[2]}"></i>`).join('')}</div>`:'<span class="chip">لا شريط</span>'};
+const sdot=(v,tg)=>v==null?'<span class="chip">—</span>':v<=tg?'<span class="chip g">ضمن الهدف</span>':v<=tg*1.6?'<span class="chip y">يتأخر</span>':'<span class="chip r">أبطأ من الهدف</span>';
+const srcChip=()=>`<span class="chip ${PLIVE?'g':'y'}">${PLIVE?'قياس حي من الخادم':'بيانات تجريبية للعرض'}</span>`;
+function hopStat(P,k){return (P.trace.stats||{})[k]||{n:0}}
+const SCHED=(P)=>{const m={};Object.entries(P.lanes||{}).forEach(([ln,its])=>its.forEach(([s,e,to])=>m[s]={lane:ln,every:(P.intervals||{})[s]||e,to}));return m};
+const everyAr=e=>e<=1?'تتابع (ثانية بعد انتهاء الدورة)':e<60?'كل '+e+' ث':e<3600?'كل '+Math.round(e/60)+' د':'كل '+Math.round(e/3600)+' س';
+Object.assign(PAGES,{
+pipeline(){const P=getP(),T=P.trace,st=T.stats,tk=st.tk_total,ev=st.ev_total,g=st.tk_to_ev;
+ const act=`${srcChip()}<button class="btn" data-act="run">${ic('refresh')}تحديث</button>`;
+ const tkSeg=[['انتظار الدورة',st.tk_wait.p50,'#7fa592'],['المعالجة',st.tk_proc.p50,'#4db8ff'],['النشر',st.tk_pub.p50,'#3dff9a'],['استعلام الصفحة (حتى 10 ث)',5,'#ff8a3d']];
+ const evSeg=[['انتظار الدورة',st.ev_wait.p50,'#7fa592'],['بناء الحدث',st.ev_proc.p50,'#4db8ff'],['النشر',st.ev_pub.p50,'#3dff9a'],['استعلام الصفحة (حتى 30 ث)',15,'#ff8a3d']];
+ const step=(n,t,tm,s)=>`<div class="s"><b>${n}</b><span class="tm">${tm}</span><small>${t}</small>${s?`<small style="color:var(--dim)">${s}</small>`:''}</div>`;
+ const sch=SCHED(P);
+ const runRows=Object.entries(T.runs||{}).map(([s,r])=>{const c=sch[s]||{};const late=c.every&&r.gap.p50>Math.max(c.every*1.5,c.every+8);return `<tr><td data-l="المسار"><b class="mono">${s}</b><div class="note" style="margin:0">${c.lane||''}</div></td><td data-l="المجدول">${c.every?everyAr(c.every):'—'}</td><td data-l="الفعلي (وسيط)" class="mono">${fmtS(r.gap.p50)}</td><td data-l="مدة الدورة" class="mono">${fmtS(r.dur.p50)} <small style="color:var(--mu)">p90 ${fmtS(r.dur.p90)}</small></td><td data-l="آخر تشغيل" class="mono">قبل ${fmtS(P.now-r.last0)}</td><td data-l="أخطاء">${r.fail?`<span class="chip r">${r.fail}</span>`:'<span class="chip g">0</span>'}${late?' <span class="chip y">أبطأ من المجدول</span>':''}</td></tr>`}).join('');
+ const hopRows=HOPS.map(([k,g,t,d,tg])=>{const x=hopStat(P,k);return `<tr><td data-l="المرحلة"><b>${t}</b><div class="note" style="margin:0">${g}${d?' · '+d:''}</div></td><td data-l="الوسيط" class="mono">${fmtS(x.p50)}</td><td data-l="p90" class="mono">${fmtS(x.p90)}</td><td data-l="الأعلى" class="mono">${fmtS(x.max)}</td><td data-l="الهدف" class="mono">${fmtS(tg)}</td><td data-l="الحالة">${k==='ev_rv'?'<span class="chip b">بعد النشر</span>':sdot(x.p90,tg)}</td></tr>`}).join('');
+ return header('زمن الوصول من المصدر إلى الشاشة','كم يستغرق كل منشور من لحظة نشره في القناة حتى يظهر على الموقع، مرحلةً مرحلة، مقيساً على منشورات حقيقية مرّت بالمنصة آخر '+T.hours+' ساعات.',act)+
+ `<div class="grid g4">
+  <div class="card kpi"><span class="lb">${ic('news',16)}المنشور ← شريط الأخبار</span><span class="v">${fmtS(tk.p50)}</span><span class="d">وسيط · p90 <b>${fmtS(tk.p90)}</b> · الأعلى ${fmtS(tk.max)}</span></div>
+  <div class="card kpi"><span class="lb">${ic('map',16)}المنشور ← الخريطة</span><span class="v">${fmtS(ev.p50)}</span><span class="d">وسيط · p90 <b>${fmtS(ev.p90)}</b> · الأعلى ${fmtS(ev.max)}</span></div>
+  <div class="card kpi"><span class="lb">${ic('clock',16)}الخريطة بعد الشريط</span><span class="v">${fmtS(g.p50)}</span><span class="d">وسيط · p90 <b>${fmtS(g.p90)}</b></span></div>
+  <div class="card kpi"><span class="lb">${ic('target',16)}منشورات قيست</span><span class="v">${T.n}</span><span class="d">${T.backfill} منشوراً قديماً (تعبئة تاريخية) استُبعدت من الأرقام</span></div>
+ </div>`+
+ card(`${ic('activity')}رحلة المنشور العاجل · الوسيط`,`<div class="chn">${step('1 · القناة','يُنشر المنشور','0 ث','المصدر')}${step('2 · الالتقاط','تبدأ الدورة التي تحمله',fmtS(st.tk_wait.p50),'قياس حي')}${step('3 · المعالجة','قواعد + قارئ آلي + دمج',fmtS(st.tk_proc.p50),'قياس حي')}${step('4 · النشر','يُنسخ لمجلد الموقع',fmtS(st.tk_pub.p50),'قياس حي')}${step('5 · الشاشة','تستعلم الصفحة','≤ 10 ث','تصميم الصفحة')}</div>`,null,'كل خطوة بزمنها الفعلي. الخطوتان 1 و2 يشملان تأخر القناة نفسها وانتظار الدورة.')+
+ `<div class="grid g2">`+
+ card(`${ic('news')}أين يذهب الوقت · شريط الأخبار`,stack(tkSeg),null,'الأرقام وسيط كل مرحلة')+
+ card(`${ic('map')}أين يذهب الوقت · الخريطة`,stack(evSeg)+`<div class="note">المراجعة الثانية تعمل بعد النشر ولا تؤخر الظهور: وسيطها ${fmtS(st.ev_rv.p50)}.</div>`,null,'الحدث يمرّ بدورة أحداث مستقلة بعد الخبر')+
+ `</div>`+
+ card(`${ic('clock')}تفصيل كل مرحلة مقابل الهدف`,`<div class="tw"><table class="stack"><thead><tr><th>المرحلة</th><th>وسيط</th><th>p90</th><th>الأعلى</th><th>الهدف</th><th>الحالة</th></tr></thead><tbody>${hopRows}</tbody></table></div><div class="note">الأهداف مقترحة (عاجل ≤ دقيقة إلى الموقع، الخريطة ≤ دقيقتين ونصف) وتُعدَّل بقرارك.</div>`)+
+ `<div class="grid c21">`+
+ card(`${ic('siren')}أبطأ المنشورات العاجلة`,`<div class="list">${(T.slow||[]).map(r=>`<button class="it" data-tr="${esc(r.k)}" style="width:100%;border:0;background:none;color:var(--tx);text-align:start"><div class="ic" style="border-color:rgba(255,201,61,.4);color:var(--yl)">${ic('clock',16)}</div><div class="tx"><b>${esc(r.h)}</b><small>${esc(r.s)} · شريط ${fmtS(r.d.tk_total)} · خريطة ${fmtS(r.d.ev_total)}</small>${mini(r.d)}</div></button>`).join('')||'<div class="empty">لا بيانات بعد</div>'}</div>`,['flow','trace','كل المنشورات'])+
+ card(`${ic('cpu')}ما الذي يمكن تسريعه`,`<div class="list">${[['sat','استعلام صفحة الأحداث','كل 30 ث الآن. تخفيضه إلى 10 ث يقصّر متوسط وصول الحدث للخريطة بنحو 10 ثوانٍ. مقترح بانتظار قرارك.'],['clock','انتظار الدورة','الجلب يتتابع بلا فاصل، فالانتظار الباقي سببه القناة نفسها.'],['brain','القارئ الآلي','لا يؤخر العاجل: العاجل يُكتب فوراً قبله.']].map(o=>`<div class="it"><div class="ic" style="border-color:var(--ln2);color:var(--ui)">${ic(o[0]==='sat'?'refresh':o[0]==='brain'?'brain':'clock',16)}</div><div class="tx"><b>${o[1]}</b><small>${o[2]}</small></div></div>`).join('')}</div>`)+
+ `</div>`+
+ card(`${ic('refresh')}دورات الجلب الفعلية مقابل المجدولة`,`<div class="tw"><table class="stack"><thead><tr><th>المسار</th><th>المجدول</th><th>الفعلي</th><th>مدة الدورة</th><th>آخر تشغيل</th><th>أخطاء</th></tr></thead><tbody>${runRows}</tbody></table></div>`,['sys','health','الخدمات'])+related()},
+trace(){const P=getP(),T=P.trace;
+ const rows=(T.rows||[]).map(r=>`<tr data-tr="${esc(r.k)}"><td data-l="المصدر"><span class="chip">${esc(r.s||'')}</span></td><td data-l="الخبر"><b style="font-weight:500">${esc(r.h||'')}</b>${r.u?' <span class="chip r">عاجل</span>':''}</td><td data-l="وقت المنشور" class="mono">${clk(r.t)}</td><td data-l="حتى الشريط" class="mono">${fmtS(r.d.tk_total)}</td><td data-l="حتى الخريطة" class="mono">${r.d.ev_total!=null?fmtS(r.d.ev_total):'<span class="chip">ليس حدثاً</span>'}</td><td data-l="التوزيع">${mini(r.d)}</td></tr>`).join('');
+ return header('تتبّع المنشورات','آخر المنشورات التي مرّت بالمنصة، وكل مرحلة مرّت بها وكم استغرقت. اضغط أي صف لترى رحلته كاملة.',srcChip())+
+ `<div class="tw"><table class="stack"><thead><tr><th>المصدر</th><th>الخبر</th><th>وقت المنشور</th><th>حتى الشريط</th><th>حتى الخريطة</th><th>أين ذهب الوقت</th></tr></thead><tbody>${rows}</tbody></table></div><div class="lgd"><span><i style="background:#7fa592"></i>انتظار الدورة</span><span><i style="background:#4db8ff"></i>المعالجة</span><span><i style="background:#3dff9a"></i>النشر</span></div>`+related()},
+arch(){return header('هيكلة المنصة','الخريطة الكاملة لما يحدث داخل المنصة: من أين تأتي البيانات، وبأي طبقات تمرّ، وما الذي يحرسها، وكيف تصل للزائر. كل صندوق هو جزء حقيقي من الكود.')+
+ `<div class="grid g3" style="margin-bottom:4px">${[['مسارات تشغيل','10','civil · breaking · news · geo · roads · ais · paid · audit · review · misc'],['مرحلة لكل منشور','14','من القناة إلى شاشة الزائر'],['طبقات المنصة','9','مصادر ← التقاط ← حكم ← شريط ← أحداث ← تدقيق ← نشر ← عرض ← حماية']].map(x=>`<div class="card kpi"><span class="lb">${x[0]}</span><span class="v">${x[1]}</span><span class="d">${x[2]}</span></div>`).join('')}</div>`+
+ `<div style="display:grid;gap:6px">${ARCH.map((L,i)=>`<section class="lay"><h4><span class="no">${i+1}</span>${L[0]}</h4><p>${L[1]}</p><div class="grid g3">${L[2].map(n=>`<div class="nd"><b>${n[0]}</b><p>${n[1]}</p>${n[2]&&n[2].length?`<div class="mt">${n[2].map(c=>`<span class="chip mono" style="font-size:11px">${c}</span>`).join('')}</div>`:''}</div>`).join('')}</div></section>${i<ARCH.length-1?`<div class="dwn">${ic('chev',16).replace('<svg','<svg style="transform:rotate(-90deg)"')}</div>`:''}`).join('')}</div>`+
+ card(`${ic('clock')}رحلة المنشور خطوة بخطوة`,`<div class="tl">${STEPS.map((s,i)=>`<div class="e"><time>${s[0]}</time><i class="p" style="background:var(--${s[3]})"></i><div><b>${i+1}. ${s[1]}</b><small>${s[2]}</small></div></div>`).join('')}</div>`,null,'«قياس» يعني أن المنصة تسجّل هذا الزمن فعلياً لكل منشور، «تقدير» من تصميم الكود.')+
+ card(`${ic('box')}الملفات: من ينتجها ومن يقرؤها`,`<div class="tw"><table class="stack"><thead><tr><th>الملف</th><th>ينتجه</th><th>يقرؤه</th><th>تحديث الصفحة</th></tr></thead><tbody>${FILES.map(f=>`<tr><td data-l="الملف" class="mono">${f[0]}</td><td data-l="ينتجه">${f[1]}</td><td data-l="يقرؤه">${f[2]}</td><td data-l="التحديث" class="mono">${f[3]}</td></tr>`).join('')}</tbody></table></div>`)+related()}});
+const ARCH=[
+ ['مصادر البيانات','كل ما يدخل المنصة من الخارج. لا يظهر شيء للزائر قبل أن يمرّ بكل الطبقات التالية.',[
+  ['قنوات تيليجرام المعتمدة','صفحات القنوات العامة. المصادر المعتمدة فقط بطبقات ثقة، و«المصدر أونلاين» محظور نهائياً في المصدر وفي اللوحة.',['fetch_breaking','fetch_ticker','fetch_news','fetch_civil']],
+  ['حوادث بحرية UKMTO','بلاغات الاقتراب والاعتداء على السفن.',['fetch_ukmto · كل 5 د']],
+  ['الطيران والمطارات','مواقع الطائرات بميزانية اعتمادات شهرية، وحركة المطارات.',['fetch_flights · كل دقيقة','fetch_airports · كل 5 د']],
+  ['السفن','نظام التعريف الآلي AIS: يستمع نحو 75 ثانية في كل دورة.',['fetch_ais · كل 20 د','fetch_mst · كل 5 د']],
+  ['الأقمار والحرارة والإنترنت','مدارات الأقمار ومرورها، النقاط الحرارية، انقطاعات الإنترنت، صور GIBS.',['fetch_sats','fetch_fires','fetch_net','fetch_transits','fetch_gibs']],
+  ['الأساس الجغرافي','فهرس الأماكن: المعجم، Overture، OCHA، الطرق. يُبنى في مسار مستقل كي لا يؤخر الأخبار أبداً.',['build_geo_index','fetch_gazetteer','fetch_overture','fetch_ocha','fetch_roads']]]],
+ ['الالتقاط والتنظيف','أول ما يحدث لكل منشور بعد وصوله. الهدف: نص نظيف ومصدر مسموح.',[
+  ['تنزيل متوازٍ','كل القنوات معاً بخيوط متوازية وبمهلة؛ قناة بطيئة لا توقف البقية.',['مهلة تشغيل 60 ث']],
+  ['تنظيف النص','حذف الروابط والوسوم والتشكيل والتطويل وزخارف القناة، ودمج الفقرة الثانية إن كانت الأولى مجرد عنوان.',['clean','strip_decor']],
+  ['مرشّحات المصدر والمحتوى','حظر المصادر، الكلمات المحظورة، الإعلانات الترويجية، والحد الأدنى 6 كلمات. ما يُحجب يُحفظ بسببه ولا يُحذف بصمت.',['banned_sources','promo']],
+  ['مفتاح الموضوع','يمرّ ما يخص الميدان فقط، ويُستبعد الملخّص والموضوعات الخارجة.',['KEY','SKIP']]]],
+ ['الحكم على المحتوى','هل هو خبر؟ وهل هو عاجل؟ بالمعنى لا بعلامة القناة.',[
+  ['مصنّف النوع','خبر / تشويقي / رأي / تحقيق / قائمة / برنامج حواري. السؤال خارج الاقتباس تشويق. غير الخبر يُحجز مع سببه.',['content_type.classify']],
+  ['قرار «عاجل»','عاجل = حدث ميداني الآن (غارة، مسيّرة، اشتباك، بحر، دوي، لغم). التصريح والتحليل والتاريخ ليست عاجلاً.',['ticker_rules','URG_KINDS']],
+  ['القارئ الآلي (Haiku)','يقرأ فقط ما لم تحسمه القواعد، بالتوازي ومهلة 9 ث وحد 16 منشوراً للدورة. التصريح المنسوب لا يُرسل له. العاجل لا ينتظره أبداً.',['ticker_ai','claude-haiku-5-5']],
+  ['المحجوزات','كل محجوز يُحفظ 24 ساعة مع سببه، ويظهر في تقرير تيليجرام ويُحذف بزر 🗑.',['HELD','unmapped_report']]]],
+ ['الشريط · breaking.json','ما يراه الزائر في شريط الأخبار والعاجل.',[
+  ['دمج القصص','قصة واحدة لا تتكرر بتعدد القنوات، ويُحتفظ بأحدث 40.',['merge_stories']],
+  ['مكان الخبر','يُحسب من معجم الخريطة ويُخزَّن ليطير الخريطة إليه لحظة ظهور العاجل.',['ticker_place']],
+  ['الكتابة المبكرة','إذا ظهر عاجل وفي الدورة منشورات تنتظر القارئ الآلي، يُكتب الملف فوراً بدونها.',['early write']]]],
+ ['بناء الأحداث · events.json','تحويل الخبر إلى نقطة على الخريطة: نوع ومكان ودقة.',[
+  ['تحديد النوع','قواعد النوع، إضافة إلى أنواع تُدار من اللوحة.',['kind()','eventkinds.json']],
+  ['تحديد المكان','أماكن منسّقة ← فهرس الأماكن ← المنشآت والمعالم ← تحسين خارجي اختياري، مع تسجيل مستوى الدقة.',['resolve','places','facility']],
+  ['حراس المنطق','لا نقطة داخل أراضي المملكة، اتساق المحافظة مع النص، وجهة السيطرة.',['in_ksa','side_at']],
+  ['إعادة التحقق المستمر','كل دورة تعيد فحص كل حدث مخزّن بالقواعد الحالية: يُصحَّح أو يُسحب إن لم يعد صحيحاً.',['GV','FIXES']],
+  ['دمج الأحداث','تقارير عدة قنوات عن غارة واحدة تصير حدثاً واحداً بمصادر متعددة.',['merge']]]],
+ ['التدقيق والجودة','طبقات تقرأ ما نُشر وتصحّحه أو تبلّغ عنه.',[
+  ['القارئ الثاني','Haiku يعيد قراءة كل حدث جديد خلال نحو دقيقة. حالياً في وضع الظل: يقارن ولا يغيّر شيئاً إلى أن تقرر.',['review_events · كل 30 ث']],
+  ['فحص الدقة المستمر','يفحص كل ما على الخريطة بلا ذكاء اصطناعي، يسجّل المشكلات ويصلح ما يمكن آلياً.',['audit_map · كل دقيقة']],
+  ['فحص الاستدعاء','يقارن منشورات المصادر بما وصل للشريط والخريطة، ويبلّغ تيليجرام كل 10 دقائق عن «أخبار لم تُضف».',['recall_audit']],
+  ['طابور الأماكن','أسماء أماكن غير معروفة تُجمع للبحث والإضافة لاحقاً.',['placeq']]]],
+ ['النشر','من مجلد العمل الخاص إلى الموقع.',[
+  ['المشغّل','يشغّل كل مسار بفاصله، ويكتب في مجلد العمل الخاص ثم ينسخ للموقع فور تغيّر الملف.',['runner']],
+  ['فلتر الحذف','ما حُذف من تيليجرام يُستبعد من كل نسخة نشر فلا يعود مع الدورة التالية.',['takedown']],
+  ['ملفات خاصة','لا تُنشر أبداً: الاستهلاك، النتائج، التدقيق، تتبّع الأزمنة.',['PRIVATE']],
+  ['الخادم','Caddy يخدم ملفات JSON ثابتة: لا قاعدة بيانات ولا استعلام عند كل زيارة.',['Caddy']]]],
+ ['العرض عند الزائر','ما يحدث في الصفحة.',[
+  ['الاستعلام الدوري','الأخبار كل 10 ث، الأحداث كل 30 ث، الطيران والسفن كل دقيقة، الإنترنت كل 5 د.',['newsLoad','evLoad']],
+  ['العاجل الجديد','صوت + وميض + طيران الخريطة إلى مكان الخبر مع دوائر حمراء، وإن لم يُعرف مكانه تنتقل لعرض البلد.',['brkAlert','brkMap']],
+  ['الصوت وإشعارات الجوال','الصوت يبقى مفعّلاً حتى زر الكتم ويُوقَظ عند كل رجوع. إشعارات الجوال للعاجل والأحداث بحدّ في الساعة.',['sWake','webpush']]]],
+ ['الحوكمة والحماية','ما يجعل المنصة موثوقة ولو أخطأ كود جديد أو تعطّل مصدر.',[
+  ['بوابة النشر','كل نسخة تُختبر في نسخة نظيفة وإلا تُرجع للسليمة؛ حماية من تكرر الانهيار؛ إشعار تيليجرام عند كل نزول.',['gate']],
+  ['المراقب الصحي','يتابع تأخر المصادر وتعطل المسارات ويبلّغ تيليجرام.',['watchdog']],
+  ['مفاتيح الإيقاف','إيقاف أي مصدر أو كل المنصة؛ المصدر الموقوف يُفرَّغ ملفه فلا يُعرض شيء قديم.',['control.json']],
+  ['التقارير','يومي (الدقة وزمن الوصول)، كل 10 د (الشريط)، كل ساعة (الفحص).',['daily_report']]]]];
+const STEPS=[
+ ['0 ث','يُنشر في القناة','لحظة المنشور عند المصدر.','dim'],
+ ['≤ 12 ث','تلتقطه دورة الجلب','الجلب يتتابع بلا فاصل؛ الباقي سببه القناة. قياس: «انتظار الدورة».','ui'],
+ ['< 1 ث','تنظيف ومرشّحات','الروابط والزخارف والحظر والإعلانات.','ui'],
+ ['< 1 ث','مصنّف النوع وقرار العاجل','بالقواعد أولاً.','ui'],
+ ['≤ 9 ث','القارئ الآلي (إن لزم)','لما لم تحسمه القواعد فقط، والعاجل لا ينتظره. قياس ضمن «المعالجة».','bl'],
+ ['< 1 ث','دمج وكتابة breaking.json','قياس ضمن «المعالجة».','ui'],
+ ['< 1 ث','نسخ للموقع بعد فلتر الحذف','قياس: «النشر».','ui'],
+ ['≤ 10 ث','الصفحة تستعلم فيظهر في الشريط','صوت + وميض + طيران الخريطة للمكان. تقدير.','or'],
+ ['≈ 10 ث','دورة الأحداث تبني النوع والمكان','قياس: «بناء الحدث».','ui'],
+ ['< 1 ث','نسخ events.json للموقع','قياس.','ui'],
+ ['≤ 30 ث','الصفحة تستعلم فيظهر على الخريطة','تقدير من فاصل الاستعلام.','or'],
+ ['≈ 30 ث','القارئ الثاني يراجع الحدث','بعد النشر. قياس: «المراجعة».','yl'],
+ ['≤ 60 ث','فحص الدقة المستمر','يسجّل المشكلات ويصلح آلياً.','bl'],
+ ['10 د','فحص الاستدعاء','إن لم يصل منشور للشريط أو الخريطة يُبلَّغ تيليجرام.','yl']];
+const FILES=[
+ ['breaking.json','fetch_breaking','شريط الأخبار والعاجل','10 ث'],
+ ['events.json','fetch_events · review_events','الخريطة والأحداث','30 ث'],
+ ['civil.json','fetch_civil','إنذارات الدفاع المدني','حسب الصفحة'],
+ ['flights.json','fetch_flights','طبقة الطيران','60 ث'],
+ ['ships.json','fetch_ais · fetch_mst','طبقة السفن','60 ث'],
+ ['ukmto.json','fetch_ukmto','حوادث بحرية','3 د'],
+ ['net.json','fetch_net','الإنترنت','5 د'],
+ ['fires.json','fetch_fires','النقاط الحرارية','10 د'],
+ ['airports.json','fetch_airports','المطارات','10 د'],
+ ['site.json','runner (الإعدادات من اللوحة)','الصيانة والإعلان وبوابة الدخول','60 ث'],
+ ['pipeline.json','runner (تتبّع الأزمنة)','هذه اللوحة فقط · خاص','—']];
+function openTrace(k){const P=getP(),r=(P.trace.rows||[]).find(x=>x.k===k);if(!r)return;const st=r.st,t=r.t;
+ const ev=[['المنشور في القناة',t,'dim','لحظة النشر عند المصدر'],['بدأت الدورة التي التقطته',st.tk0,'ui','دورة الجلب'],['دخل شريط الأخبار',st.tk_out,'ui','اجتاز التنظيف والحكم وكُتب في الملف'],['نُشر ملف الشريط للموقع',st.tk_pub,'ui','يظهر للزائر عند استعلام الصفحة (≤ 10 ث)'],['بدأت دورة الأحداث',st.ev0,'bl','بناء النوع والمكان'],['كُتب الحدث',st.ev_out,'bl','نوع ومكان ودقة'],['راجعه القارئ الثاني',st.rv,'yl','بعد النشر'],['نُشر ملف الأحداث للموقع',st.ev_pub,'ui','تظهر النقطة عند استعلام الصفحة (≤ 30 ث)']].filter(x=>x[1]!=null).sort((x,y)=>x[1]-y[1]);
+ let prev=null;const body=`<div class="quote">${esc(r.h)}</div><div class="chips"><span class="chip">${esc(r.s||'')}</span>${r.u?'<span class="chip r">عاجل</span>':''}${r.ty?`<span class="chip">${esc((KINDS[r.ty]||{n:r.ty}).n)}</span>`:''}<span class="chip mono">${clk(t)}</span></div>
+ <div class="tl">${ev.map(e=>{const dt=prev==null?'':'+'+fmtS(e[1]-prev);const tot=e[1]-t;prev=e[1];return `<div class="e"><time>${clk(e[1])}</time><i class="p" style="background:var(--${e[2]})"></i><div><b>${e[0]}</b><small>${e[3]}${dt?' · '+dt+' عن السابقة':''}${tot>0?' · '+fmtS(tot)+' منذ المنشور':''}</small></div></div>`}).join('')}</div>
+ <div class="card" style="padding:12px"><b style="font-size:14px">الخلاصة</b><div class="sub" style="margin:0">إلى الشريط: <b>${fmtS(r.d.tk_total)}</b> · إلى الخريطة: <b>${r.d.ev_total!=null?fmtS(r.d.ev_total):'لا حدث'}</b>${r.d.tk_to_ev!=null?` · الخريطة بعد الشريط بـ <b>${fmtS(r.d.tk_to_ev)}</b>`:''}</div></div>`;
+ openDr('رحلة المنشور',body,`<button class="btn gh" data-act="closedr">إغلاق</button>${r.k.startsWith('http')?`<a class="btn" href="${esc(r.k)}" target="_blank" rel="noopener">${ic('ext')}المنشور الأصلي</a>`:''}`)}
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-tr]');if(t)openTrace(t.dataset.tr)});
+
+/* ---------- command palette ---------- */
+function palItems(){const c=C();const it=[];
+ NAV.forEach(s=>s.pages.forEach(p=>{if(!p[2]||p[2]===S.scope)it.push({g:'الصفحات',t:p[1],d:s.n,i:s.i,go:[s.k,p[0]]})}));
+ c.events.forEach(e=>it.push({g:'الأحداث',t:e.ti,d:e.pl+' · '+e.t,i:'pin',ev:e}));
+ c.sources.forEach(s=>it.push({g:'المصادر',t:s[1],d:'@'+s[0],i:'news',go:['src','sources']}));
+ Object.entries(KINDS).forEach(([k,K])=>it.push({g:'الأنواع',t:K.n,d:'نوع حدث',i:'shapes',go:['map','kinds']}));
+ [['وضع الصيانة','site','maint'],['شريط الإعلان','site','maint'],['رمز الدخول','site','gate'],['إشعار تجريبي','alr','push'],['إعادة تشغيل الخدمة','sys','health'],['نسخة احتياطية','sys','backup'],['المصدر أونلاين (محظور)','src','banned']].forEach(x=>it.push({g:'الإعدادات',t:x[0],d:pageName(x[1],x[2]),i:'wrench',go:[x[1],x[2]]}));
+ return it}
+let PI=[],pa=0;
+function palRender(){const q=$('#pq').value.trim();const all=palItems();PI=(q?all.filter(x=>(x.t+' '+x.d).includes(q)):all.filter(x=>x.g==='الصفحات')).slice(0,40);pa=Math.min(pa,Math.max(0,PI.length-1));
+ let g='';$('#pr').innerHTML=PI.map((x,i)=>{const h=x.g!==g?`<h4>${x.g}</h4>`:'';g=x.g;return h+`<button class="po ${i===pa?'on':''}" data-pi="${i}">${ic(x.i,16)}<span>${esc(x.t.length>70?x.t.slice(0,70)+'…':x.t)}</span><small>${esc(x.d)}</small></button>`}).join('')||'<div class="empty">لا نتائج</div>'}
+function palOpen(){$('#pal').hidden=false;$('#pq').value='';pa=0;palRender();setTimeout(()=>$('#pq').focus(),10)}
+function palPick(i){const x=PI[i];if(!x)return;$('#pal').hidden=true;if(x.ev){go('map','events');inspect(x.ev)}else go(...x.go)}
+
+/* ---------- render ---------- */
+function render(nav=true){if(nav){renderScope();renderNav()}else{renderNav()}
+ const f=PAGES[S.page]||PAGES.overview;$('#pg').innerHTML=f();vr.disconnect();const v=$('#vchart');if(v){vr.observe(v);vchart()}
+ const q=$('#q');if(q){q.oninput=()=>{S.q=q.value;const pos=q.selectionStart;render(false);const n=$('#q');n.focus();n.setSelectionRange(pos,pos)}}}
+
+document.addEventListener('click',ev=>{const t=ev.target.closest('button,[data-ev],[data-src]');if(!t)return;
+ if(t.dataset.scope){if(dirty.length&&!window.__ok){}S.scope=t.dataset.scope;if(!(NAV.find(s=>s.k===S.sec).pages.find(p=>p[0]===S.page)||[])[2]||S.scope==='lebanon'){}const pg=NAV.find(s=>s.k===S.sec).pages.find(p=>p[0]===S.page);if(pg&&pg[2]&&pg[2]!==S.scope)S.page=NAV.find(s=>s.k===S.sec).pages[0][0];S.kf='all';render();return}
+ if(t.dataset.sec){go(t.dataset.sec);return}
+ if(t.dataset.menu||t.id==='menu'){$('#sb').classList.add('on');$('#scrim').classList.add('on');return}
+ if(t.dataset.go){const[s,p]=t.dataset.go.split(':');if(t.dataset.kf2)S.kf=t.dataset.kf2;closeDr();go(s,p||undefined);return}
+ if(t.dataset.kf){S.kf=t.dataset.kf;render(false);return}
+ if(t.dataset.sw){if(t.classList.contains('lk')){toast(`${ic('lock')}<span><b>مقفل</b><br><small style="color:var(--mu)">المصادر المحظورة لا تُفعَّل من اللوحة</small></span>`);return}const id=t.dataset.sw;const cur=t.getAttribute('aria-checked')==='true';const row=t.closest('.set,tr');const lbl=row?(row.querySelector('b')?.textContent||id):id;toggle(id,cur,lbl);return}
+ if(t.dataset.ev){const e=C().events.find(x=>x.id===t.dataset.ev);if(e)inspect(e);return}
+ if(t.dataset.unm){const u=C().unmapped.find(x=>x.id===t.dataset.unm);if(u)decide(u);return}
+ if(t.dataset.pk){document.querySelectorAll('.kopt').forEach(b=>b.classList.toggle('on',b===t));return}
+ if(t.dataset.pi){palPick(+t.dataset.pi);return}
+ const a=t.dataset.act;if(!a)return;
+ if(a==='closedr'){closeDr();render(false);return}
+ if(a==='evsave'||a==='evhide'||a==='decide'){const e=C().events.find(x=>x.id===S.sel);closeDr();dirty.push({id:'ev'+Date.now(),label:a==='evhide'?'إخفاء حدث «'+(e?e.pl:'')+'»':a==='decide'?'قرار على خبر غير مضاف':'تعديل حدث «'+(e?e.pl:'')+'»',prev:null});saveBar();render(false);return}
+ if(a==='okskip'){const c=C();c.unmapped=c.unmapped.filter(u=>u.id!==t.dataset.u);c.kpi.unm=c.unmapped.length;hist.unshift('تعليم خبر كاستبعاد صحيح');toast(`${ic('check')}<span><b>عُلِّم كاستبعاد صحيح</b><br><small style="color:var(--mu)">لن يظهر في القائمة أو في تيليجرام مرة أخرى</small></span>`);render(false);return}
+ const msg={runall:'طُلب تحديث كل المصادر الآن',run:'طُلب تشغيل «'+(t.dataset.f||'')+'» الآن',pull:'جارٍ سحب آخر تحديث عبر بوابة النشر',restart:'ستُعاد تشغيل الخدمة خلال ثوانٍ',pushtest:'أُرسل إشعار تجريبي إلى 38 جهازاً',bk:'جارٍ تجهيز النسخة الاحتياطية',undo1:'أُعيد الوضع السابق على الموقع',openmap:'تُفتح الخريطة في تبويب جديد',tg:'آخر رسالة: 🟡 أخبار لم تُضف على الخريطة — اليمن'}[a]||'هذا الإجراء يُربط بالخادم في المرحلة الثانية';
+ toast(`${ic(a==='undo1'?'undo':'check')}<span><b>${esc(msg)}</b></span>`)});
+$('#scrim').onclick=()=>{closeDr();closeSb();render(false)};$('#drx').onclick=()=>{closeDr();render(false)};
+$('#apply').onclick=apply;$('#disc').onclick=()=>{dirty.forEach(d=>{if(d.prev!==null)VAL[d.id]=d.prev});dirty=[];saveBar();render(false)};
+$('#srch').onclick=palOpen;$('#pq').oninput=()=>{pa=0;palRender()};
+$('#pal').onclick=e=>{if(e.target.id==='pal')$('#pal').hidden=true};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();palOpen();return}
+ if(!$('#pal').hidden){if(e.key==='Escape')$('#pal').hidden=true;else if(e.key==='ArrowDown'){pa=Math.min(PI.length-1,pa+1);palRender()}else if(e.key==='ArrowUp'){pa=Math.max(0,pa-1);palRender()}else if(e.key==='Enter')palPick(pa);return}
+ if(e.key==='Escape'){closeDr();closeSb();render(false)}});
+/* ================= LIVE (read-only phase) ================= */
+window.__LIVE=true;
+const FEEDN={breaking:'الأخبار العاجلة',news:'شريط الأخبار',events:'الأحداث',coalition:'بيانات التحالف',civil:'الإنذار المبكر',flights:'الطيران',airports:'المطارات',ships:'السفن',ukmto:'UKMTO',net:'الإنترنت',fires:'النقاط الحرارية',sats:'الأقمار',review:'المدقق الآلي',roads:'حالة الطرق',occ:'مواقع الاحتلال',transit:'العبور',weather:'الطقس'};
+const KAR={air:'غارة جوية',drone:'مسيّرة / صاروخ',drn:'مسيّرة',mis:'صاروخ',shl:'قصف مدفعي',clash:'اشتباكات',cas:'ضحايا مدنيون',int:'اعتراض / إسقاط',sea:'حادث بحري',hum:'مساعدات وإغاثة',wat:'مياه وخدمات',boom:'دوي انفجارات',gen:'حدث',road:'طرق',mov:'تحرك آليات',unrest:'اضطرابات',blast:'انفجار',smg:'تهريب',mine:'ألغام',arr:'اعتقالات',apl:'مواقع'};
+const PREC={0:'محافظة',1:'مديرية',2:'قرية',3:'منشأة'};
+let LASTLOAD0=0,SD={},ME='',LASTLOAD=0,POLL=null;
+const api2=async(p,body)=>{const o=body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-RQ-Admin':'1'},body:JSON.stringify(body)};const r=await fetch('/api/admin/'+p,o);let j={};try{j=await r.json()}catch(_){}if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.code=r.status;throw e}return j};
+const hm=iso=>{if(!iso)return '—';const d=new Date(iso);return isNaN(d)?'—':d.toLocaleTimeString('en-GB',{hour12:false,hour:'2-digit',minute:'2-digit',timeZone:'Asia/Riyadh'})};
+const agoAr=m=>m==null?'—':m<1?'الآن':m<60?'قبل '+m+' د':m<1440?'قبل '+Math.floor(m/60)+' س':'قبل '+Math.floor(m/1440)+' يوم';
+const everyS=e=>e==null?'—':e<=1?'متتابع':e<60?'كل '+e+' ث':e<3600?'كل '+Math.round(e/60)+' د':'كل '+Math.round(e/3600)+' س';
+function mkFeeds(files,scripts){const ev={};Object.values(scripts||{}).forEach(s=>{if(s.feed&&(ev[s.feed]==null||s.every<ev[s.feed]))ev[s.feed]=s.every});
+ return Object.entries(files).map(([k,f])=>{const iv=ev[k],age=f.last_ok_min!=null?f.last_ok_min:f.age_min;let st='ok';
+  if(f.on===false)st='off';else if(age==null)st='wn';else if(iv!=null&&age*60>Math.max(iv*4,600))st=age*60>Math.max(iv*12,3600)?'er':'wn';
+  return [k,FEEDN[k]||k,st,agoAr(f.age_min),everyS(iv)]})}
+function mkEvents(list){return (list||[]).map(e=>{const k=e.type||'gen';if(!KINDS[k])KINDS[k]={n:KAR[k]||k,c:'#94a3b8'};
+ const src=(e.srcs&&e.srcs.length?e.srcs:(e.src?[e.src]:[]));const pl=(e.place||'').split('·')[0].trim()||'—';
+ return {id:String(e.id),t:hm(e.t),k,pl,gov:e.gv&&typeof e.gv==='string'?e.gv:(e.place||'').split('·')[1]?.trim()||'—',ti:e.title||'',src,prec:e.approx?'تقريبي':'محدّد',url:e.url||''}})}
+function mkUnm(S0,slug){const u=(S0.unmapped||{})[slug];return ((u&&u.rows)||[]).map((r,i)=>({id:'u'+i,t:r.t?hm(r.t):'—',s:r.s||'',h:r.h||'',why:r.why||'',k:null,tag:r.tag||'',url:r.url||''}))}
+function mkSources(S0,slug){const ch=(S0.countries&&S0.countries[slug]&&S0.countries[slug].cfg&&S0.countries[slug].cfg.channels)||S0.channels||[];
+ return ch.map(c=>[c.ch,c.name||c.ch,c.tier||c.trust||2,c.enabled!==false,c.n!=null?c.n:'—','—'])}
+function buildD(S0){const old=D;
+ const y=S0.status&&S0.status.feeds||{};const yf=mkFeeds(Object.fromEntries(Object.entries(y).filter(([k,f])=>true)),S0.scripts);
+ const mk=(slug,name,feeds,events)=>{const ev=mkEvents(events);const un=mkUnm(S0,slug);const acc=S0.extra&&S0.extra.accuracy||{};const c=acc.counts||{};const issues=(c.high||0)+(c.med||0)+(c.low||0);const chk=(acc.checked&&acc.checked.events)||0;
+  const brk=slug==='yemen'?((S0.status.feeds.breaking||{}).items):((((S0.countries||{})[slug]||{}).files||{}).breaking||{}).items;
+  return {n:name,feeds,events:ev,unmapped:un,sources:mkSources(S0,slug),kpi:{ev:ev.length,evd:'',news:brk==null?'—':brk,acc:slug==='yemen'&&chk?Math.max(0,Math.round(100-issues*100/chk)):'—',unm:un.length}}};
+ const lb=(S0.countries||{}).lebanon||{};
+ Object.keys(D).forEach(k=>delete D[k]);
+ D.yemen=mk('yemen','اليمن',yf.filter(f=>!['review'].includes(f[0])||true),(S0.extra||{}).events);
+ const lf=Object.entries(lb.files||{}).map(([k,f])=>({[k]:f}));const lfeeds=mkFeeds(lb.files||{},lb.scripts||{});
+ D.lebanon=mk('lebanon','لبنان',lfeeds,lb.events);
+ const v=S0.visits||{};LOG.length=0;
+ const aud=(S0.audit||[]).map(a=>[(a.t||'').slice(11,16)||'—','ui',a.a||'',a.d||'',a.who||'المشرف']);
+ const rl=(S0.log||[]).slice().reverse().slice(0,40).map(l=>[String(l).slice(0,5),'bl','الخادم',String(l).slice(9),'المشغّل']);
+ LOG.push(...aud.slice(0,30),...rl);
+ const ser=(v.series||[]).map(x=>x.visitors||0);VIS.length=0;VIS.push(...(ser.length>1?ser:[0,0]));
+ SVC.length=0;SVC.push(['runner','مشغّل الجلب','ok','يعمل منذ '+up(S0.uptime)],['admin','خادم اللوحة','ok','يعمل'],['push','الإشعارات',((S0.push||{}).key_ok?'ok':'wn'),((S0.push||{}).devices||[]).length+' جهازاً'],['site','الموقع',(S0.maintenance&&S0.maintenance.on)?'wn':'ok',(S0.maintenance&&S0.maintenance.on)?'وضع الصيانة مفعّل':'يعمل للزوار'],['ver','الإصدار','ok',String(S0.version||'').slice(0,12)]);
+}
+const up=s=>s==null?'—':s<3600?Math.floor(s/60)+' د':s<86400?Math.floor(s/3600)+' س':Math.floor(s/86400)+' يوم';
+
+/* real pages */
+PAGES.visitors=function(){const v=SD.visits||{},t=v.today||{},n=v.now||{},dv=t.devices||{};const tot=Object.values(dv).reduce((a,b)=>a+b,0)||1;const pg=v.pages||{};const nm={home:'الرئيسية',yemen:'اليمن',lebanon:'لبنان'};const ptot=Object.values(pg).reduce((a,p)=>a+((p.today||{}).visitors||0),0)||1;
+ return header('الزوار','عدد الزوار والصفحات والأجهزة. بدون ملفات تعريف ولا تتبع شخصي.')+`<div class="grid g4">${[['الآن على المنصة',n.all??0],['زوار اليوم',t.visitors??0],['جلسات اليوم',t.sessions??0],['متوسط الجلسة',t.avg!=null?Math.floor(t.avg/60)+':'+String(Math.round(t.avg%60)).padStart(2,'0'):'—']].map(k=>`<section class="card kpi"><span class="lb">${k[0]}</span><span class="v">${k[1]}</span></section>`).join('')}</div>`+card(`${ic('users')}آخر 14 يوماً`,`<svg class="chart" id="vchart" aria-label="رسم الزوار"></svg>`)+
+ card(`${ic('globe')}الصفحات (اليوم)`,`<div class="bars">${Object.entries(pg).map(([k,p])=>{const x=(p.today||{}).visitors||0,pc=Math.round(x*100/ptot);return `<div class="bar"><span>${nm[k]||k}</span><span class="t"><i style="width:${pc}%;background:var(--bl)"></i></span><span class="n">${x}</span></div>`}).join('')}</div>`)+
+ card(`${ic('phone')}الأجهزة`,`<div class="bars">${Object.entries(dv).map(([k,x])=>`<div class="bar"><span>${esc(k)}</span><span class="t"><i style="width:${Math.round(x*100/tot)}%;background:var(--ui)"></i></span><span class="n">${x}</span></div>`).join('')||'<div class="note">لا بيانات بعد</div>'}</div>`)+related()};
+PAGES.health=function(){const f=(SD.status&&SD.status.feeds)||{};const bad=Object.entries(f).filter(([k,x])=>x.on!==false&&x.last_ok_min!=null&&x.last_ok_min>30);
+ return header('الخدمات والنشر','حالة خدمات الخادم والإصدار المنشور. (قراءة فقط)')+`<div class="grid g3">${SVC.map(s=>`<section class="card"><h3><i class="st ${s[2]}" style="display:inline-block;width:9px;height:9px;border-radius:50%"></i>${s[1]}</h3><div class="sub mono">${esc(s[3])}</div></section>`).join('')}</div>`+
+ card(`${ic('shield')}ملاحظات`,`<div class="list"><div class="it"><div class="tx"><b>الإصدار المنشور <span class="mono">${esc(String(SD.version||'').slice(0,12))}</span></b><small>يُسحب من GitHub ويمرّ على بوابة النشر قبل التطبيق</small></div></div>${bad.length?bad.map(([k,x])=>`<div class="it"><div class="tx"><b>${esc(FEEDN[k]||k)}</b><small>لم ينجح الجلب منذ ${x.last_ok_min} د</small></div></div>`).join(''):'<div class="it"><div class="tx"><b>كل المصادر تجلب بانتظام</b></div></div>'}</div>`)+related()};
+PAGES.log=function(){return header('سجل العمليات','تعديلات المشرف وأحداث المشغّل، الأحدث أولاً. (قراءة فقط)')+card(`${ic('log')}آخر العمليات`,`<div class="tl">${LOG.map(l=>`<div class="e"><time>${esc(l[0])}</time><i class="p" style="background:var(--${l[1]})"></i><div>${esc(l[3])}<small>${esc(l[2])} · ${esc(l[4])}</small></div></div>`).join('')||'<div class="note">لا سجل</div>'}</div>`)+related()};
+PAGES.banned=PAGES.banned;
+/* overview: remove invented deltas/sparklines */
+const _ov=PAGES.overview;PAGES.overview=function(){return _ov().replace(/<b class="up">[^<]*<\/b> منذ الصباح/,'آخر 24 ساعة').replace(/<b class="up">\+2<\/b> عن أمس/,'من آخر تدقيق').replace(/<span class="up">\+8%<\/span> عن أمس/,'').replace(/<svg class="sp"[\s\S]*?<\/svg>/g,'').replace(/اليوم <b class="mono">[^<]*<\/b> زائر · /,'اليوم <b class="mono">'+((SD.visits&&SD.visits.today||{}).visitors??0)+'</b> زائر')};
+/* pages not wired yet */
+const PENDING=['kinds','layers','occ','roads','filters','score','fixes','ai','civil','push','maint','show','gate','backup','budget'];
+PENDING.forEach(k=>{const f=PAGES[k];if(!f)return;PAGES[k]=function(){return `<div class="card" style="border-color:rgba(255,201,61,.4)"><b style="color:var(--yl)">قيد الربط</b> — هذه الصفحة تعرض بيانات تجريبية للشكل فقط، وستُربط بالبيانات الحية في المرحلة التالية. استعمل <a href="/admin" style="color:var(--bl)">اللوحة الحالية</a> لهذا القسم.</div>`+f()}});
+/* read-only guard */
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-sw],[data-act],[data-unm],[data-ev],[data-src]');if(!t)return;
+ const a=t.dataset.act;if(a==='closedr'||a==='openmap')return;
+ if(t.dataset.ev||t.dataset.src)return;
+ ev.stopImmediatePropagation();ev.preventDefault();toast(`${ic('lock')}<span><b>اللوحة للقراءة حالياً</b><br><small style="color:var(--mu)">التعديل من <a href="/admin" style="color:var(--bl)">اللوحة الحالية</a></small></span>`)},true);
+const _pr=ev=>{};
+/* login + polling */
+function ensureLogin(){let o=$('#lg');if(o)return o;o=document.createElement('div');o.id='lg';o.style.cssText='position:fixed;inset:0;z-index:99;background:#05110c;display:flex;align-items:center;justify-content:center;color:#e6f5ec;font-family:inherit;text-align:center;padding:20px';o.innerHTML='<div style="max-width:340px"><div style="font-size:28px;font-weight:800;letter-spacing:2px;color:#3dff9a">RQBAN</div><h2 style="margin:10px 0 4px">لوحة التحكم الجديدة</h2><p style="color:#7fa592;font-size:14px">الدخول بحساب جوجل المصرّح له فقط.</p><div id="gb" style="display:flex;justify-content:center;margin:18px 0"></div><p id="le" style="color:#ffb4c0;font-size:13px"></p></div>';document.body.append(o);return o}
+async function loadState(){SD=await api2('state');buildD(SD);LASTLOAD=Date.now();pipeLoad();{const v=$('#ver');if(v)v.textContent=String(SD.version||'—').slice(0,8)}const lg=$('#lg');if(lg)lg.hidden=true;render(false)}
+async function showLogin(msg,cfg){const o=ensureLogin();o.hidden=false;$('#le').textContent=msg||'';if(!cfg){try{cfg=await api2('config')}catch(_){$('#le').textContent='تعذّر الاتصال بالخادم';return}}
+ if(!cfg.configured){$('#le').textContent='تسجيل الدخول غير مُعدّ';return}
+ const init=()=>{google.accounts.id.initialize({client_id:cfg.client_id,callback:async r=>{try{await api2('login',{credential:r.credential});await loadState();startPoll()}catch(e){$('#le').textContent=e.message}}});google.accounts.id.renderButton($('#gb'),{theme:'filled_black',size:'large',text:'signin_with',shape:'pill'})};
+ if(window.google&&google.accounts)return init();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=init;document.head.append(s)}
+function startPoll(){clearInterval(POLL);POLL=setInterval(async()=>{if(document.hidden)return;try{await loadState()}catch(e){if(e.code===401||e.code===403){clearInterval(POLL);showLogin('انتهت الجلسة')}}},20000)}
+(async()=>{ensureLogin();try{const cfg=await api2('config');try{await loadState();startPoll()}catch(e){showLogin('',cfg)}}catch(_){showLogin('تعذّر الاتصال بالخادم')}})();
+
+function fromHash(){const h=location.hash.slice(1);const s=h&&secOf(h);if(s){S.sec=s.k;S.page=h}render()}
+addEventListener('hashchange',fromHash);fromHash();
+}
+</script>
+<!-- بيانات تجريبية للعرض: الأرقام والأخبار هنا نماذج، وتُستبدل ببيانات الخادم الحية عند ربط اللوحة -->
+</body>
+</html>

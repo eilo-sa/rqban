@@ -54,4 +54,10 @@ btn = []; w4 = tempfile.mkdtemp()
 U.ticker_tick(www, w4, lambda: ["lebanon"], lambda t: True, lambda text, b: btn.append((text, b)) or True)
 chk("delete button for the doubtful urgent", len(btn) == 1 and btn[0][1][0][1] == "td|https://t.me/x/1" and len(btn[0][1][0][1]) <= 64)
 
+w5 = tempfile.mkdtemp()
+U.tick("/x", "/x", w5, lambda: ["yemen"], lambda t: True, lambda *a: {"checked_at": "2026-12-15T09:00:00Z", "hours": 2, "posts_read": 9,
+       "missing_feed": [{"t": "2026-12-15T08:00:00Z", "s": "الحدث", "h": "خبر", "url": "https://t.me/x/9"}],
+       "missing_map": [{"t": "2026-12-15T08:01:00Z", "s": "الجزيرة", "h": "صاروخ باتجاه الرياض", "url": "https://t.me/x/8", "why": "kind=drone | target in the Kingdom: no point inside Saudi territory (rule)"}]})
+_d = _j.load(open(os.path.join(w5, "unmapped_last.json"), encoding="utf-8"))["yemen"]
+chk("dashboard keeps the last audit", len(_d["rows"]) == 2 and _d["rows"][1]["tag"] == "سياسة" and _d["rows"][0]["tag"] == "جلب")
 print("unmapped report checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

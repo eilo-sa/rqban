@@ -61,6 +61,21 @@ def run_audit(src, www, slug, hours=HOURS, timeout=420):
     p = subprocess.run([sys.executable, os.path.join(src, "scripts", "recall_audit.py"), slug, str(hours)], capture_output=True, text=True, timeout=timeout, env=env, cwd="/tmp")
     return json.loads(p.stdout)
 
+def remember(work, slug, a):
+    """the last audit of this country, for the dashboard's «أخبار لم تُضف» page (private file, read-only view)"""
+    try:
+        rows = [dict(r, why="لم يصل إلى شريط الأخبار (جلب أو مصدر)", tag="جلب") for r in (a.get("missing_feed") or [])[:40]]
+        for r in (a.get("missing_map") or [])[:40]:
+            w = r.get("why") or ""
+            rows.append(dict(r, why=why_ar(w), tag="سياسة" if "Kingdom" in w else "ملخص" if "summary_of_past_day" in w else "خريطة"))
+        p = os.path.join(work, "unmapped_last.json")
+        try: d = json.load(open(p, encoding="utf-8"))
+        except Exception: d = {}
+        d[slug] = {"at": a.get("checked_at"), "hours": a.get("hours"), "read": a.get("posts_read"), "rows": rows}
+        json.dump(d, open(p + ".tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace(p + ".tmp", p)
+    except Exception as e:
+        print("unmapped remember failed:", type(e).__name__, flush=True)
+
 def tick(src, www, work, countries, send, audit=run_audit):
     sp = os.path.join(work, "unmapped_sent.json")
     try: sent = json.load(open(sp, encoding="utf-8"))
@@ -69,6 +84,7 @@ def tick(src, www, work, countries, send, audit=run_audit):
     for slug in countries():
         try: a = audit(src, www, slug)
         except Exception as e: print("unmapped report:", slug, type(e).__name__, str(e)[:120], flush=True); continue
+        remember(work, slug, a)
         text, keys = message(slug, a, have)
         if not text: continue
         if all(send(c) for c in _chunks(text)):
