@@ -51,6 +51,8 @@ chk("an MP hurt in a strike is still an incident", E.kind("إصابة النائ
 chk("'بشأن' is never the village of Shan", not E.locate('رئيس الوزراء اللبناني بشأن "ضهر البيدر": حزب الله لم يتعاون مع المحكمة العسكرية') or E.locate('رئيس الوزراء اللبناني بشأن "ضهر البيدر": حزب الله لم يتعاون مع المحكمة العسكرية')["place"] != "شان")
 chk("a head of government's statement 'بشأن …:' is not a marker", E.kind('رئيس الوزراء اللبناني بشأن "ضهر البيدر": حزب الله لم يتعاون مع المحكمة العسكرية') is None)
 chk("'بعد الغارات… أمس.. بيان' is a statement, not a new strike", E.kind('بعد الغارات الاسرائيلية على البقاع أمس.. بيان ل "حزب الله"') is None)
+chk("street moves resuming at the Grand Serail are unrest", E.kind("تتجدد التحركات في محيط السراي الحكومي...") == "unrest" and (E.locate("تتجدد التحركات في محيط السراي الحكومي...") or {}).get("place") == "السراي الحكومي")
+chk("a diplomatic move is not unrest", E.kind("تحرك دبلوماسي فرنسي جديد تجاه لبنان") is None)
 chk("gathering is unrest", E.kind("أتباع حزب الله يتوافدون إلى شارع الحمرا في بيروت") == "unrest")
 chk("road reopening news is not a closure verb miss", E.kind("فتح طريق المطار بعد ساعات") != "road")
 chk("report on the port blast is a report, not an attack", E.kind("المحقق العدلي بانفجار مرفأ بيروت تسلم التقرير الفرنسي الذي يحدد فنيا أسباب الانفجار") == "doc")
