@@ -188,4 +188,5 @@ _out = _j.load(open("events.json"))["items"]
 chk("an event stored under the previous geocoder version is kept and re-checked", [x["id"] for x in _out] == ["k1"] and _out[0]["gv"] == E.GV)
 os.chdir(_cwd)
 
+chk("'كبيرة' (big) is not the village Bireh", not E.PL_RX or not any(m.group(1) == E.norm("بيرة") for m in E.PL_RX.finditer(E.norm("سيكون جاهزا ل عملية كبيرة خلال أيام"))))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

@@ -123,4 +123,9 @@ chk("'قاعدة الديلمي' is Sanaa airport", (F.locate("غارات على
 chk("the preposition is not part of the facility phrase", F.landmark_phrase("قصف بمطار الحديدة") == "مطار الحديدة" and F.landmark_phrase("استهداف لمعسكر خالد") == "معسكر خالد")
 chk("no facility -> no facility point", F.facility("دوي انفجارات شرقي الحديدة") is None)
 
+chk("air strike on a missile launch site is air", F.kind("مصادر في ذمار: ضربات جوية استهدفت موقع إطلاق الصاروخين الحوثيين شمال ذمار") == "air")
+chk("air strikes on missile stores are air", F.kind("غارات تستهدف مخازن الصواريخ في جبل عطان") == "air")
+chk("a Houthi missile launch stays drone", F.kind("الحوثيون يطلقون صاروخا باليستيا باتجاه مأرب") == "drone")
+chk("reporter: blasts in Sanaa, no cause = boom", F.kind("مراسل الجزيرة: انفجارات في العاصمة اليمنية صنعاء") == "boom")
+chk("blasts from air strikes keep their cause", F.kind("انفجارات في صنعاء جراء غارات جوية") == "air")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

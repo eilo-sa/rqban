@@ -146,7 +146,8 @@ def load_places():
 PL = load_places()
 TYRE = ("صور", 33.271, 35.196, "seed")
 PFX = r"(?<![\w])(?:و|ف)?(?:ب|ل|لل|ك)?(?:ال)?"
-def _rx(names): return re.compile(PFX + "(" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + r")(?![\w])") if names else None
+PL_PFX = r"(?<![\w])(?:و|ف)?(?:ب|ل|لل)?(?:ال)?"   # no 'ك' (= like) before a village: 'عملية كبيرة' is not the village of Bireh
+def _rx(names): return re.compile(PL_PFX + "(" + "|".join(re.escape(n) for n in sorted(names, key=len, reverse=True)) + r")(?![\w])") if names else None
 PL_RX = _rx(list(PL))
 QADA_RX = re.compile(norm(r"(?:قضاء|محافظة|محافظه)\s*$"))
 TYRE_RX = re.compile(norm(r"(?<![\w])(?:مدينة|قضاء|منطقة|بلدة|ميناء)\s+صور(?![\w])"))
