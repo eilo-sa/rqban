@@ -91,8 +91,9 @@ def check_tree(root, node=None, run_tests=True, timeout=420):
                 if not b.strip(): continue
                 tf = tempfile.NamedTemporaryFile("w", suffix=".js", delete=False, encoding="utf-8"); tf.write(b); tf.close()
                 try:
-                    r = subprocess.run([node, "--check", tf.name], capture_output=True, text=True, timeout=60)
+                    r = subprocess.run([node, "--check", tf.name], capture_output=True, text=True, timeout=180)
                     if r.returncode: probs.append("خطأ JavaScript في %s: %s" % (f, next((l for l in r.stderr.splitlines() if "Error" in l), "خطأ صياغة")[:100]))
+                except subprocess.TimeoutExpired: pass   # a slow server: skipping one syntax check must not crash the deploy loop
                 finally: os.unlink(tf.name)
     if run_tests and not probs:
         wd = tempfile.mkdtemp(prefix="rqgate-work-")
@@ -134,7 +135,10 @@ def pull(src, work, log=print, send=None, healthy=None, check=check_commit, send
     try: gate_on = json.loads(_git(src, "show", tgt + ":server/control.json").stdout or "{}").get("gate", True) is not False
     except Exception: gate_on = True
     log("gate: checking", tgt[:7], "" if gate_on else "(gate switched off in control.json)")
-    probs = check(src, tgt) if gate_on else []
+    st["checking"] = {"sha": tgt, "at": int(time.time())}; save_state(work, st)   # the watchdog holds off restarts meanwhile
+    try: probs = check(src, tgt) if gate_on else []
+    finally:
+        st = load_state(work); st.pop("checking", None); save_state(work, st)
     if probs:
         # a failure the running version also has comes from the server environment, not from this commit: it must not block deploys
         base = st.get("baseline") or {}

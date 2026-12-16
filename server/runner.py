@@ -412,7 +412,9 @@ def _tg_btn(text, buttons):
 
 _PULL_LK = threading.Lock()
 def do_pull():
-    with _PULL_LK: return _do_pull()
+    with _PULL_LK:
+        try: return _do_pull()
+        except Exception as e: log("pull failed:", type(e).__name__, str(e)[:160]); return "فشل السحب: " + type(e).__name__
 
 def _do_pull():
     """every update of main goes through the deploy gate (server/gate.py): checked in a clean copy first, deployed only if good"""

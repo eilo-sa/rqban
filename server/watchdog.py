@@ -12,6 +12,7 @@ YEMEN_MAX = {"breaking": 10, "events": 20, "civil": 90}
 COUNTRY_MAX = {"breaking": 10, "events": 20}
 MIN_PAGE_BYTES = 5000
 HEAL_KINDS = ("lane:", "feed:", "audit:")   # a restart fixes dead threads / stuck fetchers; it cannot fix a missing page, bad data or a down public site
+GATE_GRACE = 90 * 60   # longest a deploy check may hold off an automatic restart
 HEAL_MAX = 3           # automatic restarts allowed per HEAL_WINDOW (stops a restart loop)
 HEAL_WINDOW = 3600
 ESCALATE = 600         # seconds: re-alert every 10 min while a fault persists
@@ -45,6 +46,12 @@ class Watchdog:
         rs = self.ctx.get("restart"); f = self._heal_file()
         if not rs or k.split(":")[0] + ":" not in HEAL_KINDS: return False
         t = self.now()
+        # the deploy gate checks a new version in the background (it can take long on a small server and slows the fetchers):
+        # a restart would kill that check and it would start over forever, so no new version could ever be deployed
+        try:
+            ck = (json.load(open(os.path.join(self.ctx.get("work") or "", ".gate.json"))) or {}).get("checking") or {}
+            if ck.get("at") and t - ck["at"] < GATE_GRACE: print("watchdog: deploy check running, restart postponed", flush=True); return False
+        except Exception: pass
         try: log = [x for x in json.load(open(f)) if t - x < HEAL_WINDOW] if f else []
         except Exception: log = []
         if len(log) >= HEAL_MAX:
