@@ -79,7 +79,7 @@ chk("area fallback", (E.locate("غارات في محافظة البقاع") or {
 chk("demonstration is unrest, not a drone", E.kind("مسيرة حاشدة في بيروت") == "unrest")
 chk("yemen news not relevant", not KEY.search("غارات على الحديدة وصنعاء وباب المندب"))
 chk("lebanon news relevant", bool(KEY.search("غارة على جنوب لبنان")))
-chk("houthi wording banned", banned("العدو السعودي والعدوان الغاشم"))
+chk("wording alone is not a ban reason (vetted sources, owner decision)", not banned("العدو السعودي والعدوان الغاشم"))
 chk("hezbollah outlet wording banned", banned("نقلت قناة المنار أن المقاومة الإسلامية استهدفت"))
 chk("neutral text passes", not banned("الجيش اللبناني يعلن انتشاراً جديداً"))
 chk("every seed place inside Lebanon", all(E.gov_of(la, lo) for _, la, lo, _ in [tuple(x) for x in __import__("json").load(open(os.path.join(HERE, "seed_places.json"), encoding="utf-8"))]))

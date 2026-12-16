@@ -66,11 +66,13 @@ _BAN_RAW = _compile_many(BASE_BAN, _POL.get("ban_phrases_extra"))
 _NEUTRAL = re.compile(r"أنصار\s*الله")
 
 class _Ban:
-    """Owner exception: the phrase «أنصار الله» alone, inside text from a trusted source, is not a ban reason
-    (the item is shown unchanged). Every other hostile wording still bans."""
+    """Owner decision: the sources are vetted, so their wording is never a ban reason; the only job is classifying
+    event / not-event (content_type). Banning is by SOURCE (HOUSRC, banned_sources). Kept as an object so every
+    caller (`BAN.search(text)`) stays valid; set BAN_TEXT=True to bring the old wording filter back."""
+    BAN_TEXT = False
     def __init__(self, rx): self.rx = rx; self.pattern = rx.pattern
     def search(self, t, *a):
-        return self.rx.search(_NEUTRAL.sub(" ", t or ""), *a)
+        return self.rx.search(t or "", *a) if self.BAN_TEXT else None
 
 BAN = _Ban(_BAN_RAW)
 

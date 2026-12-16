@@ -7,7 +7,7 @@ def chk(n, c):
     global bad
     print(("ok   " if c else "FAIL ") + n); bad += (not c)
 chk("saada item passes", not F.BAN.search("وسائل إعلام تابعة لأنصار الله الحوثيين: هجوم يستهدف منطقة آل الصيفي بمديرية سحار في صعدة"))
-chk("hostile wording banned", bool(F.BAN.search("العدو السعودي يقصف صعدة")))
-chk("mercenaries banned even with the phrase", bool(F.BAN.search("مرتزقة أنصار الله")))
+chk("wording alone never bans (vetted sources)", not F.BAN.search("العدو السعودي يقصف صعدة"))
+chk("wording filter can be restored", (setattr(F.BAN,"BAN_TEXT",True), bool(F.BAN.search("مرتزقة")), setattr(F.BAN,"BAN_TEXT",False))[1])
 chk("Houthi outlet still banned", bool(F.HOUSRC.search("المسيرة نت")))
 sys.exit(1 if bad else 0)
