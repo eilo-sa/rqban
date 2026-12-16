@@ -70,6 +70,19 @@ json.dump({"checking": {"sha": "x", "at": T[0] - 3 * 3600}}, open(gw + "/.gate.j
 w6 = W.Watchdog(dict(c3, work=gw, restart=lambda: grs.append(1)), send=lambda m: None, now=lambda: T[0], fetch=fetch)
 for _ in range(3): w6.step()
 check(grs, "heal: a stale check flag (3 h) no longer blocks restarts")
+# a check running for hours must not leave the platform broken: a fault older than POSTPONE_MAX is healed anyway (retried on escalation)
+json.dump({"checking": {"sha": "x", "at": T[0] - 600}}, open(gw + "/.gate.json", "w")); g7 = []; hw7 = tempfile.mkdtemp()
+json.dump({"checking": {"sha": "x", "at": T[0] - 600}}, open(hw7 + "/.gate.json", "w"))
+w7 = W.Watchdog(dict(c3, work=hw7, restart=lambda: g7.append(1)), send=lambda m: None, now=lambda: T[0], fetch=fetch)
+w7.step(); w7.step(); check(not g7, "heal: young fault during a check is postponed")
+T[0] += 21 * 60; hok.update({k: T[0] for k in hok}); hok["breaking"] = T[0] - 60 * 60
+json.dump({"checking": {"sha": "x", "at": T[0] - 600}}, open(hw7 + "/.gate.json", "w")); w7.step()
+check(g7, "heal: fault older than 20 min is healed even during a check")
+# a dead lane is revived in place: no process restart
+rv8 = []; g8 = []
+w8 = W.Watchdog(dict(c3, work=tempfile.mkdtemp(), restart=lambda: g8.append(1), revive=lambda n: rv8.append(n) or True, last_ok=lambda: {k: T[0] for k in ok}), send=lambda m: None, now=lambda: T[0], fetch=fetch)
+w8.step(); w8.step(); check(rv8 == ["dead-lane"] and not g8, "heal: dead lane revived in place, no restart")
+ok.update({k: T[0] for k in ok})
 # escalation: broken page (not healable) re-alerts every 10 min
 os.remove(d + "/lebanon/index.html"); es = []; w5 = W.Watchdog(ctx, send=es.append, now=lambda: T[0], fetch=fetch)
 w5.step(); w5.step(); n0 = len(es); T[0] += 11 * 60; ok.update({k: T[0] for k in ok}); w5.step()

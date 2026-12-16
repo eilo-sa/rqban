@@ -13,6 +13,7 @@ COUNTRY_MAX = {"breaking": 10, "events": 20}
 MIN_PAGE_BYTES = 5000
 HEAL_KINDS = ("lane:", "feed:", "audit:")   # a restart fixes dead threads / stuck fetchers; it cannot fix a missing page, bad data or a down public site
 GATE_GRACE = 130 * 60   # longest a deploy check may hold off an automatic restart (gate.CHECK_MAX + margin)
+POSTPONE_MAX = 20 * 60  # owner, 16 Dec: fresh data comes before a deploy — a fault older than this is healed even during a deploy check
 HEAL_MAX = 3           # automatic restarts allowed per HEAL_WINDOW (stops a restart loop)
 HEAL_WINDOW = 3600
 ESCALATE = 600         # seconds: re-alert every 10 min while a fault persists
@@ -41,16 +42,24 @@ class Watchdog:
         w = self.ctx.get("work")
         return os.path.join(w, "watchdog_heal.json") if w else None
 
-    def heal(self, k, d):
+    def heal(self, k, d, age=0):
         """Automatic restart for a dead lane / stuck fetcher. -> True if a restart was triggered. Limited to HEAL_MAX per hour (persisted across restarts)."""
         rs = self.ctx.get("restart"); f = self._heal_file()
         if not rs or k.split(":")[0] + ":" not in HEAL_KINDS: return False
         t = self.now()
+        # a dead fetch lane is restarted in place (no process restart: nothing else stops, a running deploy check survives)
+        rv = self.ctx.get("revive")
+        if k.startswith("lane:") and rv:
+            try: ok = rv(k[5:])
+            except Exception as e: ok = False; print("watchdog: revive failed:", type(e).__name__, flush=True)
+            if ok:
+                self.send("🔧 علاج تلقائي\n%s\nأعدتُ تشغيل المسار وحده دون إيقاف المنصة." % d)
+                return True
         # the deploy gate checks a new version in the background (it can take long on a small server and slows the fetchers):
         # a restart would kill that check and it would start over forever, so no new version could ever be deployed
         try:
             ck = (json.load(open(os.path.join(self.ctx.get("work") or "", ".gate.json"))) or {}).get("checking") or {}
-            if ck.get("at") and t - ck["at"] < GATE_GRACE: print("watchdog: deploy check running, restart postponed", flush=True); return False
+            if ck.get("at") and t - ck["at"] < GATE_GRACE and age < POSTPONE_MAX: print("watchdog: deploy check running, restart postponed", flush=True); return False
         except Exception: pass
         try: log = [x for x in json.load(open(f)) if t - x < HEAL_WINDOW] if f else []
         except Exception: log = []
@@ -135,6 +144,7 @@ class Watchdog:
             elif k in self.alerted and self.now() - self.last_esc.get(k, self.alerted[k]) >= ESCALATE:
                 self.last_esc[k] = self.now()
                 self.send("🚨 العطل مستمر منذ %d دقيقة\n%s" % ((self.now() - self.alerted[k]) / 60, d))
+                if self.heal(k, d, self.now() - self.alerted[k]): return   # a postponed/failed heal is retried, never forgotten
         for k in list(self.fails):
             if k not in cur:
                 self.fails.pop(k)

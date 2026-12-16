@@ -116,9 +116,14 @@ def check_commit(src, sha, **kw):
     """export the commit into a clean temp dir and check it"""
     d = tempfile.mkdtemp(prefix="rqgate-")
     try:
-        r = subprocess.run(["git", "-C", src, "archive", "--format=tar", sha], capture_output=True, timeout=180)
-        if r.returncode: return ["تعذر استخراج الإصدار: " + r.stderr.decode(errors="replace")[:100]]
-        tarfile.open(fileobj=io.BytesIO(r.stdout)).extractall(d)
+        tf = d + ".tar"   # streamed to disk, never held in memory (a memory spike on the small server can break the fetchers)
+        try:
+            r = subprocess.run(["git", "-C", src, "archive", "--format=tar", "-o", tf, sha], capture_output=True, timeout=180)
+            if r.returncode: return ["تعذر استخراج الإصدار: " + r.stderr.decode(errors="replace")[:100]]
+            with tarfile.open(tf) as tz: tz.extractall(d)
+        finally:
+            try: os.remove(tf)
+            except OSError: pass
         return isolated_check(d, **kw)
     finally: shutil.rmtree(d, ignore_errors=True)
 

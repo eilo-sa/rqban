@@ -206,7 +206,9 @@ def country_lane(slug, name, items):
             k = slug + "/" + s
             if k in RUNNOW: RUNNOW.discard(k); nxt[s] = 0
             if now >= nxt[s]:
-                run_country(slug, s, to); nxt[s] = time.time() + max(1, int(CONTROL.get("intervals", {}).get(k, every)))
+                try: run_country(slug, s, to)
+                except Exception as e: log(k, "lane error (kept running):", type(e).__name__, str(e)[:160])   # one bad run must never kill the lane
+                nxt[s] = time.time() + max(1, int(CONTROL.get("intervals", {}).get(k, every)))
         ev.clear(); ev.wait(max(1, min(min(nxt.values()) - time.time(), 60)))
 
 def lane(name, items):
@@ -216,8 +218,21 @@ def lane(name, items):
         for s, every, to in items:
             if s in RUNNOW: RUNNOW.discard(s); nxt[s] = 0
             if now >= nxt[s]:
-                run(s, to); nxt[s] = time.time() + max(1, int(CONTROL.get("intervals", {}).get(s, every)))
+                try: run(s, to)
+                except Exception as e: log(s, "lane error (kept running):", type(e).__name__, str(e)[:160])
+                nxt[s] = time.time() + max(1, int(CONTROL.get("intervals", {}).get(s, every)))
         ev.clear(); ev.wait(max(1, min(min(nxt.values()) - time.time(), 60)))
+
+def start_lane(name):
+    """start (or restart, if its thread died) one fetch lane by its thread name: «breaking», «lebanon-events»… -> True if started"""
+    if any(th.name == name and th.is_alive() for th in threading.enumerate()): return False
+    if name in LANES: tgt, args = lane, (name, LANES[name])
+    else:
+        slug, _, n = name.partition("-"); its = ((NEW_COUNTRIES.get(slug) or {}).get("lanes") or {}).get(n)
+        if its is None: return False
+        tgt, args = country_lane, (slug, n, [(a, int(b), int(d)) for a, b, d in its])
+    threading.Thread(target=tgt, args=args, daemon=True, name=name).start(); log("lane started:", name)
+    return True
 
 def digest(paths):
     h = hashlib.sha1()
@@ -481,7 +496,7 @@ if __name__ == "__main__":
                          "countries": lambda: NEW_COUNTRIES,
                          "scripts": lambda: {s: {"lane": n, "every": e, "feed": SCRIPT_FEED.get(s)} for n, its in LANES.items() for s, e, _ in its},
                          "base_control": base_control, "apply": admin_apply, "write_status": write_status,
-                         "version": lambda: GIT_SHA, "logs": lambda: LOGS, "restart": lambda: os._exit(0),
+                         "version": lambda: GIT_SHA, "logs": lambda: LOGS, "restart": lambda: os._exit(0), "revive": start_lane,
                          "pull": do_pull, "runnow": admin_runnow, "clear": admin_clear,
                          "pipeline": lambda c, h=6: TRACER.summary(c, h) if TRACER else None,
                          "lanes": lambda: {"yemen": {n: [[s, e, to] for s, e, to in its] for n, its in LANES.items()}, **{sl: {n: [[a, int(b), int(d)] for a, b, d in its] for n, its in (c.get("lanes") or {}).items()} for sl, c in NEW_COUNTRIES.items()}},
@@ -492,17 +507,15 @@ if __name__ == "__main__":
     for f in mtimes(): publish(os.path.basename(f))
     write_status()
     log("runner started; paused=%s poll=%s feeds=%s" % (CONTROL.get("paused"), CONTROL.get("poll"), CONTROL.get("feeds")))
-    for n, items in LANES.items():
-        threading.Thread(target=lane, args=(n, items), daemon=True, name=n).start()
+    for n in LANES: start_lane(n)
     for slug, c in NEW_COUNTRIES.items():
-        for n, its in c["lanes"].items():
-            threading.Thread(target=country_lane, args=(slug, n, [(a, int(b), int(d)) for a, b, d in its]), daemon=True, name=slug + "-" + n).start()
+        for n in c["lanes"]: start_lane(slug + "-" + n)
         log("country registered:", slug, "(on)" if country_on(slug) else "(off)")
     try:
         import watchdog as _wd
         WD = _wd.start({"lanes": lambda: list(LANES) + [slug + "-" + n for slug, c in NEW_COUNTRIES.items() for n in c["lanes"]],
                    "last_ok": lambda: LAST_OK, "started": time.time(), "feed_on": enabled, "countries": lambda: list(NEW_COUNTRIES),
-                   "country_on": country_on, "country_feed_on": country_feed_on, "www": WWW, "work": WORK, "restart": lambda: os._exit(0),
+                   "country_on": country_on, "country_feed_on": country_feed_on, "www": WWW, "work": WORK, "restart": lambda: os._exit(0), "revive": start_lane,
                    "pages": lambda: ["index.html"] + [slug + "/index.html" for slug in list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)]],
                    "data": lambda: [slug + "/data/breaking.json" for slug in list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)]]})
         log("watchdog started (every 60 s)")
