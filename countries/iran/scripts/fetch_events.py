@@ -10,7 +10,7 @@ import ir_events as E
 KEEP_H = 72
 RADIUS = {1: 2, 2: 6, 3: 25}   # km by the place's accuracy class
 # page icon types (the page's TYP): the rules' neutral kinds
-TYPE = {"strike": "strike", "intercept": "intercept", "blast": "blast", "fire": "fire", "protest": "protest", "security": "security", "outage": "outage", "naval": "naval", "mov": "mov"}
+TYPE = {"strike": "strike", "intercept": "intercept", "blast": "blast", "fire": "fire", "protest": "protest", "security": "security", "outage": "outage", "naval": "naval", "mov": "mov", "boom": "boom"}
 
 # ---- the hooks scripts/content_type.ticker_rules / ticker_place expect from a country's fetch_events
 def kind(h): return E.kind(h)

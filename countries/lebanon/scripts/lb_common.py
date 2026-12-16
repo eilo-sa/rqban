@@ -11,7 +11,7 @@ def lb_channels():
     return [c for c in channels() if c["ch"] not in EXCLUDE_CH]
 
 # Hezbollah-side outlets and self-descriptions are never shown (same principle as the Houthi filter)
-LB_BAN = re.compile(r"قناة المنار|al-?manar|المنار|الميادين|al-?mayadeen|المقاومة الإسلامية|العدو الإسرائيلي|الشهيد القائد|شهداء المقاومة|الكيان الغاصب", re.I)
+LB_BAN = re.compile(r"قناة المنار|al-?manar|المنار|الميادين|al-?mayadeen", re.I)
 # Text about another country that never mentions Lebanon is not Lebanese news, whatever Lebanese place name it happens to contain
 # (e.g. «الخيام» = tents in Gaza). Applied to the ticker AND to map events.
 _N = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})

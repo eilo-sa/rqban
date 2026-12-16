@@ -3,14 +3,16 @@
 Neutral monitoring (owner decision, 15 Dec 2026): events are described, never coloured. Actors are named only as the text
 names them, with descriptive labels («النظام الإيراني»، «الحرس الثوري»، «إسرائيل»، «الولايات المتحدة»); no «legitimate / militia» language.
 An event is placed only when the text names ONE place from places_ir.json; an ambiguous or unknown place is skipped, never guessed."""
-import json, os, re
+import json, os, re, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
+from boom import heard_only
 HERE = os.path.dirname(os.path.abspath(__file__))
 _N = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_N)
 def R(p): return re.compile(norm(p))
 
 LABEL = {"strike": "ضربة جوية أو صاروخية", "intercept": "اعتراض / دفاع جوي", "blast": "انفجار", "fire": "حريق أو حادث صناعي",
-         "protest": "احتجاج", "security": "إجراء أمني", "outage": "انقطاع (كهرباء/إنترنت/مياه)", "naval": "حادث بحري", "mov": "تحرك عسكري"}
+         "protest": "احتجاج", "security": "إجراء أمني", "outage": "انقطاع (كهرباء/إنترنت/مياه)", "naval": "حادث بحري", "mov": "تحرك عسكري", "boom": "دوي انفجارات — السبب غير معروف"}
 # not an incident: stances, talks, analysis, anniversaries
 TALK = R(r"يدين|تدين|ادانه|ندد|يهدد|تهدد|تهديد|يحذر|تحذر|يتوعد|تصريح|مباحثات|مفاوضات|محادثات|يلتقي|اجتماع|مؤتمر صحفي|تحليل|خبير|محلل|ذكرى|عقوبات|يعلن عن عقوبات|يطالب|تطالب|يدعو|تدعو|يرحب|ينفي|تنفي|متمسك\w*|موقفنا|شروطنا|شروط\w* للتفاوض|اعاده الوضع الطبيعي|نعمل علي|ملتزم\w*|قمه|قمة")
 LIVE = R(r"غاره|غارات|قصف|انفجار|انفجارات|اشتباك|اعتراض|حريق|مظاهرات|احتجاج|اعتقال|انقطاع")
@@ -38,6 +40,7 @@ def kind(text):
     t = norm(text)
     if FOREIGN.search(t): return None
     if TALK.search(t) and not LIVE.search(t): return None
+    if heard_only(text): return "boom"   # sounds / explosions heard, cause unknown: still an event (owner, all rooms)
     for k, rx in RULES:
         if rx.search(t): return k
     return None
