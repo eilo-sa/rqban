@@ -87,5 +87,13 @@ chk("broken code: notice says it cannot be forced, no button", tx2 and "لا ي�
 chk("broken code is never forced (hard checks still run)", G.force(src, work, cb[:7])[0] is False)
 rb = G.fmt_rb(cb, cf, "المشغّل توقف"); chk("rollback notice layout", rb.startswith(G.HEAD_RB) and "السبب:" in rb and "الموقع الآن" in rb)
 chk("only test failures are overridable", G.overridable(["فشل الاختبار a: b"]) and not G.overridable(["لا يُترجم: a.py"]) and not G.overridable(["فشل الاختبار a", "صفحة ناقصة: x"]))
+# the server never runs the full test suite unless control.json asks for it ("gate_tests": true)
+calls = []; real_iso = G.isolated_check
+G.isolated_check = lambda d, run_tests=True, **k: calls.append(run_tests) or []
+open(os.path.join(up, "a.py"), "w").write("x = 99\n"); c99 = commit("gate tests default")
+G.pull(src, work, healthy=lambda: True)
+chk("server check skips the full suite by default", calls == [False])
+G.isolated_check = real_iso
 shutil.rmtree(root, ignore_errors=True)
+
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

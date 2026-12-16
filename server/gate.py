@@ -157,18 +157,22 @@ def pull(src, work, log=print, send=None, healthy=None, check=check_commit, send
     st = load_state(work)
     if tgt in st.get("bad", []): return "الإصدار %s مرفوض (ينتظر إصلاحا)" % tgt[:7]
     if _git(src, "merge-base", "--is-ancestor", head, tgt).returncode: return "فشل السحب: الإصدار الجديد لا يتبع الحالي"
-    try: gate_on = json.loads(_git(src, "show", tgt + ":server/control.json").stdout or "{}").get("gate", True) is not False
-    except Exception: gate_on = True
+    try: ctl = json.loads(_git(src, "show", tgt + ":server/control.json").stdout or "{}")
+    except Exception: ctl = {}
+    gate_on = ctl.get("gate", True) is not False
+    # owner, 16 Dec: the full test suite on this small server froze the platform (map data stopped, watchdog alerts) every time it ran.
+    # The suite is run before every push; here the cheap checks (compiles, pages, JSON) stay, the full suite is opt-in: "gate_tests": true
+    kw = {} if (check is not check_commit or ctl.get("gate_tests", False) is True) else {"run_tests": False}
     log("gate: checking", tgt[:7], "" if gate_on else "(gate switched off in control.json)")
     st["checking"] = {"sha": tgt, "at": int(time.time())}; save_state(work, st)   # the watchdog holds off restarts meanwhile
-    try: probs = check(src, tgt) if gate_on else []
+    try: probs = check(src, tgt, **kw) if gate_on else []
     finally:
         st = load_state(work); st.pop("checking", None); save_state(work, st)
     if probs:
         # a failure the running version also has comes from the server environment, not from this commit: it must not block deploys
         base = st.get("baseline") or {}
         if base.get("sha") != head:
-            base = {"sha": head, "problems": check(src, head)}; st["baseline"] = base
+            base = {"sha": head, "problems": check(src, head, **kw)}; st["baseline"] = base
         probs = [p for p in probs if p not in set(base.get("problems") or [])]
         if not probs: log("gate: only problems the running version already has; deploying")
     if probs:
