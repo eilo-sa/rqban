@@ -62,7 +62,11 @@ from boom import heard_only, absorb_booms
 PRE_PROTEST = re.compile(norm(r"(?:قبيل|قبل|استعدادا ل|تحضيرا ل)\s*(?:\S+\s+){0,1}?\S*(?:احتجاج|تظاهر|مظاهر|وقف|اعتصام|تحرك)\S*(?:\s+\S+){0,4}"))
 # 'بعد قطع طريق الكوستا برافا... تكدس للنفايات في بيروت': a leading 'after X' clause is the background; the story is what follows
 AFTER_BG = re.compile(r"^\s*(?:و)?بعد\s+[^\n]{3,80}?(?:\.{2,}|…|،|:)\s*")
+# an analysis / opinion headline about strikes ('غارات البقاع... رسائل آيزنكوت إلى الداخل') is not a new strike
+ANALYSIS = re.compile(norm(r"(?<![\w])(?:رسائل|رسالة|دلالات|أبعاد|ابعاد|قراءة في|خلفيات|ما وراء|ماذا وراء|تداعيات|كواليس|سيناريوهات)(?![\w])"))
+ANALYSIS_LIVE = re.compile(norm(r"تستهدف|يستهدف|استهدفت|استهدف|تضرب|ضربت|اغارت|أغارت|على بلدة|على منطقة|على محيط|سقوط|قتلى|شهداء|جرحى|إصابة|اصابة"))
 def kind(t):
+    if ANALYSIS.search(norm(t)) and not ANALYSIS_LIVE.search(norm(t)): return None
     m = AFTER_BG.match(t)
     if m and len(t) - m.end() >= 10: t = t[m.end():]
     raw = t; t = norm(t)

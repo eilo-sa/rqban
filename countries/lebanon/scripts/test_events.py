@@ -57,6 +57,8 @@ chk("a sweep with heavy machine-gun fire is a clash", E.kind("الوكالة ا�
 chk("a plain sweep is a ground move", E.kind("الوكالة الوطنية للاعلام: الجيش الإسرائيلي نفذ عملية تمشيط في بلدة الخيام") == "mov" and E.kind("إسرائيل تنفذ عملية تمشيط في بلدة كفركلا") == "mov")
 chk("a stun grenade thrown near the Serail is unrest", E.kind("القاء قنبلة صوتية في محيط السراي الحكومي") == "unrest")
 chk("a meeting is still talk", E.kind("لقاء بين وزير الداخلية وقائد الجيش في بيروت") is None)
+chk("an analysis headline about strikes is not a new strike", E.kind('غارات البقاع... رسائل آيزنكوت إلى الداخل الإسرائيلي و"الحزب"') is None)
+chk("a live strike with a message in the text stays a strike", E.kind("غارة إسرائيلية تستهدف بلدة الخيام في رسالة تصعيد") == "air")
 chk("gathering is unrest", E.kind("أتباع حزب الله يتوافدون إلى شارع الحمرا في بيروت") == "unrest")
 chk("road reopening news is not a closure verb miss", E.kind("فتح طريق المطار بعد ساعات") != "road")
 chk("report on the port blast is a report, not an attack", E.kind("المحقق العدلي بانفجار مرفأ بيروت تسلم التقرير الفرنسي الذي يحدد فنيا أسباب الانفجار") == "doc")
