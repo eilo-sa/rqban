@@ -61,5 +61,11 @@ chk("choice updated, one record", A.push_mine({"endpoint": EP("ye")})["countries
 A.push_unsubscribe({"endpoint": EP("lb")}, "ip")
 chk("unsubscribe forgets device", A.push_mine({"endpoint": EP("lb")})["on"] is False)
 A._ctx["countries"] = lambda: {"lebanon": {"name": "لبنان"}}
+# regression (16 Dec): a long list of known ids must never make a young alert go out again (arbitrary trimming of a set did)
+big = [{"id": "o%d" % i, "t": T(), "type": "air", "place": "صور", "title": "x"} for i in range(900)]
+pf = A._pf("push_state.json"); st0 = json.load(open(pf)); st0["ev_lebanon"] = [x["id"] for x in big] + ["l0", "l1"]; json.dump(st0, open(pf, "w"))
+put("lebanon", big + [{"id": "l1", "t": T(), "type": "air", "place": "الخيام", "title": "غارة على الخيام"}]); n0 = len(A._feed()["items"])
+for _ in range(6): A.push_scan()
+chk("no repeats after many scans with a long id list", len(A._feed()["items"]) == n0)
 chk("country registry still callable without arguments", A._countries() == {"lebanon": {"name": "لبنان"}})
 print("push checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

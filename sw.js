@@ -22,7 +22,7 @@ async function show() {
   for (let i = 0; i < 3 && !items.length; i++) {
     try { const r = await fetch('/api/admin/push/feed' + (d ? '?d=' + d : ''), { cache: 'no-store' }); items = (await r.json()).items || [] } catch (_) { await new Promise(r => setTimeout(r, 700)) }
   }
-  let fresh = items.filter(x => x.seq > last).slice(-5);
+  let fresh = items.filter(x => x.seq > last); const tg = new Set(); fresh = fresh.filter(x => { const k = x.tag || ('rq' + x.seq); if (tg.has(k)) return false; tg.add(k); return true }).slice(-5);   // one notification per item
   if (!fresh.length && items.length) fresh = [items[items.length - 1]];          // a push must always show something
   if (!fresh.length) fresh = [{ seq: last, title: 'خرائط رقبان', body: 'تحديث جديد في غرف العمليات', tag: 'rq', url: '/' }];
   for (const x of fresh) {

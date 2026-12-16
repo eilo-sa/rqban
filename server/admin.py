@@ -830,6 +830,8 @@ def _lb_kinds():
     except Exception: return {}
 def _room_of(slug):
     return _FLAG.get(slug, "") + " غرفة عمليات " + _CNAME.get(slug, slug)
+def _st_save(st):
+    p = _pf("push_state.json"); json.dump(st, open(p + ".tmp", "w")); os.replace(p + ".tmp", p)
 def push_scan():
     """every few seconds: compose alerts for ALL events / urgent news (every room) that appeared since the last scan"""
     cfg = push_cfg()
@@ -847,32 +849,40 @@ def push_scan():
         brs = (_read(os.path.join(wd, "breaking.json"), {}) or {}).get("items") or []
         if not evs and not brs and ke not in st: continue
         first = ke not in st            # first sight of this room: remember what exists, alert nothing old
-        seen_e, seen_b = set(st.get(ke, [])), set(st.get(kb, []))
+        # ordered lists (oldest first): trimming must drop the OLDEST ids. A set trimmed with list(set)[-N:] dropped arbitrary ids,
+        # and every dropped id still in the 24 h breaking list was announced again, every 8 s (owner, 16 Dec: same alert repeating)
+        lst_e, lst_b = list(st.get(ke, [])), list(st.get(kb, []))
+        seen_e, seen_b = set(lst_e), set(lst_b)
         lk = _lb_kinds() if slug == "lebanon" else None
         room = _room_of(slug)
         for e in sorted(evs, key=lambda x: x.get("t", "")):
             if not e.get("id") or e["id"] in seen_e: continue
-            seen_e.add(e["id"])
+            seen_e.add(e["id"]); lst_e.append(e["id"])
             if first or not cfg["events"] or age(e.get("t", "")) > 3 * 3600: continue
             if cfg["kinds"] and e.get("type") not in cfg["kinds"]: continue
             kn = (lk.get(e.get("type")) if lk else None) or _kname(e.get("type"))
             fresh.append((room, kn + " · " + (e.get("place") or "") + "\n" + (e.get("title") or "")[:600], "ev" + e["id"], slug))
         for n in sorted(brs, key=lambda x: x.get("t", "")):
             if not n.get("id") or n["id"] in seen_b: continue
-            seen_b.add(n["id"])
+            seen_b.add(n["id"]); lst_b.append(n["id"])
             if first or not cfg["breaking"] or not n.get("u") or age(n.get("t", "")) > 30 * 60: continue
             if slug == "yemen" and _SA_RX.search(n.get("h", "")): continue   # same rule as the site's breaking strip
             fresh.append((room, "عاجل · " + (n.get("s") or "") + "\n" + (n.get("h") or "")[:600], "br" + n["id"], slug))
-        st[ke] = list(seen_e)[-800:]; st[kb] = list(seen_b)[-400:]
+        st[ke] = lst_e[-4000:]; st[kb] = lst_b[-4000:]
+    _st_save(st)   # remembered BEFORE anything is sent: a crash or a slow send can never make the same alert go out again
     sent = 0
+    recent = {x.get("tag") for x in _feed()["items"] if now - x.get("at", 0) < 12 * 3600}
+    fresh = [f for f in fresh if f[2] not in recent]   # one alert per item, whatever happens
     if cfg["on"] and fresh and push_subs():
         hour = sum(1 for x in _feed()["items"] if now - x.get("at", 0) < 3600 and not str(x.get("tag", "")).startswith(("test", "welcome", "selftest", "optest")))
         rooms = set()
         for room, body, tag, slug in fresh:
             if hour >= cfg["per_hour"]: st["suppressed"] = st.get("suppressed", 0) + 1; continue
             _push_alert(room, body, tag, "/" + slug + "/", c=slug); hour += 1; sent += 1; rooms.add(slug)
-        if sent: push_deliver(rooms); st["sent"] = st.get("sent", 0) + sent
-    json.dump(st, open(_pf("push_state.json"), "w"))
+        if sent:
+            st["sent"] = st.get("sent", 0) + sent; _st_save(st)
+            try: push_deliver(rooms)
+            except Exception as e: print("push deliver:", type(e).__name__, str(e)[:100])
     return sent
 def _push_loop():
     time.sleep(20)
