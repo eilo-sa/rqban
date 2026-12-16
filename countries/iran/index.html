@@ -1542,7 +1542,7 @@ function flyTo(mx,my,k1,dur=1600,nh){clearTimeout(HMT);cancelAnimationFrame(flyA
 /* the visitor's pan/zoom is kept for a while (longer the further they moved), then the map glides back to the centred home view.
    A close zoom-in (to follow an area) is never pulled back; popups, tracking, show mode and live gestures postpone it. */
 let HOME=null,HMT=0;
-function homeArm(){clearTimeout(HMT);if(!HOME||view.k>HOME.k*1.6)return;const d=Math.hypot(view.x-HOME.x,view.y-HOME.y)+Math.abs(Math.log(view.k/HOME.k))*420;if(d<28)return;HMT=setTimeout(homeGo,Math.min(30000,6000+d*14))}
+let UM=0;function homeArm(){clearTimeout(HMT);UM=1} // the visitor's zoom/pan is never undone automatically
 function homeGo(){clearTimeout(HMT);if(!HOME)return;
  const busy=document.hidden||pts.size||ZB||flyA||follow||(typeof SHOW!=='undefined'&&SHOW.on)||['gpop','evpop'].some(i=>{const e=$(i);return e&&e.classList.contains('on')});
  if(busy){HMT=setTimeout(homeGo,6000);return}
@@ -1574,7 +1574,7 @@ mw.addEventListener('pointercancel',up);
 mw.addEventListener('pointerleave',()=>{$('tip').style.display='none';$('chx').style.display=$('chy').style.display='none'});
 $('zin').onclick=()=>{navPush();const r=mw.getBoundingClientRect();zoomAt(1.4,r.width/2,r.height/2)};
 $('zout').onclick=()=>{navPush();const r=mw.getBoundingClientRect();zoomAt(1/1.4,r.width/2,r.height/2)};
-$('zr').onclick=()=>{navPush();fit()};
+$('zr').onclick=()=>{navPush();UM=0;fit()};
 
 function hover(e){
  const t=$('tip'),el=document.elementFromPoint(e.clientX,e.clientY),r=mw.getBoundingClientRect();
@@ -1871,7 +1871,7 @@ let cdF=0;function cdBanner(x,sound){cdF=Date.now();const clr=x.type==='clear',r
  notify({kind:clr?'cd ncap-clr':'cd',key:'cd',prio:1,ttl:clr?6000:9000,cls:x.demo?'demo':'',icon:clr?CHK:TRI,tag:`${clr?'زوال الخطر':'إنذار مبكر'} <em>${x.demo?'عيّنة':'الدفاع المدني'}</em>`,title:esc(rg.join(' · ')||(clr?'زوال الخطر':'إنذار مبكر')),
   more:`${rg.length?`<span class="rg">${rg.map(r=>`<i>${esc(r)}</i>`).join('')}</span>`:''}${x.demo?'عيّنة لشكل التنبيه — ليست إنذاراً حقيقياً':esc(tx)}${x.created_at?`<br><span style="opacity:.7">${esc(fmtT(x.created_at))}</span>`:''}${x.url?` · <a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">المصدر ↗</a>`:''}`});
  if(sound&&SND){sPlay(clr?'cdc':'cdw');try{navigator.vibrate&&navigator.vibrate(clr?[80]:[200,100,200])}catch(_){}}
- if(!clr&&rk.length){CD.flash={r:rk,until:Date.now()+9000};setTimeout(draw,9100);if(lay.track&&Date.now()-uiT>20000&&!sel&&selT===null){const ps=rk.map(r=>P(...SAR[r])),mx=ps.reduce((s,p)=>s+p[0],0)/ps.length,my=ps.reduce((s,p)=>s+p[1],0)/ps.length;setTimeout(()=>flyTo(mx,my,Math.max(base*1.4,Math.min(view.k,base*2.2))),400)}}
+ if(!clr&&rk.length){CD.flash={r:rk,until:Date.now()+9000};setTimeout(draw,9100);if(!UM&&lay.track&&Date.now()-uiT>20000&&!sel&&selT===null){const ps=rk.map(r=>P(...SAR[r])),mx=ps.reduce((s,p)=>s+p[0],0)/ps.length,my=ps.reduce((s,p)=>s+p[1],0)/ps.length;setTimeout(()=>flyTo(mx,my,Math.max(base*1.4,Math.min(view.k,base*2.2))),400)}}
  if(clr&&rk.length){CD.cflash={r:rk,until:Date.now()+7000};setTimeout(draw,7100)}
  draw()}
 function cdLayer(){const A=(CD.flash&&Date.now()<CD.flash.until?CD.flash.r:[]).map(r=>({r,c:0})).concat(CD.cflash&&Date.now()<CD.cflash.until?CD.cflash.r.map(r=>({r,c:1})):[]);if(!A.length)return '';const k=SQ(view.k),fs=12/view.k*1.0;
@@ -1932,7 +1932,7 @@ function ntClose(key){if(NQ.cur&&NQ.cur.o.key===key)NQ.cur.close();NQ.q=NQ.q.fil
 let tq=0;function alertSim(e0){return;
  const E=data.events;if(!E.length||document.hidden)return;const e=e0||E[tq++%E.length],fx=$('fx');if(!fx)return;
  sPlay('alert');try{navigator.vibrate&&navigator.vibrate([70,50,70])}catch(_){}const gi=GEO.ye.findIndex(f=>inside(e,f)),gn=gi>=0?GEO.ye[gi].n:null,place=gn?(AR[gn]||gn):(e.place||'البحر');
- const trk=lay.track&&Date.now()-cdF>15000&&!$('boot')&&!cv.classList.contains('on')&&Date.now()-uiT>20000&&!sel&&selT===null&&!flyA;
+ const trk=!UM&&lay.track&&Date.now()-cdF>15000&&!$('boot')&&!cv.classList.contains('on')&&Date.now()-uiT>20000&&!sel&&selT===null&&!flyA;
  notify({kind:'al',key:'al',ttl:5200,icon:IC_AL,tag:`${trk?'TRACK':'ALERT'} <em>${esc(place)}</em>`,decrypt:e.title,more:esc(`${TYP[e.t]?.n||''} · ${e.place||''} · ${e0?(e.src||'')+(e.srcs&&e.srcs.length>1?' +'+(e.srcs.length-1):''):'محاكاة للعرض'}`),onclick:()=>{const i=evs().indexOf(e);if(i>=0)showEv(i,1)}});
  if(trk){const g=(gn&&GS[gn])||{a:10000},[mx,my]=P(e.lon,e.lat);flyTo(mx,my,base*(g.a>30000?1.7:g.a>8000?2.3:3.1));
   if(gi>=0)setTimeout(()=>{const el=document.querySelector(`.gov[data-g="${gi}"]`);if(el){el.classList.remove('hl');void el.getBBox;el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),3300)}},1650)}
@@ -1990,7 +1990,7 @@ function navUI(){const b=$('zbk');if(!b)return;b.disabled=!NAVH.length;$('zbkn')
 function navPush(){const v={x:view.x,y:view.y,k:view.k},l=NAVH[NAVH.length-1];if(l&&Math.abs(l.k/v.k-1)<.01&&Math.hypot(l.x-v.x,l.y-v.y)<4)return;NAVH.push(v);if(NAVH.length>50)NAVH.shift();navUI()}
 function navBack(){const v=NAVH.pop();navUI();if(!v)return;SFX.ping&&SFX.ping();const r=mw.getBoundingClientRect(),W=r.width,Hh=viewH();flyTo((W/2-v.x)/v.k,(Hh/2-v.y)/v.k,v.k,650,1)}
 $('zbk').onclick=navBack;
-function zoomAnim(f,cx,cy,dur=380){clearTimeout(HMT);cancelAnimationFrame(flyA);navPush();const k0=view.k,x0=view.x,y0=view.y,k1=Math.max(kMin(),Math.min(kMax(),k0*f)),t0=performance.now();if(Math.abs(k1/k0-1)<.01)return;
+function zoomAnim(f,cx,cy,dur=380){clearTimeout(HMT);UM=1;cancelAnimationFrame(flyA);navPush();const k0=view.k,x0=view.x,y0=view.y,k1=Math.max(kMin(),Math.min(kMax(),k0*f)),t0=performance.now();if(Math.abs(k1/k0-1)<.01)return;
  const st=now=>{const q=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-q,3),k=k0*Math.pow(k1/k0,e);view.x=cx-(cx-x0)*k/k0;view.y=cy-(cy-y0)*k/k0;view.k=k;if(q<1){live();flyA=requestAnimationFrame(st)}else{flyA=0;commit()}};flyA=requestAnimationFrame(st)}
 function ripple(x,y,out){const d=document.createElement('div');d.className='dbz'+(out?' out':'');d.style.left=x+'px';d.style.top=y+'px';mw.appendChild(d);setTimeout(()=>d.remove(),550)}
 function dblTap(e){const t=performance.now(),p=[e.clientX,e.clientY];if(lastTap&&t-lastTap.t<330&&Math.hypot(p[0]-lastTap.p[0],p[1]-lastTap.p[1])<30){lastTap=null;const r=mw.getBoundingClientRect(),cx=p[0]-r.left,cy=p[1]-r.top,out=e.shiftKey||e.altKey||e.button===2;ripple(cx,cy,out);zoomAnim(out?1/2.5:2.5,cx,cy);uiT=Date.now();return true}lastTap={t,p};return false}
@@ -1998,10 +1998,10 @@ function kmPx(){const r=mw.getBoundingClientRect(),lat=Y1-((r.height/2-view.y)/v
 function kmTxt(km){return km>=1?(km>=10?Math.round(km):km.toFixed(1).replace(/\.0$/,''))+' كم':Math.round(km*1000)+' م'}
 function boxStart(e){const r=mw.getBoundingClientRect();ZB={x:e.clientX-r.left,y:e.clientY-r.top,id:e.pointerId};mw.setPointerCapture(e.pointerId);const b=$('zbox');b.hidden=false;Object.assign(b.style,{left:ZB.x+'px',top:ZB.y+'px',width:0,height:0})}
 function boxMove(e){const r=mw.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,b=$('zbox');Object.assign(b.style,{left:Math.min(x,ZB.x)+'px',top:Math.min(y,ZB.y)+'px',width:Math.abs(x-ZB.x)+'px',height:Math.abs(y-ZB.y)+'px'});ZB.w=Math.abs(x-ZB.x);ZB.h=Math.abs(y-ZB.y);ZB.cx=(x+ZB.x)/2;ZB.cy=(y+ZB.y)/2;b.dataset.km=kmTxt(ZB.w*kmPx())+' × '+kmTxt(ZB.h*kmPx()*LAT0)}
-function boxEnd(e){const b=$('zbox');b.hidden=true;const z=ZB;ZB=null;try{mw.releasePointerCapture(e.pointerId)}catch(_){}if(!z||!(z.w>12&&z.h>12))return;const r=mw.getBoundingClientRect(),W=r.width,Hh=viewH(),f=Math.min(W/z.w,Hh/z.h)*.92;flyTo((z.cx-view.x)/view.k,(z.cy-view.y)/view.k,view.k*f,700)}
+function boxEnd(e){UM=1;const b=$('zbox');b.hidden=true;const z=ZB;ZB=null;try{mw.releasePointerCapture(e.pointerId)}catch(_){}if(!z||!(z.w>12&&z.h>12))return;const r=mw.getBoundingClientRect(),W=r.width,Hh=viewH(),f=Math.min(W/z.w,Hh/z.h)*.92;flyTo((z.cx-view.x)/view.k,(z.cy-view.y)/view.k,view.k*f,700)}
 function sclUpd(){const el=$('scl');if(!el)return;const kp=kmPx(),want=110*kp,p=Math.pow(10,Math.floor(Math.log10(want))),n=[1,2,5,10].map(m=>m*p).filter(v=>v<=want).pop()||p;el.firstChild.style.width=(n/kp).toFixed(1)+'px';el.lastChild.textContent=kmTxt(n)}
 document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]'))return;if(!$('lgx').hidden||e.metaKey||e.ctrlKey)return;const r=mw.getBoundingClientRect(),c=[r.width/2,viewH()/2];let h=1;
- switch(e.key){case '+':case '=':zoomAnim(1.8,...c);break;case '-':case '_':zoomAnim(1/1.8,...c);break;case '0':case 'Home':navPush();fit();break;case 'Backspace':case 'b':case 'B':navBack();break;
+ switch(e.key){case '+':case '=':zoomAnim(1.8,...c);break;case '-':case '_':zoomAnim(1/1.8,...c);break;case '0':case 'Home':navPush();UM=0;fit();break;case 'Backspace':case 'b':case 'B':navBack();break;
   case 'ArrowLeft':navPush();view.x+=r.width*.25;live();break;case 'ArrowRight':navPush();view.x-=r.width*.25;live();break;case 'ArrowUp':navPush();view.y+=r.height*.25;live();break;case 'ArrowDown':navPush();view.y-=r.height*.25;live();break;default:h=0}
  if(h){e.preventDefault();uiT=Date.now()}});
 mw.addEventListener('contextmenu',e=>{if(e.target.closest('#map'))e.preventDefault()});
@@ -2092,7 +2092,7 @@ function sheet(s){if(!mq.matches)return;sst=s;const y=sheetY(s);as.style.transfo
  dl.addEventListener('click',e=>{if(e.target.closest('.dx'))return tog(false);const b=e.target.closest('[data-dk]');if(!b)return;const k=b.dataset.dk;if(k==='ships'&&EMBED&&!SHIPLIVE){tog(false);const sb=document.querySelector('[data-tab=ships]');if(sb)sb.click();try{sheet('full')}catch(_){}setTimeout(()=>{const m=document.querySelector('.mtw');if(m)m.scrollIntoView({block:'start',behavior:'smooth'})},450);return}lay[k]=!lay[k];b.setAttribute('aria-pressed',lay[k]);badge();render()});
 }
 new MutationObserver(()=>{const h=document.querySelector('#info h2');if(h&&!h.dataset.dx){h.dataset.dx=1;const n=h.firstChild;if(n&&n.nodeType===3)decrypt({set textContent(v){n.nodeValue=v}},n.nodeValue,500)}}).observe($('info'),{childList:true});
-side();const ro=new ResizeObserver(fit);ro.observe(mw);
+side();let RW=mw.getBoundingClientRect();const refit=()=>{const r=mw.getBoundingClientRect(),o=RW;RW=r;const h=HOME,v={...view};const moved=UM||h&&(Math.abs(v.k/h.k-1)>.01||Math.hypot(v.x-h.x,v.y-h.y)>4);fit();if(moved&&o.width&&o.height){const cx=(o.width/2-v.x)/v.k,cy=(o.height/2-v.y)/v.k;view.k=v.k;view.x=r.width/2-cx*v.k;view.y=r.height/2-cy*v.k;apply();draw()}};const ro=new ResizeObserver(refit);ro.observe(mw);
 // the coalition video show is PAUSED (owner's request) until new clips are added: set to false to bring it back (the dashboard switch «العرض المفاجئ» also works)
 const SHOW_PAUSED=true;if(SHOW_PAUSED){const st=document.createElement('style');st.textContent='#shwb{display:none!important}';document.head.appendChild(st)}
 const SHOW={on:false,done:false,items:[],ac:[]};
