@@ -63,9 +63,14 @@ PRE_PROTEST = re.compile(norm(r"(?:قبيل|قبل|استعدادا ل|تحضي�
 # 'بعد قطع طريق الكوستا برافا... تكدس للنفايات في بيروت': a leading 'after X' clause is the background; the story is what follows
 AFTER_BG = re.compile(r"^\s*(?:و)?بعد\s+[^\n]{3,80}?(?:\.{2,}|…|،|:)\s*")
 # an analysis / opinion headline about strikes ('غارات البقاع... رسائل آيزنكوت إلى الداخل') is not a new strike
-ANALYSIS = re.compile(norm(r"(?<![\w])(?:رسائل|رسالة|دلالات|أبعاد|ابعاد|قراءة في|خلفيات|ما وراء|ماذا وراء|تداعيات|كواليس|سيناريوهات)(?![\w])"))
+ANALYSIS = re.compile(norm(r"(?<![\w])(?:رسائل|رسالة|دلالات|أبعاد|ابعاد|قراءة في|خلفيات|ما وراء|ماذا وراء|تداعيات|كواليس|سيناريوهات|إلى الواجهة|الى الواجهة)(?![\w])"))
 ANALYSIS_LIVE = re.compile(norm(r"تستهدف|يستهدف|استهدفت|استهدف|تضرب|ضربت|اغارت|أغارت|على بلدة|على منطقة|على محيط|سقوط|قتلى|شهداء|جرحى|إصابة|اصابة"))
+# 'هدوء حذر في بيروت بعد ليلة من الاحتجاجات': a calm report, not an incident
+CALM = re.compile(norm(r"^(?:\S+\s+){0,3}?(?:هدوء|الهدوء)\s+(?:حذر|تام|يسود|نسبي|يخيم)"))
+# a party's source speaking to an outlet ('مصدر رفيع في حزب الله للLBCI: …') is a statement, not an incident
+PARTY_SRC = re.compile(norm(r"^(?:\S+\s+){0,3}?(?:في|من)\s+(?:حزب الله|حركة امل|حركة أمل|التيار الوطني الحر|القوات اللبنانية|الحزب)\s*[^:\n]{0,15}:"))
 def kind(t):
+    if CALM.search(norm(t)) or PARTY_SRC.search(norm(t)): return None
     if ANALYSIS.search(norm(t)) and not ANALYSIS_LIVE.search(norm(t)): return None
     m = AFTER_BG.match(t)
     if m and len(t) - m.end() >= 10: t = t[m.end():]
