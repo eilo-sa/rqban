@@ -63,6 +63,7 @@ chk("the army detonating an unexploded grenade is ordnance", E.kind("معلوم�
 chk("a party source's statement to an outlet ('…للLBCI:') is not a marker", E.kind("مصدر رفيع في حزب الله للLBCI: نحن أخلينا منشأة علي الطاهر قبل ثلاثة اسابيع من تفجيرها من قبل العدو الاسرائيلي") is None)
 chk("a calm report is not unrest", E.kind("مراسلة الحدث: هدوء حذر في بيروت بعد ليلة من احتجاجات أتباع حزب الله") is None)
 chk("a feature headline ('… إلى الواجهة..') is not unrest", E.kind("نفايات بيروت إلى الواجهة.. احتجاجات حزب الله تشل المطمر الرئيسي") is None)
+chk("'مسيرات مناصري حزب الله' are marches (unrest), not drones", E.kind('انطلاق مسيرات مناصري ميليشيا "حزب الله" في بيروت') == "unrest")
 chk("gathering is unrest", E.kind("أتباع حزب الله يتوافدون إلى شارع الحمرا في بيروت") == "unrest")
 chk("road reopening news is not a closure verb miss", E.kind("فتح طريق المطار بعد ساعات") != "road")
 chk("report on the port blast is a report, not an attack", E.kind("المحقق العدلي بانفجار مرفأ بيروت تسلم التقرير الفرنسي الذي يحدد فنيا أسباب الانفجار") == "doc")

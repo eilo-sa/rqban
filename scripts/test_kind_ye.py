@@ -115,6 +115,7 @@ chk("'نشدد على…' (a leader's statement) is no marker", F.kind("العل
 chk("a real aid delivery stays hum", F.kind("وصول قافلة مساعدات إغاثية إلى مدينة تعز") == "hum")
 chk("a 58-strike count is a tally, not one incident", F.kind("القوات الحكومية اليمنية: طائراتنا الحربية شنت 58 غارة جوية على مواقع وتجمعات مليشيا الحوثي في تعز") is None)
 chk("a handful of strikes stays an air strike", F.kind("محور تعز العسكري: 3 غارات استهدفت تحشيدات ومواقع للميليشيا في الشقب") == "air" and F.kind("10 غارات على مواقع الحوثي في صبر") == "air")
+chk("'672 عملية استهداف… في مختلف الجبهات' is a tally", F.kind("القوات الحكومية اليمنية: نفذنا 672 عملية استهداف ضد مليشيا الحوثي في مختلف جبهات القتال خلال الساعات الماضية") is None)
 p = F.locate("مصادر من الحديدة: ضربات جوية تستهدف مواقع عسكرية حوثية بمطار الحديدة", "air")
 chk("'بمطار الحديدة' is placed on Hodeidah airport", p and p[0] == "مطار الحديدة" and abs(p[1] - 14.753) < .01 and abs(p[2] - 42.9763) < .01 and p[3] == 3)
 chk("a facility keeps its real point (no spreading)", F.finalize("6ffa7a4b49", p) == (14.753, 42.9763))
