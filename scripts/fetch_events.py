@@ -853,6 +853,8 @@ FACILITY_STRIKE = re.compile(r"قصف\w*\s+(?:\S+\s+){0,3}?(?:قدرات|منش�
 ARTY = re.compile(r"مدفع\w*|هاون|قذائف|قذيفة|كاتيوشا|دبابة|دبابات|قنص|مواجهات|اشتباك\w*|معارك|جبهة|جبهات")
 def kind(text):
     if SUMMARY.search(text): return None
+    # a count of 20+ air strikes in one report is a tally of a period ('شنت 58 غارة جوية على مواقع… في تعز'), not one incident
+    if any(int(n) >= 20 for n in re.findall(r"(?<!\d)(\d{2,4})\s*(?:غارة|غارات|ضربة جوية|ضربات جوية)", text)): return None
     if heard_only(text): return "boom"   # explosions heard, cause not named: its own honest marker (owner, 15 Dec), absorbed later by the cause report
     if FACILITY_STRIKE.search(text) and not ARTY.search(text) and re.search(r"حوثي", text) and not re.search(r"(?:قصف|قصفت|قصفوا)\s+(?:ال)?حوثي|حوثي\w*\s+(?:\S+\s+){0,2}?(?:يقصف|قصف)", text): return "air"
     if FUNERAL.search(text) and not re.search(r"غارة|غارات|هجوم|استهداف", text): return None
