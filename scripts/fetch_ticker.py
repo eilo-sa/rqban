@@ -62,7 +62,17 @@ def channels():
 
 _POL = _news_policy()
 HOUSRC = _compile_many(BASE_HOUSRC, _POL.get("reject_sources_extra"))
-BAN = _compile_many(BASE_BAN, _POL.get("ban_phrases_extra"))
+_BAN_RAW = _compile_many(BASE_BAN, _POL.get("ban_phrases_extra"))
+_NEUTRAL = re.compile(r"أنصار\s*الله")
+
+class _Ban:
+    """Owner exception: the phrase «أنصار الله» alone, inside text from a trusted source, is not a ban reason
+    (the item is shown unchanged). Every other hostile wording still bans."""
+    def __init__(self, rx): self.rx = rx; self.pattern = rx.pattern
+    def search(self, t, *a):
+        return self.rx.search(_NEUTRAL.sub(" ", t or ""), *a)
+
+BAN = _Ban(_BAN_RAW)
 
 if __name__ == "__main__":
     # Google News is retired. The news stream is produced by fetch_breaking from the
