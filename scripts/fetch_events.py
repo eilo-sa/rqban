@@ -675,6 +675,7 @@ def nominatim_refine(text, label, la, lo, lv, govs):
 def locate(text, k, force_tgt=False):
     """-> (name, lat, lon, level, role, side, govs): the most specific place the text supports, consistent with the governorate it names"""
     text = re.sub(r"[\u064B-\u065F\u0670\u0640]", "", text)   # vowel marks / tatweel ('تَعِز', 'بعُزْلَة') never hide a place name
+    text = re.sub(r"(?<![\w])(?:ب|و)?(مفرق|جولة)\s+(?:ال)?\S+(?=\s+(?:ب|في\s+)?مديرية\s)", r"\1", text)   # 'مفرق المخا بمديرية موزع': a junction named after a town lies in the district named, not in that town
     P = places(text)
     fc = facility(text)
     if fc and not force_tgt:   # a verified facility is the most precise place the text can give

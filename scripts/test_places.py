@@ -76,4 +76,8 @@ r = fe.poi_refine("القوات الحكومية اليمنية: مليشيا ا
 check(r and "الثورة" in r[0], "Al-Thawra hospital, not the Yemeni-Swedish one: %s" % (r,))
 r = fe.poi_refine("قصف حوثي يستهدف المستشفى اليمني السويدي في تعز", 13.58, 44.02, 2, {"تعز"})
 check(r and "السويدي" in r[0], "the Yemeni-Swedish hospital when the text names it")
+_saved_di, _saved_gi = fe._DI, fe._GI; fe._DI = None; fe._GI = {}
+r = fe.locate("وسائل إعلام تابعة لأنصار الله الحوثيين: هجوم يستهدف مفرق المخا بمديرية موزع في تعز", "clash")
+check(r and r[0].startswith("موزع"), "a junction named after Mokha in Mawza district is in Mawza, not Mokha town: %s" % (r,))
+fe._DI, fe._GI = _saved_di, _saved_gi
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
