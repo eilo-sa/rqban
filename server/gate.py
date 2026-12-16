@@ -252,13 +252,22 @@ def boot_guard(src, work, log=print, send=None, now=time.time):
     if len(d["boots"]) >= 3: return rollback(src, work, "المشغّل توقف %d مرات خلال 5 دقائق بعد التحديث" % len(d["boots"]), log, send)
     return False
 
+def severe(p):
+    """owner, 16 Dec: a late source (outside the code's control) must not undo a good deploy. Roll back only when the deploy
+    clearly broke the platform: a fetch lane died, a page is missing/empty, or several sources fail together."""
+    p = p or {}
+    hard = {k: v for k, v in p.items() if k.startswith(("lane:", "page:"))}
+    feeds = {k: v for k, v in p.items() if k.startswith("feed:")}
+    if len(feeds) >= 3: hard.update(feeds)
+    return hard
+
 def probation(src, work, problems, restart, log=print, send=None, sleep=time.sleep, now=time.time):
     """thread: at the end of the probation of a deploy, roll back if the deploy broke a healthy platform"""
     while True:
         try:
             st = load_state(work); d = st.get("deploy")
             if d and now() - d.get("at", 0) >= PROBATION_MIN * 60:
-                p = problems() if d.get("healthy_before") else {}
+                p = severe(problems()) if d.get("healthy_before") else {}
                 if p:
                     if rollback(src, work, "بعد التحديث: " + "؛ ".join(list(p.values())[:3])[:200], log, send): restart(); return
                 else:

@@ -43,7 +43,7 @@ st = G.load_state(work); st["deploy"]["at"] -= G.PROBATION_MIN * 60 + 5; G.save_
 class Stop(Exception): pass
 def stop(_): raise Stop
 rs = []
-try: G.probation(src, work, lambda: {"x": "صفحة اليمن مفقودة"}, lambda: rs.append(1), sleep=stop)
+try: G.probation(src, work, lambda: {"page:x": "صفحة اليمن مفقودة"}, lambda: rs.append(1), sleep=stop)
 except Stop: pass
 chk("probation rolls back a deploy that broke a healthy site", rs == [1] and sh("git", "rev-parse", "HEAD", cwd=src) == c1)
 open(os.path.join(up, "a.py"), "w").write("x = 4\n"); c6 = commit("good")
@@ -52,6 +52,8 @@ st = G.load_state(work); st["deploy"]["at"] -= G.PROBATION_MIN * 60 + 5; G.save_
 try: G.probation(src, work, lambda: {}, lambda: rs.append(2), sleep=stop)
 except Stop: pass
 chk("a healthy deploy passes probation", G.load_state(work).get("last_good") == c6 and sh("git", "rev-parse", "HEAD", cwd=src) == c6)
+chk("severe: one late source never rolls back", G.severe({"feed:a": "x", "audit:yemen": "y", "review:yemen": "z"}) == {})
+chk("severe: lane/page or 3+ sources do", set(G.severe({"lane:l": 1, "feed:a": 1})) == {"lane:l"} and len(G.severe({"feed:a": 1, "feed:b": 1, "feed:c": 1})) == 3)
 # environment-only failures (the running version fails the same way) never block
 calls = []
 def envfail(s, sha): calls.append(sha); return ["فشل الاختبار t.py: مكتبة ناقصة"]
