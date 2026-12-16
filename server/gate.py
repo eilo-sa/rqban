@@ -119,8 +119,28 @@ def check_commit(src, sha, **kw):
         r = subprocess.run(["git", "-C", src, "archive", "--format=tar", sha], capture_output=True, timeout=180)
         if r.returncode: return ["تعذر استخراج الإصدار: " + r.stderr.decode(errors="replace")[:100]]
         tarfile.open(fileobj=io.BytesIO(r.stdout)).extractall(d)
-        return check_tree(d, **kw)
+        return isolated_check(d, **kw)
     finally: shutil.rmtree(d, ignore_errors=True)
+
+CHECK_MAX = 2 * 3600   # a check that runs longer than this is reported (overridable from Telegram), never left hanging
+def low_prio():
+    """the check must never slow the live platform: lowest CPU priority and idle disk priority (Linux), when available"""
+    pre = []
+    if shutil.which("nice"): pre += ["nice", "-n", "19"]
+    if shutil.which("ionice"): pre += ["ionice", "-c", "3"]
+    return pre
+def isolated_check(d, run_tests=True, **kw):
+    """run check_tree in its OWN process at the lowest priority: the platform's fetchers (threads of the runner) keep the CPU,
+    the disk and the Python interpreter lock, so a deploy check never makes the map late, and the runner never crashes with it"""
+    code = ("import sys,json;sys.path.insert(0,%r);import gate;print('RQGATE'+json.dumps(gate.check_tree(%r,run_tests=%r),ensure_ascii=False))"
+            % (os.path.dirname(os.path.abspath(__file__)), d, bool(run_tests)))
+    try:
+        r = subprocess.run(low_prio() + ["python3", "-c", code], capture_output=True, text=True, timeout=CHECK_MAX)
+    except subprocess.TimeoutExpired:
+        return ["الاختبار الكامل تجاوز المهلة (%d دقيقة) على السيرفر" % (CHECK_MAX // 60)]
+    line = next((l for l in r.stdout.splitlines()[::-1] if l.startswith("RQGATE")), None)
+    if line is None: return ["الاختبار تعذّر تشغيله: " + ((r.stderr or "").strip().splitlines() or ["؟"])[-1][:120]]
+    return json.loads(line[6:])
 
 # ---------------------------------------------------------------- deploy
 def pull(src, work, log=print, send=None, healthy=None, check=check_commit, send_btn=None):
