@@ -45,8 +45,21 @@ KINDS = {
         "hum": "حدث إنساني (مساعدات، نزوح، إجلاء)",
         "boom": "سماع دوي انفجارات فقط دون ذكر سببها",
     },
+    # Iran (trial, neutral monitoring): the rules' own kinds, described without colouring
+    "iran": {
+        "strike": "ضربة جوية أو صاروخية أو غارة",
+        "intercept": "اعتراض صاروخ أو مسيّرة / تصدٍّ للدفاع الجوي",
+        "blast": "انفجار أو تفجير",
+        "fire": "حريق أو حادث صناعي",
+        "protest": "احتجاج أو تظاهر أو إضراب",
+        "security": "إجراء أمني: اعتقال، إعدام، اغتيال، إطلاق نار، مداهمة",
+        "outage": "انقطاع كهرباء أو إنترنت أو مياه أو اتصالات",
+        "naval": "حادث بحري: ناقلة أو سفينة (احتجاز، استهداف، إصابة)",
+        "mov": "تحرك أو حشد عسكري",
+        "boom": "سماع دوي انفجارات فقط دون ذكر سببها",
+    },
 }
-COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان"}
+COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران"}
 
 
 def now(): return datetime.now(timezone.utc)
@@ -161,6 +174,10 @@ def locate_with(country, F, q, kind_hint):
             if not p: return None
             fin = F.finalize("rv:" + q, p)
             return p[0], fin[0], fin[1], p[3], (p[6][0] if p[6] else F.gov_of(fin[0], fin[1]))
+        if country == "iran":   # only a place the rules' own gazetteer names exactly once; the model never gives coordinates
+            import ir_events as IE
+            p = IE.place(q)
+            return (p["ar"], p["lat"], p["lon"], 1 if p.get("acc") == 1 else 2, None) if p else None
         p = F.locate(q)
         if not p: return None
         return p["place"], p["lat"], p["lon"], p.get("prec", 1), p.get("gov")
@@ -182,12 +199,13 @@ def decide(country, F, e, ai, in_ksa):
     if loc:
         pl, la, lo, prec, gov = loc
         d = km(la, lo, e["lat"], e["lon"])
-        if in_ksa(la, lo): return "keep", loc, "reviewer point inside the Kingdom: refused"
+        if country != "iran" and in_ksa(la, lo): return "keep", loc, "reviewer point inside the Kingdom: refused"   # (Iran's Gulf coast falls inside the coarse Kingdom outline)
         if ai.get("governorate") and gov and norm_g(gov) != norm_g(ai["governorate"]): return "keep", loc, "gazetteer place outside the governorate the text names"
         # move only to a strictly more precise place: an equal-level answer (a city or district name the
         # rule reader already used) only swaps one rough point for another and can undo the rule that puts
         # strikes on Houthi positions on Houthi-held ground
-        if (prec or 0) <= (e.get("prec") or 0): pass
+        # Iran counts precision the other way round (1 = exact site, 2 = a few km): lower is better there
+        if ((prec or 9) >= (e.get("prec") or 9)) if country == "iran" else ((prec or 0) <= (e.get("prec") or 0)): pass
         elif d >= MOVE_KM: act.append("move")
     if new_type: act.append("type")
     return ("+".join(act) or "keep"), loc, ""
@@ -256,7 +274,7 @@ def publish_summary(R, path="review.json"):
     tmp = path + ".tmp"; json.dump(out, open(tmp, "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(tmp, path)
 
 
-def apply(items, now_=None, path=REV_F):
+def apply(items, now_=None, path=REV_F, country=None):
     """called by fetch_events on every run, just before it writes events.json: puts each reviewed event on the
     reviewer's place / kind (apply mode only) and marks it rv=ok|fix. Returns {"on": bool} for the page."""
     R = load_reviews(path)
@@ -264,6 +282,7 @@ def apply(items, now_=None, path=REV_F):
     fresh = (ts(R.get("updated")) or datetime(2000, 1, 1, tzinfo=timezone.utc)) > (now_ or now()) - timedelta(minutes=10)
     try: from ksa import in_ksa
     except Exception: in_ksa = lambda a, b: False
+    if country == "iran": in_ksa = lambda a, b: False
     cut = (now_ or now()) - timedelta(hours=WINDOW_H)
     for e in items:
         r = R["items"].get(e["id"])

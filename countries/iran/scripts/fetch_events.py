@@ -51,7 +51,10 @@ def main():
         if e["id"] in have or age >= KEEP_H: continue
         if E.kind(e.get("title", "")): ev.append(e)
     ev.sort(key=lambda e: e["t"], reverse=True)
-    doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "review": {"on": False}, "audit": {"unplaced": unplaced, "no_kind": nokind, "input": len(items), "skipped": skipped[-30:][::-1]}, "items": ev[:80]}
+    try:
+        sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts")); import review_core; review = review_core.apply(ev[:80], country="iran")
+    except Exception as ex: print("review apply skipped:", ex); review = {"on": False}
+    doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "review": review, "audit": {"unplaced": unplaced, "no_kind": nokind, "input": len(items), "skipped": skipped[-30:][::-1]}, "items": ev[:80]}
     try: prev = json.load(open("events.json", encoding="utf-8"))
     except Exception: prev = {}
     if prev.get("items") == doc["items"] and prev.get("audit") == doc["audit"]: print("no change"); return

@@ -68,6 +68,21 @@ chk("a changed title is not covered by an old review", "rv" not in items[0] and 
 old = dict(e, t="2026-01-01T00:00:00Z"); rv["items"]["a1"]["loc"] = ["مطار الحديدة", 14.753, 42.9763, 3, "الحديدة"]; json.dump(rv, open(p, "w"))
 items = [old]; R.apply(items, path=p)
 chk("events older than 24 h are never edited", items[0]["lat"] == 14.834)
+# Iran: the reviewer's place comes only from the room's own gazetteer (places_ir.json), the kind from the neutral list
+sys.path.insert(0, os.path.join(HERE, "..", "countries", "iran", "scripts"))
+import fetch_events as _unused  # noqa (yemen's stays first on sys.modules; Iran's locator is ir_events)
+import ir_events as IE
+chk("Iran kinds are the rules' kinds", set(R.KINDS["iran"]) >= {"strike", "intercept", "blast", "fire", "protest", "security", "outage", "naval", "mov", "boom"} and R.COUNTRY_AR["iran"] == "إيران")
+loc = R.locate_with("iran", None, "نطنز", "blast")
+chk("Iran place comes from the gazetteer", loc and loc[1] and 30 < loc[1] < 35 and loc[4] is None)
+chk("Iran: unknown place -> no location", R.locate_with("iran", None, "مكان غير موجود", "blast") is None)
+ei = {"id": "i1", "t": T, "type": "blast", "lat": 32.0, "lon": 53.0, "place": "إيران", "prec": 2, "title": "انفجار في محطة بوشهر النووية"}
+act, loc, why = R.decide("iran", None, ei, AI(kind="blast", place="محطة بوشهر النووية", confidence="high"), in_ksa)
+chk("Iran: a more exact place (1 = exact site) moves the pin", "move" in act and loc)
+act2, _, _ = R.decide("iran", None, dict(ei, prec=1), AI(kind="blast", place="نطنز", confidence="high"), in_ksa)
+chk("Iran: an equal-or-rougher place never moves it", "move" not in act2)
+act, loc, why = R.decide("iran", None, ei, AI(kind="blast", place="محطة بوشهر النووية", confidence="medium"), in_ksa)
+chk("Iran: medium confidence -> keep", act == "keep")
 # without a key the lane does nothing
 os.environ.pop("ANTHROPIC_API_KEY", None); cwd = os.getcwd(); os.chdir(d)
 chk("no key -> no work", R.run("yemen") == 0); os.chdir(cwd)
