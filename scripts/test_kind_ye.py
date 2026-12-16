@@ -111,6 +111,8 @@ chk("a fresh incident with casualties stays a marker", F.kind("مقتل 3 مدن
 _t = "نشر المركز الإعلامي للقوات المسلحة اليمنية مشاهد قال إنها توثق استهداف طائرات مسيرة تابعة للمنطقة العسكرية السادسة آليات وتجمعات وتحصينات للحوثيين في جبهات جنوب شرقي محافظة الجوف."
 _p = F.locate(_t, "drone"); _la, _lo = F.finalize("0323070f53", _p)
 chk("drone strikes ON Houthi positions sit on Houthi-held ground (Jawf)", F.side_at(_lo, _la) == "hou" and F.gov_of(_la, _lo) == "الجوف")
+chk("'نشدد على…' (a leader's statement) is no marker", F.kind("العليمي: نشدد على تكامل الجهود الحكومية للاستجابة للاحتياجات الإنسانية والمعيشية في تعز") is None)
+chk("a real aid delivery stays hum", F.kind("وصول قافلة مساعدات إغاثية إلى مدينة تعز") == "hum")
 p = F.locate("مصادر من الحديدة: ضربات جوية تستهدف مواقع عسكرية حوثية بمطار الحديدة", "air")
 chk("'بمطار الحديدة' is placed on Hodeidah airport", p and p[0] == "مطار الحديدة" and abs(p[1] - 14.753) < .01 and abs(p[2] - 42.9763) < .01 and p[3] == 3)
 chk("a facility keeps its real point (no spreading)", F.finalize("6ffa7a4b49", p) == (14.753, 42.9763))
