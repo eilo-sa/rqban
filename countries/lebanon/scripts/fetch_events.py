@@ -46,6 +46,7 @@ def _load_kinds():
     except OSError: pass
     return out
 EXT_KINDS = _load_kinds()
+WEATHER_CLOSE = re.compile(norm(r"(?:بسبب|جراء|نتيجة|بفعل|لـ?)\s*(?:\S+\s+){0,2}?(?:ال)?(?:ثلوج|ثلج|العاصفة|عاصفة|السيول|سيول|الأمطار|أمطار|امطار|الضباب|ضباب|الجليد|جليد|انهيار|الانهيار|تساقط)"))
 NONSEC = re.compile(norm(r"الهندسة المالية|مصرف لبنان|حاكم المصرف|المصارف|الودائع|المودعين"))   # financial / banking files: not a map subject at all
 # a weapon named only as what a targeted site makes or stores ('sites for manufacturing missiles') is not a missile / drone attack
 WEAPON_SITE = re.compile(norm(r"(?:تصنيع|لتصنيع|انتاج|لانتاج|مخزن|مخازن|لتخزين|تخزين|مستودع\w*|منصة|منصات|ورشة|ورش|مصنع|مصانع)\s+(?:\S+\s+){0,1}?[\x22“”]?(?:ال)?(?:صواريخ|صاروخ|مسيرات|مسيرة)"))
@@ -76,6 +77,7 @@ def kind(t):
     if m and len(t) - m.end() >= 10: t = t[m.end():]
     raw = t; t = norm(t)
     if NONSEC.search(t): return None
+    if WEATHER_CLOSE.search(t): return None   # 'طريق ترشيش زحلة مقطوعة بسبب تراكم الثلوج': a road shut by snow/storm is traffic news, not a security closure
     if REPORT_RX.search(t) and not LIVE_RX.search(t): return None if TALK.search(t) else "doc"   # a politician's statement that mentions an investigation is a statement, not a report marker   # a report / court / investigation about something: its own marker, never an attack
     if heard_only(raw): return "boom"   # explosions heard, cause not named: «دوي انفجارات — السبب غير معروف» (owner, 15 Dec), absorbed later by the cause report
     for key, rx, need, no in EXT_KINDS:   # dashboard-defined kinds first

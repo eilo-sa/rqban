@@ -189,4 +189,6 @@ chk("an event stored under the previous geocoder version is kept and re-checked"
 os.chdir(_cwd)
 
 chk("'كبيرة' (big) is not the village Bireh", not E.PL_RX or not any(m.group(1) == E.norm("بيرة") for m in E.PL_RX.finditer(E.norm("سيكون جاهزا ل عملية كبيرة خلال أيام"))))
+chk("a road shut by snow is traffic news, not a security closure", E.kind("التحكم المروري: طريق ترشيش زحلة مقطوعة أمام كافة الآليات بسبب تراكم الثلوج") is None)
+chk("protesters closing a road is still a closure", E.kind("مراسل الجديد: مناصرو \"حزب الله\" قطعوا جسر الرينغ") == "road")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
