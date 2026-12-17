@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """«أخبار لم تُضف على الخريطة» (no network): one organized message per country, each post sent once, nothing new -> nothing sent,
 a failed send is retried next time, long lists are split between items."""
-import sys, os, tempfile
+import sys, os, tempfile, json
+from datetime import datetime, timezone
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import unmapped_report as U
 ok = bad = 0
@@ -70,4 +71,22 @@ chk("a post missing from the ticker says what passed and the likely cause", "م�
 chk("no place: says the kind was known and why it is not drawn", "عُرف نوعه «غارة»" in txt and "بدل أن يُخمَّن" in txt)
 chk("no kind: names the word seen", "ورد فيه «القتال»" in txt)
 chk("the plain 'unknown' reason is gone", "غير مرسوم (لم تُسجَّل" not in txt)
+# the second reader's decisions: only what matters, with the evidence, each once
+NOW = datetime.now(timezone.utc); AT = NOW.strftime("%Y-%m-%dT%H:%M:%SZ")
+RV = {"apply": False, "apply_kind": False, "decisions": [
+    {"id": "e1", "at": AT, "act": "move", "why": "", "was": ["air", "الحديدة", 14.8, 43.2, 1], "loc": ["مطار الحديدة", 14.75, 43.0, 2, None],
+     "ai": {"incident": True, "kind": "air", "place": "مطار الحديدة", "facility": "مطار الحديدة", "governorate": "الحديدة", "confidence": "high"}},
+    {"id": "e2", "at": AT, "act": "keep", "why": "model: not an incident (logged only)", "was": ["air", "صنعاء", 15.3, 44.2, 1], "loc": None,
+     "ai": {"incident": False, "kind": "other", "place": "", "facility": "", "governorate": "", "confidence": "high"}},
+    {"id": "e3", "at": AT, "act": "keep", "why": "", "was": ["air", "تعز", 13.5, 44.0, 1], "loc": None, "ai": {"incident": True, "kind": "air", "place": "تعز", "confidence": "high"}},
+    {"id": "e4", "at": "2020-01-01T00:00:00Z", "act": "move", "why": "", "was": ["air", "x", 1, 1, 1], "loc": ["y", 2, 2, 2, None], "ai": {}}]}
+TT = {"e1": {"title": "ضربات جوية بمطار الحديدة"}, "e2": {"title": "ترمب يعلق على الحرب"}, "e3": {"title": "غارة على تعز"}}
+txt, ks = U.review_message("yemen", RV, TT, set(), now=NOW)
+chk("review report: only what matters (move + not-an-incident), agreement counted", txt and "ضربات جوية بمطار الحديدة" in txt and "ترمب يعلق" in txt and "غارة على تعز" not in txt and "تطابق رأيه مع الخريطة في 1" in txt and len(ks) == 2)
+chk("review report: evidence and shadow mode are stated", "تجريبي" in txt and "ما استخرجه من النص" in txt and "سيُنقل لو فُعّل التعديل" in txt and "يبعد" in txt and "ليس حدثاً ميدانياً" in txt)
+chk("review report: old decisions (> 6 h) are not reported", "x" not in [l for l in txt.splitlines() if l.startswith("4)")] and len(ks) == 2)
+chk("review report: once only", U.review_message("yemen", RV, TT, set(ks), now=NOW) == (None, []))
+rsent = []; w6 = tempfile.mkdtemp(); os.makedirs(w6 + "/lebanon")
+json.dump(RV, open(w6 + "/review.json", "w")); json.dump({"items": [dict(id=k, **v) for k, v in TT.items()]}, open(w6 + "/events.json", "w"))
+chk("review tick sends one message then nothing new", U.review_tick(w6, lambda: ["yemen", "lebanon"], lambda m: rsent.append(m) or True) == 1 and U.review_tick(w6, lambda: ["yemen", "lebanon"], lambda m: rsent.append(m) or True) == 0 and len(rsent) == 1)
 print("unmapped report checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

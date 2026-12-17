@@ -9,7 +9,7 @@ from datetime import datetime, timezone, timedelta
 EVERY = int(os.environ.get("RQ_UNMAPPED_EVERY", "10")) * 60   # owner, 15 Dec: an hour is too long for a missed incident
 HOURS = os.environ.get("RQ_UNMAPPED_HOURS", "2")              # each post is reported once: a short window read often (overlap covers a missed run)
 COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران"}
-KIND_AR = {"air": "غارة", "drone": "مسيّرة/صاروخ", "clash": "اشتباك/قصف", "sea": "بحري", "hum": "إنساني", "boom": "دوي انفجارات",
+KIND_AR = {"other": "غير حدث", "strike": "ضربة جوية/صاروخية", "intercept": "اعتراض", "security": "إجراء أمني", "outage": "انقطاع", "naval": "حادث بحري", "protest": "احتجاج", "sea": "بحري", "air": "غارة", "drone": "مسيّرة/صاروخ", "clash": "اشتباك/قصف", "sea": "بحري", "hum": "إنساني", "boom": "دوي انفجارات",
            "blast": "نسف وتفجير", "mov": "تحرك قوات", "road": "قطع طرق", "unrest": "احتجاج", "fire": "حريق", "ord": "ذخائر",
            "doc": "تقرير/تحقيق", "smg": "تهريب", "mine": "ألغام", "arr": "اعتقال", "apl": "نداء"}
 
@@ -184,6 +184,84 @@ def loop(src, www, work, countries, send):
         except Exception as e: print("unmapped report failed:", type(e).__name__, flush=True)
         time.sleep(EVERY)
 
+# ---- «القارئ الآلي»: what the second reader (Claude Haiku) decided about an event and WHY (owner, 17 Dec)
+REVIEW_EVERY = int(os.environ.get("RQ_REVIEW_REPORT_EVERY", "10")) * 60
+REVIEW_WHY = {"model: not an incident (logged only)": "رأى القارئ أن النص ليس حدثاً ميدانياً محدداً (تصريح أو تحليل أو حصيلة…). لم يُحذف الحدث، فالحذف ليس من صلاحيته؛ يُسجَّل للمراجعة فقط",
+              "reviewer point inside the Kingdom: refused": "رُفض نقل الدبوس: المكان الذي اقترحه داخل المملكة (قاعدة: لا نقاط داخل الأراضي السعودية)",
+              "gazetteer place outside the governorate the text names": "رُفض نقل الدبوس: المكان الذي اقترحه خارج المحافظة التي يذكرها النص"}
+CONF_AR = {"high": "عالية", "medium": "متوسطة", "low": "منخفضة"}
+def _km(a, b, c, d):
+    import math
+    return math.hypot((a - c) * 111.32, (b - d) * 111.32 * math.cos(math.radians(a)))
+def review_message(slug, R, titles, sent, now=None):
+    """-> (text or None, keys). Reports only the decisions that matter: a correction (or one it would make in shadow mode), a text it judged not an
+    incident, or a correction the guards refused. Every line carries the evidence; each decision is sent once."""
+    now = now or datetime.now(timezone.utc); rows = []
+    apply_ = bool(R.get("apply")); apply_kind = bool(R.get("apply_kind"))
+    total = agree = 0
+    for d in R.get("decisions") or []:
+        try: age = (now - datetime.fromisoformat(str(d.get("at", "")).replace("Z", "+00:00"))).total_seconds()
+        except Exception: continue
+        if age > 6 * 3600: continue
+        total += 1
+        act = d.get("act") or "keep"; why = d.get("why") or ""
+        key = "rv|%s|%s|%s" % (d.get("id"), act, why[:24])
+        important = ("move" in act) or ("type" in act) or why in REVIEW_WHY
+        if not important: agree += 1; continue
+        if key in sent: continue
+        rows.append((d, act, why, key))
+    if not rows: return None, []
+    L = ["🤖 القارئ الآلي (Claude Haiku) — %s" % COUNTRY_AR.get(slug, slug),
+         "الوضع: " + ("فعلي (يعدّل الخريطة)" if apply_ else "تجريبي — يسجّل قراراته ولا يعدّل الخريطة"),
+         "قرأ %d حدثاً في آخر 6 ساعات؛ تطابق رأيه مع الخريطة في %d، والباقي أدناه:" % (total, agree), "━━━━━━━━━━━━"]
+    keys = []
+    for n, (d, act, why, key) in enumerate(rows[:12], 1):
+        t = titles.get(d.get("id")) or {}; ai = d.get("ai") or {}; was = d.get("was") or []
+        L += ["", "%d) %s" % (n, (t.get("title") or "(نص غير متاح)")[:200])]
+        if ai: L.append("📖 ما استخرجه من النص: النوع «%s» · المكان «%s»%s%s · الثقة %s" % (
+            KIND_AR.get(ai.get("kind"), ai.get("kind") or "—"), ai.get("place") or "—", (" · المنشأة «%s»" % ai["facility"]) if ai.get("facility") else "",
+            (" · المحافظة «%s»" % ai["governorate"]) if ai.get("governorate") else "", CONF_AR.get(ai.get("confidence"), ai.get("confidence") or "—")))
+        if was: L.append("📍 على الخريطة الآن: النوع «%s» · المكان «%s»" % (KIND_AR.get(was[0], was[0] or "—"), was[1] or "—"))
+        if "move" in act and d.get("loc"):
+            loc = d["loc"]; dist = ""
+            try: dist = " (يبعد %.0f كم)" % _km(loc[1], loc[2], was[2], was[3])
+            except Exception: pass
+            L.append("➡️ %s نقل الدبوس إلى «%s»%s لأن المكان الذي استخرجه من النص أدقّ من المكان الحالي، والإحداثيات من دليل أماكننا لا من الذكاء الاصطناعي" % ("طُبّق:" if apply_ else "سيُنقل لو فُعّل التعديل:", loc[0], dist))
+        if "type" in act:
+            L.append("🔁 %s تغيير النوع إلى «%s» لأن النص يصف ذلك" % ("طُبّق:" if (apply_ and apply_kind) else "لن يُطبَّق الآن (تعديل النوع مغلق):", KIND_AR.get(ai.get("kind"), ai.get("kind"))))
+        if why in REVIEW_WHY: L.append("⚖️ " + REVIEW_WHY[why])
+        keys.append(key)
+    if len(rows) > 12: L += ["", "…و%d قراراً آخر (تظهر في الدورة التالية)" % (len(rows) - 12)]
+    L += ["", "لو رأيت أن قراره خاطئ أرسل لي الخبر ويُصحَّح من جذره."]
+    return "\n".join(L), keys
+
+def review_tick(work, countries, send):
+    sp = os.path.join(work, "review_sent.json")
+    try: sent = json.load(open(sp, encoding="utf-8"))
+    except Exception: sent = []
+    have = set(sent); out = 0
+    for slug in countries():
+        wd = work if slug == "yemen" else os.path.join(work, slug)
+        try: R = json.load(open(os.path.join(wd, "review.json"), encoding="utf-8"))
+        except Exception: continue
+        try: titles = {e["id"]: e for e in json.load(open(os.path.join(wd, "events.json"), encoding="utf-8")).get("items", []) if e.get("id")}
+        except Exception: titles = {}
+        text, keys = review_message(slug, R, titles, have)
+        if not text: continue
+        if all(send(c) for c in _chunks(text)): sent += [k for k in keys if k not in have]; have.update(keys); out += 1
+    sent = sent[-3000:]
+    try: json.dump(sent, open(sp + ".tmp", "w", encoding="utf-8")); os.replace(sp + ".tmp", sp)
+    except OSError: pass
+    return out
+
+def review_loop(work, countries, send):
+    time.sleep(360)
+    while True:
+        try: review_tick(work, countries, send)
+        except Exception as e: print("review report failed:", type(e).__name__, flush=True)
+        time.sleep(REVIEW_EVERY)
+
 def start(src, www, work, countries, send, send_btn=None):
+    threading.Thread(target=review_loop, args=(work, countries, send), daemon=True, name="review_report").start()
     threading.Thread(target=loop, args=(src, www, work, countries, send), daemon=True, name="unmapped_report").start()
     threading.Thread(target=ticker_loop, args=(www, work, countries, send, send_btn), daemon=True, name="ticker_report").start()
