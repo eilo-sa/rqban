@@ -128,4 +128,6 @@ chk("air strikes on missile stores are air", F.kind("غارات تستهدف م�
 chk("a Houthi missile launch stays drone", F.kind("الحوثيون يطلقون صاروخا باليستيا باتجاه مأرب") == "drone")
 chk("reporter: blasts in Sanaa, no cause = boom", F.kind("مراسل الجزيرة: انفجارات في العاصمة اليمنية صنعاء") == "boom")
 chk("blasts from air strikes keep their cause", F.kind("انفجارات في صنعاء جراء غارات جوية") == "air")
+chk("artillery and rocket launchers are a clash, not a missile", F.kind('أعلن المركز الإعلامي للقوات المسلحة اليمنية عن استهداف مواقع وتجمعات وإمدادات تابعة للحوثيين في جبهات محافظتي مأرب والجوف باستخدام المدفعية وراجمات الصواريخ ضمن عملية "فجر اليمن".') == "clash")
+chk("a ballistic missile on Marib stays drone", F.kind("الحوثيون يطلقون صاروخا باليستيا على مدينة مأرب") == "drone")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
