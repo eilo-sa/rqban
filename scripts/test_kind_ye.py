@@ -130,4 +130,6 @@ chk("reporter: blasts in Sanaa, no cause = boom", F.kind("مراسل الجزي�
 chk("blasts from air strikes keep their cause", F.kind("انفجارات في صنعاء جراء غارات جوية") == "air")
 chk("artillery and rocket launchers are a clash, not a missile", F.kind('أعلن المركز الإعلامي للقوات المسلحة اليمنية عن استهداف مواقع وتجمعات وإمدادات تابعة للحوثيين في جبهات محافظتي مأرب والجوف باستخدام المدفعية وراجمات الصواريخ ضمن عملية "فجر اليمن".') == "clash")
 chk("a ballistic missile on Marib stays drone", F.kind("الحوثيون يطلقون صاروخا باليستيا على مدينة مأرب") == "drone")
+chk("a party media center's footage of earlier strikes is not a new incident", F.kind("مشاهد ليلية نشره المركز الإعلامي للقوات المسلحة اليمنية قال إنها من استهدافات القوة الصاروخية مواقع وتجمعات الحوثيين في جبهات مأرب وجنوبي الجوف") is None)
+chk("footage of a new blaze is still an incident", F.kind("مشاهد تظهر اشتعال النيران في ميناء الحديدة بعد غارات جوية") == "air")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
