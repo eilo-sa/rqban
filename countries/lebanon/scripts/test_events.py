@@ -194,4 +194,7 @@ chk("protesters closing a road is still a closure", E.kind("مراسل الجد�
 chk("'قضاء بنت جبيل' names the Nabatieh governorate, not Jbeil's", [E.QADA_GOV[m.group(1)] for m in E.QADA_NAME_RX.finditer(E.norm("بلدية برج قلاوية في قضاء بنت جبيل: سقوط قذيفة مدفعية في حي الكساير ليلا"))] == ["النبطية"])
 chk("'قضاء جبيل' alone is Mount Lebanon", [E.QADA_GOV[m.group(1)] for m in E.QADA_NAME_RX.finditer(E.norm("في بلدة عمشيت قضاء جبيل"))] == ["جبل لبنان"])
 chk("a speaker's condemnation ('ندين هذه الجريمة') is a statement, not a movement", E.kind("بري عن استهداف موقع لقوات حفظ السلام في سوريا: ندين هذه الجريمة وهي جزء من الجرائم التي ارتكبتها ولاتزال ترتكبها قوات الاحتلال الاسرائيلي") is None)
+chk("garbage piling up 'because of the road closures' is not a new closure", E.kind('مشاهد خاصة للشرق توثق تراكم النفايات في شوارع العاصمة اللبنانية بيروت لليوم الثالث على التوالي بسبب قطع الطرقات من قبل أنصار "حزب الله"') is None)
+chk("footage of earlier clashes ('خلال المواجهات التي دارت') is not a new incident", E.kind("قنبلة صوتية تدمر واجهة محل في بيروتاظهر مقطع فيديو لحظة تحطم واجهة محل في منطقة بشارة الخوري خلال المواجهات التي دارت بين القوى الامنية والمحتجين") is None)
+chk("a live closure is still a closure", E.kind("مناصرو حزب الله يقطعون طريق المطار بالإطارات المشتعلة") == "road")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
