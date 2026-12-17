@@ -198,4 +198,6 @@ chk("garbage piling up 'because of the road closures' is not a new closure", E.k
 chk("footage of earlier clashes ('خلال المواجهات التي دارت') is not a new incident", E.kind("قنبلة صوتية تدمر واجهة محل في بيروتاظهر مقطع فيديو لحظة تحطم واجهة محل في منطقة بشارة الخوري خلال المواجهات التي دارت بين القوى الامنية والمحتجين") is None)
 chk("a live closure is still a closure", E.kind("مناصرو حزب الله يقطعون طريق المطار بالإطارات المشتعلة") == "road")
 chk("an official speaking 'ل\"الجديد\":' (quoted outlet) is a statement", E.kind('محافظ بيروت القاضي مروان عبود ل"الجديد": رئيس الحكومة يبذل جهودا قصوى لحل أزمة النفايات، وبدأنا تطبيق خطة طوارئ لرفعها من الشوارع') is None)
+import lb_common as _LC
+chk("Iraqi Hezbollah brigades leaving Jurf al-Nasr / Akashat are Iraqi news", _LC.foreign_only("مصادر الحدث: اكتمال عملية انسحاب مقاتلي حزب الله من الألوية الملغاة من جرف النصر وعكاشات والقائم"))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

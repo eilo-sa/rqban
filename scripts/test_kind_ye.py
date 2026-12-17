@@ -134,4 +134,5 @@ chk("a party media center's footage of earlier strikes is not a new incident", F
 chk("footage of a new blaze is still an incident", F.kind("مشاهد تظهر اشتعال النيران في ميناء الحديدة بعد غارات جوية") == "air")
 chk("forces taking positions on a front is fighting", F.kind("القوات الحكومية اليمنية: قواتنا أحكمت السيطرة على مواقع مهمة في جبهة جنوب غرب صبر بتعز") == "clash")
 chk("'السيطرة على الحريق' is not fighting", F.kind("الدفاع المدني يسيطر على حريق في سوق بعدن") != "clash")
+chk("a 'missile brigade' commander killed in an air strike is air", F.kind("مصادر الحدث: مقتل قائد لواء الصواريخ والدروع بالمنطقة العسكرية الحوثية الخامسة بغارة في تعز") == "air")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

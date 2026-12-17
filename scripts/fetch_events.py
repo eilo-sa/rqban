@@ -872,7 +872,7 @@ def kind(text):
     for k, rx, need in T:
         if k == "drone" and NOT_DRONE.search(text) and not re.search(r"صاروخ|صواريخ|باليستي", text): continue
         if k in ("drone", "air") and GROUND.search(text) and SUPPORT.search(text) and not re.search(r"غارة|غارات|ضربة|ضربات|استهدف\w* (?:ب|بـ)", text): continue
-        if k == "drone" and not rx.search(re.sub(r"(?:راجم\w*|منصات|منصة)\s+(?:ال)?صواريخ", " ", text)): continue   # 'المدفعية وراجمات الصواريخ': ground artillery rockets, never a missile/drone attack -> clash
+        if k == "drone" and not rx.search(re.sub(r"(?:راجم\w*|منصات|منصة)\s+(?:ال)?صواريخ|(?:لواء|ألوية|الوية|كتيبة|وحدة|سلاح|دائرة)\s+(?:ال)?(?:صواريخ|مسيرات|المسيرات|الطيران المسير)", " ", text)): continue   # 'المدفعية وراجمات الصواريخ': ground artillery rockets, never a missile/drone attack -> clash
         if k == "drone" and AIR_ON_LAUNCH.search(text): return "air"   # 'ضربات جوية استهدفت موقع إطلاق الصاروخين': the missiles are the target of an air strike
         if rx.search(text) and (need is None or need.search(text)): return k
     return None
