@@ -137,6 +137,17 @@ def mtimes():
 
 LAST_OK = {}   # feed -> time of the last run that finished without error (separate from 'file last changed')
 
+LAST_ERR = {}   # script / feed -> (time, reason): the CAUSE the watchdog quotes when a fetcher or lane is late (owner, 17 Dec: every notice says why)
+def _note_err(script, feed, rc, out, timeout=None):
+    """remember why the last run of a script failed (or clear it on success); keyed by the script and by its feed"""
+    if rc == 0:
+        LAST_ERR.pop(script, None)
+        if feed: LAST_ERR.pop(feed, None)
+        return
+    why = ("انتهت مهلة التشغيل (%d ثانية) قبل أن ينجح" % timeout) if rc is None else ("فشل التشغيل (رمز %d)%s" % (rc, (": " + out[-1][:140]) if out else ""))
+    LAST_ERR[script] = (time.time(), why)
+    if feed: LAST_ERR[feed] = (time.time(), why)
+
 def run(script, timeout):
     feed = SCRIPT_FEED.get(script)
     if feed and not enabled(feed):
@@ -151,8 +162,9 @@ def run(script, timeout):
         if r.returncode or out: log(script, "rc=%d" % r.returncode, (out[-1] if out else "")[:200])
         rc_ = r.returncode
         if not r.returncode and feed: LAST_OK[feed] = time.time()
+        _note_err(script, feed, r.returncode, out)
     except subprocess.TimeoutExpired:
-        log(script, "timeout")
+        log(script, "timeout"); _note_err(script, feed, None, [], timeout)
     if TRACER: TRACER.end(tok, t, time.time(), rc_, script=script, country="yemen")   # stamps the new items BEFORE they are published
     for f, m in mtimes().items():
         if before.get(f) != m: publish(os.path.basename(f))
@@ -187,8 +199,9 @@ def run_country(slug, script, timeout):
         if r.returncode or out: log(slug + "/" + script, "rc=%d" % r.returncode, (out[-1] if out else "")[:200])
         rc_ = r.returncode
         if not r.returncode and feed: LAST_OK[slug + "/" + feed] = time.time()
+        _note_err(slug + "/" + script, slug + "/" + feed if feed else None, r.returncode, out)
     except subprocess.TimeoutExpired:
-        log(slug + "/" + script, "timeout")
+        log(slug + "/" + script, "timeout"); _note_err(slug + "/" + script, slug + "/" + feed if feed else None, None, [], timeout)
     if TRACER: TRACER.end(tok, t, time.time(), rc_, script=script, country=slug)
     for f, m in cmtimes(wd).items():
         name = os.path.basename(f)
@@ -496,7 +509,7 @@ if __name__ == "__main__":
                          "countries": lambda: NEW_COUNTRIES,
                          "scripts": lambda: {s: {"lane": n, "every": e, "feed": SCRIPT_FEED.get(s)} for n, its in LANES.items() for s, e, _ in its},
                          "base_control": base_control, "apply": admin_apply, "write_status": write_status,
-                         "version": lambda: GIT_SHA, "logs": lambda: LOGS, "restart": lambda: os._exit(0), "revive": start_lane,
+                         "version": lambda: GIT_SHA, "logs": lambda: LOGS, "restart": lambda: os._exit(0), "revive": start_lane, "last_err": lambda: LAST_ERR,
                          "pull": do_pull, "runnow": admin_runnow, "clear": admin_clear,
                          "pipeline": lambda c, h=6: TRACER.summary(c, h) if TRACER else None,
                          "lanes": lambda: {"yemen": {n: [[s, e, to] for s, e, to in its] for n, its in LANES.items()}, **{sl: {n: [[a, int(b), int(d)] for a, b, d in its] for n, its in (c.get("lanes") or {}).items()} for sl, c in NEW_COUNTRIES.items()}},
@@ -515,7 +528,7 @@ if __name__ == "__main__":
         import watchdog as _wd
         WD = _wd.start({"lanes": lambda: list(LANES) + [slug + "-" + n for slug, c in NEW_COUNTRIES.items() for n in c["lanes"]],
                    "last_ok": lambda: LAST_OK, "started": time.time(), "feed_on": enabled, "countries": lambda: list(NEW_COUNTRIES),
-                   "country_on": country_on, "country_feed_on": country_feed_on, "www": WWW, "work": WORK, "restart": lambda: os._exit(0), "revive": start_lane,
+                   "country_on": country_on, "country_feed_on": country_feed_on, "www": WWW, "work": WORK, "restart": lambda: os._exit(0), "revive": start_lane, "last_err": lambda: LAST_ERR,
                    "pages": lambda: ["index.html"] + [slug + "/index.html" for slug in list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)]],
                    "data": lambda: [slug + "/data/breaking.json" for slug in list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)]]})
         log("watchdog started (every 60 s)")

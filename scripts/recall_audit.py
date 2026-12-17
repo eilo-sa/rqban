@@ -21,7 +21,14 @@ if C == "lebanon":
     import lb_common as L, fetch_events as F
     CHS = [{"ch": c["ch"], "name": c["name"]} for c in L.lb_channels()]
     from promo import is_promo
+    KEY, SKIP = L.KEY, L.SKIP
     rel = lambda h: len(h.split()) >= 6 and L.KEY.search(h) and not L.SKIP.search(h) and not L.banned(h) and not L.foreign_only(h) and not is_promo(h)   # the Lebanon feed's own filter
+elif C == "iran":   # Iran's own rules (closed channel list, non-Iranian-official outlets), never Yemen's
+    sys.path.insert(0, os.path.join(ROOT, "countries", "iran", "scripts"))
+    import ir_common as IC, fetch_events as F
+    from promo import is_promo
+    CHS = [{"ch": c["ch"], "name": c["name"]} for c in IC.ir_channels()]; KEY, SKIP = IC.KEY, IC.SKIP
+    rel = lambda h: len(h.split()) >= 6 and IC.KEY.search(h) and not IC.SKIP.search(h) and not IC.banned(h) and not is_promo(h)
 else:
     import fetch_ticker as T, fetch_events as F
     CHS = T.channels(); KEY, SKIP = T.KEY, T.SKIP
@@ -63,7 +70,13 @@ def live(f, key="items"):
 feed = [re.sub(r"\W", "", x.get("h", "")) for x in live("breaking")]
 evs = live("events"); mapt = [re.sub(r"\W", "", e.get("title", "")) for e in evs]
 from dedupe import same_story
-FEED = live("breaking"); FEEDH = [x.get("h", "") for x in FEED]
+FEED = live("breaking"); FEED_UPDATED = ""
+try:
+    _doc = (json.load(open(os.path.join(os.environ["RQ_LIVE_DIR"], C, "data", "breaking.json"), encoding="utf-8")) if os.environ.get("RQ_LIVE_DIR")
+            else json.load(urllib.request.urlopen(urllib.request.Request("https://rqban.app/%s/data/breaking.json" % C, headers={"User-Agent": "Mozilla/5.0 (rqban-audit)"}), timeout=20)))
+    FEED_UPDATED = _doc.get("updated", "")
+except Exception: pass
+FEEDH = [x.get("h", "") for x in FEED]
 try: HELDH = [x.get("h", "") for x in live("breaking", "held")]   # withheld on purpose as article / opinion: reported in the ticker report, not here
 except Exception: HELDH = []
 heldk = [re.sub(r"\W", "", x) for x in HELDH]
@@ -98,10 +111,28 @@ for p in sorted(posts, key=lambda x: x["t"]):
     if INCIDENT.search(h) and not inlist(h, mapt, MAPH) and not covered(h, p["t"]):
         kd = F.kind(h)
         why = "no_kind" if not kd else "kind=" + kd
-        if C != "lebanon":
+        if C == "yemen":
             if F.SUMMARY.search(h): why = "summary_of_past_day"
-        elif kd and not F.locate(h): why = "no_place | kind=" + kd
-        if C != "lebanon" and re.search(r"الرياض|جازان|جيزان|نجران|أبها|خميس مشيط|ظهران الجنوب|السعودية|المملكة", h) and kd in ("drone", None):
+            elif kd:
+                try:
+                    if not F.locate(h, kd): why = "no_place | kind=" + kd
+                except Exception: pass
+        elif C == "lebanon":
+            if kd and not F.locate(h): why = "no_place | kind=" + kd
+        elif kd and not F.place(h): why = "no_place | kind=" + kd
+        if C == "yemen" and re.search(r"الرياض|جازان|جيزان|نجران|أبها|خميس مشيط|ظهران الجنوب|السعودية|المملكة", h) and kd in ("drone", None):
             why += " | target in the Kingdom: no point inside Saudi territory (rule)"
         row["why"] = why; out["missing_map"].append(row)
+def _kw(rx, h):
+    m = rx.search(h) if rx else None
+    return (m.group(0) if m else "").strip()
+for r in out["missing_feed"]:   # the filters did NOT block it (it passed relevance, skip, ban): the cause is in fetching / merging, say so with the evidence
+    h = r["h"]
+    r["kw"] = _kw(KEY, h)
+    try: r["post_age_min"] = int((now - datetime.fromisoformat(r["t"].replace("Z", "+00:00"))).total_seconds() / 60)
+    except Exception: pass
+    try: r["feed_age_min"] = int((now - datetime.strptime(FEED_UPDATED, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)).total_seconds() / 60)
+    except Exception: pass
+for r in out["missing_map"]:
+    h = r["h"]; r["kw"] = _kw(INCIDENT, h); r["kind"] = F.kind(h)
 print(json.dumps(out, ensure_ascii=False, indent=1))

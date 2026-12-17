@@ -83,6 +83,14 @@ rv8 = []; g8 = []
 w8 = W.Watchdog(dict(c3, work=tempfile.mkdtemp(), restart=lambda: g8.append(1), revive=lambda n: rv8.append(n) or True, last_ok=lambda: {k: T[0] for k in ok}), send=lambda m: None, now=lambda: T[0], fetch=fetch)
 w8.step(); w8.step(); check(rv8 == ["dead-lane"] and not g8, "heal: dead lane revived in place, no restart")
 ok.update({k: T[0] for k in ok})
+# every alert says WHY: the recorded cause of the last failed run, or an honest "nothing recorded"
+LE = {"breaking": (T[0] - 300, "فشل التشغيل (رمز 1): fail alhadath_brk timed out")}
+hk = {k: T[0] for k in ok}; hk["breaking"] = T[0] - 40 * 60
+w9 = W.Watchdog(dict(ctx, last_err=lambda: LE, last_ok=lambda: hk), send=lambda m: None, now=lambda: T[0], fetch=fetch)
+pr9 = w9.problems()
+check("late fetcher alert quotes the recorded cause", "feed:breaking" in pr9 and "السبب: فشل التشغيل (رمز 1): fail alhadath_brk timed out (قبل 5 دقيقة)" in pr9["feed:breaking"])
+w10 = W.Watchdog(dict(ctx, last_err=lambda: {}, last_ok=lambda: hk), send=lambda m: None, now=lambda: T[0], fetch=fetch)
+check("no recorded error: says so instead of guessing", "لا خطأ مسجّل" in w10.problems()["feed:breaking"])
 # escalation: broken page (not healable) re-alerts every 10 min
 os.remove(d + "/lebanon/index.html"); es = []; w5 = W.Watchdog(ctx, send=es.append, now=lambda: T[0], fetch=fetch)
 w5.step(); w5.step(); n0 = len(es); T[0] += 11 * 60; ok.update({k: T[0] for k in ok}); w5.step()

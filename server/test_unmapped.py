@@ -60,4 +60,14 @@ U.tick("/x", "/x", w5, lambda: ["yemen"], lambda t: True, lambda *a: {"checked_a
        "missing_map": [{"t": "2026-12-15T08:01:00Z", "s": "الجزيرة", "h": "صاروخ باتجاه الرياض", "url": "https://t.me/x/8", "why": "kind=drone | target in the Kingdom: no point inside Saudi territory (rule)"}]})
 _d = _j.load(open(os.path.join(w5, "unmapped_last.json"), encoding="utf-8"))["yemen"]
 chk("dashboard keeps the last audit", len(_d["rows"]) == 2 and _d["rows"][1]["tag"] == "سياسة" and _d["rows"][0]["tag"] == "جلب")
+# every notice says WHY, with the evidence (owner, 17 Dec)
+Rz = {"checked_at": "2026-12-17T06:00:00Z", "hours": 2, "missing_feed": [{"t": "2026-12-17T05:40:00Z", "s": "الجزيرة", "h": "غارة على مبنى في طهران اليوم", "url": "https://t.me/q/1", "kw": "طهران", "feed_age_min": 12, "post_age_min": 20}],
+      "missing_map": [{"t": "2026-12-17T05:30:00Z", "s": "الحدث", "h": "قصف في منطقة ما", "url": "https://t.me/q/2", "why": "no_place | kind=air", "kw": "قصف", "kind": "air"},
+                      {"t": "2026-12-17T05:31:00Z", "s": "الحدث", "h": "تصاعد القتال", "url": "https://t.me/q/3", "why": "no_kind", "kw": "القتال"}]}
+txt, _ = U.message("iran", Rz, set())
+chk("Iran is named", "إيران" in txt)
+chk("a post missing from the ticker says what passed and the likely cause", "مرّ من فلتر الصلة بكلمة «طهران»" in txt and "ليس من القواعد" in txt and "قبل 12 دقيقة" in txt)
+chk("no place: says the kind was known and why it is not drawn", "عُرف نوعه «غارة»" in txt and "بدل أن يُخمَّن" in txt)
+chk("no kind: names the word seen", "ورد فيه «القتال»" in txt)
+chk("the plain 'unknown' reason is gone", "غير مرسوم (لم تُسجَّل" not in txt)
 print("unmapped report checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

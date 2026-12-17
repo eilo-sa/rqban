@@ -79,12 +79,21 @@ class Watchdog:
         r = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "rqban-watchdog"}), timeout=10)
         return r.status, r.read()
 
+    def cause(self, *keys):
+        """the last recorded reason a script failed (runner's LAST_ERR), as a sentence to append to an alert; says so when nothing was recorded"""
+        try: le = (self.ctx.get("last_err") or (lambda: {}))()
+        except Exception: le = {}
+        for k in keys:
+            if k in le:
+                ts, why = le[k]; return "\nالسبب: %s (قبل %d دقيقة)" % (why, max(0, (self.now() - ts) / 60))
+        return "\nالسبب: لا خطأ مسجّل في آخر تشغيل — الدورة لم تُشغَّل بعد أو متأخرة (ضغط على السيرفر أو انتظار دورها)"
+
     def problems(self):
         """-> {key: description} of everything that is wrong right now"""
         c, out, t = self.ctx, {}, self.now()
         alive = {th.name for th in threading.enumerate()}
         for lane in c["lanes"]():
-            if lane not in alive: out["lane:" + lane] = "مسار الجلب «%s» توقف" % lane
+            if lane not in alive: out["lane:" + lane] = "مسار الجلب «%s» توقف" % lane + "\nالسبب: خيط المسار انتهى بخطأ غير ملتقط في البرنامج (لا مهلة ولا فشل سكربت)؛ يُعاد تشغيله وحده تلقائياً"
         ok = c["last_ok"]()
         started = c["started"]
         grace = 15 * 60   # right after a restart the first runs have not finished yet
@@ -92,21 +101,21 @@ class Watchdog:
             if not c["feed_on"](feed): continue
             ts = ok.get(feed)
             age = (t - ts) / 60 if ts else (t - started) / 60
-            if age > mx and (ts or t - started > grace): out["feed:" + feed] = "مصدر اليمن «%s» لم يكتمل جلبه بنجاح منذ %d دقيقة" % (feed, age)
+            if age > mx and (ts or t - started > grace): out["feed:" + feed] = "مصدر اليمن «%s» لم يكتمل جلبه بنجاح منذ %d دقيقة" % (feed, age) + self.cause(feed, feed + ".py", "fetch_" + feed + ".py")
         for slug in c["countries"]():
             if not c["country_on"](slug): continue
             for feed, mx in COUNTRY_MAX.items():
                 if not c["country_feed_on"](slug, feed): continue
                 ts = ok.get(slug + "/" + feed)
                 age = (t - ts) / 60 if ts else (t - started) / 60
-                if age > mx and (ts or t - started > grace): out["feed:%s/%s" % (slug, feed)] = "مصدر %s «%s» لم يكتمل جلبه بنجاح منذ %d دقيقة" % (slug, feed, age)
+                if age > mx and (ts or t - started > grace): out["feed:%s/%s" % (slug, feed)] = "مصدر %s «%s» لم يكتمل جلبه بنجاح منذ %d دقيقة" % (slug, feed, age) + self.cause(slug + "/" + feed, slug + "/fetch_" + feed + ".py")
         if c.get("work") and t - started > grace:   # the map audit itself must keep running (a silent audit = no accuracy guard)
             for slug, rel in [("yemen", "audit.json")] + [(sl, os.path.join(sl, "audit.json")) for sl in c["countries"]() if c["country_on"](sl)]:
                 try:
                     up = json.load(open(os.path.join(c["work"], rel), encoding="utf-8")).get("updated", "")
                     age = (t - (time.mktime(time.strptime(up, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone)) / 60
                 except Exception: age = None
-                if age is None or age > AUDIT_MAX: out["audit:" + slug] = "مدقق خريطة %s متوقف%s" % (slug, "" if age is None else " منذ %d دقيقة" % age)
+                if age is None or age > AUDIT_MAX: out["audit:" + slug] = "مدقق خريطة %s متوقف%s" % (slug, "" if age is None else " منذ %d دقيقة" % age) + self.cause("audit_map.py" if slug == "yemen" else slug + "/audit_map.py")
         if c.get("work") and t - started > grace and os.environ.get("ANTHROPIC_API_KEY"):   # the second reader (Claude Haiku) must keep reading
             ERR = {"auth": "مفتاح Anthropic غير صالح أو انتهت صلاحيته", "credit": "نفد رصيد Anthropic (اشحن من console.anthropic.com)",
                    "permission": "مفتاح Anthropic لا يملك الصلاحية", "sdk": "مكتبة Anthropic غير مثبتة على السيرفر"}
@@ -116,7 +125,7 @@ class Watchdog:
                     age = (t - (time.mktime(time.strptime(rj.get("updated", ""), "%Y-%m-%dT%H:%M:%SZ")) - time.timezone)) / 60
                 except Exception: rj, age = {}, None
                 if rj.get("err") in ERR: out["review:" + slug] = "القارئ الثاني (%s) متوقف: %s" % (slug, ERR[rj["err"]])
-                elif age is None or age > 15: out["review:" + slug] = "القارئ الثاني (%s) لا يعمل%s" % (slug, "" if age is None else " منذ %d دقيقة" % age)
+                elif age is None or age > 15: out["review:" + slug] = "القارئ الثاني (%s) لا يعمل%s" % (slug, "" if age is None else " منذ %d دقيقة" % age) + self.cause("review_events.py" if slug == "yemen" else slug + "/review_events.py")
         for rel in c["pages"]():
             p = os.path.join(c["www"], rel)
             if not os.path.isfile(p) or os.path.getsize(p) < MIN_PAGE_BYTES: out["page:" + rel] = "الصفحة %s مفقودة أو فارغة" % rel

@@ -8,21 +8,34 @@ from datetime import datetime, timezone, timedelta
 
 EVERY = int(os.environ.get("RQ_UNMAPPED_EVERY", "10")) * 60   # owner, 15 Dec: an hour is too long for a missed incident
 HOURS = os.environ.get("RQ_UNMAPPED_HOURS", "2")              # each post is reported once: a short window read often (overlap covers a missed run)
-COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان"}
+COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران"}
 KIND_AR = {"air": "غارة", "drone": "مسيّرة/صاروخ", "clash": "اشتباك/قصف", "sea": "بحري", "hum": "إنساني", "boom": "دوي انفجارات",
            "blast": "نسف وتفجير", "mov": "تحرك قوات", "road": "قطع طرق", "unrest": "احتجاج", "fire": "حريق", "ord": "ذخائر",
            "doc": "تقرير/تحقيق", "smg": "تهريب", "mine": "ألغام", "arr": "اعتقال", "apl": "نداء"}
 
-def why_ar(w):
-    w = w or ""; parts = []
-    if "summary_of_past_day" in w: parts.append("ملخص لأحداث يوم سابق، فلم يُرسم حدثاً جديداً")
-    if "no_place" in w: parts.append("لم يُحدَّد مكانه على الخريطة")
-    if "no_kind" in w: parts.append("لم تتعرّف القواعد على نوع الحدث")
-    if "Kingdom" in w: parts.append("الهدف داخل المملكة (لا نقاط داخل الأراضي السعودية)")
-    if "kind=" in w and "no_place" not in w:
+def why_ar(w, r=None):
+    """the exact reason, in plain Arabic, with the evidence the audit found (owner, 17 Dec: every notice must say WHY)"""
+    w = w or ""; r = r or {}; parts = []; kw = r.get("kw") or ""
+    if "summary_of_past_day" in w: parts.append("النص ملخص لأحداث يوم سابق (قاعدة الملخصات)، فلم يُرسم كحدث جديد — هذا استثناء مقصود")
+    if "no_place" in w:
+        k = KIND_AR.get(r.get("kind") or "", r.get("kind") or "")
+        parts.append("عُرف نوعه%s لكن لم يجد دليل الأماكن مكاناً واحداً واضحاً في النص (مكان غير مذكور، أو غير معروف عندنا، أو أكثر من مكان) فلم يُرسم بدل أن يُخمَّن" % ((" «%s»" % k) if k else ""))
+    if "no_kind" in w: parts.append("ورد فيه «%s» لكن النص لا يطابق أي قاعدة نوع حدث (غارة/اشتباك/مسيّرة…) فلم يُعامل كحدث" % (kw or "كلمة حدث"))
+    if "Kingdom" in w: parts.append("الهدف داخل المملكة (قاعدة: لا نقاط داخل الأراضي السعودية)")
+    if "kind=" in w and "no_place" not in w and "no_kind" not in w:
         k = w.split("kind=")[1].split()[0]
-        parts.append("صُنّف «%s» لكنه لم يظهر على الخريطة" % KIND_AR.get(k, k))
-    return " · ".join(parts) or "غير مرسوم"
+        parts.append("صُنّف «%s» ولم يُعثر له على حدث مطابق على الخريطة (لا حدث من نفس النوع خلال 3 ساعات يذكر مكانه)" % KIND_AR.get(k, k))
+    return " · ".join(parts) or "غير مرسوم (لم تُسجَّل قاعدة محددة)"
+
+def feed_why(r):
+    """a post the filters did not block but that is not on the ticker: say what passed and what the cause must be"""
+    L = []
+    if r.get("kw"): L.append("مرّ من فلتر الصلة بكلمة «%s»" % r["kw"])
+    L.append("ولا يطابق قائمة التجاهل ولا مصدراً محظوراً ولا قاعدة المقالات")
+    cause = "إذن الحجب ليس من القواعد: السبب في الجلب (تأخر دورة الجلب أو تعذّر قراءة القناة) أو دمجه مع خبر آخر"
+    if r.get("feed_age_min") is not None: cause += " — آخر تحديث للشريط قبل %d دقيقة" % r["feed_age_min"]
+    if r.get("post_age_min") is not None: cause += "، والمنشور عمره %d دقيقة" % r["post_age_min"]
+    return "؛ ".join(L) + ". " + cause
 
 def hours_ar(h):
     try: h = float(h)
@@ -47,12 +60,12 @@ def message(slug, audit, sent):
     n = 0
     for r in mp:
         n += 1
-        L += ["", "%d) %s · %s" % (n, r.get("s", ""), riyadh(r.get("t", ""))), r.get("h", "")[:220], "❓ " + why_ar(r.get("why")), r.get("url", "")]
+        L += ["", "%d) %s · %s" % (n, r.get("s", ""), riyadh(r.get("t", ""))), r.get("h", "")[:220], "❓ " + why_ar(r.get("why"), r), r.get("url", "")]
     if feed:
         L += ["", "⛔ لم تصل إلى شريط الأخبار أصلاً:"]
         for r in feed:
             n += 1
-            L += ["", "%d) %s · %s" % (n, r.get("s", ""), riyadh(r.get("t", ""))), r.get("h", "")[:220], r.get("url", "")]
+            L += ["", "%d) %s · %s" % (n, r.get("s", ""), riyadh(r.get("t", ""))), r.get("h", "")[:220], "🔎 " + feed_why(r), r.get("url", "")]
     L += ["", "كل خبر هنا خلل يُعالَج من جذره، ويُرسَل مرة واحدة فقط."]
     return "\n".join(L), [r.get("url") for r in mp + feed]
 
@@ -64,10 +77,10 @@ def run_audit(src, www, slug, hours=HOURS, timeout=420):
 def remember(work, slug, a):
     """the last audit of this country, for the dashboard's «أخبار لم تُضف» page (private file, read-only view)"""
     try:
-        rows = [dict(r, why="لم يصل إلى شريط الأخبار (جلب أو مصدر)", tag="جلب") for r in (a.get("missing_feed") or [])[:40]]
+        rows = [dict(r, why=feed_why(r), tag="جلب") for r in (a.get("missing_feed") or [])[:40]]
         for r in (a.get("missing_map") or [])[:40]:
             w = r.get("why") or ""
-            rows.append(dict(r, why=why_ar(w), tag="سياسة" if "Kingdom" in w else "ملخص" if "summary_of_past_day" in w else "خريطة"))
+            rows.append(dict(r, why=why_ar(w, r), tag="سياسة" if "Kingdom" in w else "ملخص" if "summary_of_past_day" in w else "خريطة"))
         p = os.path.join(work, "unmapped_last.json")
         try: d = json.load(open(p, encoding="utf-8"))
         except Exception: d = {}
@@ -120,7 +133,8 @@ def ticker_message(slug, data, sent):
         L += ["", "⚠️ عاجل مشكوك فيه (%d) — ظهر عاجلاً ولم يُعثر على مكانه:" % len(sus)]
         for r in sus:
             n += 1
-            L += ["", "%d) %s · %s" % (n, r.get("s", ""), riyadh(r.get("t", ""))), r.get("h", "")[:220], r.get("url", "")]
+            L += ["", "%d) %s · %s" % (n, r.get("s", ""), riyadh(r.get("t", ""))), r.get("h", "")[:220],
+                  "🔎 السبب: عُدّ عاجلاً لأن مصدره موثوق (فئة %s) ونصه يطابق كلمات العاجل، لكن قواعد الأحداث الدقيقة لم تتعرف عليه كحدث ميداني ولم يُعثر على مكانه — فقد يكون تصريحاً أو تحليلاً لا حدثاً" % r.get("tr", "؟"), r.get("url", "")]
     L += ["", "📏 = قواعد ثابتة · 🤖 = القارئ الآلي. أي خبر صحيح حُجب أو عاجل خاطئ: أرسله ويُصحَّح من جذره.",
           "🗑 لحذف أي خبر من الموقع فوراً: /del ثم رابط المنشور."]
     keys = ["held|" + (r.get("url") or r.get("h")) for r in held] + ["q|" + (r.get("url") or r.get("h", "")) for r in sus]
