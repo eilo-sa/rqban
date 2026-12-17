@@ -156,6 +156,10 @@ TYRE_RX = re.compile(norm(r"(?<![\w])(?:مدينة|قضاء|منطقة|بلدة|
 GOVN = {norm(n): n for n in GOV}; GOVN.update({norm("محافظة " + n): n for n in GOV})
 GOV_ALIAS = {norm("جنوب لبنان"): "الجنوب", norm("شمال لبنان"): "الشمال", norm("النبطيه"): "النبطية", norm("بعلبك"): "البقاع", norm("الهرمل"): "البقاع", norm("عكار"): "الشمال", norm("جبل لبنان"): "جبل لبنان",
              norm("جنوبي لبنان"): "الجنوب", norm("شمالي لبنان"): "الشمال", norm("شرق لبنان"): "البقاع", norm("شرقي لبنان"): "البقاع"}   # 15 Dec: «غارات ... شرقي لبنان» was left off the map
+QADA_GOV = {norm(q): g for g, qs in {"النبطية": ["النبطية", "بنت جبيل", "مرجعيون", "حاصبيا"], "الجنوب": ["صيدا", "صور", "جزين", "الزهراني"],
+             "البقاع": ["زحلة", "راشيا", "البقاع الغربي", "بعلبك", "الهرمل"], "الشمال": ["طرابلس", "الكورة", "زغرتا", "بشري", "البترون", "عكار", "المنية الضنية", "المنية", "الضنية"],
+             "جبل لبنان": ["بعبدا", "عاليه", "الشوف", "المتن", "كسروان", "جبيل"]}.items() for q in qs}   # Lebanon's districts (أقضية) -> governorate (as the map groups them)
+QADA_NAME_RX = re.compile(norm(r"(?:قضاء|قضاء\s+ال)\s*") + "(" + "|".join(sorted(QADA_GOV, key=len, reverse=True)) + r")(?![\w])")
 APPROX = {"road": 1.5, "landmark": 1.2, "city": 5, "town": 4, "seed": 4, "village": 2, "hamlet": 1.5, "suburb": 2.5, "locality": 2, "neighbourhood": 2}
 def gov_centre(name):
     g = GOV[name]; ring = max(_rings(g), key=lambda p: len(p[0]))[0]
@@ -187,6 +191,7 @@ def locate(text):
     named_g = set(); tg = REL_DIR.sub(" ", t)   # 'south of the capital Beirut' says where it is NOT: no governorate filter from it
     for k_, v_ in list(GOVN.items()) + list(GOV_ALIAS.items()):
         if re.search(PFX + re.escape(k_) + r"(?![\w])", tg): named_g.add(GOV_ALIAS.get(k_, v_) if k_ in GOV_ALIAS else v_)
+    for m_ in QADA_NAME_RX.finditer(tg): named_g.add(QADA_GOV[m_.group(1)])   # 'في قضاء بنت جبيل': a same-named place in another governorate is not it
     named_g = {g for g in named_g if g in GOV}
     if named_g & {"الجنوب", "النبطية"}: named_g |= {"الجنوب", "النبطية"}   # 'the south' is said of both southern governorates
     found = []
@@ -212,6 +217,12 @@ def locate(text):
         also = [x[0] for x in found[1:4]]
         if also and any(km((la, lo), (x[1], x[2])) > 3 for x in found[1:]): ap = max(ap, 6)   # several places named: honest wider ring
         return {"place": n, "lat": round(la, 5), "lon": round(lo, 5), "prec": 2, "approx": ap, "gov": g, "also": also}
+    for m_ in QADA_NAME_RX.finditer(tg):   # district-level fallback: 'في قضاء بنت جبيل' and no place inside it found -> the district's own town, wide ring
+        g_ = QADA_GOV[m_.group(1)]
+        cand = [c for c in PL.get(m_.group(1), []) if gov_of(c[1], c[2]) == g_]
+        if cand:
+            la = sum(c[1] for c in cand) / len(cand); lo = sum(c[2] for c in cand) / len(cand)
+            if all(km((la, lo), (c[1], c[2])) <= 4 for c in cand): return {"place": "قضاء " + cand[0][0], "lat": round(la, 5), "lon": round(lo, 5), "prec": 1, "approx": 8, "gov": g_, "also": []}
     for k, v in list(GOVN.items()) + list(GOV_ALIAS.items()):   # area-level fallback: governorate named, no finer place
         if re.search(PFX + re.escape(k) + r"(?![\w])", t):
             v = GOV_ALIAS.get(k, v) if k in GOV_ALIAS else v
@@ -312,6 +323,8 @@ def reverify(e):
     if k != e.get("type"):
         out = {"what": "icon", "before": e.get("type"), "after": k, "place": e.get("place")}; e["type"] = k
     p = locate(t) if os.path.isfile("geo_lb.tsv") else None   # never re-place without the full place index
+    if p is None and os.path.isfile("geo_lb.tsv") and e.get("prec", 2) >= 2 and e.get("place") and not re.search(PL_PFX + re.escape(norm(DISP_REV.get(e["place"], e["place"]))) + r"(?![\w])", norm(t)) and not any(norm(a) in norm(t) for a in DISP_ALIASES.get(e.get("place"), [])):
+        return "drop"   # its place came from a reading the current rules reject ('عملية كبيرة' was once read as the village Bireh) and nothing else in the text places it: a fresh ingest would not map it either
     if p and (p["place"] != e.get("place") or km((e["lat"], e["lon"]), (p["lat"], p["lon"])) > 0.5):
         out = {"what": "location", "before": [e.get("place"), e["lat"], e["lon"]], "after": [p["place"], p["lat"], p["lon"]], "place": p["place"]}
         e.update(place=p["place"], lat=p["lat"], lon=p["lon"], prec=p["prec"], approx=p["approx"], gov=p["gov"])
