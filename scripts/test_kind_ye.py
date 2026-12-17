@@ -142,4 +142,5 @@ _b = {"type": "clash", "t": "2026-12-17T17:50:00Z", "place": "محيط مدين�
 _c = {"type": "clash", "t": "2026-12-17T15:07:00Z", "place": "جبل صبر", "lat": 13.4979, "lon": 44.0247, "prec": 2, "title": "القوات الحكومية اليمنية: قواتنا أحكمت السيطرة على مواقع مهمة في جبهة جنوب غرب صبر بتعز"}
 chk("the same ambulance hit reported twice within the hour is one incident", F.same_incident(_a, _b))
 chk("an ambulance hit is not the earlier 'positions taken' story on the same mountain", not F.same_incident(_c, _a))
+chk("'طائراتنا الحربية تستهدف' (our warplanes) is an air strike", F.kind("القوات الحكومية اليمنية: طائراتنا الحربية تستهدف تجمعات الحوثيين في سائلة الكسارة ومحيط تبة الميدان غربي تعز") == "air")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
