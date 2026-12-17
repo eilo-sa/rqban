@@ -193,4 +193,5 @@ chk("a road shut by snow is traffic news, not a security closure", E.kind("ال�
 chk("protesters closing a road is still a closure", E.kind("مراسل الجديد: مناصرو \"حزب الله\" قطعوا جسر الرينغ") == "road")
 chk("'قضاء بنت جبيل' names the Nabatieh governorate, not Jbeil's", [E.QADA_GOV[m.group(1)] for m in E.QADA_NAME_RX.finditer(E.norm("بلدية برج قلاوية في قضاء بنت جبيل: سقوط قذيفة مدفعية في حي الكساير ليلا"))] == ["النبطية"])
 chk("'قضاء جبيل' alone is Mount Lebanon", [E.QADA_GOV[m.group(1)] for m in E.QADA_NAME_RX.finditer(E.norm("في بلدة عمشيت قضاء جبيل"))] == ["جبل لبنان"])
+chk("a speaker's condemnation ('ندين هذه الجريمة') is a statement, not a movement", E.kind("بري عن استهداف موقع لقوات حفظ السلام في سوريا: ندين هذه الجريمة وهي جزء من الجرائم التي ارتكبتها ولاتزال ترتكبها قوات الاحتلال الاسرائيلي") is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
