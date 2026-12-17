@@ -960,7 +960,12 @@ def same_incident(a, b):
         if pa and pb:
             gen = set(norm(w) for w in "مقر قوات قيادة قاعدة معسكر ثكنة مركز محطة قصر سجن كلية بمديرية مديرية في على من الى إلى".split())
             if len({w for w in norm(pa).split() if len(w) >= 3 and w not in gen} & {w for w in norm(pb).split() if len(w) >= 3 and w not in gen}) >= 2: return True
+    # the same distinctive target (an ambulance, a hospital, a school…) hit in the same area within the hour = one incident told with different precision
+    if dt <= 1 and d <= 25 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0):
+        ta, tb = set(TARGET_RX.findall(a["title"])), set(TARGET_RX.findall(b["title"]))
+        if ta & tb and not (na_ and nb_ and na_ != nb_): return True
     return sc >= .6 or (a["place"] == b["place"] and dt <= 3 and sc >= .45) or _story(a, b)
+TARGET_RX = re.compile(r"(سيارة إسعاف|سيارات إسعاف|مستشفى|مدرسة|مسجد|سوق|خزان مياه|محطة كهرباء|محطة وقود|مخيم)")
 def _geo_rank(e): return (0 if e.get("approx") else 1, e.get("prec", 0))
 def merge_incident(keep, drop):
     for sx in drop.get("srcs", []):
@@ -1091,7 +1096,7 @@ def main():
             dt = abs((datetime.fromisoformat(e["t"].replace("Z", "+00:00")) - t).total_seconds()) / 3600
             if dt > 6: continue
             a, b = words(e["title"]), words(c["h"])
-            if dt <= 3 or len(a & b) / max(1, min(len(a), len(b))) > .35: hit = e; break
+            if dt <= 1 or len(a & b) / max(1, min(len(a), len(b))) > .35: hit = e; break   # 17 Dec: an ambulance hit on the Sabr road 2.5 h after 'positions taken on Sabr' was swallowed by it; later same-place reports must share wording (consolidate() still merges true duplicates)
         if hit:
             if c["s"] not in hit["srcs"]: hit["srcs"].append(c["s"])
             if c["tr"] < hit["tr"]: hit.update(title=c["h"][:2000], src=c["s"], tr=c["tr"], url=c["url"])

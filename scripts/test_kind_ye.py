@@ -137,4 +137,9 @@ chk("'السيطرة على الحريق' is not fighting", F.kind("الدفاع
 chk("a 'missile brigade' commander killed in an air strike is air", F.kind("مصادر الحدث: مقتل قائد لواء الصواريخ والدروع بالمنطقة العسكرية الحوثية الخامسة بغارة في تعز") == "air")
 chk("the Houthi militia targeting an ambulance is an attack", F.kind("مصادر طبية في تعز: ميليشيا الحوثي تستهدف سيارة إسعاف أثناء مرورها في طريق جبل صبر") == "clash")
 chk("'10 ambulances in two months' is a tally", F.kind("مصادر طبية في تعز: ميليشيا الحوثي استهدفت 10 سيارات إسعاف خلال شهرين") is None)
+_a = {"type": "clash", "t": "2026-12-17T17:36:02Z", "place": "جبل صبر", "lat": 13.52, "lon": 44.03, "prec": 2, "title": "مصادر طبية في تعز: ميليشيا الحوثي تستهدف سيارة إسعاف أثناء مرورها في طريق جبل صبر"}
+_b = {"type": "clash", "t": "2026-12-17T17:50:00Z", "place": "محيط مدينة تعز", "lat": 13.5789, "lon": 44.0178, "prec": 2, "approx": 10, "title": "الوكالة اليمنية: إصابة ثلاثة مدنيين في قصف حوثي استهدف سيارة إسعاف في تعز."}
+_c = {"type": "clash", "t": "2026-12-17T15:07:00Z", "place": "جبل صبر", "lat": 13.4979, "lon": 44.0247, "prec": 2, "title": "القوات الحكومية اليمنية: قواتنا أحكمت السيطرة على مواقع مهمة في جبهة جنوب غرب صبر بتعز"}
+chk("the same ambulance hit reported twice within the hour is one incident", F.same_incident(_a, _b))
+chk("an ambulance hit is not the earlier 'positions taken' story on the same mountain", not F.same_incident(_c, _a))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
