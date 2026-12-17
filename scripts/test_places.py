@@ -80,4 +80,8 @@ _saved_di, _saved_gi = fe._DI, fe._GI; fe._DI = None; fe._GI = {}
 r = fe.locate("وسائل إعلام تابعة لأنصار الله الحوثيين: هجوم يستهدف مفرق المخا بمديرية موزع في تعز", "clash")
 check(r and r[0].startswith("موزع"), "a junction named after Mokha in Mawza district is in Mawza, not Mokha town: %s" % (r,))
 fe._DI, fe._GI = _saved_di, _saved_gi
+_saved_di, _saved_gi = fe._DI, fe._GI; fe._DI = None; fe._GI = {}
+r = fe.locate("غارات تستهدف مواقع حوثية بمأرب.. وفك حصار تعز أولوية", "air")
+check(r and "تعز" not in r[6] and fe.gov_of(*fe.finalize("t1", r)) == "مأرب", "a headline's second clause ('.. وفك حصار تعز') does not pull a Marib strike into Taiz: %s" % (r,))
+fe._DI, fe._GI = _saved_di, _saved_gi
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
