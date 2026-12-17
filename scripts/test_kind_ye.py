@@ -132,4 +132,6 @@ chk("artillery and rocket launchers are a clash, not a missile", F.kind('أعل�
 chk("a ballistic missile on Marib stays drone", F.kind("الحوثيون يطلقون صاروخا باليستيا على مدينة مأرب") == "drone")
 chk("a party media center's footage of earlier strikes is not a new incident", F.kind("مشاهد ليلية نشره المركز الإعلامي للقوات المسلحة اليمنية قال إنها من استهدافات القوة الصاروخية مواقع وتجمعات الحوثيين في جبهات مأرب وجنوبي الجوف") is None)
 chk("footage of a new blaze is still an incident", F.kind("مشاهد تظهر اشتعال النيران في ميناء الحديدة بعد غارات جوية") == "air")
+chk("forces taking positions on a front is fighting", F.kind("القوات الحكومية اليمنية: قواتنا أحكمت السيطرة على مواقع مهمة في جبهة جنوب غرب صبر بتعز") == "clash")
+chk("'السيطرة على الحريق' is not fighting", F.kind("الدفاع المدني يسيطر على حريق في سوق بعدن") != "clash")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
