@@ -68,4 +68,27 @@ put("lebanon", big + [{"id": "l1", "t": T(), "type": "air", "place": "الخيا
 for _ in range(6): A.push_scan()
 chk("no repeats after many scans with a long id list", len(A._feed()["items"]) == n0)
 chk("country registry still callable without arguments", A._countries() == {"lebanon": {"name": "لبنان"}})
+# 17 Dec (owner: alerts stopped after a long time away): the browser renewed the push address / the server forgot the device
+ttls = []
+class FakeWP2(FakeWP):
+    @staticmethod
+    def send(d, ep, **k): ttls.append(k.get("ttl")); woken.append(ep); return 201
+A._wp = FakeWP2
+A.push_deliver(["lebanon"])
+chk("pushes live 4 h at the push service (asleep phones still get them)", ttls and all(t == 4 * 3600 for t in ttls))
+r = A.push_resync({"endpoint": EP("ye2"), "old": EP("ye")}, "ipr")
+chk("renewed address moves the device and keeps its rooms", r["fixed"] and r["countries"] == ["lebanon", "yemen"] and A.push_mine({"endpoint": EP("ye")})["on"] is False
+    and sum(1 for x in A.push_subs() if x["endpoint"] == EP("ye2")) == 1)
+nid = [x for x in A.push_subs() if x["endpoint"] == EP("ye2")][0]["id"]
+import hashlib
+chk("moved device gets the id its service worker computes", nid == hashlib.sha1(EP("ye2").encode()).hexdigest()[:10])
+nf = len(A._feed()["items"])
+r = A.push_resync({"endpoint": EP("lb"), "countries": ["lebanon"], "ua": "x"}, "ipr")
+chk("forgotten device restored silently with its rooms", r["fixed"] and A.push_mine({"endpoint": EP("lb")})["countries"] == ["lebanon"] and len(A._feed()["items"]) == nf)
+chk("known device: nothing to fix", A.push_resync({"endpoint": EP("lb")}, "ipr")["fixed"] is False)
+chk("unknown device without a choice stays off", A.push_resync({"endpoint": EP("zz")}, "ipr")["on"] is False)
+try: A.push_resync({"endpoint": "https://evil.example/x", "countries": "*"}, "ipr"); chk("foreign address refused", False)
+except ValueError: chk("foreign address refused", True)
+A.push_feed_public(nid)
+chk("a service worker asking for its alerts is recorded as a real wake", nid in A.push_wakes())
 print("push checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

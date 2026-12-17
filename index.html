@@ -541,8 +541,15 @@ const b64=k=>{const p='='.repeat((4-k.length%4)%4),r=atob((k+p).replace(/-/g,'+'
 let SUB=null,ON=false,CUR=[];
 const msg=(t,c)=>{const m=$('pzm');m.className='pzm'+(c?' '+c:'');m.textContent=t||''};
 async function reg(){return await navigator.serviceWorker.getRegistration('/sw.js')||await navigator.serviceWorker.getRegistration()}
-async function state(){SUB=null;ON=false;CUR=[];if(!can||Notification.permission!=='granted')return;try{const r=await reg();if(!r)return;SUB=await r.pushManager.getSubscription();if(!SUB)return;
- const j=await (await fetch('/api/admin/push/mine',{method:'POST',headers:H,body:JSON.stringify({endpoint:SUB.endpoint})})).json();ON=!!j.on;CUR=j.countries||[]}catch(_){}}
+const PZC='rq_pzc',pzc=()=>{try{return JSON.parse(localStorage.getItem(PZC)||'null')}catch(_){return null}},pzcSet=v=>{try{v?localStorage.setItem(PZC,JSON.stringify(v)):localStorage.removeItem(PZC)}catch(_){}};
+async function state(){SUB=null;ON=false;CUR=[];if(!can||Notification.permission!=='granted')return;try{const r=await reg();if(!r)return;SUB=await r.pushManager.getSubscription();
+ // self-repair (owner, 17 Dec: alerts stopped after a long time away): the device still has permission and chose rooms,
+ // but the browser dropped or renewed its push address, or the server forgot it. Re-subscribe silently, keep the rooms.
+ const want=pzc();if(!SUB&&want){try{const k=(await (await fetch('/api/admin/push/key',{cache:'no-store'})).json()).key;if(k)SUB=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k)})}catch(_){}}
+ if(!SUB)return;
+ const j=await (await fetch('/api/admin/push/mine',{method:'POST',headers:H,body:JSON.stringify({endpoint:SUB.endpoint})})).json();ON=!!j.on;CUR=j.countries||[];
+ if(!ON&&want){const q=await (await fetch('/api/admin/push/resync',{method:'POST',headers:H,body:JSON.stringify({endpoint:SUB.endpoint,countries:want,ua:navigator.userAgent})})).json();ON=!!q.on;CUR=q.countries||[]}
+ if(ON)pzcSet(CUR)}catch(_){}}
 function mark(){const o=ON&&CUR.length;$('pzd').hidden=!o;const b=$('pzb');b.classList.toggle('on',!!o);
  $('pzbt').textContent=!o?'تفعيل تنبيهات الدول':CUR.includes('*')?'التنبيهات مفعّلة · كل الدول':'التنبيهات مفعّلة · '+ROOMS.filter(r=>CUR.includes(r.slug)).map(r=>r.n).join(' و')}
 function list(){const all=!ON||CUR.includes('*');
@@ -566,12 +573,12 @@ async function go(){const c=pick();if(c!=='*'&&!c.length){msg('اختر دولة
   if(!s){const k=(await (await fetch('/api/admin/push/key',{cache:'no-store'})).json()).key;if(!k)throw new Error('التنبيهات غير مهيّأة على السيرفر');
    try{s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(k)})}catch(e){throw new Error('رفض الجهاز الاشتراك')}}
   const q=await fetch('/api/admin/push/subscribe',{method:'POST',headers:H,body:JSON.stringify({sub:s.toJSON(),countries:c,ua:navigator.userAgent})});const j=await q.json().catch(()=>({}));
-  if(!q.ok)throw new Error(j.error||'تعذّر التفعيل');
+  if(!q.ok)throw new Error(j.error||'تعذّر التفعيل');pzcSet(c==='*'?['*']:c);
   const was=ON;await state();mark();ui();
   if(j.st>=200&&j.st<300)msg(was?'تم حفظ اختيارك ✓':'تم التفعيل ✓ وصلك إشعار تأكيد الآن','ok');else msg('سُجّل الجهاز لكن خدمة الإرسال رفضت (رمز '+j.st+')','er');
   try{window.rqTrack&&rqTrack(was?'push_upd':'push_on')}catch(_){}
  }catch(e){msg(e.message||'تعذّر التفعيل','er')}g.disabled=false}
-async function off(){const b=$('pzoff');b.disabled=true;try{if(SUB){await fetch('/api/admin/push/unsubscribe',{method:'POST',headers:H,body:JSON.stringify({endpoint:SUB.endpoint})}).catch(()=>{});await SUB.unsubscribe().catch(()=>{})}await state();mark();ui();msg('تم إيقاف التنبيهات على هذا الجهاز','ok');try{window.rqTrack&&rqTrack('push_off')}catch(_){}}catch(_){msg('تعذّر الإيقاف','er')}b.disabled=false}
+async function off(){const b=$('pzoff');b.disabled=true;try{pzcSet(null);if(SUB){await fetch('/api/admin/push/unsubscribe',{method:'POST',headers:H,body:JSON.stringify({endpoint:SUB.endpoint})}).catch(()=>{});await SUB.unsubscribe().catch(()=>{})}await state();mark();ui();msg('تم إيقاف التنبيهات على هذا الجهاز','ok');try{window.rqTrack&&rqTrack('push_off')}catch(_){}}catch(_){msg('تعذّر الإيقاف','er')}b.disabled=false}
 async function test(){const b=$('pzt');b.disabled=true;msg('جارٍ الإرسال…');try{const q=await fetch('/api/admin/push/selftest',{method:'POST',headers:H,body:JSON.stringify({endpoint:SUB&&SUB.endpoint})});const j=await q.json().catch(()=>({}));if(!q.ok)throw new Error(j.error||'تعذّر الإرسال');msg(j.st>=200&&j.st<300?'أُرسل ✓ يصلك خلال ثوانٍ':'رفضت خدمة الإرسال (رمز '+j.st+')',j.st>=200&&j.st<300?'ok':'er')}catch(e){msg(e.message,'er')}b.disabled=false}
 window.pzOpen=async()=>{msg('');await state();ui();mark();$('pz').classList.add('on')};
 window.pzClose=()=>$('pz').classList.remove('on');

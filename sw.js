@@ -34,6 +34,20 @@ async function show() {
   await saveSeq(Math.max(last, ...fresh.map(x => x.seq || 0)));
 }
 self.addEventListener('push', e => e.waitUntil(show()));
+// the browser renewed this device's push address (it can do so after a long time away): tell the server at once,
+// keeping the rooms it chose, or every alert would go to the dead address and nothing would ever arrive
+self.addEventListener('pushsubscriptionchange', e => e.waitUntil((async () => {
+  try {
+    let s = e.newSubscription || await self.registration.pushManager.getSubscription();
+    if (!s) {
+      const k = (await (await fetch('/api/admin/push/key', { cache: 'no-store' })).json()).key; if (!k) return;
+      const p = '='.repeat((4 - k.length % 4) % 4), r = atob((k + p).replace(/-/g, '+').replace(/_/g, '/'));
+      s = await self.registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: Uint8Array.from([...r].map(c => c.charCodeAt(0))) });
+    }
+    await fetch('/api/admin/push/resync', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-RQ-Admin': '1' },
+      body: JSON.stringify({ endpoint: s.endpoint, old: e.oldSubscription ? e.oldSubscription.endpoint : '' }) });
+  } catch (_) {}
+})()));
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || '/';

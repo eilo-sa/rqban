@@ -759,6 +759,31 @@ def push_unsubscribe(b, ip):
     L = push_subs(); K = [x for x in L if x.get("endpoint") != ep]
     if len(K) != len(L): _subs_save(K); audit("device", "push_unsubscribe", hashlib.sha1(ep.encode()).hexdigest()[:10])
     return len(L) - len(K)
+def push_resync(b, ip):
+    """silent repair, no welcome note: the browser renewed this device's push address (pushsubscriptionchange), or the
+    page found the device has permission and a subscription the server no longer knows (owner, 17 Dec: alerts stopped
+    after a long time away from the platform). Keeps the rooms the device chose."""
+    if not _wp: raise ValueError("الإشعارات غير متاحة على السيرفر")
+    now = time.time(); r = [t for t in _pair_rl.get("r" + ip, []) if now - t < 3600]
+    if len(r) >= 12: raise ValueError("كثرة محاولات. حاول لاحقاً")
+    r.append(now); _pair_rl["r" + ip] = r
+    ep = _s(b.get("endpoint"), 1200); old = _s(b.get("old"), 1200)
+    if not _wp.endpoint_ok(ep): raise ValueError("عنوان الإشعارات غير مقبول")
+    L = push_subs()
+    for x in L:
+        if x.get("endpoint") == ep: return {"on": True, "countries": x.get("c") or ["*"], "fixed": False}
+    sid = hashlib.sha1(ep.encode()).hexdigest()[:10]
+    prev = [x for x in L if old and x.get("endpoint") == old]
+    if prev:
+        rec = dict(prev[0]); L = [x for x in L if x.get("endpoint") != old]
+    else:
+        cs = _push_countries(b.get("countries")) if b.get("countries") else []   # None would mean «every room»: never guess
+        if not cs: return {"on": False, "countries": [], "fixed": False}
+        ua = (b.get("ua") or "")[:80]
+        rec = {"label": ("iPhone" if "iPhone" in ua else "جهاز"), "added": time.strftime("%Y-%m-%d %H:%M", time.gmtime()), "c": cs}
+    rec.update({"id": sid, "endpoint": ep, "renewed": time.strftime("%Y-%m-%d %H:%M", time.gmtime())})
+    L.append(rec); _subs_save(L[-300:]); audit("device", "push_resync", sid + (" moved" if prev else " restored"))
+    return {"on": True, "countries": rec.get("c") or ["*"], "fixed": True}
 def push_mine(b):
     ep = _s(b.get("endpoint"), 1200)
     for x in push_subs():
@@ -766,6 +791,19 @@ def push_mine(b):
     return {"on": False, "countries": []}
 def push_remove(sid, who):
     _subs_save([x for x in push_subs() if x.get("id") != sid]); audit(who, "push_remove", sid)
+_wake = {}; _wake_saved = [0.0]
+def _wake_note(dev):
+    """the device's service worker really woke and asked for its alerts: the only proof a push reached the phone
+    (the push service's 201 only means it accepted the message)"""
+    now = time.time(); _wake[dev] = now
+    if now - _wake_saved[0] > 60:
+        _wake_saved[0] = now
+        try:
+            w = _read(_pf("push_wake.json"), {}) or {}; w.update({k: int(v) for k, v in _wake.items()})
+            p = _pf("push_wake.json"); json.dump(w, open(p + ".tmp", "w")); os.replace(p + ".tmp", p)
+        except Exception: pass
+def push_wakes():
+    w = _read(_pf("push_wake.json"), {}) or {}; w.update({k: int(v) for k, v in _wake.items()}); return w
 def _feed(): return _read(_pf("push_feed.json"), {"seq": 0, "items": []}) or {"seq": 0, "items": []}
 def push_feed_public(dev=None, c=None):
     """dev: the device id the service worker asks for -> only its rooms and its own private notes (welcome/selftest).
@@ -774,7 +812,7 @@ def push_feed_public(dev=None, c=None):
     sub = None
     if dev:
         for x in push_subs():
-            if x.get("id") == dev: sub = x; break
+            if x.get("id") == dev: sub = x; _wake_note(dev); break
     out = []
     for it in items:
         if it.get("to") and it.get("to") != dev: continue
@@ -794,6 +832,7 @@ def _push_alert(title, body, tag, url="/", c=None, to=None):
         f["items"] = (f.get("items") or [])[-119:] + [it]
         json.dump(f, open(_pf("push_feed.json"), "w", encoding="utf-8"), ensure_ascii=False)
     return f["seq"]
+PUSH_TTL = 4 * 3600
 def push_deliver(rooms=None):
     """wake, in parallel, every device that follows one of `rooms` (None = every device); dead subscriptions (404/410) are removed"""
     if not _wp: return 0
@@ -801,7 +840,9 @@ def push_deliver(rooms=None):
     d = _wp.load_private(_pf("vapid_private")); allsubs = push_subs()
     subs = [x for x in allsubs if rooms is None or any(_follows(x, r) for r in rooms)]
     if not subs: return 0
-    with ThreadPoolExecutor(max_workers=16) as ex: sts = list(ex.map(lambda x: _wp.send(d, x["endpoint"]), subs))
+    # TTL 4 h: a phone asleep, offline or saving battery still gets the alert when it wakes (it was 15 min: then the
+    # push service silently dropped it). The service worker shows only alerts it has not shown yet.
+    with ThreadPoolExecutor(max_workers=16) as ex: sts = list(ex.map(lambda x: _wp.send(d, x["endpoint"], ttl=PUSH_TTL), subs))
     ok = 0; keep = [x for x in allsubs if x not in subs]; stamp = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     for x, st in zip(subs, sts):
         x["last_st"] = st; x["last_at"] = stamp
@@ -891,12 +932,13 @@ def _push_loop():
         except Exception as e: print("push scan:", type(e).__name__, str(e)[:100])
         time.sleep(8)
 def push_state_view():
-    st = _read(_pf("push_state.json"), {}) or {}
+    st = _read(_pf("push_state.json"), {}) or {}; W = push_wakes()
     kinds = [[k, v] for k, v in _KIND_AR.items() if k != "drone"]
     try: kinds += [[e["key"], e.get("name") or e["key"]] for e in (kinds_load().get("kinds") or []) if e.get("key")]
     except Exception: pass
     return {"cfg": push_cfg(), "key_ok": bool(_wp), "room": _room(), "sent": st.get("sent", 0), "suppressed": st.get("suppressed", 0), "kinds": kinds,
-            "devices": [{"id": x["id"], "label": x.get("label"), "added": x.get("added"), "last_ok": x.get("last_ok", "")} for x in push_subs()]}
+            "devices": [{"id": x["id"], "label": x.get("label"), "added": x.get("added"), "last_ok": x.get("last_ok", ""),
+                         "last_wake": (time.strftime("%Y-%m-%d %H:%M", time.gmtime(W[x["id"]])) if W.get(x["id"]) else "")} for x in push_subs()]}
 
 # ---------------------------------------------------------------- backup (downloadable snapshot)
 _BK_SKIP_DIR = {".git", "__pycache__", "node_modules", "show"}
@@ -981,9 +1023,10 @@ class H(BaseHTTPRequestHandler):
                                     "client_id": os.environ.get("GOOGLE_CLIENT_ID", "")})
         if p == "/api/admin/push/key": return self._send(200, {"key": push_key()})
         if p == "/api/admin/push/status":
-            S = push_subs(); c = {}
+            S = push_subs(); c = {}; W = push_wakes(); now = time.time()
             for x in S: c[str(x.get("last_st", "none"))] = c.get(str(x.get("last_st", "none")), 0) + 1
-            return self._send(200, {"devices": len(S), "last_status": c, "feed_seq": _feed().get("seq", 0)})
+            woke = {"6h": sum(1 for x in S if now - W.get(x.get("id"), 0) < 6 * 3600), "24h": sum(1 for x in S if now - W.get(x.get("id"), 0) < 86400)}
+            return self._send(200, {"devices": len(S), "last_status": c, "woke": woke, "feed_seq": _feed().get("seq", 0)})
         if p == "/api/admin/push/feed":
             q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             dv = (q.get("d") or [""])[0]; cc = (q.get("c") or [""])[0]
@@ -1052,6 +1095,10 @@ class H(BaseHTTPRequestHandler):
             except Exception as e: return self._send(500, {"error": "خطأ داخلي: " + type(e).__name__})
         if p == "/api/admin/push/unsubscribe":
             try: return self._send(200, {"ok": True, "n": push_unsubscribe(body, self._ip())})
+            except Exception as e: return self._send(500, {"error": "خطأ داخلي: " + type(e).__name__})
+        if p == "/api/admin/push/resync":
+            try: return self._send(200, dict(push_resync(body, self._ip()), ok=True))
+            except ValueError as e: return self._send(400, {"error": str(e)})
             except Exception as e: return self._send(500, {"error": "خطأ داخلي: " + type(e).__name__})
         if p == "/api/admin/push/mine":
             try: return self._send(200, push_mine(body))
