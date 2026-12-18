@@ -151,4 +151,5 @@ _s2 = {"type": "clash", "t": "2026-12-16T12:08:00Z", "place": "جبل صبر", "
 chk("the outlet's attribution word alone does not make two Sabr stories one", not F.same_incident(_s1, _s2))
 chk("a UN commissioner's assessment of Taiz civilians is not an incident", F.kind("قال مفوض الأمم المتحدة السامي لحقوق الإنسان، فولكر تورك، إن المدنيين في محافظة تعز اليمنية يواجهون وضعا صعبا بسبب الحصار الذي يفرضه الحوثيون، مشيرا إلى أنهم معرضون للأعمال العدائية، ويواجهون تهديدا مستمرا بالموت والإصابة.") is None)
 chk("air defences activated over Aden is a drone/missile incident", F.kind("مراسل الحدث: تفعيل الدفاعات الجوية في عدن") == "drone")
+chk("'neutralising 616 Houthis' across three fronts is a tally", F.kind("الجيش اليمني يعلن استهداف مواقع الحوثيين في جبهات مأرب والجوف ولحج، وتحييد 616 من قياداتهم وعناصرهم، وتدمير وإعطاب 124 وسيلة قتالية") is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

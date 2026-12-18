@@ -874,6 +874,7 @@ OFFICIAL_SAYS = re.compile(r"^\s*(?:قال|قالت|أكد|أكدت|اكد|حذ�
 PARTY_FOOTAGE = re.compile(r"(?:مشاهد|لقطات|فيديو|مقطع|صور)\S*\s+(?:\S+\s+){0,3}?(?:نشر|نشره|نشرها|نشرته|بث|بثه|بثها|بثته|يبث|تبث|ينشر|تنشر)\s+(?:ال)?(?:مركز الإعلامي|المركز الاعلامي|الإعلام الحربي|الاعلام الحربي)")
 def kind(text):
     if SUMMARY.search(text): return None
+    if re.search(r"(?<![\w])(?:و|ب)?تحييد\s+(?:أكثر من\s+|نحو\s+)?\d{2,}", text): return None   # 'تحييد 616 من قياداتهم وعناصرهم… وتدمير 124 وسيلة': an army tally of a period, not one incident
     if PARTY_FOOTAGE.search(text): return None
     if OFFICIAL_SAYS.search(text): return None   # 'قال مفوض الأمم المتحدة السامي… إن المدنيين في تعز… معرضون للموت والإصابة': an official's assessment, not an incident   # 'مشاهد ليلية نشره المركز الإعلامي… قال إنها من استهدافات…': a party's footage of earlier strikes, already on the map, not a new incident
     # a count of 20+ air strikes in one report is a tally of a period ('شنت 58 غارة جوية على مواقع… في تعز'), not one incident
