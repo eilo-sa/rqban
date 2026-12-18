@@ -9,6 +9,9 @@ CASES = [
  ("أعلن المركز الإعلامي للقوات المسلحة اليمنية، السبت، أن الطيران الحربي شن 6 ضربات جوية استهدفت مواقع وشبكات اتصالات تابعة للحوثيين في جبل عقبة ثرة، شمال شرقي محافظة أبين.", (13.8, 14.3, 45.8, 46.4), True, dict(side='hou', alt_min=1500)),   # NE Abyan, inside Houthi ground, on a mountain
  ("مصادر يمنية: 6 ضربات جوية على مواقع لميليشيا الحوثي في جبل ثرة بين البيضاء وأبين", (13.7, 14.3, 45.5, 46.1), True, dict(side='hou', alt_min=1500)),                       # on the Bayda/Abyan border, Houthi ground, high
  ("غارات على مواقع الحوثيين في الحوبان بمحافظة تعز", (13.3, 13.8, 43.9, 44.4), False, {}),
+ # owner, 18 Dec: Saudi Arabia works only with the legitimate government -> Saudi support «in Taiz governorate» is in the government-held city
+ ("قدمت السعودية عبر البرنامج السعودي لتنمية وإعمار اليمن دعما تنمويا عاجلا للأهالي في محافظة تعز بالمياه والمشتقات النفطية.", (13.56, 13.60, 43.99, 44.04), True, dict(side_not='hou')),
+ ("مركز الملك سلمان للإغاثة يوزع سلالاً غذائية على الأسر في محافظة حضرموت", (14.50, 14.58, 49.08, 49.17), True, {}),
 ]
 bad = 0
 for tx, (a, b, c, d), want_ax, ex in CASES:
@@ -16,6 +19,7 @@ for tx, (a, b, c, d), want_ax, ex in CASES:
     la, lo = f.finalize("t", p); ax = f.uncertainty(tx, p)
     ok = a <= la <= b and c <= lo <= d and bool(ax) == want_ax
     if ex.get('side'): ok = ok and f.side_at(lo, la) == ex['side']
+    if ex.get('side_not'): ok = ok and f.side_at(lo, la) != ex['side_not']
     if ex.get('alt_min'): ok = ok and (f.alt_at(la, lo) or 0) >= ex['alt_min']
     bad += not ok
     print("OK  " if ok else "FAIL", p[0], la, lo, "approx=%s" % ax, "|", tx[:60])

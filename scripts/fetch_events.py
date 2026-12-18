@@ -263,6 +263,14 @@ def on_hou(n, la, lo, text, k, rmax=.05):
         if sp: return sp[0], sp[1], "hou"
     return la, lo, None
 SIEGE_TAIZ = re.compile(r"محيط\s+(?:مدينة\s+)?تعز|حصار\s+(?:ال)?مدينة|حصار\s+تعز|منذ\s+(?:بدء\s+)?(?:ال)?حصار")   # centre of Taiz city (district centres list; matches the hospital/old-city area)
+# the main city held by the legitimate government in each governorate where it holds one (owner, 18 Dec)
+LEGIT_CITY = {"تعز": ("مدينة تعز", 13.5789, 44.0178), "عدن": ("عدن", 12.7855, 45.0187), "لحج": ("الحوطة", 13.05, 44.8833),
+              "أبين": ("زنجبار", 13.1286, 45.3806), "شبوة": ("عتق", 14.5377, 46.8319), "حضرموت": ("المكلا", 14.5425, 49.1242),
+              "المهرة": ("الغيضة", 16.2079, 52.1761), "مأرب": ("مدينة مأرب", 15.462, 45.3253), "الضالع": ("مدينة الضالع", 13.6957, 44.7314)}
+# Saudi Arabia (or its programmes) as the GIVER of support: 'قدمت السعودية…', 'عبر البرنامج السعودي…', 'مركز الملك سلمان…'
+SA_GIVE = re.compile(r"مركز\s+الملك\s+سلمان|سلمان\s+للإغاثة|البرنامج\s+السعودي|الدعم\s+السعودي|المنحة\s+السعودية|الوديعة\s+السعودية|المشروع\s+السعودي"
+                     r"|(?:قدّ?مت|تقدّ?م|دعمت|تدعم|منحت|تمنح|سلّ?مت|تسلّ?م|موّ?لت|تموّ?ل|دشّ?نت|تدشّ?ن|موّ?لته|بتمويل|بدعم|بتوجيه)\s+(?:من\s+)?(?:ال)?(?:مملكة|سعودية|السعودية|المملكة)"
+                     r"|(?:السعودية|المملكة)\s+(?:العربية\s+السعودية\s+)?(?:تقدّ?م|قدّ?مت|تدعم|دعمت|تمنح|منحت|تسلّ?م|سلّ?مت|تموّ?ل|موّ?لت|تدشّ?ن|دشّ?نت)")
 CITY_TAIZ = re.compile(r"(?<![\w])(?:ال)?مدينة\s+(?:ال)?تعز(?![\w])")
 INFER = {}   # (name, lat, lon) -> km: positions that were INFERRED from the text's constraints (area + compass + side + terrain), not looked up
 TAIZ_APPROX = {("الشقب · تعز", 13.52, 44.04): 12, ("وادي حنش · تعز", 13.575, 44.008): 15, ("مدرات · تعز", 13.575, 44.008): 15, ("تبة سوفتيل · تعز", 13.582, 44.035): 8, ("وادي أمان · تعز", 13.5789, 44.0178): 15, ("صبر الموادم · تعز", 13.52, 44.04): 12, ("الأقروض · تعز", 13.435, 44.051): 8, ("الأفحام · الأقروض · تعز", 13.435, 44.051): 8, ("الكريفات · شرق مدينة تعز", 13.59, 44.06): 8}   # see places_ye.json for the research behind each
@@ -724,6 +732,12 @@ def locate(text, k, force_tgt=False):
             step = .09 if lv == 1 else .035
             dy, dx = dr; nrm = (dy * dy + dx * dx) ** .5
             la, lo = la + step * dy / nrm, lo + step * dx / nrm
+    # owner, 18 Dec: Saudi Arabia works only with the legitimate government. Saudi support «in governorate X» means X's
+    # main government-held city, never the governorate's centre (Taiz's centre lies on the Houthi side)
+    if lv == 1 and n in LEGIT_CITY and not bp and not dr and SA_GIVE.search(text):
+        cn, cla, clo = LEGIT_CITY[n]
+        INFER[(cn, cla, clo)] = 5
+        return (cn, cla, clo, 2, role, None, [n])
     # a Taiz front whose own spot is only approximate ('وادي أمان شمال مدينة تعز'): the text's own bearing from the city is the better evidence
     if lv == 2 and TAIZ_APPROX.get((n, la0, lo0), 0) >= 12:
         cm = CITY_DIR.search(text, st)
