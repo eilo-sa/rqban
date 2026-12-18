@@ -1149,7 +1149,7 @@ def main():
     except Exception as ex: print("review apply skipped:", ex); review = {"on": False}
     try: prev = json.load(open(OUT, encoding="utf-8"))
     except Exception: prev = {}
-    sig = lambda L: [(e.get("id"), e.get("rv"), e.get("lat"), e.get("lon"), e.get("type"), e.get("place")) for e in L]
+    sig = lambda L: [(e.get("id"), e.get("rv"), e.get("lat"), e.get("lon"), e.get("type"), e.get("place"), e.get("gov")) for e in L]   # a governorate filled in (Ras Isa) is a change worth saving
     rv_same = sig(prev.get("items") or []) == sig(items) and (prev.get("review") or {"on": False}) == review
     if rv_same and not fixed and not purged and old0 == [e["id"] for e in items] and all(len(a["srcs"]) == len(b["srcs"]) for a, b in zip(old, items)):
         print("no change", len(items)); return
