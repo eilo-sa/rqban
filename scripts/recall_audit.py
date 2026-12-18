@@ -68,7 +68,10 @@ def live(f, key="items"):
     req = urllib.request.Request("https://rqban.app/%s/data/%s.json" % (C, f), headers={"User-Agent": "Mozilla/5.0 (rqban-audit)"})
     return json.load(urllib.request.urlopen(req, timeout=20)).get(key, [])
 feed = [re.sub(r"\W", "", x.get("h", "")) for x in live("breaking")]
-evs = live("events"); mapt = [re.sub(r"\W", "", e.get("title", "")) for e in evs]
+evs = live("events")
+# an event's own report plus the «explosions heard» reports it absorbed (scripts/boom.py): those are on the map, inside the event they explain
+ALLT = [x for e in evs for x in [e.get("title", "")] + list(e.get("heard") or [])]
+mapt = [re.sub(r"\W", "", x) for x in ALLT]
 from dedupe import same_story
 FEED = live("breaking"); FEED_UPDATED = ""
 try:
@@ -80,7 +83,7 @@ FEEDH = [x.get("h", "") for x in FEED]
 try: HELDH = [x.get("h", "") for x in live("breaking", "held")]   # withheld on purpose as article / opinion: reported in the ticker report, not here
 except Exception: HELDH = []
 heldk = [re.sub(r"\W", "", x) for x in HELDH]
-MAPH = [e.get("title", "") for e in evs]
+MAPH = ALLT
 # the feed keeps a limited window: compare only what is newer than its oldest item (older posts have aged out, not been missed)
 FROM = min([x["t"] for x in FEED if x.get("t")] or [now.strftime("%Y-%m-%dT%H:%M:%SZ")])
 def covered(h, t):   # an event of the same kind, within 3 h, whose place or governorate the post names: the same incident told differently
