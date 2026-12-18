@@ -202,4 +202,8 @@ import lb_common as _LC
 chk("Iraqi Hezbollah brigades leaving Jurf al-Nasr / Akashat are Iraqi news", _LC.foreign_only("مصادر الحدث: اكتمال عملية انسحاب مقاتلي حزب الله من الألوية الملغاة من جرف النصر وعكاشات والقائم"))
 chk("a Hamas statement on Gaza tents (no Lebanese place) is foreign news", _LC.foreign_only("حماس: رفض الاحتلال إدخال الخيام والبيوت المتنقلة يفاقم معاناة أكثر من 1.4 مليون نازح ويخالف اتفاق وقف النار"))
 chk("Hamas in a Lebanese camp stays Lebanese", not _LC.foreign_only("اشتباك بين عناصر من حماس وفتح في مخيم عين الحلوة قرب صيدا"))
+chk("an Israeli sweep with machine guns in Khiam is shooting", E.kind("عملية تمشيط إسرائيلية واسعة بالأسلحة الرشاشة في بلدة الخيام") == "clash")
+chk("foreign ministers meeting (R4) is not a report marker", E.kind("اجتمع وزراء خارجية دول المجموعة الرباعية الإقليمية اليوم الجمعة في العاصمة الألمانية برلين… أقر الوزراء النهج والوثائق ذات الصلة الرامية إلى تحقيق هذه الأهداف") is None)
+chk("'الرامية إلى' is not the village Ramiyeh", E.locate("أقر الوزراء الوثائق الرامية إلى تحقيق الأهداف") is None or E.locate("أقر الوزراء الوثائق الرامية إلى تحقيق الأهداف")["place"] != "رامية")
+chk("the Iraqi PM al-Zaidi's adviser is Iraqi news", _LC.foreign_only("المستشار الأمني للزيدي: حصر السلاح بيد الدولة وترسيخ هيبتها وتوحيد القرار العسكري هي مرتكزات الرؤية الحكومية"))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
