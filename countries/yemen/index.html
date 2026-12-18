@@ -2807,5 +2807,14 @@ if(navigator.onLine===false)check(1);
 <style id="thmcss">header .ttl h1,.tkh,.grab b,h1,h2,.mod h3,#gin,.gbtn,.rgd,.pzc h3{font-family:"thmanyahd","thmanyah","IBM Plex Sans Arabic",sans-serif!important;font-weight:900!important}.tkh{font-weight:900!important}.rqsw{font-feature-settings:"salt" 1}@media(max-width:390px){header .ttl h1{font-size:13px!important}}@media(max-width:350px){header .ttl h1{font-size:11.5px!important}}</style><script id="thmjs">(function(){function sw(el,last){if(!el||el.querySelector('.rqsw'))return;var n=el.lastChild;if(n&&n.nodeType===3){var w=n.textContent.replace(/\s+$/,'').split(' '),t=w.pop();if(!t&&w.length)t=w.pop();var s=document.createElement('span');s.className='rqsw';s.textContent=t;n.textContent=w.join(' ')+(w.length?' ':'');el.appendChild(s)}}
 function run(){try{sw(document.querySelector('header .ttl h1'));var g=document.querySelector('.grab b');sw(g);document.querySelectorAll('.tkh').forEach(function(e){sw(e)})}catch(_){}}
 run();setTimeout(run,1500);setTimeout(run,5000)})()</script>
+<script>/* rq-autoupdate (owner, 18 Dec: a page left open in the installed app kept old code after a fix was deployed):
+   the page remembers the platform version it started with; when a newer one is live it reloads itself, at a quiet moment:
+   on return from the background, or after 3 idle minutes on screen */
+(()=>{let V0=null,NEW=false,LAST=Date.now();const ck=async()=>{try{const v=(await (await fetch('/status.json?v='+Date.now(),{cache:'no-store'})).json()).version;if(!v)return;if(V0===null)V0=v;else if(v!==V0)NEW=true}catch(_){}};
+ ['pointerdown','keydown','touchstart','wheel'].forEach(e=>addEventListener(e,()=>{LAST=Date.now()},{capture:true,passive:true}));
+ const go=()=>{if(NEW){NEW=false;location.reload()}};
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ck().then(go)});
+ addEventListener('pageshow',e=>{if(e.persisted)ck().then(go)});
+ ck();setInterval(()=>{ck().then(()=>{if(NEW&&Date.now()-LAST>180000&&!document.querySelector('#shsnd'))go()})},120000)})();</script>
 </body>
 </html>
