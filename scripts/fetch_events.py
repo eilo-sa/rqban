@@ -246,7 +246,7 @@ def alt_at(lat, lon):
     return _DEM[r * 700 + c] * 15
 
 TAIZ_CITY = (13.5789, 44.0178)
-CITY_FRONT = re.compile(r"(?:الجبهة|الجبهات|جبهة|جبهات)\s+(الشرقية|الغربية|الشمالية|الجنوبية)\s+(?:ل|في\s+)?(?:ال)?مدينة\s+(?:ال)?تعز")
+CITY_FRONT = re.compile(r"(?:الجبهة|الجبهات|جبهة|جبهات)\s+(الشرقية|الغربية|الشمالية|الجنوبية)\s+(?:ل|في\s+)?(?:(?:ال)?مدينة\s+(?:ال)?تعز|تعز(?![\w])(?!.*محافظة\s+تعز))")   # 'الجبهة الغربية لتعز' (no 'محافظة'): the city's front
 CITY_DIR = re.compile(r"((?:(?:و)?(?:شمال|جنوب|شرق|غرب)\w*\s*){1,3})(?:ال)?مدينة\s+(?:ال)?تعز(?![\w])")
 NAMED_SNAP = .05
 TAIZ_GOV_WIDE = re.compile(r"محافظ[ةه]\s+(?:ال)?تعز|محافظات|ريف\s+(?:ال)?تعز|مديريات|الساحل\s+الغربي")
@@ -978,7 +978,12 @@ def same_incident(a, b):
     if dt <= 1 and d <= 25 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0):
         ta, tb = set(TARGET_RX.findall(a["title"])), set(TARGET_RX.findall(b["title"]))
         if ta & tb and not (na_ and nb_ and na_ != nb_): return True
+    # two outlets, the same minute, the same city, the same key word ('المسيرات' entering the Taiz front) = one story, two headlines
+    if dt <= .25 and d <= 10 + max(a.get("approx") or 0, b.get("approx") or 0) and not (na_ and nb_ and na_ != nb_):
+        kw = lambda t: {w for w in re.findall(r"[ء-ي]{5,}", norm(t.split(":", 1)[-1] if ":" in t[:60] else t)) if w not in GENERIC and w not in KW_NOISE}   # the outlet's attribution ('القوات الحكومية اليمنية:') is not the story
+        if kw(a["title"]) & kw(b["title"]): return True
     return sc >= .6 or (a["place"] == b["place"] and dt <= 3 and sc >= .45) or _story(a, b)
+KW_NOISE = set(norm(w) for w in "الحكومية الحكومي الحوثيون الحوثيين جماعة وسائل إعلام الإعلام المسلحة اليمنيين محافظة مديرية مصادر مصدر عسكري عسكرية مواجهات اشتباكات معارك".split())
 TARGET_RX = re.compile(r"(سيارة إسعاف|سيارات إسعاف|مستشفى|مدرسة|مسجد|سوق|خزان مياه|محطة كهرباء|محطة وقود|مخيم)")
 def _geo_rank(e): return (0 if e.get("approx") else 1, e.get("prec", 0))
 def merge_incident(keep, drop):

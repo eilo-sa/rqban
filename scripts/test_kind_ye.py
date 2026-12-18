@@ -143,4 +143,10 @@ _c = {"type": "clash", "t": "2026-12-17T15:07:00Z", "place": "جبل صبر", "l
 chk("the same ambulance hit reported twice within the hour is one incident", F.same_incident(_a, _b))
 chk("an ambulance hit is not the earlier 'positions taken' story on the same mountain", not F.same_incident(_c, _a))
 chk("'طائراتنا الحربية تستهدف' (our warplanes) is an air strike", F.kind("القوات الحكومية اليمنية: طائراتنا الحربية تستهدف تجمعات الحوثيين في سائلة الكسارة ومحيط تبة الميدان غربي تعز") == "air")
+_d1 = {"type": "drone", "t": "2026-12-18T05:19:00Z", "place": "مدينة تعز", "lat": 13.5789, "lon": 43.9678, "prec": 2, "approx": 8, "title": "اشتباكات على الجبهة الغربية لتعز.. ودخول المسيرات"}
+_d2 = {"type": "drone", "t": "2026-12-18T05:19:30Z", "place": "محيط مدينة تعز", "lat": 13.5789, "lon": 44.0178, "prec": 2, "approx": 10, "title": "لأول مرة.. المسيرات الانقضاضية تدخل خط المواجهة في تعز"}
+chk("two outlets' same-minute headlines on drones entering the Taiz front are one story", F.same_incident(_d1, _d2))
+_s1 = {"type": "clash", "t": "2026-12-16T12:07:14Z", "place": "جبل صبر", "lat": 13.52, "lon": 44.03, "prec": 2, "title": "القوات الحكومية اليمنية: تصدينا لهجومين منفصلين للحوثيين على جبهتي الشقب والأقروض"}
+_s2 = {"type": "clash", "t": "2026-12-16T12:08:00Z", "place": "جبل صبر", "lat": 13.5, "lon": 44.02, "prec": 2, "title": "القوات الحكومية اليمنية: نخوض مواجهات مع الحوثيين في جبل صبر بإسناد من الطائرات الحربية"}
+chk("the outlet's attribution word alone does not make two Sabr stories one", not F.same_incident(_s1, _s2))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

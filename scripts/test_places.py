@@ -84,4 +84,6 @@ _saved_di, _saved_gi = fe._DI, fe._GI; fe._DI = None; fe._GI = {}
 r = fe.locate("غارات تستهدف مواقع حوثية بمأرب.. وفك حصار تعز أولوية", "air")
 check(r and "تعز" not in r[6] and fe.gov_of(*fe.finalize("t1", r)) == "مأرب", "a headline's second clause ('.. وفك حصار تعز') does not pull a Marib strike into Taiz: %s" % (r,))
 fe._DI, fe._GI = _saved_di, _saved_gi
+r = fe.locate("اشتباكات على الجبهة الغربية لتعز.. ودخول المسيرات", "clash")
+check(r and r[0] == "مدينة تعز" and abs(r[1] - 13.58) < .1 and abs(r[2] - 43.97) < .1, "'الجبهة الغربية لتعز' is the city's western front: %s" % (r,))
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
