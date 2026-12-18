@@ -200,4 +200,6 @@ chk("a live closure is still a closure", E.kind("مناصرو حزب الله ي
 chk("an official speaking 'ل\"الجديد\":' (quoted outlet) is a statement", E.kind('محافظ بيروت القاضي مروان عبود ل"الجديد": رئيس الحكومة يبذل جهودا قصوى لحل أزمة النفايات، وبدأنا تطبيق خطة طوارئ لرفعها من الشوارع') is None)
 import lb_common as _LC
 chk("Iraqi Hezbollah brigades leaving Jurf al-Nasr / Akashat are Iraqi news", _LC.foreign_only("مصادر الحدث: اكتمال عملية انسحاب مقاتلي حزب الله من الألوية الملغاة من جرف النصر وعكاشات والقائم"))
+chk("a Hamas statement on Gaza tents (no Lebanese place) is foreign news", _LC.foreign_only("حماس: رفض الاحتلال إدخال الخيام والبيوت المتنقلة يفاقم معاناة أكثر من 1.4 مليون نازح ويخالف اتفاق وقف النار"))
+chk("Hamas in a Lebanese camp stays Lebanese", not _LC.foreign_only("اشتباك بين عناصر من حماس وفتح في مخيم عين الحلوة قرب صيدا"))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
