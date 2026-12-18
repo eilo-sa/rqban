@@ -869,6 +869,7 @@ CAUSE = re.compile(r"غار|طيران|قصف|صاروخ|صواريخ|مسير|�
 # 'قصف' on a Houthi facility far from any front line (port, airport, depots, 'capabilities') is a strike from the air, not artillery
 FACILITY_STRIKE = re.compile(r"قصف\w*\s+(?:\S+\s+){0,3}?(?:قدرات|منشأ\w*|ميناء|مطار|مخازن|مخزن|مستودع\w*|منصات|منصة|معسكر)")
 ARTY = re.compile(r"مدفع\w*|هاون|قذائف|قذيفة|كاتيوشا|دبابة|دبابات|قنص|مواجهات|اشتباك\w*|معارك|جبهة|جبهات")
+AD_ACTIVE = re.compile(r"(?:تفعيل|تشغيل|استنفار|إطلاق|اطلاق)\s+(?:ال)?(?:دفاعات|منظومات|منظومة|مضادات|المضادات)\s+(?:ال)?(?:جوية|الجوية|أرضية|الأرضية|الدفاع الجوي)")
 OFFICIAL_SAYS = re.compile(r"^\s*(?:قال|قالت|أكد|أكدت|اكد|حذر|حذرت|أعرب|أعربت|اعتبر|اعتبرت|وصف|وصفت)\s+(?:\S+\s+){0,1}?(?:مفوض|المفوض|المبعوث|منسق|المنسق|الأمين العام|الامين العام|مسؤول|المسؤول|مسؤولة|مدير|المدير|مديرة|ممثل|الممثل|السفير|المتحدث باسم الأمم|رئيس بعثة|المقرر)")
 PARTY_FOOTAGE = re.compile(r"(?:مشاهد|لقطات|فيديو|مقطع|صور)\S*\s+(?:\S+\s+){0,3}?(?:نشر|نشره|نشرها|نشرته|بث|بثه|بثها|بثته|يبث|تبث|ينشر|تنشر)\s+(?:ال)?(?:مركز الإعلامي|المركز الاعلامي|الإعلام الحربي|الاعلام الحربي)")
 def kind(text):
@@ -885,6 +886,7 @@ def kind(text):
         if k == "smg" and SMG_REASON.search(text): continue
         if rx.search(text) and (need is None or need.search(text)) and not (no and no.search(text)): return k
     if TALK.search(text): return None
+    if AD_ACTIVE.search(text): return "drone"   # 'تفعيل الدفاعات الجوية في عدن': air defences engaging an incoming drone/missile
     for k, rx, need in T:
         if k == "drone" and NOT_DRONE.search(text) and not re.search(r"صاروخ|صواريخ|باليستي", text): continue
         if k in ("drone", "air") and GROUND.search(text) and SUPPORT.search(text) and not re.search(r"غارة|غارات|ضربة|ضربات|استهدف\w* (?:ب|بـ)", text): continue
