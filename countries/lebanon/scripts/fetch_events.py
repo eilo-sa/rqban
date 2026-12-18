@@ -74,12 +74,13 @@ FUTURE_PROTEST = re.compile(norm(r"(?:تظاهرة|التظاهرة|تظاهرا
 CAUSE_CLAUSE = re.compile(norm(r"(?:بسبب|جراء|نتيجة|بفعل)\s+(?:استمرار\s+)?(?:قطع|اغلاق|إغلاق|إقفال|اقفال)\s+(?:\S+\s+){0,8}?(?:الطرقات|الطرق|طرق|طريق|الطريق)(?:\s+\S+){0,6}"))
 PAST_FOOTAGE = re.compile(norm(r"(?:أظهر|اظهر|يظهر|تظهر|أظهرت|اظهرت|يوثق|توثق|وثق)\s+(?:مقطع|مقاطع|فيديو|صور|مشاهد|لقطات)\S*\s+(?:\S+\s+){0,12}?(?:التي|الذي)\s+(?:دارت|جرت|شهدتها|شهدها|حصلت|وقعت)"))
 ISR_SWEEP = re.compile(norm(r"(?:تمشيط|عمليه تمشيط|عملية تمشيط)\s+(?:\S+\s+){0,2}?(?:اسرائيلي\w*|إسرائيلي\w*|للجيش الاسرائيلي|للاحتلال)"))
+UNIT_NAME = re.compile(norm(r"(?:خبير|خبراء)\s+(?:ال)?متفجرات(?:\s+(?:من|في|تابع\w*\s+ل)\s*(?:وحدة\s+)?(?:ال)?شرطة\s+(?:ال)?قضائية)?"))
 def kind(t):
     if CALM.search(norm(t)) or PARTY_SRC.search(norm(t)): return None
     if ANALYSIS.search(norm(t)) and not ANALYSIS_LIVE.search(norm(t)): return None
     m = AFTER_BG.match(t)
     if m and len(t) - m.end() >= 10: t = t[m.end():]
-    raw = t; t = norm(t)
+    raw = t; t = UNIT_NAME.sub(" ", norm(t))   # 'خبير متفجرات من وحدة الشرطة القضائية فجّر قنبلة ألقاها محتجون': a unit's name is not a report or a statement
     if NONSEC.search(t): return None
     if WEATHER_CLOSE.search(t): return None   # 'طريق ترشيش زحلة مقطوعة بسبب تراكم الثلوج': a road shut by snow/storm is traffic news, not a security closure
     if REPORT_RX.search(t) and not LIVE_RX.search(t): return None if TALK.search(t) else "doc"   # a politician's statement that mentions an investigation is a statement, not a report marker   # a report / court / investigation about something: its own marker, never an attack

@@ -210,4 +210,5 @@ chk("plans for Sunday's protest ('اعتراض بيئة المقاومة') are n
 chk("money offered to join Sunday's sit-in is not unrest yet", E.kind("معلومات موقع MTV: عناصر من حزب الله زاروا خلال الأيام الماضية عددا من منازل بلدات منطقة البقاع الشمالي وعرضوا مبالغ مالية وتأمين المواصلات إلى رياض الصلح والعودة مقابل المشاركة في اعتصام الأحد") is None)
 chk("an interception of a drone is still a drone", E.kind("الجيش الإسرائيلي يعلن اعتراض مسيرة أطلقت من جنوب لبنان") == "drone")
 chk("a car set ablaze near the Serail is a fire", E.kind('مراسل الجديد: اشتعال النيران في سيارة بفعل هجمات مناصري "حزب الله" في محيط السراي الحكومي وتعمل فرق الإطفاء على إخمادها') == "fire")
+chk("a grenade thrown by protesters, defused by a judicial-police explosives expert, is unrest", E.kind('قوى الامن الداخلي: خبير متفجرات من وحدة الشرطة القضائية بيفجير قنبلة يدوية هجومية شرقية الصنع ألقاها محتجون منذ قليل باتجاه عناصر مكافحة الشغب وذلك قرب مدخل السراي الحكومي لجهة زقاق البلاط') == "unrest")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
