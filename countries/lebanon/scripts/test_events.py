@@ -206,4 +206,7 @@ chk("an Israeli sweep with machine guns in Khiam is shooting", E.kind("عملي�
 chk("foreign ministers meeting (R4) is not a report marker", E.kind("اجتمع وزراء خارجية دول المجموعة الرباعية الإقليمية اليوم الجمعة في العاصمة الألمانية برلين… أقر الوزراء النهج والوثائق ذات الصلة الرامية إلى تحقيق هذه الأهداف") is None)
 chk("'الرامية إلى' is not the village Ramiyeh", E.locate("أقر الوزراء الوثائق الرامية إلى تحقيق الأهداف") is None or E.locate("أقر الوزراء الوثائق الرامية إلى تحقيق الأهداف")["place"] != "رامية")
 chk("the Iraqi PM al-Zaidi's adviser is Iraqi news", _LC.foreign_only("المستشار الأمني للزيدي: حصر السلاح بيد الدولة وترسيخ هيبتها وتوحيد القرار العسكري هي مرتكزات الرؤية الحكومية"))
+chk("plans for Sunday's protest ('اعتراض بيئة المقاومة') are not a drone or an incident", E.kind("معلومات الجديد: لا توجه لإقامة اعتصام دائم أمام السراي الحكومي أو اقتحامه خلال تظاهرة الأحد في ساحة رياض الصلح والهدف إظهار حجم اعتراض بيئة المقاومة على قرارات الحكومة") is None)
+chk("money offered to join Sunday's sit-in is not unrest yet", E.kind("معلومات موقع MTV: عناصر من حزب الله زاروا خلال الأيام الماضية عددا من منازل بلدات منطقة البقاع الشمالي وعرضوا مبالغ مالية وتأمين المواصلات إلى رياض الصلح والعودة مقابل المشاركة في اعتصام الأحد") is None)
+chk("an interception of a drone is still a drone", E.kind("الجيش الإسرائيلي يعلن اعتراض مسيرة أطلقت من جنوب لبنان") == "drone")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
