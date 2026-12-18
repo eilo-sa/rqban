@@ -1836,7 +1836,7 @@ function unlock(){
   if(AC.state==='running'){unlocked=true;sHint()}}
  haBless();sKeep();
 }
-['touchend','click','pointerup','keydown'].forEach(ev=>addEventListener(ev,unlock,{capture:true,passive:true}));
+['touchstart','touchend','pointerdown','mousedown','click','pointerup','keydown'].forEach(ev=>addEventListener(ev,unlock,{capture:true,passive:true}));   // any first touch, tap or drag, anywhere on the screen
 /* Sound stays on from entry until the mute button (owner rule). Browsers suspend the audio engine when the tab or the
    installed web app goes to the background, the phone locks or another app takes the audio; it is woken again on every
    return, and the alert sounds (breaking, warnings, notes) also exist as small recordings played through a media element
@@ -1891,11 +1891,12 @@ const SFX={
   [0,.04,.08,.12,.16].forEach((s,i)=>{const b=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();b.buffer=gb;b.playbackRate.value=1-i*.12;f.type='bandpass';f.frequency.value=1400-i*180;f.Q.value=4;g.gain.value=.08*(1-i*.12);b.connect(f).connect(g);out(g,.1);b.start(t+.06+s)});
   osc('sine',90,55,.38,.35,{v:.05,a:.004,lp:300})}};
 const sb=$('snd'),sIco=()=>{sb.setAttribute('aria-pressed',SND);$('sw1').style.display=SND?'':'none'};sIco();
-function sHint(){sb.classList.toggle('hint',SND&&!unlocked);sAskUpd()}
+function sHint(){sb.classList.remove('hint');sAskUpd()}
 /* Sound is always on (owner rule). A browser keeps a page silent until the visitor's first touch, so until the audio
    engine is running a clear prompt asks for one tap; the show never plays without sound: without it, it asks first. */
 let SASK=null,SASKT=Date.now();
-function sAskUpd(){const need=SND&&!unlocked&&!(AC&&AC.state==='running');if(!need){if(SASK){SASK.remove();SASK=null}return}
+function sAskUpd(){if(SASK){SASK.remove();SASK=null}return;   // owner, 18 Dec: no sound prompt; the visitor's first touch anywhere turns the sound on by itself
+ const need=SND&&!unlocked&&!(AC&&AC.state==='running');if(!need){if(SASK){SASK.remove();SASK=null}return}
  if(SASK||Date.now()-SASKT<1200){if(!SASK)setTimeout(sAskUpd,1300);return}
  SASK=document.createElement('button');SASK.id='sndask';SASK.type='button';SASK.setAttribute('aria-label','تفعيل الصوت');
  SASK.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg><span>اضغط لتفعيل الصوت</span>';
