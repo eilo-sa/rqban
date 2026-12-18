@@ -869,10 +869,12 @@ CAUSE = re.compile(r"غار|طيران|قصف|صاروخ|صواريخ|مسير|�
 # 'قصف' on a Houthi facility far from any front line (port, airport, depots, 'capabilities') is a strike from the air, not artillery
 FACILITY_STRIKE = re.compile(r"قصف\w*\s+(?:\S+\s+){0,3}?(?:قدرات|منشأ\w*|ميناء|مطار|مخازن|مخزن|مستودع\w*|منصات|منصة|معسكر)")
 ARTY = re.compile(r"مدفع\w*|هاون|قذائف|قذيفة|كاتيوشا|دبابة|دبابات|قنص|مواجهات|اشتباك\w*|معارك|جبهة|جبهات")
+OFFICIAL_SAYS = re.compile(r"^\s*(?:قال|قالت|أكد|أكدت|اكد|حذر|حذرت|أعرب|أعربت|اعتبر|اعتبرت|وصف|وصفت)\s+(?:\S+\s+){0,1}?(?:مفوض|المفوض|المبعوث|منسق|المنسق|الأمين العام|الامين العام|مسؤول|المسؤول|مسؤولة|مدير|المدير|مديرة|ممثل|الممثل|السفير|المتحدث باسم الأمم|رئيس بعثة|المقرر)")
 PARTY_FOOTAGE = re.compile(r"(?:مشاهد|لقطات|فيديو|مقطع|صور)\S*\s+(?:\S+\s+){0,3}?(?:نشر|نشره|نشرها|نشرته|بث|بثه|بثها|بثته|يبث|تبث|ينشر|تنشر)\s+(?:ال)?(?:مركز الإعلامي|المركز الاعلامي|الإعلام الحربي|الاعلام الحربي)")
 def kind(text):
     if SUMMARY.search(text): return None
-    if PARTY_FOOTAGE.search(text): return None   # 'مشاهد ليلية نشره المركز الإعلامي… قال إنها من استهدافات…': a party's footage of earlier strikes, already on the map, not a new incident
+    if PARTY_FOOTAGE.search(text): return None
+    if OFFICIAL_SAYS.search(text): return None   # 'قال مفوض الأمم المتحدة السامي… إن المدنيين في تعز… معرضون للموت والإصابة': an official's assessment, not an incident   # 'مشاهد ليلية نشره المركز الإعلامي… قال إنها من استهدافات…': a party's footage of earlier strikes, already on the map, not a new incident
     # a count of 20+ air strikes in one report is a tally of a period ('شنت 58 غارة جوية على مواقع… في تعز'), not one incident
     if any(int(n) >= 20 for n in re.findall(r"(?<!\d)(\d{2,4})\s*(?:غارة|غارات|ضربة جوية|ضربات جوية|عملية استهداف|عمليات استهداف|عملية|عمليات|هجوم|هجمات)", text)): return None   # '672 عملية استهداف… في مختلف الجبهات' (a tally)
     if heard_only(text): return "boom"   # explosions heard, cause not named: its own honest marker (owner, 15 Dec), absorbed later by the cause report

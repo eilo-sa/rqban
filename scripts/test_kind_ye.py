@@ -149,4 +149,5 @@ chk("two outlets' same-minute headlines on drones entering the Taiz front are on
 _s1 = {"type": "clash", "t": "2026-12-16T12:07:14Z", "place": "جبل صبر", "lat": 13.52, "lon": 44.03, "prec": 2, "title": "القوات الحكومية اليمنية: تصدينا لهجومين منفصلين للحوثيين على جبهتي الشقب والأقروض"}
 _s2 = {"type": "clash", "t": "2026-12-16T12:08:00Z", "place": "جبل صبر", "lat": 13.5, "lon": 44.02, "prec": 2, "title": "القوات الحكومية اليمنية: نخوض مواجهات مع الحوثيين في جبل صبر بإسناد من الطائرات الحربية"}
 chk("the outlet's attribution word alone does not make two Sabr stories one", not F.same_incident(_s1, _s2))
+chk("a UN commissioner's assessment of Taiz civilians is not an incident", F.kind("قال مفوض الأمم المتحدة السامي لحقوق الإنسان، فولكر تورك، إن المدنيين في محافظة تعز اليمنية يواجهون وضعا صعبا بسبب الحصار الذي يفرضه الحوثيون، مشيرا إلى أنهم معرضون للأعمال العدائية، ويواجهون تهديدا مستمرا بالموت والإصابة.") is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
