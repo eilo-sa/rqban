@@ -209,4 +209,5 @@ chk("the Iraqi PM al-Zaidi's adviser is Iraqi news", _LC.foreign_only("المس�
 chk("plans for Sunday's protest ('اعتراض بيئة المقاومة') are not a drone or an incident", E.kind("معلومات الجديد: لا توجه لإقامة اعتصام دائم أمام السراي الحكومي أو اقتحامه خلال تظاهرة الأحد في ساحة رياض الصلح والهدف إظهار حجم اعتراض بيئة المقاومة على قرارات الحكومة") is None)
 chk("money offered to join Sunday's sit-in is not unrest yet", E.kind("معلومات موقع MTV: عناصر من حزب الله زاروا خلال الأيام الماضية عددا من منازل بلدات منطقة البقاع الشمالي وعرضوا مبالغ مالية وتأمين المواصلات إلى رياض الصلح والعودة مقابل المشاركة في اعتصام الأحد") is None)
 chk("an interception of a drone is still a drone", E.kind("الجيش الإسرائيلي يعلن اعتراض مسيرة أطلقت من جنوب لبنان") == "drone")
+chk("a car set ablaze near the Serail is a fire", E.kind('مراسل الجديد: اشتعال النيران في سيارة بفعل هجمات مناصري "حزب الله" في محيط السراي الحكومي وتعمل فرق الإطفاء على إخمادها') == "fire")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
