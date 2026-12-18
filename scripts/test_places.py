@@ -86,4 +86,6 @@ check(r and "تعز" not in r[6] and fe.gov_of(*fe.finalize("t1", r)) == "مأر
 fe._DI, fe._GI = _saved_di, _saved_gi
 r = fe.locate("اشتباكات على الجبهة الغربية لتعز.. ودخول المسيرات", "clash")
 check(r and r[0] == "مدينة تعز" and abs(r[1] - 13.58) < .1 and abs(r[2] - 43.97) < .1, "'الجبهة الغربية لتعز' is the city's western front: %s" % (r,))
+r = fe.locate("مصادر الحدث: ضربات جوية تستهدف منطقة رأس عيسى شمال مدينة الحديدة", "air")
+check(r and r[6] == ["الحديدة"], "Ras Isa carries its governorate even when the port point is off the boundary file: %s" % (r,))
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

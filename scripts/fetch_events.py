@@ -1080,6 +1080,8 @@ def main():
                 fixed += 1
                 if e["place"] != n or abs(nl - e["lat"]) + abs(ng - e["lon"]) > .01: FIXES.append({"id": e["id"], "what": "location", "before": [e["place"], e["lat"], e["lon"]], "after": [n, nl, ng], "place": n, "src": e.get("src")})
             e.update(place=n, lat=nl, lon=ng, prec=lv, role=role, side=side, gv=GV)
+        gl = [g for g in govs if g in _GOV]
+        if not e.get("gov") and len(gl) == 1 and not gov_of(e["lat"], e["lon"]): e["gov"] = gl[0]   # a coastal point outside the boundary file keeps the governorate its text names
         ax = uncertainty(e["title"], p)
         if ax: e["approx"] = ax
         else: e.pop("approx", None)
@@ -1126,7 +1128,8 @@ def main():
         if eid in ev or (eid in merged and c["k"] != "boom"): continue   # a boom is never kept out by an old merge (absorb_booms re-decides every run)
         nl, ng = finalize(eid, c["p"])
         ev[eid] = {"id": eid, "t": c["t"], "type": c["k"], "lat": nl, "lon": ng, "place": n,
-                   "prec": lv, "role": role, "side": fside, "gv": GV, "title": c["h"][:2000], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"]}
+                   "prec": lv, "role": role, "side": fside, "gv": GV, "title": c["h"][:2000], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"],
+                   "gov": (c["p"][6][0] if len(c["p"][6] or []) == 1 else "")}   # the governorate the text names: kept when the point sits on the coast outside the boundary file (Ras Isa port, 17 Dec)
         if c.get("fl"): ev[eid]["fl"], ev[eid]["from"] = c["fl"], c["from"]
         ax = uncertainty(c["h"], c["p"])
         if ax: ev[eid]["approx"] = ax
