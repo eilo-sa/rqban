@@ -289,7 +289,6 @@ function send(e){try{var r='';try{r=document.referrer?new URL(document.referrer)
 if(navigator.sendBeacon)navigator.sendBeacon('/api/admin/hit',new Blob([b],{type:'text/plain'}));else fetch('/api/admin/hit',{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}})}catch(_){}}
 send('pv');setInterval(function(){if(!document.hidden)send('hb')},30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)send('hb')});window.rqTrack=function(e){send(String(e).slice(0,30))}}catch(_){}})();</script><style>
 /* activity ranking + live view (owner, 18 Dec) */
-.rgc .rqk{position:absolute;top:3px;inset-inline-start:3px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#3dff9a;color:#03140c;font:800 11px/19px "JetBrains Mono",monospace;text-align:center;box-shadow:0 0 10px rgba(61,255,154,.5)}
 .rgc .rqab{display:block;width:80%;height:3px;border-radius:3px;background:rgba(150,170,160,.18);overflow:hidden;text-decoration:none}
 .rgc .rqab u{display:block;height:100%;border-radius:3px;transition:width 1s cubic-bezier(.2,.9,.2,1)}
 .lvrow{position:absolute;top:44px;inset-inline:0;z-index:5;display:none;justify-content:center;gap:8px;pointer-events:none}
@@ -310,7 +309,7 @@ send('pv');setInterval(function(){if(!document.hidden)send('hb')},30000);documen
 .acr.off{opacity:.45;cursor:default}
 .ack{font:800 18px "JetBrains Mono",monospace;color:#3dff9a;text-align:center}.acr.off .ack{color:#5f8a77;font-size:13px}
 .acb{display:block;min-width:0}.act{display:flex;align-items:center;gap:8px}.act b{font-size:14.5px}.act em{margin-inline-start:auto;font-style:normal;font-size:11.5px;font-weight:800}
-.acf{display:block;width:24px;height:16px;border-radius:3px;overflow:hidden;flex:none}.acf svg{display:block;width:100%;height:100%}
+.acf{display:block;width:30px;height:20px;border-radius:4px;overflow:hidden;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.18)}.acf img{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
 .acbar{display:block;height:6px;border-radius:6px;background:#0b1f16;margin:8px 0 6px;overflow:hidden;text-decoration:none}.acbar u{display:block;height:100%;border-radius:6px}
 .acm{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#9cc7b3}.acm b{color:#eafff4}
 .acc{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.acc i{font-style:normal;font-size:11px;padding:2px 8px;border-radius:12px;background:#0b1f16;color:#b6dcc9}
@@ -590,6 +589,8 @@ const wt=k=>W3.has(k)?3:W2.has(k)?2:1;
 const KN={air:'غارة جوية',mis:'صاروخ',drn:'مسيّرة',shl:'قصف مدفعي',apl:'قصف مدفعي',clash:'اشتباكات',cas:'ضحايا مدنيون',int:'اعتراض / إسقاط',sea:'حادث بحري',naval:'حادث بحري',hum:'مساعدات وإغاثة',wat:'مياه وخدمات',boom:'دوي انفجارات',prt:'احتجاج واضطراب',unrest:'احتجاج واضطراب',rbk:'قطع طرق',road:'قطع طرق',frm:'حريق وتخريب',fire:'حريق',bls:'نسف وتفجير',blast:'انفجار',mvf:'تحرك قوات إسرائيلية',ord:'ذخائر وعبوات',doc:'تقرير / تحقيق',gen:'حدث'};
 const LVL=s=>s>=40?['ملتهبة','#ff5a5a']:s>=20?['نشطة','#f59e0b']:s>=8?['متوسطة','#3dff9a']:['هادئة','#8fb3a2'];
 const ZEV={yemen:5.5,lebanon:15};
+// flags are the platform's own pixel flags, exactly as on the room cards (owner, 18 Dec: the flags are a red line)
+const FLG=k=>{const cn=FLI[k];return cn&&cn.complete?'<img alt="" src="'+cn.toDataURL()+'">':''};
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ACT={},SEEN={};window.RQACT=ACT;
 const kname=(r,k)=>(r.kn&&r.kn[k])||KN[k]||'حدث';
@@ -607,8 +608,7 @@ async function load(r){try{
 const ranked=()=>OPEN.filter(r=>ACT[r.slug]).sort((a,b)=>ACT[b.slug].score-ACT[a.slug].score);
 function deck(){const d=$('rgd');if(!d||!d.children.length)return;const R=ranked();if(!R.length)return;const mx=Math.max(40,...R.map(r=>ACT[r.slug].score));
  R.forEach((r,n)=>{const b=d.querySelector('.rgc[data-i="'+r.i+'"]');if(!b)return;const A=ACT[r.slug],[ln,lc]=LVL(A.score);
-  let rk=b.querySelector('.rqk');if(!rk){rk=document.createElement('span');rk.className='rqk';b.appendChild(rk)}rk.textContent=n+1;
-  const em=b.querySelector('em');if(em){em.textContent=ln;em.style.color=lc;em.title='مؤشر النشاط '+A.score}
+  const em=b.querySelector('em');if(em){em.textContent=(n+1)+' · '+ln;em.style.color=lc;em.title='الترتيب '+(n+1)+' · مؤشر النشاط '+A.score}
   let ab=b.querySelector('.rqab');if(!ab){ab=document.createElement('s');ab.className='rqab';ab.innerHTML='<u></u>';b.appendChild(ab)}const u=ab.firstChild;u.style.background=lc;u.style.width=Math.max(4,Math.round(100*A.score/mx))+'%';
   d.appendChild(b)});
  REG.forEach((r,i)=>{if(!r.on){const b=d.querySelector('.rgc[data-i="'+i+'"]');if(b)d.appendChild(b)}});
@@ -618,12 +618,12 @@ async function refresh(){await Promise.all(OPEN.map(load));deck()}
 // ---- activity sheet
 function sheet(){const R=ranked(),mx=Math.max(40,...R.map(r=>ACT[r.slug].score));
  $('acl').innerHTML=R.map((r,n)=>{const A=ACT[r.slug],[ln,lc]=LVL(A.score),d=A.score-A.prev,mh=Math.max(1,...A.hours);
-  return `<button class="acr" data-i="${r.i}"><span class="ack">${n+1}</span><span class="acb"><span class="act"><span class="acf">${RFL[r.k]}</span><b>غرفة عمليات ${esc(r.n)}</b><em style="color:${lc}">${ln}</em></span>
+  return `<button class="acr" data-i="${r.i}"><span class="ack">${n+1}</span><span class="acb"><span class="act"><span class="acf">${FLG(r.k)}</span><b>غرفة عمليات ${esc(r.n)}</b><em style="color:${lc}">${ln}</em></span>
   <s class="acbar"><u style="width:${Math.round(100*A.score/mx)}%;background:${lc}"></u></s>
   <span class="acm"><span>المؤشر <b>${A.score}</b></span><span>${A.cnt} ${A.cnt===1?'حدث':A.cnt===2?'حدثان':A.cnt<=10?'أحداث':'حدثاً'}</span><span style="color:${d>0?'#ff8a8a':d<0?'#7ee2ad':'#9fb5aa'}">${d>0?'▲ '+d:d<0?'▼ '+(-d):'='} عن الـ24 ساعة السابقة</span></span>
   <span class="acc">${A.kinds.map(k=>`<i>${esc(k[0])} ${k[1]}</i>`).join('')}</span>
   <span class="acs">${A.hours.map(h=>`<i style="height:${Math.round(100*h/mh)}%${h?'':';opacity:.35'}"></i>`).join('')}</span></span></button>`}).join('')+
-  REG.filter(r=>!r.on).map(r=>`<div class="acr off"><span class="ack">—</span><span class="acb"><span class="act"><span class="acf">${RFL[r.k]}</span><b>${esc(r.n)}</b><em>قريباً</em></span></span></div>`).join('')}
+  REG.filter(r=>!r.on).map(r=>`<div class="acr off"><span class="ack">—</span><span class="acb"><span class="act"><span class="acf">${FLG(r.k)}</span><b>${esc(r.n)}</b><em>قريباً</em></span></span></div>`).join('')}
 $('acbt').onclick=()=>{sheet();$('acs').classList.add('on');try{SFX.click&&SFX.click()}catch(_){}};
 $('acs').addEventListener('click',e=>{if(e.target.id==='acs'||e.target.closest('.acx')){$('acs').classList.remove('on');return}const b=e.target.closest('.acr[data-i]');if(b){$('acs').classList.remove('on');rgSel(+b.dataset.i)}});
 // ---- live view
@@ -633,7 +633,7 @@ function push(it){if(cur&&cur.h===it.h)return;if(Q.some(q=>q.h===it.h))return;Q.
 function flyTo(lo,la,mul,ms,cb){const r0=[...gRot],s0=gScale||Math.min(gw,gA)*.42,s1=Math.min(gw,gA)*.42*mul,dl=((-lo-r0[0])%360+540)%360-180,dp=-la-r0[1];let t0=null;gV=[0,0];gAuto=false;
  gAnim=ts=>{if(t0===null)t0=ts;const u=Math.min(1,(ts-t0)/ms),a=ease(u);gRot=[r0[0]+dl*a,r0[1]+dp*a,0];gScale=s0+(s1-s0)*a;if(u>=1){gAnim=0;cb&&cb()}}}
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()-Date.parse(t))/6e4));return m<1?'الآن':m<60?'قبل '+m+' د':'قبل '+Math.round(m/60)+' س'};
-function card(it){$('lvf').innerHTML=RFL[it.k]||'';$('lvr').textContent='غرفة عمليات '+it.n;$('lvn').textContent=it.isNew?'جديد':'آخر الأحداث';$('lvn').classList.toggle('old',!it.isNew);
+function card(it){$('lvf').innerHTML=FLG(it.k);$('lvr').textContent='غرفة عمليات '+it.n;$('lvn').textContent=it.isNew?'جديد':'آخر الأحداث';$('lvn').classList.toggle('old',!it.isNew);
  $('lvk').textContent=it.kind;$('lvt').textContent=it.h.length>260?it.h.slice(0,258)+'…':it.h;$('lvs').textContent=ago(it.t)+(it.src?' · المصدر: '+it.src:'');$('lvg').textContent='ادخل غرفة '+it.n+' ←';
  const p=$('lvp');p.style.transition='none';p.style.width='100%';void p.offsetWidth;p.style.transition='width 8s linear';p.style.width='0';$('lvc').classList.add('on')}
 function next(){if(!LIVE)return;const it=Q.shift();if(!it){busy=false;cur=null;$('lvq').textContent='بانتظار الإشعار التالي… أي حدث جديد في الغرف المفتوحة يظهر هنا فوراً';gAuto=true;return}
@@ -641,7 +641,7 @@ function next(){if(!LIVE)return;const it=Q.shift();if(!it){busy=false;cur=null;$
  flyTo(R.lo,R.la,R.mul,1100,()=>flyTo(it.lo,it.la,it.z,1300,()=>{if(!LIVE)return;ping={lo:it.lo,la:it.la,t:performance.now(),pl:it.kind.split(' · ')[1]||''};try{SFX.ping&&SFX.ping()}catch(_){}card(it);
   $('lvq').textContent=Q.length?'التالي: '+Q[0].n+' · '+Q[0].kind.split(' · ')[0]:'بانتظار الإشعار التالي…';
   T1=setTimeout(()=>{$('lvc').classList.remove('on');flyTo(it.lo,it.la,1.25,1300,()=>{T1=setTimeout(next,700)})},8000)}))}
-function dock(){$('lvd').innerHTML=ranked().map((r,n)=>{const A=ACT[r.slug],[ln,lc]=LVL(A.score);return `<button class="lvx${n?'':' hot'}" data-i="${r.i}"><span class="acf">${RFL[r.k]}</span><b>${esc(r.n)}</b><small style="color:${lc}">${ln} · ${A.cnt}</small></button>`}).join('')}
+function dock(){$('lvd').innerHTML=ranked().map((r,n)=>{const A=ACT[r.slug],[ln,lc]=LVL(A.score);return `<button class="lvx${n?'':' hot'}" data-i="${r.i}"><span class="acf">${FLG(r.k)}</span><b>${esc(r.n)}</b><small style="color:${lc}">${ln} · ${A.cnt}</small></button>`}).join('')}
 $('lvd').addEventListener('click',e=>{const b=e.target.closest('.lvx');if(!b)return;const R=REG[+b.dataset.i];clearTimeout(T1);Q=[];$('lvc').classList.remove('on');ping=null;busy=true;
  flyTo(R.lo,R.la,R.mul*1.3,1400,()=>{cur={s:R.slug,i:+b.dataset.i,n:R.n};$('lvq').innerHTML='غرفة عمليات '+esc(R.n)+' — <b id="lvq2">اضغط للدخول ←</b>';busy=false})});
 $('lvq').addEventListener('click',e=>{if(e.target.id==='lvq2'&&cur)go(cur.i)});
