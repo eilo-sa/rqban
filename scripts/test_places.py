@@ -88,4 +88,6 @@ r = fe.locate("اشتباكات على الجبهة الغربية لتعز.. و
 check(r and r[0] == "مدينة تعز" and abs(r[1] - 13.58) < .1 and abs(r[2] - 43.97) < .1, "'الجبهة الغربية لتعز' is the city's western front: %s" % (r,))
 r = fe.locate("مصادر الحدث: ضربات جوية تستهدف منطقة رأس عيسى شمال مدينة الحديدة", "air")
 check(r and r[6] == ["الحديدة"], "Ras Isa carries its governorate even when the port point is off the boundary file: %s" % (r,))
+r = fe.locate("مراسل الحدث: قصف حوثي متواصل على الأحياء الغربية لتعز", "clash")
+check(r and r[0] == "مدينة تعز" and abs(r[2] - 43.97) < .1, "'الأحياء الغربية لتعز' are the city's western neighbourhoods: %s" % (r,))
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
