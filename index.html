@@ -487,7 +487,7 @@ function gDraw(ts){
  c.beginPath();gpath(WORLD.borders);c.strokeStyle='rgba(61,255,154,.22)';c.lineWidth=.5;c.stroke();
  gPins(c,R1);if(window.rqHalo)rqHalo(c)
 }
-function enterCountry(){const r=REG[RSEL];try{rqTrack('enter:'+r.slug)}catch(_){}try{sessionStorage.setItem('rq_in','1')}catch(_){}location.href=r.slug+'/'}
+function enterCountry(){const r=REG[RSEL];try{rqTrack('enter:'+r.slug)}catch(_){}try{sessionStorage.setItem('rq_in','1')}catch(_){}location.href=r.slug+'/?v='+Date.now().toString(36)}   /* a fresh address every entry: the phone can never show a kept old copy of the room (owner, 18 Dec) */
 function mapEntered(){enterCountry()}
 let gV=[0,0];let gLt=0;let gGl=false;
 function gLoop(ts){if(!cv.classList.contains('on')||gGl)return;if(!gAnim&&!gDrag&&gAuto&&Math.abs(gV[0])<.01&&ts-gLt<32){requestAnimationFrame(gLoop);return}gLt=ts;if(gAnim)gAnim(ts);else if(!gDrag&&(Math.abs(gV[0])>.01||Math.abs(gV[1])>.01)){gRot[0]+=gV[0];gRot[1]=Math.max(-80,Math.min(80,gRot[1]+gV[1]));gV=[gV[0]*.94,gV[1]*.94]}else if(gAuto&&!gDrag)gRot[0]+=.24;gDraw(ts);requestAnimationFrame(gLoop)}
@@ -862,7 +862,7 @@ run();setTimeout(run,1500);setTimeout(run,5000)})()</script>
    on return from the background, or after 3 idle minutes on screen */
 (()=>{let V0=null,NEW=false,LAST=Date.now();const ck=async()=>{try{const v=(await (await fetch('/status.json?v='+Date.now(),{cache:'no-store'})).json()).version;if(!v)return;if(V0===null)V0=v;else if(v!==V0)NEW=true}catch(_){}};
  ['pointerdown','keydown','touchstart','wheel'].forEach(e=>addEventListener(e,()=>{LAST=Date.now()},{capture:true,passive:true}));
- const go=()=>{if(NEW){NEW=false;location.reload()}};
+ const go=()=>{if(NEW){NEW=false;location.replace('/?v='+Date.now().toString(36))}};
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')ck().then(go)});
  addEventListener('pageshow',e=>{if(e.persisted)ck().then(go)});
  ck();setInterval(()=>{ck().then(()=>{if(NEW&&Date.now()-LAST>180000&&!document.querySelector('#shsnd'))go()})},120000)})();</script>

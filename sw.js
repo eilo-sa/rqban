@@ -51,10 +51,11 @@ self.addEventListener('pushsubscriptionchange', e => e.waitUntil((async () => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const url = (e.notification.data && e.notification.data.url) || '/';
+  const go = url + (url.includes('?') ? '&' : '?') + 'v=' + Date.now().toString(36);   // fresh address: never a kept old copy of the page
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     for (const c of all) { if (c.url.includes(url) && 'focus' in c) return c.focus() }
-    if (all.length && 'navigate' in all[0]) { try { await all[0].focus(); return await all[0].navigate(url) } catch (_) {} }
-    return self.clients.openWindow(url);
+    if (all.length && 'navigate' in all[0]) { try { await all[0].focus(); return await all[0].navigate(go) } catch (_) {} }
+    return self.clients.openWindow(go);
   })());
 });
