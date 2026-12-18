@@ -1,0 +1,19 @@
+{
+ "slug": "sudan",
+ "name": "السودان",
+ "page": "countries/sudan/index.html",
+ "_": "Sudan room (owner, 18 Dec 2026): the Sudanese army = legitimate government, the Rapid Support Forces = militia, with control zones. OFF until control feed 'country.sudan' is true; the home card stays «قريباً» until the owner opens it.",
+ "lanes": {
+  "breaking": [["fetch_breaking.py", 1, 60]],
+  "events": [["fetch_events.py", 1, 90]],
+  "audit": [["audit_map.py", 120, 60]],
+  "review": [["review_events.py", 30, 120]]
+ },
+ "feeds": {
+  "fetch_breaking.py": "breaking",
+  "fetch_events.py": "events",
+  "audit_map.py": "events",
+  "review_events.py": "review"
+ },
+ "exclude_channels": []
+}

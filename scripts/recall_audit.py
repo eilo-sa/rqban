@@ -29,6 +29,12 @@ elif C == "iran":   # Iran's own rules (closed channel list, non-Iranian-officia
     from promo import is_promo
     CHS = [{"ch": c["ch"], "name": c["name"]} for c in IC.ir_channels()]; KEY, SKIP = IC.KEY, IC.SKIP
     rel = lambda h: len(h.split()) >= 6 and IC.KEY.search(h) and not IC.SKIP.search(h) and not IC.banned(h) and not is_promo(h)
+elif C == "sudan":   # Sudan's own rules and closed channel list
+    sys.path.insert(0, os.path.join(ROOT, "countries", "sudan", "scripts"))
+    import sd_common as SC, fetch_events as F
+    from promo import is_promo
+    CHS = [{"ch": c["ch"], "name": c["name"]} for c in SC.sd_channels()]; KEY, SKIP = SC.KEY, SC.SKIP
+    rel = lambda h: len(h.split()) >= 6 and SC.KEY.search(h) and not SC.SKIP.search(h) and not SC.banned(h) and not is_promo(h)
 else:
     import fetch_ticker as T, fetch_events as F
     CHS = T.channels(); KEY, SKIP = T.KEY, T.SKIP

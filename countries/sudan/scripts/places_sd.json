@@ -1,0 +1,707 @@
+{
+ "_": "Gazetteer of Sudan for the event rules. k: city / town / airport / camp / facility / area. acc: 1 exact site, 2 within a few km, 3 town / area level.",
+ "provinces": [
+  {
+   "ar": "وسط دارفور",
+   "en": "Central Darfur",
+   "lat": 12.174,
+   "lon": 23.314
+  },
+  {
+   "ar": "جنوب دارفور",
+   "en": "South Darfur",
+   "lat": 10.956,
+   "lon": 24.442
+  },
+  {
+   "ar": "القضارف",
+   "en": "Al Qadarif",
+   "lat": 14.188,
+   "lon": 35.21
+  },
+  {
+   "ar": "النيل الأزرق",
+   "en": "Blue Nile",
+   "lat": 11.06,
+   "lon": 34.05
+  },
+  {
+   "ar": "سنار",
+   "en": "Sennar",
+   "lat": 12.956,
+   "lon": 34.036
+  },
+  {
+   "ar": "الشمالية",
+   "en": "Northern",
+   "lat": 19.459,
+   "lon": 29.857
+  },
+  {
+   "ar": "نهر النيل",
+   "en": "River Nile",
+   "lat": 19.193,
+   "lon": 32.983
+  },
+  {
+   "ar": "شمال دارفور",
+   "en": "North Darfur",
+   "lat": 15.896,
+   "lon": 25.496
+  },
+  {
+   "ar": "غرب دارفور",
+   "en": "West Darfur",
+   "lat": 13.894,
+   "lon": 22.889
+  },
+  {
+   "ar": "البحر الأحمر",
+   "en": "Red Sea",
+   "lat": 19.492,
+   "lon": 35.463
+  },
+  {
+   "ar": "كسلا",
+   "en": "Kassala",
+   "lat": 15.916,
+   "lon": 35.5
+  },
+  {
+   "ar": "النيل الأبيض",
+   "en": "White Nile",
+   "lat": 13.6,
+   "lon": 32.263
+  },
+  {
+   "ar": "جنوب كردفان",
+   "en": "South Kordofan",
+   "lat": 11.025,
+   "lon": 29.842
+  },
+  {
+   "ar": "شرق دارفور",
+   "en": "East Darfur",
+   "lat": 11.288,
+   "lon": 26.359
+  },
+  {
+   "ar": "الجزيرة",
+   "en": "Al Jazirah",
+   "lat": 14.47,
+   "lon": 33.296
+  },
+  {
+   "ar": "الخرطوم",
+   "en": "Khartoum",
+   "lat": 15.923,
+   "lon": 32.799
+  },
+  {
+   "ar": "شمال كردفان",
+   "en": "North Kordofan",
+   "lat": 14.017,
+   "lon": 29.524
+  }
+ ],
+ "places": [
+  {
+   "ar": "الخرطوم",
+   "en": "Khartoum",
+   "lat": 15.59,
+   "lon": 32.5322,
+   "pop": 4754000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "أم درمان",
+   "en": "Omdurman",
+   "lat": 15.6167,
+   "lon": 32.48,
+   "pop": 2395159,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بورتسودان",
+   "en": "Port Sudan",
+   "lat": 19.6158,
+   "lon": 37.2164,
+   "pop": 489725,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كسلا",
+   "en": "Kassala",
+   "lat": 15.46,
+   "lon": 36.39,
+   "pop": 401477,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الأبيض",
+   "en": "Al-Ubayyid",
+   "lat": 13.1833,
+   "lon": 30.2167,
+   "pop": 393311,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "نيالا",
+   "en": "Nyala",
+   "lat": 12.06,
+   "lon": 24.89,
+   "pop": 392373,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كوستي",
+   "en": "Kosti",
+   "lat": 13.17,
+   "lon": 32.66,
+   "pop": 345068,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "ود مدني",
+   "en": "Medani",
+   "lat": 14.4,
+   "lon": 33.52,
+   "pop": 332714,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الفاشر",
+   "en": "El Fasher",
+   "lat": 13.63,
+   "lon": 25.35,
+   "pop": 252609,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "القضارف",
+   "en": "Gedaref",
+   "lat": 14.04,
+   "lon": 35.38,
+   "pop": 201282,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "شندي",
+   "en": "Shendi",
+   "lat": 16.6805,
+   "lon": 33.42,
+   "pop": 186611,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الدمازين",
+   "en": "Ad Damazīn",
+   "lat": 11.7704,
+   "lon": 34.35,
+   "pop": 186051,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كادوقلي",
+   "en": "Kadugli",
+   "lat": 11.01,
+   "lon": 29.7,
+   "pop": 176931,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "عطبرة",
+   "en": "Atbarah",
+   "lat": 17.71,
+   "lon": 33.98,
+   "pop": 168612,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الجنينة",
+   "en": "Geneina",
+   "lat": 13.45,
+   "lon": 22.44,
+   "pop": 162981,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "المناقل",
+   "en": "El Manaqil",
+   "lat": 14.2504,
+   "lon": 32.98,
+   "pop": 151827,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "سنار",
+   "en": "Sennar",
+   "lat": 13.55,
+   "lon": 33.6,
+   "pop": 130122,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "النهود",
+   "en": "En Nuhud",
+   "lat": 12.6904,
+   "lon": 28.42,
+   "pop": 108008,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الدامر",
+   "en": "Ad-Damir",
+   "lat": 17.59,
+   "lon": 33.96,
+   "pop": 103941,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الدويم",
+   "en": "Ed Dueim",
+   "lat": 13.9904,
+   "lon": 32.3,
+   "pop": 87068,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "طوكر",
+   "en": "Tokar",
+   "lat": 18.4333,
+   "lon": 37.7333,
+   "pop": 73202,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "أم روابة",
+   "en": "Umm Ruwaba",
+   "lat": 12.9104,
+   "lon": 31.2,
+   "pop": 55742,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بربر",
+   "en": "Berber",
+   "lat": 18.017,
+   "lon": 33.9833,
+   "pop": 49556,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "دنقلا",
+   "en": "Dongola",
+   "lat": 19.1666,
+   "lon": 30.4833,
+   "pop": 26404,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "هيا",
+   "en": "Haiya",
+   "lat": 18.3362,
+   "lon": 36.3842,
+   "pop": 20000,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "المجلد",
+   "en": "Muglad",
+   "lat": 11.0337,
+   "lon": 27.7333,
+   "pop": 19997,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بابنوسة",
+   "en": "Babanusa",
+   "lat": 11.3334,
+   "lon": 27.8,
+   "pop": 19700,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "وادي حلفا",
+   "en": "Wadi Halfa",
+   "lat": 21.8,
+   "lon": 31.35,
+   "pop": 17121,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مروي",
+   "en": "Merowe",
+   "lat": 18.4833,
+   "lon": 31.8167,
+   "pop": 10234,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كرمة",
+   "en": "Kerma",
+   "lat": 19.6337,
+   "lon": 30.4166,
+   "pop": 3928,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مطار الخرطوم الدولي",
+   "en": "Khartoum International Airport",
+   "lat": 15.5922,
+   "lon": 32.5502,
+   "k": "airport",
+   "acc": 2
+  },
+  {
+   "ar": "مطار بورتسودان",
+   "en": "Port Sudan New International Airport",
+   "lat": 19.4341,
+   "lon": 37.2387,
+   "k": "airport",
+   "acc": 2
+  },
+  {
+   "ar": "بحري",
+   "en": "Khartoum North",
+   "lat": 15.64,
+   "lon": 32.53,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الخرطوم بحري",
+   "en": "Khartoum North",
+   "lat": 15.64,
+   "lon": 32.53,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "جبل أولياء",
+   "en": "Jebel Aulia",
+   "lat": 15.24,
+   "lon": 32.5,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "القيادة العامة",
+   "en": "SAF General Command",
+   "lat": 15.6,
+   "lon": 32.54,
+   "k": "facility",
+   "acc": 1
+  },
+  {
+   "ar": "وادي سيدنا",
+   "en": "Wadi Seidna",
+   "lat": 15.82,
+   "lon": 32.51,
+   "k": "facility",
+   "acc": 2
+  },
+  {
+   "ar": "مصفاة الجيلي",
+   "en": "Al Jaili refinery",
+   "lat": 16.01,
+   "lon": 32.67,
+   "k": "facility",
+   "acc": 2
+  },
+  {
+   "ar": "الجيلي",
+   "en": "Al Jaili",
+   "lat": 16.01,
+   "lon": 32.67,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "شرق النيل",
+   "en": "East Nile",
+   "lat": 15.6,
+   "lon": 32.7,
+   "k": "area",
+   "acc": 3
+  },
+  {
+   "ar": "زمزم",
+   "en": "Zamzam camp",
+   "lat": 13.48,
+   "lon": 25.3,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "معسكر زمزم",
+   "en": "Zamzam camp",
+   "lat": 13.48,
+   "lon": 25.3,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "أبو شوك",
+   "en": "Abu Shouk camp",
+   "lat": 13.66,
+   "lon": 25.34,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "طويلة",
+   "en": "Tawila",
+   "lat": 13.5,
+   "lon": 24.95,
+   "k": "town",
+   "acc": 3
+  },
+  {
+   "ar": "كتم",
+   "en": "Kutum",
+   "lat": 14.2,
+   "lon": 24.66,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "مليط",
+   "en": "Mellit",
+   "lat": 14.13,
+   "lon": 25.55,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "كبكابية",
+   "en": "Kabkabiya",
+   "lat": 13.65,
+   "lon": 24.09,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "الطينة",
+   "en": "Tine",
+   "lat": 14.98,
+   "lon": 22.83,
+   "k": "town",
+   "acc": 3
+  },
+  {
+   "ar": "أم كدادة",
+   "en": "Umm Kaddada",
+   "lat": 13.6,
+   "lon": 26.69,
+   "k": "town",
+   "acc": 3
+  },
+  {
+   "ar": "المالحة",
+   "en": "Al Malha",
+   "lat": 15.12,
+   "lon": 26.18,
+   "k": "town",
+   "acc": 3
+  },
+  {
+   "ar": "زالنجي",
+   "en": "Zalingei",
+   "lat": 12.91,
+   "lon": 23.47,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الضعين",
+   "en": "Ed Daein",
+   "lat": 11.46,
+   "lon": 26.13,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الفولة",
+   "en": "Al Fulah",
+   "lat": 11.73,
+   "lon": 28.36,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "هجليج",
+   "en": "Heglig",
+   "lat": 10.0,
+   "lon": 29.42,
+   "k": "facility",
+   "acc": 3
+  },
+  {
+   "ar": "الخوي",
+   "en": "Al Khuwei",
+   "lat": 12.98,
+   "lon": 29.23,
+   "k": "town",
+   "acc": 3
+  },
+  {
+   "ar": "بارا",
+   "en": "Bara",
+   "lat": 13.7,
+   "lon": 30.37,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "الرهد",
+   "en": "Er Rahad",
+   "lat": 12.72,
+   "lon": 30.65,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "الدلنج",
+   "en": "Dilling",
+   "lat": 12.05,
+   "lon": 29.66,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كاودا",
+   "en": "Kauda",
+   "lat": 11.05,
+   "lon": 30.53,
+   "k": "town",
+   "acc": 3
+  },
+  {
+   "ar": "أبو زبد",
+   "en": "Abu Zabad",
+   "lat": 12.35,
+   "lon": 29.25,
+   "k": "town",
+   "acc": 3
+  },
+  {
+   "ar": "الدبيبات",
+   "en": "Ad Dibaybat",
+   "lat": 12.47,
+   "lon": 29.97,
+   "k": "town",
+   "acc": 3
+  },
+  {
+   "ar": "ربك",
+   "en": "Rabak",
+   "lat": 13.18,
+   "lon": 32.74,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الجبلين",
+   "en": "Al Jabalain",
+   "lat": 12.58,
+   "lon": 32.8,
+   "k": "town",
+   "acc": 3
+  },
+  {
+   "ar": "الحصاحيصا",
+   "en": "Al Hasaheisa",
+   "lat": 14.73,
+   "lon": 33.3,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "رفاعة",
+   "en": "Rufaa",
+   "lat": 14.77,
+   "lon": 33.35,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "سنجة",
+   "en": "Sinja",
+   "lat": 13.15,
+   "lon": 33.93,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "الروصيرص",
+   "en": "Roseires",
+   "lat": 11.85,
+   "lon": 34.38,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "سواكن",
+   "en": "Suakin",
+   "lat": 19.1,
+   "lon": 37.33,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "سد مروي",
+   "en": "Merowe Dam",
+   "lat": 18.67,
+   "lon": 32.05,
+   "k": "facility",
+   "acc": 1
+  },
+  {
+   "ar": "كريمة",
+   "en": "Karima",
+   "lat": 18.55,
+   "lon": 31.85,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "المتمة",
+   "en": "Al Matamma",
+   "lat": 16.71,
+   "lon": 33.36,
+   "k": "town",
+   "acc": 3
+  }
+ ]
+}

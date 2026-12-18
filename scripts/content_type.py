@@ -89,7 +89,8 @@ LABEL = {"teaser": "تشويقي", "opinion": "رأي/تحليل", "feature": "�
 # a tally of past days or a commemoration — even when the outlet itself prefixes it «عاجل».
 URG_KINDS = {"yemen": {"air", "drone", "clash", "sea", "boom", "mine"},
              "lebanon": {"air", "drone", "clash", "blast", "boom", "mov"},
-             "iran": {"strike", "intercept", "blast", "naval", "outage", "boom"}}
+             "iran": {"strike", "intercept", "blast", "naval", "outage", "boom"},
+             "sudan": {"air", "drn", "mis", "shl", "clash", "cas", "int", "boom"}}
 NOT_URG = re.compile(r"(?<![" + AR + r"])(?:و|ف)?(?:ينبغي|يجب|علينا|عليهم|(?<![" + AR + r"])على\s+(?:ال)?\S+\s+أن\s|لن\s+نسمح|سنواصل|سوف|نطالب|ندعو|يدعو|تدعو|وثقت|انتهاك|"
                      r"خلال\s+(?:ال)?(?:ساعات|يوم|أسبوع|اسبوع|24|ال24)|الساعات\s+الماضية|معزي|يعزي|تعزية|برقية|ذكرى|يهدد|تهدد|مخاوف|يحذر|تحذر|تهدف|يهدف|"
                      r"المؤسسات|سياسي|سياسية)")
