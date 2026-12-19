@@ -175,6 +175,53 @@ _NICE = shutil.which("nice")
 def _prio(script):   # a command prefix, not a pre-exec hook (those are unsafe in a threaded program)
     return [_NICE, "-n", "10"] if script in LOW_PRIO and _NICE else []
 
+# ---- warm runner (server/zygote.py): one warm process per room keeps the shared modules and the place index loaded; each run
+# is a fresh fork of it, the same script / folder / environment as before. Off: control.json "warm_runner": false (all rooms)
+# or "warm_off": ["yemen", ...]. Long / rare jobs always run the old way.
+import ast, zygote
+WARM_SKIP = {"build_geo_index.py", "fetch_gazetteer.py", "fetch_overture.py", "fetch_ocha.py", "fetch_roads.py", "fetch_ais.py"}
+WARM = {}; WARM_LOCK = threading.Lock()
+def _warm_mods(dirs, scripts):
+    """the modules the room's scripts import at their top (static), in order: they are imported on every run anyway"""
+    out = []
+    def guarded(n):   # a lane script is preloaded only if importing it runs nothing (it has a main guard)
+        for d in dirs:
+            p = os.path.join(d, n + ".py")
+            if os.path.isfile(p):
+                try: return '__name__ == "__main__"' in open(p, encoding="utf-8").read()
+                except OSError: return False
+        return False
+    def add(n):
+        if n and n not in out and (n + ".py" not in scripts or guarded(n)): out.append(n)
+    for sc in scripts:
+        for d in dirs:
+            p = os.path.join(d, sc)
+            if not os.path.isfile(p): continue
+            try: tree = ast.parse(open(p, encoding="utf-8").read())
+            except Exception: break
+            body = []
+            for n in tree.body: body += [n] + (n.body if isinstance(n, ast.Try) else [])
+            for n in body:
+                if isinstance(n, ast.Import):
+                    for a in n.names: add(a.name)
+                elif isinstance(n, ast.ImportFrom) and n.module and not n.level: add(n.module)
+            break
+    return out
+def _exec(slug, script, cwd, env, timeout, nice, dirs, scripts):
+    """-> (rc, output lines); raises subprocess.TimeoutExpired"""
+    name = os.path.basename(script)
+    if CONTROL.get("warm_runner", True) is not False and slug not in (CONTROL.get("warm_off") or []) and name not in WARM_SKIP and timeout <= 900:
+        with WARM_LOCK:
+            w = WARM.get(slug)
+            if w is not None and w.env != env: w.stop(); w = None   # the room's environment changed: a new warm process
+            if w is None:
+                warm = "fetch_events.geo_index" if slug == "yemen" and os.path.isfile(os.path.join(cwd, "geo_index.cache")) else ""
+                w = WARM[slug] = zygote.Warm(slug, WORK, env, cwd, _warm_mods(dirs, scripts), warm, log=log)
+        r = w.run(script, cwd, timeout, nice)
+        if r is not None: return r
+    r = subprocess.run(_prio(name) + [sys.executable, script], cwd=cwd, capture_output=True, text=True, timeout=timeout, env=env)
+    return r.returncode, (r.stdout + r.stderr).strip().splitlines()
+
 def run(script, timeout):
     feed = SCRIPT_FEED.get(script)
     if feed and not enabled(feed):
@@ -183,14 +230,12 @@ def run(script, timeout):
     before = mtimes(); t = time.time(); tok = TRACER.begin("yemen", script) if TRACER else None; rc_ = 1
     try:
         timeout = _to(script, timeout)
-        r = subprocess.run(_prio(script) + [sys.executable, os.path.join(SRC, "scripts", script)], cwd=WORK,
-                           capture_output=True, text=True, timeout=timeout,
-                           env=dict(os.environ, PYTHONPATH=os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1"))
-        out = (r.stdout + r.stderr).strip().splitlines()
-        if r.returncode or out: log(script, "rc=%d" % r.returncode, (out[-1] if out else "")[:200])
-        rc_ = r.returncode
-        if not r.returncode and feed: LAST_OK[feed] = time.time()
-        _note_err(script, feed, r.returncode, out); _to_done(script, False)
+        rc, out = _exec("yemen", os.path.join(SRC, "scripts", script), WORK, dict(os.environ, PYTHONPATH=os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1"),
+                        timeout, 10 if script in LOW_PRIO else 0, [os.path.join(SRC, "scripts")], [s for its in LANES.values() for s, _, _ in its])
+        if rc or out: log(script, "rc=%d" % rc, (out[-1] if out else "")[:200])
+        rc_ = rc
+        if not rc and feed: LAST_OK[feed] = time.time()
+        _note_err(script, feed, rc, out); _to_done(script, False)
     except subprocess.TimeoutExpired:
         log(script, "timeout"); _note_err(script, feed, None, [], timeout); _to_done(script, True)
     if TRACER: TRACER.end(tok, t, time.time(), rc_, script=script, country="yemen")   # stamps the new items BEFORE they are published
@@ -222,13 +267,12 @@ def run_country(slug, script, timeout):
     sd = os.path.join(SRC, "countries", slug, "scripts"); before = cmtimes(wd); t = time.time(); tok = TRACER.begin(slug, script) if TRACER else None; rc_ = 1
     try:
         timeout = _to(slug + "/" + script, timeout)
-        r = subprocess.run(_prio(script) + [sys.executable, os.path.join(sd, script)], cwd=wd, capture_output=True, text=True, timeout=timeout,
-                           env=dict(os.environ, PYTHONPATH=sd + os.pathsep + os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1", RQ_COUNTRY=slug, **_cenv(slug)))
-        out = (r.stdout + r.stderr).strip().splitlines()
-        if r.returncode or out: log(slug + "/" + script, "rc=%d" % r.returncode, (out[-1] if out else "")[:200])
-        rc_ = r.returncode
-        if not r.returncode and feed: LAST_OK[slug + "/" + feed] = time.time()
-        _note_err(slug + "/" + script, slug + "/" + feed if feed else None, r.returncode, out); _to_done(slug + "/" + script, False)
+        rc, out = _exec(slug, os.path.join(sd, script), wd, dict(os.environ, PYTHONPATH=sd + os.pathsep + os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1", RQ_COUNTRY=slug, **_cenv(slug)),
+                        timeout, 10 if script in LOW_PRIO else 0, [sd, os.path.join(SRC, "scripts")], [a for its in (c.get("lanes") or {}).values() for a, _, _ in its])
+        if rc or out: log(slug + "/" + script, "rc=%d" % rc, (out[-1] if out else "")[:200])
+        rc_ = rc
+        if not rc and feed: LAST_OK[slug + "/" + feed] = time.time()
+        _note_err(slug + "/" + script, slug + "/" + feed if feed else None, rc, out); _to_done(slug + "/" + script, False)
     except subprocess.TimeoutExpired:
         log(slug + "/" + script, "timeout"); _note_err(slug + "/" + script, slug + "/" + feed if feed else None, None, [], timeout); _to_done(slug + "/" + script, True)
     if TRACER: TRACER.end(tok, t, time.time(), rc_, script=script, country=slug)

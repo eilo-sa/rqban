@@ -356,13 +356,20 @@ def geo_index(build=False):
     that share a name are told apart by the clues of the text (see pick_place); never guessed."""
     global _GI, _POI
     if _GI is not None: return _GI
-    srcs = [f for f in ("geo_ye.tsv", "ov_ye.tsv", "ocha_ye.tsv", os.path.join(os.path.dirname(os.path.abspath(__file__)), "places_ye.json")) if os.path.isfile(f)]
-    stamp = [[f, os.path.getmtime(f)] for f in srcs] + [GI_VER]
+    if not build:   # warm runner (server/zygote.py): this script runs as __main__, the warm process already loaded the same index
+        m = sys.modules.get("fetch_events")   # file into its own copy of this module (it restarts if that file changes)
+        if m is not None and m.__dict__ is not globals() and getattr(m, "_GI", None):
+            _GI = m._GI; _POI[:] = m._POI; return _GI
+    stamp = gi_stamp()
     try:   # the built index is cached: rebuilt only when a source list changes (building it takes seconds; runs are every minute)
         import pickle
         c = pickle.load(open(GI_CACHE, "rb"))
         if c["stamp"] == stamp or not build:   # a stale cache is still used until build_geo_index.py refreshes it
-            _GI = c["gi"]; _POI[:] = c["poi"]; return _GI
+            _GI = c["gi"]; _POI[:] = c["poi"]
+            if build and c["stamp"] == stamp and not os.path.isfile(GI_CACHE + ".stamp"):
+                try: json.dump(stamp, open(GI_CACHE + ".stamp", "w"))
+                except OSError: pass
+            return _GI
     except Exception: c = None
     if not build:   # never build inside a timed fetch/audit run: the geo lane (build_geo_index.py, long timeout) does it
         _GI = {}; return _GI
@@ -394,10 +401,14 @@ def geo_index(build=False):
     try:
         import pickle
         tmp = "%s.%d.tmp" % (GI_CACHE, os.getpid()); pickle.dump({"stamp": stamp, "gi": _GI, "poi": list(_POI)}, open(tmp, "wb"), protocol=4); os.replace(tmp, GI_CACHE)
+        json.dump(stamp, open(GI_CACHE + ".stamp", "w"))   # lets the geo lane see «up to date» without loading the whole index
     except Exception as ex: print("geo index cache not written:", ex)
     return _GI
 
 GI_CACHE, GI_VER, GENERIC_N = "geo_index.cache", 1, 40
+def gi_stamp():
+    srcs = [f for f in ("geo_ye.tsv", "ov_ye.tsv", "ocha_ye.tsv", os.path.join(os.path.dirname(os.path.abspath(__file__)), "places_ye.json")) if os.path.isfile(f)]
+    return [[f, os.path.getmtime(f)] for f in srcs] + [GI_VER]
 
 CONF_RING = {"verified": None, "probable": 3}
 _CUR = None
