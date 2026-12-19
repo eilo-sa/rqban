@@ -107,4 +107,7 @@ _saved_di, _saved_gi = fe._DI, fe._GI; fe._DI = None; fe._GI = {}; _add("الع�
 r = fe.locate("القوات الحكومية اليمنية: الطيران الحربي يستهدف موقع لجماعة الحوثي في منطقة عراعر بالجبهة الشمالية لمدينة تعز", "air")
 check(r and fe.km_between(r[1], r[2], 13.5789, 44.0178) < 12, "Arar on the city's northern front, not the far western homonym: %s" % (r,))
 fe._DI, fe._GI = _saved_di, _saved_gi
+# 15 'منطقة العروس بتعز' is Al-Arous, the summit of Jabal Saber, not the generic city outskirts (live 19 Dec)
+r = fe.locate("القوات المسلحة اليمنية: قتيلان و8 مصابين مدنيين جراء استهداف حوثي لمنطقة العروس بتعز", "clash")
+check(r and r[0].startswith("العروس") and abs(r[1] - 13.5257) < .01, "Al-Arous on Jabal Saber: %s" % (r,))
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
