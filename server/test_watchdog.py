@@ -91,6 +91,11 @@ pr9 = w9.problems()
 check("late fetcher alert quotes the recorded cause", "feed:breaking" in pr9 and "السبب: فشل التشغيل (رمز 1): fail alhadath_brk timed out (قبل 5 دقيقة)" in pr9["feed:breaking"])
 w10 = W.Watchdog(dict(ctx, last_err=lambda: {}, last_ok=lambda: hk), send=lambda m: None, now=lambda: T[0], fetch=fetch)
 check("no recorded error: says so instead of guessing", "لا خطأ مسجّل" in w10.problems()["feed:breaking"])
+# a fetcher that keeps hitting its time limit: no platform restart (the runner raises its limit itself), one notice
+g11 = []; m11 = []
+w11 = W.Watchdog(dict(ctx, work=tempfile.mkdtemp(), restart=lambda: g11.append(1), last_err=lambda: {"breaking": (T[0] - 120, "انتهت مهلة التشغيل (60 ثانية) قبل أن ينجح")}, last_ok=lambda: hk), send=m11.append, now=lambda: T[0], fetch=fetch)
+w11.step(); w11.step()
+check(not g11 and any("المهلة تُرفع تلقائياً" in m for m in m11), "timeout fault: self-adjusting limit, no restart")
 # escalation: broken page (not healable) re-alerts every 10 min
 os.remove(d + "/lebanon/index.html"); es = []; w5 = W.Watchdog(ctx, send=es.append, now=lambda: T[0], fetch=fetch)
 w5.step(); w5.step(); n0 = len(es); T[0] += 11 * 60; ok.update({k: T[0] for k in ok}); w5.step()

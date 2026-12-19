@@ -38,6 +38,7 @@ HAVE_INDEX = os.path.isfile("geo_ye.tsv") and os.path.isfile("geo_index.cache") 
 if not HAVE_INDEX: bad("low", "audit", "place index geo_ye.tsv missing: position re-checks skipped")
 ev = (load("events.json") or {}).get("items", [])
 seen_pos = {}
+GEO_TODO = []
 for e in ev:
     ref = e.get("id", "?")
     la, lo = e.get("lat"), e.get("lon")
@@ -50,25 +51,55 @@ for e in ev:
     k = (round(la, 3), round(lo, 3))
     if k in seen_pos and seen_pos[k] != e.get("place"): bad("low", "events", "two different places pinned at the same spot", ref)
     seen_pos[k] = e.get("place")
-    if fe and HAVE_INDEX:
-        try:
-            kind = fe.kind(e["title"]); p = fe.resolve(re.sub(r"\s+", " ", e["title"]), kind)[0] if kind else None
-        except Exception as ex:
-            p = None; bad("med", "events", "geocoder error: %s" % str(ex)[:60], ref)
-        if p:
-            n, pla, plo, lv, role, side, govs = p
-            gv = [g for g in govs if g in fe._GOV]
-            if gv and not fe.near_govs(la, lo, gv): bad("high", "events", "pin is outside the governorate the text names (%s)" % "/".join(gv), ref)
-            if side and fe.side_at(lo, la) != side: bad("med", "events", "pin is on the wrong side of the front line (%s)" % side, ref)
-            nl, ng = fe.finalize(e["id"], p)
-            if abs(nl - la) > .06 or abs(ng - lo) > .06: bad("med", "events", "stored position differs from what the current geocoder gives (%.2f, %.2f)" % (nl, ng), ref)
-            if lv <= 1 and e.get("type") != "sea" and not e.get("approx") and fe.uncertainty(e["title"], p): bad("med", "events", "area-level position shown as a precise pin (missing approx ring)", ref)
-        if fe.MOUNT.search(e["title"]) and e.get("type") in ("air", "clash", "drone"):
-            h = fe.alt_at(la, lo)
-            if h is not None and h < 600 and lv <= 1: bad("med", "events", "text names a mountain but the pin is on low ground (%d m)" % h, ref)
+    if fe and HAVE_INDEX: GEO_TODO.append(e)
 
-        if e.get("approx") and fe.FEAT.search(e["title"]): bad("low", "unresolved", "named place not found on any map: " + fe.FEAT.search(e["title"]).group(), ref)
-        if e.get("gv") != fe.GV: bad("low", "events", "geocoder version outdated, awaiting re-verification", ref)
+def _geo_issues(e):
+    """the geocoder re-check of one event (the costly part of the audit: the full place index). -> [(sev, area, msg)]"""
+    _o = []; la, lo = e["lat"], e["lon"]; lv = 9
+    try:
+        kind = fe.kind(e["title"]); p = fe.resolve(re.sub(r"\s+", " ", e["title"]), kind)[0] if kind else None
+    except Exception as ex:
+        p = None; _o.append(("med", "events", "geocoder error: %s" % str(ex)[:60]))
+    if p:
+        n, pla, plo, lv, role, side, govs = p
+        gv = [g for g in govs if g in fe._GOV]
+        if gv and not fe.near_govs(la, lo, gv): _o.append(("high", "events", "pin is outside the governorate the text names (%s)" % "/".join(gv)))
+        if side and fe.side_at(lo, la) != side: _o.append(("med", "events", "pin is on the wrong side of the front line (%s)" % side))
+        nl, ng = fe.finalize(e["id"], p)
+        if abs(nl - la) > .06 or abs(ng - lo) > .06: _o.append(("med", "events", "stored position differs from what the current geocoder gives (%.2f, %.2f)" % (nl, ng)))
+        if lv <= 1 and e.get("type") != "sea" and not e.get("approx") and fe.uncertainty(e["title"], p): _o.append(("med", "events", "area-level position shown as a precise pin (missing approx ring)"))
+    if fe.MOUNT.search(e["title"]) and e.get("type") in ("air", "clash", "drone"):
+        h = fe.alt_at(la, lo)
+        if h is not None and h < 600 and lv <= 1: _o.append(("med", "events", "text names a mountain but the pin is on low ground (%d m)" % h))
+
+    if e.get("approx") and fe.FEAT.search(e["title"]): _o.append(("low", "unresolved", "named place not found on any map: " + fe.FEAT.search(e["title"]).group()))
+    if e.get("gv") != fe.GV: _o.append(("low", "events", "geocoder version outdated, awaiting re-verification"))
+    return _o
+
+# 19 Dec: on the server the full re-check of every event every minute grew past the lane's 120 s once more rooms shared the CPU,
+# and the audit stopped for hours. The result of an event's re-check only changes when the event, the geocoder version or the place
+# index changes, so it is cached (audit_geo.cache, private) and only new / changed events are re-checked, within a time budget;
+# what does not fit is checked on the next run.
+import hashlib
+_T0 = time.time(); GEO_BUDGET = float(os.environ.get("RQ_AUDIT_BUDGET", "60"))
+try: _GC = json.load(open("audit_geo.cache", encoding="utf-8"))
+except Exception: _GC = {}
+def _stamp():
+    try: return str(int(os.path.getmtime("geo_index.cache")))
+    except OSError: return "-"
+def _gkey(e): return hashlib.sha1(("%s|%s|%s|%s|%s|%s|%s" % (e.get("id"), e.get("title"), e.get("lat"), e.get("lon"), e.get("approx"), getattr(fe, "GV", ""), _stamp())).encode()).hexdigest()[:16]
+GEO_LEFT = 0; _NGC = {}
+for e in GEO_TODO:
+    k = _gkey(e)
+    if k in _GC: res = _GC[k]
+    elif time.time() - _T0 > GEO_BUDGET: GEO_LEFT += 1; continue
+    else:
+        try: res = [list(x) for x in _geo_issues(e)]
+        except Exception as ex: res = [["med", "events", "geocoder error: %s" % str(ex)[:60]]]
+    _NGC[k] = res
+    for sv, area, msg in res: bad(sv, area, msg, e.get("id", "?"))
+try: json.dump(_NGC, open("audit_geo.cache", "w", encoding="utf-8"), ensure_ascii=False)
+except Exception: pass
 
 # ---- text vs pin, INDEPENDENT of the geocoder (it must not just agree with its own mistakes):
 #  (1) the bearing the text gives ('شرق مدينة تعز', 'غربي مأرب') must match the pin's bearing from that city/governorate
@@ -213,7 +244,7 @@ except Exception as e: bad("low", "show", "تعذر تدقيق العرض: " + t
 
 sev = {"high": 0, "med": 0, "low": 0}
 for i in issues: sev[i["sev"]] += 1
-rep = {"location_check": "full" if HAVE_INDEX else "partial: place index missing (text-vs-pin and side checks still run)", "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ok": sev["high"] == 0, "counts": sev, "checked": {"events": len(ev), "civil": len(civ)}, "history": (load(OUT) or {}).get("history", [])[-287:] + [[int(now), sev["high"], sev["med"], sev["low"]]], "issues": issues[:200]}
+rep = {"location_check": ("full" if not GEO_LEFT else "partial: %d events left for the next run (time budget)" % GEO_LEFT) if HAVE_INDEX else "partial: place index missing (text-vs-pin and side checks still run)", "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ok": sev["high"] == 0, "counts": sev, "checked": {"events": len(ev), "civil": len(civ)}, "history": (load(OUT) or {}).get("history", [])[-287:] + [[int(now), sev["high"], sev["med"], sev["low"]]], "issues": issues[:200]}
 _recent = {e.get("id") for e in ev if (ts(e.get("t")) or 0) > now - 24 * 3600}   # the map shows 24 h: older events are not the ledger's business
 try: rep["ledger"] = findings.update("yemen", [i for i in issues if not (i["area"] in ("events", "unresolved", "safety", "dupes") and i["ref"] and not any(r in _recent for r in str(i["ref"]).split(" / ")))], checked=len(_recent), meta={e.get("id"): {"place": e.get("place"), "src": e.get("src")} for e in ev})
 except Exception as _e: rep["ledger"] = {"error": str(_e)[:60]}

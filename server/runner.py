@@ -148,6 +148,33 @@ def _note_err(script, feed, rc, out, timeout=None):
     LAST_ERR[script] = (time.time(), why)
     if feed: LAST_ERR[feed] = (time.time(), why)
 
+# Self-healing timeouts (owner, 19 Dec: «a fault must never wait for someone to read Telegram»). A script killed by its timeout
+# again and again is not fixed by a restart: it just needs more time today (a busier server, a slow source). Each timeout raises
+# that script's own limit by half (at most TO_MAX times its base); every success brings it back down slowly. Nothing else changes.
+TO_MAX = 3.0
+_TOF = os.path.join(WORK, ".timeouts.json")   # kept across restarts: a watchdog restart must not undo what was learnt
+try: TO_BOOST = {k: float(v) for k, v in json.load(open(_TOF, encoding="utf-8")).items()}
+except Exception: TO_BOOST = {}
+def _to_save():
+    try:
+        tmp = _TOF + ".tmp"; json.dump({k: round(v, 3) for k, v in TO_BOOST.items()}, open(tmp, "w", encoding="utf-8")); os.replace(tmp, _TOF)
+    except Exception: pass
+LOW_PRIO = {"audit_map.py"}   # the auditors yield the CPU to the news / events path (they are not time-critical)
+def _to(key, base): return int(base * TO_BOOST.get(key, 1.0))
+def _to_done(key, timed_out):
+    b = TO_BOOST.get(key, 1.0)
+    if timed_out:
+        nb = min(b * 1.5, TO_MAX); TO_BOOST[key] = nb
+        if nb != b: log(key, "timed out: its limit is raised to %.1fx" % nb); _to_save()
+    elif b > 1.0:
+        nb = b * 0.99   # back to the base over ~2 hours of minute runs
+        if nb <= 1.0: TO_BOOST.pop(key, None)
+        else: TO_BOOST[key] = nb
+        _to_save()
+_NICE = shutil.which("nice")
+def _prio(script):   # a command prefix, not a pre-exec hook (those are unsafe in a threaded program)
+    return [_NICE, "-n", "10"] if script in LOW_PRIO and _NICE else []
+
 def run(script, timeout):
     feed = SCRIPT_FEED.get(script)
     if feed and not enabled(feed):
@@ -155,16 +182,17 @@ def run(script, timeout):
         return 0
     before = mtimes(); t = time.time(); tok = TRACER.begin("yemen", script) if TRACER else None; rc_ = 1
     try:
-        r = subprocess.run([sys.executable, os.path.join(SRC, "scripts", script)], cwd=WORK,
+        timeout = _to(script, timeout)
+        r = subprocess.run(_prio(script) + [sys.executable, os.path.join(SRC, "scripts", script)], cwd=WORK,
                            capture_output=True, text=True, timeout=timeout,
                            env=dict(os.environ, PYTHONPATH=os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1"))
         out = (r.stdout + r.stderr).strip().splitlines()
         if r.returncode or out: log(script, "rc=%d" % r.returncode, (out[-1] if out else "")[:200])
         rc_ = r.returncode
         if not r.returncode and feed: LAST_OK[feed] = time.time()
-        _note_err(script, feed, r.returncode, out)
+        _note_err(script, feed, r.returncode, out); _to_done(script, False)
     except subprocess.TimeoutExpired:
-        log(script, "timeout"); _note_err(script, feed, None, [], timeout)
+        log(script, "timeout"); _note_err(script, feed, None, [], timeout); _to_done(script, True)
     if TRACER: TRACER.end(tok, t, time.time(), rc_, script=script, country="yemen")   # stamps the new items BEFORE they are published
     for f, m in mtimes().items():
         if before.get(f) != m: publish(os.path.basename(f))
@@ -193,15 +221,16 @@ def run_country(slug, script, timeout):
     wd = os.path.join(WORK, slug); os.makedirs(wd, exist_ok=True)
     sd = os.path.join(SRC, "countries", slug, "scripts"); before = cmtimes(wd); t = time.time(); tok = TRACER.begin(slug, script) if TRACER else None; rc_ = 1
     try:
-        r = subprocess.run([sys.executable, os.path.join(sd, script)], cwd=wd, capture_output=True, text=True, timeout=timeout,
+        timeout = _to(slug + "/" + script, timeout)
+        r = subprocess.run(_prio(script) + [sys.executable, os.path.join(sd, script)], cwd=wd, capture_output=True, text=True, timeout=timeout,
                            env=dict(os.environ, PYTHONPATH=sd + os.pathsep + os.path.join(SRC, "scripts"), PYTHONDONTWRITEBYTECODE="1", RQ_COUNTRY=slug, **_cenv(slug)))
         out = (r.stdout + r.stderr).strip().splitlines()
         if r.returncode or out: log(slug + "/" + script, "rc=%d" % r.returncode, (out[-1] if out else "")[:200])
         rc_ = r.returncode
         if not r.returncode and feed: LAST_OK[slug + "/" + feed] = time.time()
-        _note_err(slug + "/" + script, slug + "/" + feed if feed else None, r.returncode, out)
+        _note_err(slug + "/" + script, slug + "/" + feed if feed else None, r.returncode, out); _to_done(slug + "/" + script, False)
     except subprocess.TimeoutExpired:
-        log(slug + "/" + script, "timeout"); _note_err(slug + "/" + script, slug + "/" + feed if feed else None, None, [], timeout)
+        log(slug + "/" + script, "timeout"); _note_err(slug + "/" + script, slug + "/" + feed if feed else None, None, [], timeout); _to_done(slug + "/" + script, True)
     if TRACER: TRACER.end(tok, t, time.time(), rc_, script=script, country=slug)
     for f, m in cmtimes(wd).items():
         name = os.path.basename(f)

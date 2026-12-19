@@ -47,6 +47,11 @@ class Watchdog:
         rs = self.ctx.get("restart"); f = self._heal_file()
         if not rs or k.split(":")[0] + ":" not in HEAL_KINDS: return False
         t = self.now()
+        # a script that keeps hitting its time limit is healed by the runner itself (its limit grows with each timeout, up to 3x,
+        # and is kept across restarts): restarting the whole platform cannot make it faster and only interrupts everything else
+        if "انتهت مهلة التشغيل" in d and not k.startswith("lane:"):
+            self.send("🔧 علاج تلقائي\n%s\nالمهلة تُرفع تلقائياً مع كل تجاوز (حتى 3 أضعاف) دون إعادة تشغيل المنصة. سيصلك «✅ عاد للعمل» عند التعافي." % d)
+            return True
         # a dead fetch lane is restarted in place (no process restart: nothing else stops, a running deploy check survives)
         rv = self.ctx.get("revive")
         if k.startswith("lane:") and rv:
