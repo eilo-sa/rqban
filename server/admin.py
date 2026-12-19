@@ -469,6 +469,13 @@ def kinds_save(body, who):
 # ---------------------------------------------------------------- visitor statistics (anonymous, first-party, aggregated)
 import collections
 _ONLINE = {}; _DAYS = {}; _DIRTY = set(); _SUM = {}; _rate = {}
+# visitor counting scales with the number of visitors: a finished day never changes, so its totals are counted once and kept
+# (keyed by a per-day change counter), and its raw records are dropped from memory once saved. The numbers shown are the same.
+_AGG = {}; _VER = collections.Counter()
+def _agg_c(day, pg=None):
+    v = _VER[day]; c = _AGG.get((day, pg))
+    if c and c[0] == v: return c[1]
+    r = _agg(_dayload(day), pg); _AGG[(day, pg)] = (v, r); return r
 BOTRX = re.compile(r"bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|curl|python|wget|monitor", re.I)
 def _sdir():
     d = os.path.join(adir(), "stats"); os.makedirs(d, exist_ok=True); return d
@@ -504,7 +511,7 @@ def record_hit(handler, body):
             if ref and "rqban" not in ref:
                 d["ref"][ref] = d["ref"].get(ref, 0) + 1; dp["ref"][ref] = dp["ref"].get(ref, 0) + 1
         elif e != "hb": d["ev"][e] = d["ev"].get(e, 0) + 1; dp["ev"][e] = dp["ev"].get(e, 0) + 1
-        _ONLINE[vid] = (now, pg); _DIRTY.add(day)
+        _ONLINE[vid] = (now, pg); _DIRTY.add(day); _VER[day] += 1
 
 def _agg(d, pg=None):
     """pg=None: the whole platform; pg='lebanon' etc.: only that page's visitors (recorded per page since this was added)"""
@@ -533,15 +540,19 @@ def stats_refresh():
             except OSError: pass
         today = _day(); series = []
         for f in files[-14:]:
-            day = f[:-5]; a = _agg(_dayload(day)); series.append({"day": day, "visitors": a["visitors"], "sessions": a["sessions"], "avg": a["avg"], "pv": a["pv"]})
+            day = f[:-5]; a = _agg_c(day); series.append({"day": day, "visitors": a["visitors"], "sessions": a["sessions"], "avg": a["avg"], "pv": a["pv"]})
         on = [pg for t, pg in _ONLINE.values() if now - t <= 75]
         pages = {}
         for slug in ("home", "yemen") + tuple(_countries()):
             ser = []
             for f in files[-14:]:
-                a = _agg(_dayload(f[:-5]), slug); ser.append({"day": f[:-5], "visitors": a["visitors"], "sessions": a["sessions"], "avg": a["avg"], "pv": a["pv"]})
-            pages[slug] = {"today": _agg(_dayload(today), slug), "series": ser, "now": on.count(slug)}
-        _SUM.clear(); _SUM.update({"now": {"all": len(on), "home": on.count("home"), "yemen": on.count("yemen"), **{k: on.count(k) for k in _countries()}}, "today": _agg(_dayload(today)), "series": series, "day": today, "pages": pages})
+                a = _agg_c(f[:-5], slug); ser.append({"day": f[:-5], "visitors": a["visitors"], "sessions": a["sessions"], "avg": a["avg"], "pv": a["pv"]})
+            pages[slug] = {"today": _agg_c(today, slug), "series": ser, "now": on.count(slug)}
+        _SUM.clear(); _SUM.update({"now": {"all": len(on), "home": on.count("home"), "yemen": on.count("yemen"), **{k: on.count(k) for k in _countries()}}, "today": _agg_c(today), "series": series, "day": today, "pages": pages})
+        keep = {f[:-5] for f in files[-14:]} | {today}
+        for k in [k for k in _AGG if k[0] not in keep]: del _AGG[k]
+        for k in [k for k in _DAYS if k != today and k not in _DIRTY]: del _DAYS[k]   # saved above; read again only if ever needed
+        for k in [k for k, r in _rate.items() if not r or now - r[-1] > 60]: del _rate[k]
 
 def _stats_loop():
     while True:
@@ -842,7 +853,7 @@ def push_deliver(rooms=None):
     if not subs: return 0
     # TTL 4 h: a phone asleep, offline or saving battery still gets the alert when it wakes (it was 15 min: then the
     # push service silently dropped it). The service worker shows only alerts it has not shown yet.
-    with ThreadPoolExecutor(max_workers=16) as ex: sts = list(ex.map(lambda x: _wp.send(d, x["endpoint"], ttl=PUSH_TTL), subs))
+    with ThreadPoolExecutor(max_workers=min(64, max(16, len(subs) // 25))) as ex: sts = list(ex.map(lambda x: _wp.send(d, x["endpoint"], ttl=PUSH_TTL), subs))
     ok = 0; keep = [x for x in allsubs if x not in subs]; stamp = time.strftime("%Y-%m-%d %H:%M", time.gmtime())
     for x, st in zip(subs, sts):
         x["last_st"] = st; x["last_at"] = stamp

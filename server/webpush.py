@@ -59,6 +59,14 @@ def vapid_jwt(d, audience, sub="https://rqban.app", ttl=12 * 3600):
     c = b64u(json.dumps({"aud": audience, "exp": int(time.time()) + ttl, "sub": sub}, separators=(",", ":")).encode())
     return h + "." + c + "." + b64u(sign(d, (h + "." + c).encode()))
 
+# the signed VAPID header is the same for every device of one push service: it is signed once an hour per service (it stays
+# valid 12 h), not once per device, so an alert to thousands of devices costs no CPU and is not slowed down
+_AUTH = {}
+def _auth(d, aud):
+    now = time.time(); c = _AUTH.get((d, aud))
+    if c and now - c[0] < 3600: return c[1]
+    a = "vapid t=%s, k=%s" % (vapid_jwt(d, aud), b64u(public_bytes(d))); _AUTH[(d, aud)] = (now, a); return a
+
 # only real browser push services (the server must never POST to an arbitrary address a client hands us)
 _HOSTS = ("web.push.apple.com", "fcm.googleapis.com", "updates.push.services.mozilla.com", "push.services.mozilla.com", "notify.windows.com")
 def endpoint_ok(url):
@@ -78,7 +86,7 @@ def load_private(path):
 def send(d, endpoint, ttl=900, timeout=15):
     """one payload-less push. Returns the HTTP status (201 = accepted; 404/410 = the subscription is gone)"""
     u = urllib.parse.urlparse(endpoint); aud = "%s://%s" % (u.scheme, u.netloc)
-    auth = "vapid t=%s, k=%s" % (vapid_jwt(d, aud), b64u(public_bytes(d)))
+    auth = _auth(d, aud)
     req = urllib.request.Request(endpoint, data=b"", method="POST",
                                  headers={"Authorization": auth, "TTL": str(ttl), "Urgency": "high", "Content-Length": "0"})
     try:
