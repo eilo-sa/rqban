@@ -2,33 +2,33 @@
  "slug": "iran",
  "name": "إيران",
  "page": "countries/iran/index.html",
- "_": "Trial (owner 15 Dec 2026): news + events lanes, plus the map audit and the second reader (16 Dec). OFF until control feed 'country.iran' is true. Neutral monitoring: descriptive actor labels, no zones of control. Non-Iranian-official channels only (ir_common.py).",
+ "_": "Trial (owner 15 Dec 2026): news + events lanes, plus the map audit and the second reader (16 Dec). OFF until control feed 'country.iran' is true. Neutral monitoring: descriptive actor labels, no zones of control. Non-Iranian-official channels only (ir_common.py). Trial cadence (19 Dec 2026, server load): news/events/review every 2 min, audit every 10 min; set back to 1 min when the room opens to the public.",
  "lanes": {
   "breaking": [
    [
     "fetch_breaking.py",
-    1,
+    120,
     120
    ]
   ],
   "events": [
    [
     "fetch_events.py",
-    1,
+    120,
     90
    ]
   ],
   "audit": [
    [
     "audit_map.py",
-    120,
+    600,
     60
    ]
   ],
   "review": [
    [
     "review_events.py",
-    30,
+    120,
     120
    ]
   ]

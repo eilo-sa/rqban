@@ -15,6 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 OUT = "audit.json"
 import findings
 now = time.time()
+SECS = {}   # how long each part took (status.json shows it: a slow audit is visible before it times out)
 issues = []
 def bad(sev, area, msg, ref=""):
     issues.append({"sev": sev, "area": area, "msg": msg, "ref": ref})
@@ -33,6 +34,7 @@ try:
 except Exception as e:
     fe = None; BAN = None; bad("high", "audit", "could not load the geocoder: %s" % str(e)[:80])
 
+SECS["load"] = round(time.time() - now, 1)
 # ---- events
 HAVE_INDEX = os.path.isfile("geo_ye.tsv") and os.path.isfile("geo_index.cache")   # without the OSM index the geocoder re-check would only raise false alarms
 if not HAVE_INDEX: bad("low", "audit", "place index geo_ye.tsv missing: position re-checks skipped")
@@ -81,7 +83,7 @@ def _geo_issues(e):
 # index changes, so it is cached (audit_geo.cache, private) and only new / changed events are re-checked, within a time budget;
 # what does not fit is checked on the next run.
 import hashlib
-_T0 = time.time(); GEO_BUDGET = float(os.environ.get("RQ_AUDIT_BUDGET", "60"))
+_T0 = now; GEO_BUDGET = float(os.environ.get("RQ_AUDIT_BUDGET", "60"))
 try: _GC = json.load(open("audit_geo.cache", encoding="utf-8"))
 except Exception: _GC = {}
 def _stamp():
@@ -100,6 +102,7 @@ for e in GEO_TODO:
     for sv, area, msg in res: bad(sv, area, msg, e.get("id", "?"))
 try: json.dump(_NGC, open("audit_geo.cache", "w", encoding="utf-8"), ensure_ascii=False)
 except Exception: pass
+SECS["geo"] = round(time.time() - now, 1)
 
 # ---- text vs pin, INDEPENDENT of the geocoder (it must not just agree with its own mistakes):
 #  (1) the bearing the text gives ('شرق مدينة تعز', 'غربي مأرب') must match the pin's bearing from that city/governorate
@@ -147,6 +150,7 @@ for e in ev:
         for sv, area, msg in _ind_checks(e): bad(sv, area, msg, e.get("id", "?"))
     except Exception as ex: bad("low", "audit", "independent check error: %s" % str(ex)[:60], e.get("id", "?"))
 
+SECS["text_vs_pin"] = round(time.time() - now, 1)
 # ---- the same incident must not appear twice
 if fe:
     for i, x in enumerate(ev):
@@ -244,7 +248,8 @@ except Exception as e: bad("low", "show", "تعذر تدقيق العرض: " + t
 
 sev = {"high": 0, "med": 0, "low": 0}
 for i in issues: sev[i["sev"]] += 1
-rep = {"location_check": ("full" if not GEO_LEFT else "partial: %d events left for the next run (time budget)" % GEO_LEFT) if HAVE_INDEX else "partial: place index missing (text-vs-pin and side checks still run)", "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ok": sev["high"] == 0, "counts": sev, "checked": {"events": len(ev), "civil": len(civ)}, "history": (load(OUT) or {}).get("history", [])[-287:] + [[int(now), sev["high"], sev["med"], sev["low"]]], "issues": issues[:200]}
+SECS["total"] = round(time.time() - now, 1)
+rep = {"secs": SECS, "location_check": ("full" if not GEO_LEFT else "partial: %d events left for the next run (time budget)" % GEO_LEFT) if HAVE_INDEX else "partial: place index missing (text-vs-pin and side checks still run)", "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ok": sev["high"] == 0, "counts": sev, "checked": {"events": len(ev), "civil": len(civ)}, "history": (load(OUT) or {}).get("history", [])[-287:] + [[int(now), sev["high"], sev["med"], sev["low"]]], "issues": issues[:200]}
 _recent = {e.get("id") for e in ev if (ts(e.get("t")) or 0) > now - 24 * 3600}   # the map shows 24 h: older events are not the ledger's business
 try: rep["ledger"] = findings.update("yemen", [i for i in issues if not (i["area"] in ("events", "unresolved", "safety", "dupes") and i["ref"] and not any(r in _recent for r in str(i["ref"]).split(" / ")))], checked=len(_recent), meta={e.get("id"): {"place": e.get("place"), "src": e.get("src")} for e in ev})
 except Exception as _e: rep["ledger"] = {"error": str(_e)[:60]}

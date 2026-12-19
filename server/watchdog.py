@@ -18,6 +18,7 @@ HEAL_MAX = 3           # automatic restarts allowed per HEAL_WINDOW (stops a res
 HEAL_WINDOW = 3600
 ESCALATE = 600         # seconds: re-alert every 10 min while a fault persists
 AUDIT_MAX = 10         # minutes: the map audit runs every minute
+ROOM_AUDIT_MAX = 25    # minutes: the rooms on trial audit every 10 minutes (lighter server load)
 
 
 def tg_send(text):
@@ -120,7 +121,7 @@ class Watchdog:
                     up = json.load(open(os.path.join(c["work"], rel), encoding="utf-8")).get("updated", "")
                     age = (t - (time.mktime(time.strptime(up, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone)) / 60
                 except Exception: age = None
-                if age is None or age > AUDIT_MAX: out["audit:" + slug] = "مدقق خريطة %s متوقف%s" % (slug, "" if age is None else " منذ %d دقيقة" % age) + self.cause("audit_map.py" if slug == "yemen" else slug + "/audit_map.py")
+                if age is None or age > (AUDIT_MAX if slug == "yemen" else ROOM_AUDIT_MAX): out["audit:" + slug] = "مدقق خريطة %s متوقف%s" % (slug, "" if age is None else " منذ %d دقيقة" % age) + self.cause("audit_map.py" if slug == "yemen" else slug + "/audit_map.py")
         if c.get("work") and t - started > grace and os.environ.get("ANTHROPIC_API_KEY"):   # the second reader (Claude Haiku) must keep reading
             ERR = {"auth": "مفتاح Anthropic غير صالح أو انتهت صلاحيته", "credit": "نفد رصيد Anthropic (اشحن من console.anthropic.com)",
                    "permission": "مفتاح Anthropic لا يملك الصلاحية", "sdk": "مكتبة Anthropic غير مثبتة على السيرفر"}
