@@ -221,27 +221,35 @@ def _show_audit():
     def get(u, rng=None, head=False):
         rq = urllib.request.Request(u, method="HEAD" if head else "GET", headers={"User-Agent": "rqban-audit", **({"Range": rng} if rng else {})})
         return urllib.request.urlopen(rq, timeout=10)
+    def one(slug, it):   # one video, all its checks (run in parallel: on the server the sequential walk took ~100 s every 30 min)
+        res = []
+        u = "https://rqban.app/%s/%s" % (slug, it["video"]); ref = "%s/%s" % (slug, it.get("id", "?"))
+        try:
+            h = get(u, head=True); size = int(h.headers.get("Content-Length") or 0)
+            if "video" not in (h.headers.get("Content-Type") or ""): res.append(("high", "الفيديو لا يُخدَّم كنوع فيديو", ref))
+            if h.headers.get("Accept-Ranges") != "bytes": res.append(("med", "الخادم لا يدعم التقديم الجزئي (يتعثر آيفون)", ref))
+            if size < 20000: res.append(("high", "ملف الفيديو صغير جدًا أو ناقص", ref))
+            head = get(u, rng="bytes=0-262143").read()
+            if b"ftyp" not in head[:64]: res.append(("high", "الملف ليس MP4 صالحًا", ref))
+            elif b"moov" not in head: res.append(("med", "بيانات الفيديو في آخر الملف (بطء البدء على الجوال)", ref))
+            if b"hvc1" in head or b"hev1" in head: res.append(("med", "ترميز HEVC قد لا يعمل على كل الأجهزة", ref))
+        except Exception as e: res.append(("high", "الفيديو غير متاح: " + type(e).__name__, ref))
+        return res
+    jobs = []
     for slug in ("yemen", "lebanon"):
         base = "https://rqban.app/%s/show/" % slug
         try: d = json.load(get(base + "show.json"))
         except Exception: continue            # a country without a show is fine
-        for it in d.get("items") or []:
-            if not it.get("enabled", True) or not it.get("video"): continue
-            u = "https://rqban.app/%s/%s" % (slug, it["video"]); ref = "%s/%s" % (slug, it.get("id", "?"))
-            try:
-                h = get(u, head=True); size = int(h.headers.get("Content-Length") or 0)
-                if "video" not in (h.headers.get("Content-Type") or ""): out.append(("high", "الفيديو لا يُخدَّم كنوع فيديو", ref))
-                if h.headers.get("Accept-Ranges") != "bytes": out.append(("med", "الخادم لا يدعم التقديم الجزئي (يتعثر آيفون)", ref))
-                if size < 20000: out.append(("high", "ملف الفيديو صغير جدًا أو ناقص", ref))
-                head = get(u, rng="bytes=0-262143").read()
-                if b"ftyp" not in head[:64]: out.append(("high", "الملف ليس MP4 صالحًا", ref))
-                elif b"moov" not in head: out.append(("med", "بيانات الفيديو في آخر الملف (بطء البدء على الجوال)", ref))
-                if b"hvc1" in head or b"hev1" in head: out.append(("med", "ترميز HEVC قد لا يعمل على كل الأجهزة", ref))
-            except Exception as e: out.append(("high", "الفيديو غير متاح: " + type(e).__name__, ref))
+        jobs += [(slug, it) for it in d.get("items") or [] if it.get("enabled", True) and it.get("video")]
+    if jobs:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=min(8, len(jobs))) as ex:
+            for res in ex.map(lambda j: one(*j), jobs): out += res
     json.dump({"updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "issues": out}, open("show_audit.json", "w", encoding="utf-8"), ensure_ascii=False)
     try: open(stamp, "w").write(str(now))
     except Exception: pass
     return out
+SECS["before_show"] = round(time.time() - now, 1)
 try:
     for sv, msg, ref in _show_audit(): bad(sv, "show", msg, ref)
 except Exception as e: bad("low", "show", "تعذر تدقيق العرض: " + type(e).__name__)
