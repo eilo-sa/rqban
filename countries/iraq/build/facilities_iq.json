@@ -1,0 +1,607 @@
+{
+ "_": "Curated from public knowledge, NOT surveyed. acc 1 exact, 2 within a few km, 3 area only. Verify before relying on them.",
+ "items": [
+  {
+   "ar": "المنطقة الخضراء",
+   "en": "Green Zone",
+   "lat": 33.3036,
+   "lon": 44.3964,
+   "k": "area",
+   "type": "gov",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "قاعدة فكتوريا",
+   "en": "Camp Victory",
+   "lat": 33.29,
+   "lon": 44.25,
+   "k": "facility",
+   "type": "military",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "السفارة الأمريكية في بغداد",
+   "en": "US Embassy Baghdad",
+   "lat": 33.2982,
+   "lon": 44.3953,
+   "k": "facility",
+   "type": "embassy",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "قاعدة عين الأسد",
+   "en": "Ain al-Asad",
+   "lat": 33.7856,
+   "lon": 42.4412,
+   "k": "facility",
+   "type": "military",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "قاعدة حرير",
+   "en": "Harir",
+   "lat": 36.535,
+   "lon": 44.36,
+   "k": "facility",
+   "type": "military",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "مطار أربيل الدولي",
+   "en": "Erbil Intl Airport",
+   "lat": 36.2376,
+   "lon": 43.9632,
+   "k": "facility",
+   "type": "airport",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "مطار السليمانية الدولي",
+   "en": "Sulaymaniyah Airport",
+   "lat": 35.5617,
+   "lon": 45.3167,
+   "k": "facility",
+   "type": "airport",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "قاعدة بلد الجوية",
+   "en": "Balad Air Base",
+   "lat": 33.94,
+   "lon": 44.3615,
+   "k": "facility",
+   "type": "military",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "معسكر التاجي",
+   "en": "Camp Taji",
+   "lat": 33.523,
+   "lon": 44.256,
+   "k": "facility",
+   "type": "military",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "قاعدة كي وان",
+   "en": "K1 Kirkuk",
+   "lat": 35.52,
+   "lon": 44.28,
+   "k": "facility",
+   "type": "military",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "حقل خور مور",
+   "en": "Khor Mor gas field",
+   "lat": 35.07,
+   "lon": 44.68,
+   "k": "facility",
+   "type": "oil",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "حقل الرميلة",
+   "en": "Rumaila",
+   "lat": 30.35,
+   "lon": 47.33,
+   "k": "facility",
+   "type": "oil",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "حقل مجنون",
+   "en": "Majnoon",
+   "lat": 31.03,
+   "lon": 47.58,
+   "k": "facility",
+   "type": "oil",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "حقل غرب القرنة",
+   "en": "West Qurna",
+   "lat": 30.95,
+   "lon": 47.3,
+   "k": "facility",
+   "type": "oil",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "مصفى بيجي",
+   "en": "Baiji refinery",
+   "lat": 34.98,
+   "lon": 43.48,
+   "k": "facility",
+   "type": "oil",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "ميناء أم قصر",
+   "en": "Umm Qasr port",
+   "lat": 30.03,
+   "lon": 47.94,
+   "k": "facility",
+   "type": "port",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "ميناء الفاو الكبير",
+   "en": "Grand Faw port",
+   "lat": 29.97,
+   "lon": 48.47,
+   "k": "facility",
+   "type": "port",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "خور الزبير",
+   "en": "Khor al-Zubair",
+   "lat": 30.18,
+   "lon": 47.86,
+   "k": "area",
+   "type": "port",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "سد الموصل",
+   "en": "Mosul Dam",
+   "lat": 36.63,
+   "lon": 42.82,
+   "k": "facility",
+   "type": "dam",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "سد حديثة",
+   "en": "Haditha Dam",
+   "lat": 34.21,
+   "lon": 42.36,
+   "k": "facility",
+   "type": "dam",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "جرف الصخر",
+   "en": "Jurf al-Sakhar",
+   "lat": 32.83,
+   "lon": 44.13,
+   "k": "area",
+   "type": "military",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "جبال قنديل",
+   "en": "Qandil",
+   "lat": 36.38,
+   "lon": 45.1,
+   "k": "area",
+   "type": "mountain",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "سيدكان",
+   "en": "Sidakan",
+   "lat": 36.79,
+   "lon": 44.66,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "العمادية",
+   "en": "Amadiya",
+   "lat": 37.09,
+   "lon": 43.49,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "مخيم مخمور",
+   "en": "Makhmour camp",
+   "lat": 35.78,
+   "lon": 43.58,
+   "k": "area",
+   "type": "camp",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "سنجار",
+   "en": "Sinjar",
+   "lat": 36.32,
+   "lon": 41.87,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "القائم",
+   "en": "Al-Qaim",
+   "lat": 34.37,
+   "lon": 41.09,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "حديثة",
+   "en": "Haditha",
+   "lat": 34.14,
+   "lon": 42.38,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "هيت",
+   "en": "Hit",
+   "lat": 33.64,
+   "lon": 42.83,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "منفذ طريبيل",
+   "en": "Trebil crossing",
+   "lat": 33.33,
+   "lon": 38.83,
+   "k": "facility",
+   "type": "border",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "منفذ عرعر",
+   "en": "Arar crossing",
+   "lat": 31.86,
+   "lon": 41.47,
+   "k": "facility",
+   "type": "border",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "الطارمية",
+   "en": "Tarmiyah",
+   "lat": 33.67,
+   "lon": 44.39,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "المقدادية",
+   "en": "Muqdadiyah",
+   "lat": 33.98,
+   "lon": 44.94,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "خانقين",
+   "en": "Khanaqin",
+   "lat": 34.35,
+   "lon": 45.39,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "جلولاء",
+   "en": "Jalawla",
+   "lat": 34.27,
+   "lon": 45.16,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "طوزخورماتو",
+   "en": "Tuz Khurmatu",
+   "lat": 34.89,
+   "lon": 44.63,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "الحويجة",
+   "en": "Hawija",
+   "lat": 35.32,
+   "lon": 43.77,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "الشرقاط",
+   "en": "Shirqat",
+   "lat": 35.51,
+   "lon": 43.23,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "حمرين",
+   "en": "Hamrin",
+   "lat": 34.5,
+   "lon": 44.4,
+   "k": "area",
+   "type": "mountain",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "وادي حوران",
+   "en": "Wadi Horan",
+   "lat": 33.2,
+   "lon": 41.0,
+   "k": "area",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "صحراء الأنبار",
+   "en": "Anbar desert",
+   "lat": 33.0,
+   "lon": 41.5,
+   "k": "area",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "القرنة",
+   "en": "Qurna",
+   "lat": 31.0,
+   "lon": 47.43,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "الفاو",
+   "en": "Faw",
+   "lat": 29.98,
+   "lon": 48.47,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "أبو غريب",
+   "en": "Abu Ghraib",
+   "lat": 33.29,
+   "lon": 44.06,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "الكاظمية",
+   "en": "Kadhimiya",
+   "lat": 33.38,
+   "lon": 44.34,
+   "k": "district",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "الأعظمية",
+   "en": "Adhamiya",
+   "lat": 33.37,
+   "lon": 44.37,
+   "k": "district",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "مدينة الصدر",
+   "en": "Sadr City",
+   "lat": 33.39,
+   "lon": 44.46,
+   "k": "district",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "الكرادة",
+   "en": "Karrada",
+   "lat": 33.3,
+   "lon": 44.43,
+   "k": "district",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "المنصور",
+   "en": "Mansour",
+   "lat": 33.32,
+   "lon": 44.35,
+   "k": "district",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "الدورة",
+   "en": "Dora",
+   "lat": 33.25,
+   "lon": 44.39,
+   "k": "district",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "ساحة التحرير",
+   "en": "Tahrir Square",
+   "lat": 33.3285,
+   "lon": 44.4135,
+   "k": "area",
+   "acc": 1,
+   "approx": false
+  },
+  {
+   "ar": "بغداد الجديدة",
+   "en": "New Baghdad",
+   "lat": 33.31,
+   "lon": 44.48,
+   "k": "district",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "اليوسفية",
+   "en": "Yusufiyah",
+   "lat": 33.08,
+   "lon": 44.25,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "المحمودية",
+   "en": "Mahmudiyah",
+   "lat": 33.06,
+   "lon": 44.36,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "التاجي",
+   "en": "Taji",
+   "lat": 33.52,
+   "lon": 44.27,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "بلد",
+   "en": "Balad",
+   "lat": 34.01,
+   "lon": 44.15,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "الدجيل",
+   "en": "Dujail",
+   "lat": 33.85,
+   "lon": 44.23,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "رانية",
+   "en": "Ranya",
+   "lat": 36.25,
+   "lon": 44.88,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "سوران",
+   "en": "Soran",
+   "lat": 36.65,
+   "lon": 44.54,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "كويسنجق",
+   "en": "Koya",
+   "lat": 36.08,
+   "lon": 44.63,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "شيخان",
+   "en": "Shekhan",
+   "lat": 36.69,
+   "lon": 43.35,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "بعشيقة",
+   "en": "Bashiqa",
+   "lat": 36.45,
+   "lon": 43.35,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "الحمدانية",
+   "en": "Hamdaniya",
+   "lat": 36.27,
+   "lon": 43.38,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  },
+  {
+   "ar": "تلكيف",
+   "en": "Tel Keppe",
+   "lat": 36.49,
+   "lon": 43.12,
+   "k": "town",
+   "acc": 2,
+   "approx": true
+  }
+ ]
+}

@@ -29,6 +29,12 @@ elif C == "iran":   # Iran's own rules (closed channel list, non-Iranian-officia
     from promo import is_promo
     CHS = [{"ch": c["ch"], "name": c["name"]} for c in IC.ir_channels()]; KEY, SKIP = IC.KEY, IC.SKIP
     rel = lambda h: len(h.split()) >= 6 and IC.KEY.search(h) and not IC.SKIP.search(h) and not IC.banned(h) and not is_promo(h)
+elif C == "iraq":   # Iraq's own rules (neutral room, closed channel list)
+    sys.path.insert(0, os.path.join(ROOT, "countries", "iraq", "scripts"))
+    import iq_common as QC, fetch_events as F
+    from promo import is_promo
+    CHS = [{"ch": c["ch"], "name": c["name"]} for c in QC.iq_channels()]; KEY, SKIP = QC.KEY, QC.SKIP
+    rel = lambda h: len(h.split()) >= 6 and QC.KEY.search(h) and not QC.SKIP.search(h) and not QC.banned(h) and not is_promo(h)
 elif C == "palestine":   # occupied Palestine's own rules
     sys.path.insert(0, os.path.join(ROOT, "countries", "palestine", "scripts"))
     import ps_common as PC, fetch_events as F

@@ -58,6 +58,19 @@ KINDS = {
         "mov": "تحرك أو حشد عسكري",
         "boom": "سماع دوي انفجارات فقط دون ذكر سببها",
     },
+    # Iraq: neutral like Iran, the rules' own kinds (iq_events.py) (owner, 19 Dec 2026)
+    "iraq": {
+        "strike": "ضربة جوية أو صاروخية أو بمسيّرة، قصف (تركي أو غيره)، سقوط صواريخ كاتيوشا",
+        "intercept": "اعتراض صاروخ أو مسيّرة / تصدٍّ للدفاع الجوي",
+        "blast": "انفجار، عبوة ناسفة، سيارة مفخخة",
+        "fire": "حريق أو حادث صناعي",
+        "protest": "احتجاج أو تظاهر أو اعتصام",
+        "security": "إجراء أمني: اعتقال، اغتيال، هجوم لداعش، كمين، اختطاف، عملية أمنية",
+        "outage": "انقطاع كهرباء أو إنترنت أو مياه",
+        "naval": "حادث بحري (ناقلة أو سفينة)",
+        "mov": "تحرك أو حشد عسكري",
+        "boom": "سماع دوي انفجارات فقط دون ذكر سببها",
+    },
     # Sudan: the rules' own kinds (sd_events.py); the army = legitimate government, the RSF = militia (owner, 18 Dec 2026)
     "sudan": {
         "air": "غارة جوية (طيران حربي)",
@@ -83,7 +96,7 @@ KINDS = {
         "boom": "سماع دوي انفجارات فقط دون ذكر سببها",
     },
 }
-COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران", "sudan": "السودان", "palestine": "فلسطين المحتلة"}
+COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران", "sudan": "السودان", "palestine": "فلسطين المحتلة", "iraq": "العراق"}
 
 
 def now(): return datetime.now(timezone.utc)
@@ -198,8 +211,8 @@ def locate_with(country, F, q, kind_hint):
             if not p: return None
             fin = F.finalize("rv:" + q, p)
             return p[0], fin[0], fin[1], p[3], (p[6][0] if p[6] else F.gov_of(fin[0], fin[1]))
-        if country in ("iran", "sudan", "palestine"):   # only a place the rules' own gazetteer names exactly once; the model never gives coordinates
-            IE = __import__({"iran": "ir_events", "sudan": "sd_events", "palestine": "ps_events"}[country])
+        if country in ("iran", "sudan", "palestine", "iraq"):   # only a place the rules' own gazetteer names exactly once; the model never gives coordinates
+            IE = __import__({"iran": "ir_events", "sudan": "sd_events", "palestine": "ps_events", "iraq": "iq_events"}[country])
             p = IE.place(q)
             return (p["ar"], p["lat"], p["lon"], 1 if p.get("acc") == 1 else 2, None) if p else None
         p = F.locate(q)
@@ -223,13 +236,13 @@ def decide(country, F, e, ai, in_ksa):
     if loc:
         pl, la, lo, prec, gov = loc
         d = km(la, lo, e["lat"], e["lon"])
-        if country not in ("iran", "sudan", "palestine") and in_ksa(la, lo): return "keep", loc, "reviewer point inside the Kingdom: refused"   # (Iran's Gulf coast falls inside the coarse Kingdom outline)
+        if country not in ("iran", "sudan", "palestine", "iraq") and in_ksa(la, lo): return "keep", loc, "reviewer point inside the Kingdom: refused"   # (Iran's Gulf coast falls inside the coarse Kingdom outline)
         if ai.get("governorate") and gov and norm_g(gov) != norm_g(ai["governorate"]): return "keep", loc, "gazetteer place outside the governorate the text names"
         # move only to a strictly more precise place: an equal-level answer (a city or district name the
         # rule reader already used) only swaps one rough point for another and can undo the rule that puts
         # strikes on Houthi positions on Houthi-held ground
         # Iran counts precision the other way round (1 = exact site, 2 = a few km): lower is better there
-        if ((prec or 9) >= (e.get("prec") or 9)) if country in ("iran", "sudan", "palestine") else ((prec or 0) <= (e.get("prec") or 0)): pass
+        if ((prec or 9) >= (e.get("prec") or 9)) if country in ("iran", "sudan", "palestine", "iraq") else ((prec or 0) <= (e.get("prec") or 0)): pass
         elif d >= MOVE_KM: act.append("move")
     if new_type: act.append("type")
     return ("+".join(act) or "keep"), loc, ""
@@ -306,7 +319,7 @@ def apply(items, now_=None, path=REV_F, country=None):
     fresh = (ts(R.get("updated")) or datetime(2000, 1, 1, tzinfo=timezone.utc)) > (now_ or now()) - timedelta(minutes=10)
     try: from ksa import in_ksa
     except Exception: in_ksa = lambda a, b: False
-    if country in ("iran", "sudan", "palestine"): in_ksa = lambda a, b: False
+    if country in ("iran", "sudan", "palestine", "iraq"): in_ksa = lambda a, b: False
     cut = (now_ or now()) - timedelta(hours=WINDOW_H)
     for e in items:
         r = R["items"].get(e["id"])

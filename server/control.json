@@ -32,7 +32,8 @@
     "country.lebanon": false,
     "country.iran": true,
     "country.sudan": true,
-    "country.palestine": true
+    "country.palestine": true,
+    "country.iraq": true
   },
 
   "news_policy": {
