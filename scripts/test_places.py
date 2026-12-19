@@ -102,4 +102,9 @@ check(r and r[0] == "صنعاء" and fe.gov_of(r[1], r[2]) in ("صنعاء", "أ
 r = fe.locate("القوات الحكومية: غارات على مواقع الحوثيين في جبهات محافظتي مأرب والجوف", "air")
 check(r and r[0] == "مأرب" and r[1] > 15.8, "the Marib-Jawf fronts still sit on their shared front: %s" % (r,))
 fe._DI, fe._GI = _saved_di, _saved_gi
+# 14 a spot tied to a front of Taiz city ('منطقة عراعر بالجبهة الشمالية لمدينة تعز') is not a same-named village 70 km west (live 19 Dec)
+_saved_di, _saved_gi = fe._DI, fe._GI; fe._DI = None; fe._GI = {}; _add("العراعر", 13.5299, 43.3766, "تعز", "osm")
+r = fe.locate("القوات الحكومية اليمنية: الطيران الحربي يستهدف موقع لجماعة الحوثي في منطقة عراعر بالجبهة الشمالية لمدينة تعز", "air")
+check(r and fe.km_between(r[1], r[2], 13.5789, 44.0178) < 12, "Arar on the city's northern front, not the far western homonym: %s" % (r,))
+fe._DI, fe._GI = _saved_di, _saved_gi
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

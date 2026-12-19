@@ -772,7 +772,8 @@ def locate(text, k, force_tgt=False):
         return (n, round(la, 4), round(lo, 4), 2, role, sd, ["تعز"])
     # 'مدينة تعز' is the besieged CITY (a few km across), not the governorate: anchor on the city, and a compass word ('غرب مدينة تعز') moves only a few km out of it
     # 'الجبهة الشرقية لمدينة تعز': a few km out of the city on that side
-    cf = CITY_FRONT.search(text) if n == "تعز" and lv == 1 and not bp else None
+    # 'منطقة عراعر بالجبهة الشمالية لمدينة تعز': the text ties the spot to the city's front, so a same-named village far out in the governorate is a homonym
+    cf = CITY_FRONT.search(text) if (n == "تعز" and lv == 1 or lv == 2 and km_between(la0, lo0, TAIZ_CITY[0], TAIZ_CITY[1]) > 15 and "تعز" in govs) and not bp else None
     if cf:
         dy, dx = {"الشرقية": (0, 1), "الغربية": (0, -1), "الشمالية": (1, 0), "الجنوبية": (-1, 0)}[cf.group(1)]
         la, lo = TAIZ_CITY[0] + .05 * dy, TAIZ_CITY[1] + .05 * dx
@@ -914,6 +915,7 @@ def kind(text):
         if k in ("drone", "air") and GROUND.search(text) and SUPPORT.search(text) and not re.search(r"غارة|غارات|ضربة|ضربات|استهدف\w* (?:ب|بـ)", text): continue
         if k == "drone" and not rx.search(re.sub(r"(?:راجم\w*|منصات|منصة)\s+(?:ال)?صواريخ|(?:لواء|ألوية|الوية|كتيبة|وحدة|سلاح|دائرة)\s+(?:ال)?(?:صواريخ|مسيرات|المسيرات|الطيران المسير)", " ", text)): continue   # 'المدفعية وراجمات الصواريخ': ground artillery rockets, never a missile/drone attack -> clash
         if k == "drone" and AIR_ON_LAUNCH.search(text): return "air"   # 'ضربات جوية استهدفت موقع إطلاق الصاروخين': the missiles are the target of an air strike
+        if k == "drone" and rx.search(text) and re.search(r"(?:بال|و|ال)?مدفعية|مدفعي", text) and not re.search(r"صاروخ|صواريخ|باليستي|إسقاط|اسقاط|اعتراض", text): return "clash"   # 'استهداف تجمعات… بالمدفعية والطائرات المسيرة بالجوف': front-line fire with drones in support, as a ground fight with air support is
         if rx.search(text) and (need is None or need.search(text)): return k
     return None
 

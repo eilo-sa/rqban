@@ -155,4 +155,6 @@ chk("'neutralising 616 Houthis' across three fronts is a tally", F.kind("الج�
 chk("'renewed bombardment of the Kharafi camp' in Sanaa is an air strike (the capital has no ground front)", F.kind("مصادر من صنعاء: تجدد القصف على معسكر الخرافي") == "air")
 chk("artillery on a camp at the Nihm front stays a clash", F.kind("قصف مدفعي على معسكر في نهم شرق صنعاء") == "clash")
 chk("Houthi shelling of a camp stays a clash", F.kind("قصف حوثي على معسكر للقوات الحكومية في تعز") == "clash")
+chk("artillery and drones on front-line gatherings is a clash", F.kind("القوات الحكومية اليمنية: استهداف تجمعات وتحركات للحوثيين بالمدفعية والطائرات المسيرة بمحافظة الجوف") == "clash")
+chk("a drone shot down by artillery stays a drone", F.kind("إسقاط طائرة مسيرة حوثية بالمدفعية في تعز") == "drone")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
