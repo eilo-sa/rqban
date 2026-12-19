@@ -110,4 +110,9 @@ fe._DI, fe._GI = _saved_di, _saved_gi
 # 15 'منطقة العروس بتعز' is Al-Arous, the summit of Jabal Saber, not the generic city outskirts (live 19 Dec)
 r = fe.locate("القوات المسلحة اليمنية: قتيلان و8 مصابين مدنيين جراء استهداف حوثي لمنطقة العروس بتعز", "clash")
 check(r and r[0].startswith("العروس") and abs(r[1] - 13.5257) < .01, "Al-Arous on Jabal Saber: %s" % (r,))
+# 16 'جبهات ومحاور' (front axes) is never the village «المحاور», even from an index cached before the word joined STOP (live 19 Dec)
+_saved_di, _saved_gi = fe._DI, fe._GI; fe._DI = None; fe._GI = {}; _add("المحاور", 13.2022, 44.021, "تعز", "osm")
+r = fe.locate("تتواصل المواجهات العسكرية في محافظة تعز، مع دخول الهجوم الحوثي على عدة جبهات ومحاور يومه التاسع.", "clash")
+check(r and "المحاور" not in r[0], "'ومحاور' is not the village المحاور: %s" % (r,))
+fe._DI, fe._GI = _saved_di, _saved_gi
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

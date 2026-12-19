@@ -496,7 +496,7 @@ def geo_places(text, taken, ctx):
             hit = None
             for v in vars_:
                 v = re.sub(r"^ال", "", v)
-                if v in gi: hit = gi[v]; break
+                if v in gi and v not in STOP: hit = gi[v]; break   # STOP also at lookup: a cached index built before a word joined STOP ('محاور') never yields it
             if hit and n == 1 and not any(h[5] == "curated" for h in hit) and not (i and toks[i - 1][0] in PLACE_CUE):
                 hit = None   # a single word from the big lists ('المستشفى', 'الضربة', 'المحاولة'...) is a place only after a place cue: 'قرية X', 'منطقة X'
             if not hit:
