@@ -5,7 +5,7 @@ import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHARED = {"rq_in", "rq_tok", "rq-theme", "rq_perf", "rq_tv", "rq-snd", "rq_dsp", "rq_show_t", "rq_back", "rq_beta_x", "ye-map", "rq-tle"}
 fails = []
-for f in ("countries/yemen/index.html", "countries/lebanon/index.html", "countries/iran/index.html", "countries/sudan/index.html"):
+for f in ("countries/yemen/index.html", "countries/lebanon/index.html", "countries/iran/index.html", "countries/sudan/index.html", "countries/palestine/index.html"):
     s = open(os.path.join(ROOT, f), encoding="utf-8").read()
     keys = set(re.findall(r"(?:localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\('([\w\-]+)'(\+RQR)?", s))
     for k, ns in keys:

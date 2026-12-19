@@ -1,0 +1,108 @@
+#!/usr/bin/env python3
+"""Occupied-Palestine event rules. Pure functions, no network.
+Owner, 19 Dec 2026: Gaza, the West Bank and the occupied 1948 lands; the occupation's army is named «جيش الاحتلال الإسرائيلي»;
+the other actors only as the text names them. An event is placed only when the text names ONE known place (a region only
+when no town / site is named: its centre with a wide ring); an unknown place is skipped, never guessed.
+Kinds use the page's icon keys (EVK): air, drn, mis, shl, clash, cas, int, hum, boom."""
+import json, os, re, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
+from boom import heard_only
+HERE = os.path.dirname(os.path.abspath(__file__))
+_N = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
+def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x or "").translate(_N)
+def R(p): return re.compile(norm(p))
+
+LABEL = {"air": "غارة جوية", "drn": "هجوم بمسيّرة", "mis": "إطلاق صواريخ / قذائف صاروخية", "shl": "قصف مدفعي أو إطلاق نار", "clash": "اقتحام / توغل / اشتباك / اعتقالات",
+         "cas": "اعتداء على مدنيين (مستوطنون، هدم، استهداف تجمعات)", "int": "اعتراض / دفاع جوي", "hum": "حدث إنساني (مساعدات، نزوح، معابر)", "boom": "دوي انفجارات — السبب غير معروف"}
+TALK = R(r"يدين|تدين|ادانه|ندد|يهدد|تهدد|يحذر|تحذر|يتوعد|مباحثات|مفاوضات|محادثات|يلتقي|اجتماع|مؤتمر|تحليل|خبير|محلل|ذكري|عقوبات|يطالب|تطالب|يدعو|تدعو|يرحب|ترحب|"
+         r"زياره|يستقبل|بحث|استراتيجيه|خطه|الكنيست|انتخابات|استطلاع|محكمه|قانون|تصويت|الحكومه الاسرائيليه تقرر|سنضع|سيستمر|نعمل علي|الاوضاع|منظمات|منظمه|اليونيسف|يونيسف|مسؤولون من|لم يؤد|تقرير")
+LIVE = R(r"غاره|غارات|قصف|انفجار|اشتباك|اقتحم|اقتحام|توغل|مسير|اعتراض|صاروخ|شهيد|شهداء|استشهاد|قتلي|مقتل|اصابه|اصابات|اعتقال|هدم|اطلاق نار|استهدف")
+TALLY = re.compile(r"(?<!\d)(\d{2,4})\s*(?:غارة|غارات|ضربة|عملية|عمليات|هجوم|هجمات|اقتحام|اقتحامات)")
+RULES = [
+    ("int", R(r"(?:القبه الحديديه|الدفاع الجوي|الدفاعات الجويه|منظومه حيتس|مقلاع داوود)\s+(?:\S+\s+){0,4}?(?:تعترض|اعتراض|تتصدي)|اعتراض\s+(?:\S+\s+){0,3}?(?:صاروخ|مسير|قذيف|هدف)|صفارات الانذار|دوي صفارات")),
+    ("drn", R(r"مسيره|مسيرات|بمسيره|طائره مسيره|كواد كابتر|كوادكابتر|درون")),
+    ("air", R(r"غاره|غارات|الطيران الحربي|سلاح الجو|قصف جوي|ضربه جويه|ضربات جويه|طائرات حربيه|مقاتلات")),
+    ("mis", R(r"اطلاق\s+(?:\S+\s+){0,2}?(?:صاروخ|صواريخ|قذائف صاروخيه|رشقه)|رشقه صاروخيه|صاروخ|صواريخ")),
+    ("cas", R(r"مستوطن\w*\s+(?:\S+\s+){0,3}?(?:يهاجم|يهاجمون|هاجم|اعتداء|اعتداءات|يحرقون|احرق|اقتحم|يقتحمون)|اعتداء\w*\s+(?:\S+\s+){0,2}?مستوطن|هجوم\s+(?:\S+\s+){0,2}?مستوطن|"
+              r"هدم\s+(?:\S+\s+){0,3}?(?:منزل|منازل|منشا|مبني|مباني)|استهداف\s+(?:\S+\s+){0,3}?[لب]?(?:مخيم|مراكز ايواء|مركز ايواء|منتظري المساعدات|طالبي المساعدات|خيام|خيمه|مدرسه|مستشفي|نازحين)|مجزره")),
+    ("shl", R(r"قصف مدفعي|المدفعيه|قذائف|قذيفه|اطلاق نار|اطلاق النار|اطلق النار|رصاص|نيران|اطلاق\s+(?:ال)?نار|(?<![\w])(?:و|ب)?قصف(?![\w])|قصفت|يقصف")),
+    ("clash", R(r"اقتحام|اقتحم|تقتحم|يقتحم|توغل|تتوغل|(?:تتقدم|تقدم|يتقدم)\s+(?:\S+\s+){0,3}?(?:من|نحو|باتجاه)|اليات عسكريه|اشتباك|اشتباكات|مواجهات|اعتقال|اعتقالات|حمله اعتقالات|مداهمه|عمليه عسكريه|كمين|تفجير عبوه|عبوه ناسفه|عمليه طعن|طعن|دهس|عمليه اطلاق")),
+    ("hum", R(r"شاحنات المساعدات|قافله مساعدات|المساعدات|معبر|المعابر|نزوح|نازحين|اخلاء|انذار بالاخلاء|المجاعه|سوء التغذيه|الاونروا|بسبب البرد|غرق الخيام|خيام النازحين")),
+]
+ACTORS = [("جيش الاحتلال الإسرائيلي", R(r"جيش الاحتلال|الجيش الاسرائيلي|قوات الاحتلال|الاحتلال|القوات الاسرائيليه|الطيران الاسرائيلي|طائرات الاحتلال|اسرائيل")),
+          ("المستوطنون", R(r"مستوطن")),
+          ("حماس / كتائب القسام", R(r"حماس|القسام")), ("سرايا القدس", R(r"سرايا القدس|الجهاد الاسلامي"))]
+OTHER = R(r"لبنان|بيروت|حزب الله|الضاحيه|الليطاني|اليونيفيل|اوكرانيا|كييف|الكرملين|موسكو|اليمن|صنعاء|الحوثي|الحديده|ايران|طهران|سوريا|دمشق|العراق|بغداد")
+def actors(t):
+    t = norm(t); return [a for a, rx in ACTORS if rx.search(t)]
+
+CEASE = R(r"(?:اتفاق\s+)?وقف\s+(?:ال)?(?:اطلاق\s+(?:ال)?نار|النار|الحرب)")
+def kind(text):
+    t = CEASE.sub(" ", norm(text))
+    if re.search(r"متاثر\w*\s+(?:ب)?(?:اصاب|جراح)", t) and re.search(r"سابق|سابقه|قبل\s+(?:ايام|اسابيع|اشهر)", t): return None   # died of an earlier strike
+    if OTHER.search(t) and not place(text): return None   # another arena, no place here: that room's event
+    if any(int(n) >= 20 for n in TALLY.findall(text or "")): return None
+    if TALK.search(t) and not LIVE.search(t): return None
+    if heard_only(text): return "boom"
+    for k, rx in RULES:
+        if rx.search(t): return k
+    return None
+
+_P = json.load(open(os.path.join(HERE, "places_ps.json"), encoding="utf-8"))
+PLACES = {}
+def _add(key, p):
+    key = norm(key).strip()
+    if len(key) >= 3: PLACES.setdefault(key, []).append(p)
+for p in _P["places"]:
+    if p["ar"] == "غزة": _add("مدينة غزة", p); _add("مدينتي غزة", p); _add("شرق غزة", p); _add("شرقي غزة", p); _add("غرب غزة", p); continue   # bare «غزة» is the Strip (below), the city only when named so
+    _add(p["ar"], p)
+for pr in _P["provinces"]: _add(pr["ar"], {"ar": pr["ar"], "k": "province", "acc": 4, "lat": pr.get("lat"), "lon": pr.get("lon")})
+ALIAS = {"غزه": "قطاع غزة", "الضفه": "الضفة الغربية", "شمال غزه": "بيت لاهيا", "مدينه غزه": "غزة"}
+def place(text):
+    t = " " + norm(text) + " "
+    hits = []
+    for key, ps in PLACES.items():
+        if re.search(r"(?<![\w])(?:[وفبل]{1,2}|في )?(?:ال)?" + re.escape(key) + r"(?![\w])", t): hits.append((len(key), key, ps))
+    if not hits and re.search(r"(?<![\w])(?:[وفبل]{1,2})?(?:قطاع |شمال |جنوب |وسط )?غزه(?![\w])", t):
+        hits.append((3, "قطاع غزه", PLACES.get(norm("قطاع غزة"), [])))
+    if not hits and re.search(r"(?<![\w])(?:[وفبل]{1,2})?الضفه(?![\w])", t):
+        hits.append((3, "الضفه الغربيه", PLACES.get(norm("الضفة الغربية"), [])))
+    pts = []
+    for ln, key, ps in sorted(hits, key=lambda h: -h[0]):
+        if any(key != k2 and key in k2 for _, k2, _ in hits): continue
+        ps = [p for p in ps if p.get("lat") is not None]
+        if ps: pts.append((key, ps[0]))
+    if any(p.get("k") != "province" for _, p in pts): pts = [(k, p) for k, p in pts if p.get("k") != "province"]
+    # «مدينة غزة» with one of its own neighbourhoods (within 5 km): the neighbourhood
+    city = [p for k, p in pts if k in (norm("مدينة غزة"), norm("مدينتي غزة"))]
+    if city and len(pts) > 1:
+        c = city[0]; near = [(k, p) for k, p in pts if p is not c and abs(p["lat"] - c["lat"]) < .045 and abs(p["lon"] - c["lon"]) < .05]
+        if len(near) == len(pts) - 1: pts = near
+    # «X قضاء/محافظة Y»: the village X, Y only names its district
+    if len(pts) > 1:
+        dist = [k for k, _ in pts if re.search(r"(?:قضاء|محافظه|محافظات|شرق|غرب|شمال|جنوب)\s+(?:ال)?" + re.escape(k) + r"(?![\w])", t)]
+        rest = [(k, p) for k, p in pts if k not in dist]
+        if dist and rest: pts = rest
+    uniq = {(round(p["lat"], 2), round(p["lon"], 2)) for _, p in pts}
+    if len(uniq) != 1: return None
+    return pts[0][1]
+
+_C = json.load(open(os.path.join(HERE, "ctrl_ps.json"), encoding="utf-8"))
+def _in_ring(x, y, r):
+    c = False; j = len(r) - 1
+    for i in range(len(r)):
+        xi, yi = r[i]; xj, yj = r[j]
+        if (yi > y) != (yj > y) and x < (xj - xi) * (y - yi) / (yj - yi) + xi: c = not c
+        j = i
+    return c
+def inside(lon, lat, mp): return any(_in_ring(lon, lat, p[0]) and not any(_in_ring(lon, lat, h) for h in p[1:]) for p in mp)
+def side_at(lon, lat):
+    """inside Gaza: 'hou' = where the occupation army is deployed, 'gov' = the rest of the Strip; elsewhere None"""
+    return "hou" if inside(lon, lat, _C["hou"]) else "gov" if inside(lon, lat, _C["gov"]) else None
+
+def event(text):
+    k = kind(text)
+    if not k: return None
+    p = place(text)
+    return {"kind": k, "label": LABEL[k], "actors": actors(text),
+            "place": ({"ar": p["ar"], "lat": p["lat"], "lon": p["lon"], "acc": p.get("acc", 3)} if p else None)}

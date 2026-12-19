@@ -31,7 +31,8 @@
     "_country": "الدول الأخرى: country.<slug>=true يشغّل مساراتها ويعرض صفحتها. مطفأة افتراضياً حتى تعتمدها.",
     "country.lebanon": false,
     "country.iran": true,
-    "country.sudan": true
+    "country.sudan": true,
+    "country.palestine": true
   },
 
   "news_policy": {

@@ -1,0 +1,717 @@
+{
+ "_": "Curated places of occupied Palestine the news names that Natural Earth lacks (owner, 19 Dec 2026). acc: 1 exact site, 2 within a few km, 3 town / area level. Coordinates from public maps; approximate.",
+ "items": [
+  {
+   "ar": "جباليا",
+   "en": "Jabalia",
+   "lat": 31.53,
+   "lon": 34.483,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "مخيم جباليا",
+   "en": "Jabalia camp",
+   "lat": 31.532,
+   "lon": 34.497,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "بيت لاهيا",
+   "en": "Beit Lahia",
+   "lat": 31.55,
+   "lon": 34.5,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "بيت حانون",
+   "en": "Beit Hanoun",
+   "lat": 31.538,
+   "lon": 34.536,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "الشجاعية",
+   "en": "Shujaiya",
+   "lat": 31.505,
+   "lon": 34.475,
+   "k": "district",
+   "acc": 2
+  },
+  {
+   "ar": "حي الزيتون",
+   "en": "Zeitoun",
+   "lat": 31.49,
+   "lon": 34.455,
+   "k": "district",
+   "acc": 2
+  },
+  {
+   "ar": "حي التفاح",
+   "en": "Tuffah",
+   "lat": 31.512,
+   "lon": 34.468,
+   "k": "district",
+   "acc": 2
+  },
+  {
+   "ar": "الشيخ رضوان",
+   "en": "Sheikh Radwan",
+   "lat": 31.525,
+   "lon": 34.455,
+   "k": "district",
+   "acc": 2
+  },
+  {
+   "ar": "تل الهوى",
+   "en": "Tal al-Hawa",
+   "lat": 31.505,
+   "lon": 34.435,
+   "k": "district",
+   "acc": 2
+  },
+  {
+   "ar": "حي الصبرة",
+   "en": "Sabra",
+   "lat": 31.497,
+   "lon": 34.447,
+   "k": "district",
+   "acc": 2
+  },
+  {
+   "ar": "عين سينيا",
+   "en": "Ein Siniya",
+   "lat": 31.98,
+   "lon": 35.23,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "مفرق نتساريم",
+   "en": "Netzarim junction",
+   "lat": 31.465,
+   "lon": 34.41,
+   "k": "area",
+   "acc": 3
+  },
+  {
+   "ar": "نتساريم",
+   "en": "Netzarim junction",
+   "lat": 31.465,
+   "lon": 34.41,
+   "k": "area",
+   "acc": 3
+  },
+  {
+   "ar": "حي الرمال",
+   "en": "Rimal",
+   "lat": 31.518,
+   "lon": 34.442,
+   "k": "district",
+   "acc": 2
+  },
+  {
+   "ar": "مخيم الشاطئ",
+   "en": "Beach camp",
+   "lat": 31.532,
+   "lon": 34.445,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "دير البلح",
+   "en": "Deir al-Balah",
+   "lat": 31.418,
+   "lon": 34.351,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "النصيرات",
+   "en": "Nuseirat",
+   "lat": 31.45,
+   "lon": 34.393,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "مخيم النصيرات",
+   "en": "Nuseirat camp",
+   "lat": 31.45,
+   "lon": 34.393,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "البريج",
+   "en": "Bureij",
+   "lat": 31.44,
+   "lon": 34.405,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "المغازي",
+   "en": "Maghazi",
+   "lat": 31.42,
+   "lon": 34.385,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "الزوايدة",
+   "en": "Zawaida",
+   "lat": 31.435,
+   "lon": 34.37,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "خان يونس",
+   "en": "Khan Younis",
+   "lat": 31.345,
+   "lon": 34.303,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "المواصي",
+   "en": "Mawasi",
+   "lat": 31.355,
+   "lon": 34.255,
+   "k": "area",
+   "acc": 3
+  },
+  {
+   "ar": "بني سهيلا",
+   "en": "Bani Suheila",
+   "lat": 31.34,
+   "lon": 34.325,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "عبسان",
+   "en": "Abasan",
+   "lat": 31.32,
+   "lon": 34.345,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "القرارة",
+   "en": "Al Qarara",
+   "lat": 31.37,
+   "lon": 34.33,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "رفح",
+   "en": "Rafah",
+   "lat": 31.287,
+   "lon": 34.25,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "تل السلطان",
+   "en": "Tal as-Sultan",
+   "lat": 31.3,
+   "lon": 34.235,
+   "k": "district",
+   "acc": 2
+  },
+  {
+   "ar": "معبر رفح",
+   "en": "Rafah crossing",
+   "lat": 31.247,
+   "lon": 34.262,
+   "k": "facility",
+   "acc": 1
+  },
+  {
+   "ar": "معبر كرم أبو سالم",
+   "en": "Kerem Shalom",
+   "lat": 31.222,
+   "lon": 34.283,
+   "k": "facility",
+   "acc": 1
+  },
+  {
+   "ar": "معبر بيت حانون",
+   "en": "Erez",
+   "lat": 31.558,
+   "lon": 34.553,
+   "k": "facility",
+   "acc": 1
+  },
+  {
+   "ar": "محور فيلادلفيا",
+   "en": "Philadelphi corridor",
+   "lat": 31.27,
+   "lon": 34.245,
+   "k": "area",
+   "acc": 3
+  },
+  {
+   "ar": "مستشفى الشفاء",
+   "en": "Al Shifa hospital",
+   "lat": 31.524,
+   "lon": 34.443,
+   "k": "facility",
+   "acc": 1
+  },
+  {
+   "ar": "مستشفى ناصر",
+   "en": "Nasser hospital",
+   "lat": 31.346,
+   "lon": 34.293,
+   "k": "facility",
+   "acc": 1
+  },
+  {
+   "ar": "جنين",
+   "en": "Jenin",
+   "lat": 32.461,
+   "lon": 35.3,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مخيم جنين",
+   "en": "Jenin camp",
+   "lat": 32.457,
+   "lon": 35.287,
+   "k": "camp",
+   "acc": 1
+  },
+  {
+   "ar": "طولكرم",
+   "en": "Tulkarm",
+   "lat": 32.31,
+   "lon": 35.03,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مخيم طولكرم",
+   "en": "Tulkarm camp",
+   "lat": 32.312,
+   "lon": 35.04,
+   "k": "camp",
+   "acc": 1
+  },
+  {
+   "ar": "مخيم نور شمس",
+   "en": "Nur Shams camp",
+   "lat": 32.315,
+   "lon": 35.065,
+   "k": "camp",
+   "acc": 1
+  },
+  {
+   "ar": "مخيم بلاطة",
+   "en": "Balata camp",
+   "lat": 32.21,
+   "lon": 35.285,
+   "k": "camp",
+   "acc": 1
+  },
+  {
+   "ar": "مخيم عسكر",
+   "en": "Askar camp",
+   "lat": 32.225,
+   "lon": 35.3,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "قلقيلية",
+   "en": "Qalqilya",
+   "lat": 32.19,
+   "lon": 34.97,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "البيرة",
+   "en": "Al Bireh",
+   "lat": 31.91,
+   "lon": 35.215,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بيت لحم",
+   "en": "Bethlehem",
+   "lat": 31.705,
+   "lon": 35.2,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "أريحا",
+   "en": "Jericho",
+   "lat": 31.857,
+   "lon": 35.46,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مخيم عقبة جبر",
+   "en": "Aqabat Jabr camp",
+   "lat": 31.84,
+   "lon": 35.44,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "طوباس",
+   "en": "Tubas",
+   "lat": 32.32,
+   "lon": 35.37,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "مخيم الفارعة",
+   "en": "Far'a camp",
+   "lat": 32.29,
+   "lon": 35.34,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "طمون",
+   "en": "Tammun",
+   "lat": 32.285,
+   "lon": 35.385,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "سلفيت",
+   "en": "Salfit",
+   "lat": 32.085,
+   "lon": 35.18,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "يطا",
+   "en": "Yatta",
+   "lat": 31.445,
+   "lon": 35.09,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "مسافر يطا",
+   "en": "Masafer Yatta",
+   "lat": 31.39,
+   "lon": 35.13,
+   "k": "area",
+   "acc": 3
+  },
+  {
+   "ar": "حوارة",
+   "en": "Huwara",
+   "lat": 32.153,
+   "lon": 35.255,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "بيتا",
+   "en": "Beita",
+   "lat": 32.145,
+   "lon": 35.285,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "ترمسعيا",
+   "en": "Turmus Ayya",
+   "lat": 32.035,
+   "lon": 35.285,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "سنجل",
+   "en": "Sinjil",
+   "lat": 32.03,
+   "lon": 35.265,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "المغير",
+   "en": "Al Mughayyir",
+   "lat": 32.0,
+   "lon": 35.33,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "قباطية",
+   "en": "Qabatiya",
+   "lat": 32.41,
+   "lon": 35.28,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "يعبد",
+   "en": "Ya'bad",
+   "lat": 32.445,
+   "lon": 35.17,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "مخيم الجلزون",
+   "en": "Jalazone camp",
+   "lat": 31.945,
+   "lon": 35.21,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "مخيم قلنديا",
+   "en": "Qalandia camp",
+   "lat": 31.865,
+   "lon": 35.215,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "مخيم الدهيشة",
+   "en": "Dheisheh camp",
+   "lat": 31.693,
+   "lon": 35.18,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "مخيم شعفاط",
+   "en": "Shuafat camp",
+   "lat": 31.81,
+   "lon": 35.25,
+   "k": "camp",
+   "acc": 2
+  },
+  {
+   "ar": "المسجد الأقصى",
+   "en": "Al Aqsa",
+   "lat": 31.776,
+   "lon": 35.236,
+   "k": "facility",
+   "acc": 1
+  },
+  {
+   "ar": "سلوان",
+   "en": "Silwan",
+   "lat": 31.77,
+   "lon": 35.237,
+   "k": "district",
+   "acc": 2
+  },
+  {
+   "ar": "الأغوار",
+   "en": "Jordan Valley",
+   "lat": 32.1,
+   "lon": 35.5,
+   "k": "area",
+   "acc": 3
+  },
+  {
+   "ar": "عسقلان",
+   "en": "Ashkelon",
+   "lat": 31.67,
+   "lon": 34.57,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "أسدود",
+   "en": "Ashdod",
+   "lat": 31.8,
+   "lon": 34.65,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "سديروت",
+   "en": "Sderot",
+   "lat": 31.525,
+   "lon": 34.595,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "نتيفوت",
+   "en": "Netivot",
+   "lat": 31.42,
+   "lon": 34.59,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "أم الرشراش",
+   "en": "Eilat",
+   "lat": 29.557,
+   "lon": 34.952,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "إيلات",
+   "en": "Eilat",
+   "lat": 29.557,
+   "lon": 34.952,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "ديمونا",
+   "en": "Dimona",
+   "lat": 31.07,
+   "lon": 35.03,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "صفد",
+   "en": "Safed",
+   "lat": 32.965,
+   "lon": 35.496,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "نهاريا",
+   "en": "Nahariya",
+   "lat": 33.005,
+   "lon": 35.095,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كريات شمونة",
+   "en": "Kiryat Shmona",
+   "lat": 33.207,
+   "lon": 35.57,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "عكا",
+   "en": "Acre",
+   "lat": 32.927,
+   "lon": 35.082,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "يافا",
+   "en": "Jaffa",
+   "lat": 32.05,
+   "lon": 34.755,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "طبريا",
+   "en": "Tiberias",
+   "lat": 32.795,
+   "lon": 35.53,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "العفولة",
+   "en": "Afula",
+   "lat": 32.61,
+   "lon": 35.29,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "اللد",
+   "en": "Lod",
+   "lat": 31.95,
+   "lon": 34.895,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مطار بن غوريون",
+   "en": "Ben Gurion airport",
+   "lat": 32.0,
+   "lon": 34.877,
+   "k": "airport",
+   "acc": 1
+  },
+  {
+   "ar": "نتانيا",
+   "en": "Netanya",
+   "lat": 32.33,
+   "lon": 34.855,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الخضيرة",
+   "en": "Hadera",
+   "lat": 32.435,
+   "lon": 34.92,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "هرتسليا",
+   "en": "Herzliya",
+   "lat": 32.165,
+   "lon": 34.845,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "حولون",
+   "en": "Holon",
+   "lat": 32.015,
+   "lon": 34.78,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بني براك",
+   "en": "Bnei Brak",
+   "lat": 32.085,
+   "lon": 34.835,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "رمات غان",
+   "en": "Ramat Gan",
+   "lat": 32.07,
+   "lon": 34.825,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "الجولان",
+   "en": "Golan",
+   "lat": 33.0,
+   "lon": 35.75,
+   "k": "area",
+   "acc": 3
+  }
+ ]
+}

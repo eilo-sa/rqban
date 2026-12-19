@@ -8,7 +8,7 @@ from datetime import datetime, timezone, timedelta
 
 EVERY = int(os.environ.get("RQ_UNMAPPED_EVERY", "10")) * 60   # owner, 15 Dec: an hour is too long for a missed incident
 HOURS = os.environ.get("RQ_UNMAPPED_HOURS", "2")              # each post is reported once: a short window read often (overlap covers a missed run)
-COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران", "sudan": "السودان"}
+COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران", "sudan": "السودان", "palestine": "فلسطين المحتلة"}
 KIND_AR = {"other": "غير حدث", "strike": "ضربة جوية/صاروخية", "intercept": "اعتراض", "security": "إجراء أمني", "outage": "انقطاع", "naval": "حادث بحري", "protest": "احتجاج", "sea": "بحري", "air": "غارة", "drone": "مسيّرة/صاروخ", "clash": "اشتباك/قصف", "sea": "بحري", "hum": "إنساني", "boom": "دوي انفجارات",
            "blast": "نسف وتفجير", "mov": "تحرك قوات", "road": "قطع طرق", "unrest": "احتجاج", "fire": "حريق", "ord": "ذخائر",
            "doc": "تقرير/تحقيق", "smg": "تهريب", "mine": "ألغام", "arr": "اعتقال", "apl": "نداء"}

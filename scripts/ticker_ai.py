@@ -19,7 +19,7 @@ DEADLINE = float(os.environ.get("RQ_TICKER_AI_DEADLINE", "9"))
 PER_RUN = 16
 KEEP_H = 30
 PV = "3"   # 3: owner 15 Dec — a statement is news only if it carries a fact (incident / decision / action / count); stances, opinions, threats, assessments and other rooms' actors are withheld
-COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران", "sudan": "السودان"}
+COUNTRY_AR = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران", "sudan": "السودان", "palestine": "فلسطين المحتلة"}
 CLASSES = ["news", "opinion", "analysis", "teaser", "feature", "talkshow", "promo", "stance", "other_room"]
 LABEL_AR = {"opinion": "رأي", "analysis": "تحليل", "teaser": "تشويقي", "feature": "تقرير منوّع", "talkshow": "برنامج حواري", "promo": "ترويج", "stance": "موقف أو تصريح بلا واقعة", "other_room": "يخص غرفة أخرى"}
 # reports attributed to a reporter / news agency / official body are news by construction: not worth a model call
@@ -38,6 +38,7 @@ def schema():
             "properties": {"type": {"type": "string", "enum": CLASSES}, "urgent": {"type": "boolean"}, "why": {"type": "string"}}}
 
 SUDAN_NOTE = "\n  (غرفة السودان: الجيش السوداني يمثل الحكومة الشرعية، والدعم السريع ميليشيا. خبر المعارك والقصف والمسيرات والسيطرة والنزوح داخل السودان news. بيان أي طرف news فقط إذا نقل واقعة أو رقماً، وإلا stance. شؤون جنوب السودان ليست من هذه الغرفة.)"
+PAL_NOTE = "\n  (غرفة فلسطين المحتلة: غزة والضفة والداخل المحتل. الغارات والقصف والاقتحامات والاعتقالات واعتداءات المستوطنين والهدم وإطلاق الصواريخ والمساعدات والمعابر news. التصريحات السياسية للمسؤولين الإسرائيليين news فقط إذا نقلت قراراً أو واقعة، وإلا stance. ما يجري في لبنان أو اليمن أو إيران ليس من هذه الغرفة.)"
 IRAN_NOTE = "\n  (غرفة إيران: رصد محايد، الوصف لا التوصيف. بيان أي طرف (الحرس الثوري، السلطات الإيرانية، إسرائيل، أمريكا) هو news فقط إذا نقل واقعة أو قراراً أو رقماً، وإلا stance. الاحتجاجات والأمن الداخلي والانقطاعات داخل إيران news.)"
 def prompt(country, h, src):
     return f"""أنت محرر شريط الأخبار العاجلة في منصة رصد أحداث {COUNTRY_AR.get(country, country)}. الشريط للأخبار فقط.
@@ -54,7 +55,7 @@ def prompt(country, h, src):
   feature: تقرير منوّعات أو قصة إنسانية أو قائمة أرقام.
   talkshow: كلام ضيف في برنامج حواري تلفزيوني.
   promo: ترويج لنشرة أو برنامج أو بث.
-  عند الشك بين news وغيره اختر news (لا نحجب خبراً صحيحاً).{IRAN_NOTE if country == "iran" else SUDAN_NOTE if country == "sudan" else ""}
+  عند الشك بين news وغيره اختر news (لا نحجب خبراً صحيحاً).{IRAN_NOTE if country == "iran" else SUDAN_NOTE if country == "sudan" else PAL_NOTE if country == "palestine" else ""}
   احكم على شكل المنشور فقط لا على موقفه: الألفاظ السياسية (مثل «ميليشيا») والانحياز ليست سبباً لاعتباره رأياً.
   تصريح رسمي أو معلومة منسوبة لمصدر يحمل واقعة أو قرارا أو رقماً = news. التصريح الذي هو موقف فقط = stance.
 - urgent: true فقط إذا كان حدثاً ميدانياً يقع الآن (غارة، قصف، اشتباك، صاروخ/مسيّرة، تفجير، توغل، دوي انفجارات). التصريحات والتحليلات والملفات القضائية والحصائل ليست عاجلة.
