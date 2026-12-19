@@ -47,4 +47,8 @@ chk("cut walk: no paging, newest page kept", calls == [] and len(m) == 20 and st
 backfill.T0 = _t.time(); calls.clear()
 m = walk_back("ch", first, page, st, d, now, iso)
 chk("resumed walk starts below the cut", calls[0] == 981 and "low:ch" not in st and abs(st["ch"] - now.timestamp()) < 1)
+# a quiet channel: the cut was exactly at the start of the newest page -> the next run still moves on (it was stuck there)
+st = {"low:ch": 981, "max:ch": 1000}; calls.clear(); backfill.T0 = _t.time() - 1000
+m = walk_back("ch", first, page, st, [0], now, iso)
+chk("quiet channel moves past the cut", calls == [981] and st["low:ch"] == 961)
 print("backfill checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

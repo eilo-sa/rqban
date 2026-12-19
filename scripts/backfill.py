@@ -12,6 +12,10 @@ import os, time
 from datetime import datetime, timedelta
 BUDGET = float(os.environ.get("RQ_BACKFILL_BUDGET", "20"))
 T0 = time.time()   # the feed script imports this at its start
+def _start():   # under the warm runner this module was imported once for many runs: each run's own start comes from RQ_RUN_T0
+    v = os.environ.get("RQ_RUN_T0")
+    try: return float(v) if v else T0
+    except ValueError: return T0
 
 def _ids(msgs):
     return [int(m["post"].split("/")[-1]) for m in msgs if m.get("post", "").split("/")[-1].isdigit()]
@@ -24,12 +28,12 @@ def walk_back(ch, msgs, page, state, dirty, now, iso, pages=12):
     gap = bool(last) and min(ids) > last + 1
     if full or gap:
         low = state.get("low:" + ch) if full else None   # a full walk cut short by the budget carries on from where it stopped
-        if low and low < min(ids):
+        if low and low <= min(ids):   # (<=: a quiet channel whose newest page still starts at the cut must still move on)
             more = page(ch, low)
             if more: msgs = msgs + more
         cut = False
         for _ in range(pages):
-            if time.time() - T0 > BUDGET:
+            if time.time() - _start() > BUDGET:
                 cut = True
                 if full: state["low:" + ch] = min(_ids(msgs))
                 break

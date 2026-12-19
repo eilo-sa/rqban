@@ -18,7 +18,7 @@ HEAL_MAX = 3           # automatic restarts allowed per HEAL_WINDOW (stops a res
 HEAL_WINDOW = 3600
 ESCALATE = 600         # seconds: re-alert every 10 min while a fault persists
 AUDIT_MAX = 10         # minutes: the map audit runs every minute
-ROOM_AUDIT_MAX = 25    # minutes: the rooms on trial audit every 10 minutes (lighter server load)
+ROOM_AUDIT_MAX = 10    # minutes: the rooms audit every 2 minutes
 
 
 def tg_send(text):

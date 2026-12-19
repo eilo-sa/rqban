@@ -121,6 +121,7 @@ def _child(req, srv, conn, kids, runpy, traceback):
         script = req["script"]
         sys.argv = [script]; sys.path.insert(0, os.path.dirname(script))   # as `python3 script.py`: the script's folder first
         if "random" in sys.modules: sys.modules["random"].seed()     # a fork must not repeat the warm process's random sequence
+        os.environ["RQ_RUN_T0"] = repr(time.time())   # this run's start (a module imported once by the warm process must not use its own import time)
         try:
             runpy.run_path(script, run_name="__main__"); code = 0
         except SystemExit as e:
