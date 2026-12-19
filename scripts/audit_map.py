@@ -152,13 +152,33 @@ for e in ev:
 
 SECS["text_vs_pin"] = round(time.time() - now, 1)
 # ---- the same incident must not appear twice
+# (every pair of events, ~1,100 comparisons a run: the answer for a pair only changes with the two events or the rules, so it is
+#  cached like the geocoder re-check; only pairs with a new or changed event are compared)
+def _ver():
+    try: return "%s|%s" % (getattr(fe, "GV", ""), "|".join(str(int(os.path.getmtime(m.__file__))) for m in (fe, sys.modules.get("dedupe")) if m and getattr(m, "__file__", None)))
+    except Exception: return "-"
+try: _DC = json.load(open("audit_dupes.cache", encoding="utf-8"))
+except Exception: _DC = {}
+if _DC.get("v") != _ver(): _DC = {"v": _ver()}
+_NDC = {"v": _DC["v"]}
+def _ek(e): return hashlib.sha1(("%s|%s|%s|%s|%s|%s|%s|%s" % (e.get("id"), e.get("t"), e.get("type"), e.get("place"), e.get("lat"), e.get("lon"), e.get("approx"), e.get("title"))).encode()).hexdigest()[:10]
 if fe:
+    _EK = [_ek(e) for e in ev]
     for i, x in enumerate(ev):
-        for y in ev[i + 1:]:
-            try:
-                if x.get("lat") is not None and y.get("lat") is not None and fe.same_incident(x, y): bad("med", "dupes", "two icons look like the same incident", "%s / %s" % (x.get("id"), y.get("id")))
-            except Exception: pass
+        for j in range(i + 1, len(ev)):
+            y = ev[j]
+            if x.get("lat") is None or y.get("lat") is None: continue
+            k = _EK[i] + _EK[j]
+            if k in _DC: r = _DC[k]
+            else:
+                try: r = bool(fe.same_incident(x, y))
+                except Exception: r = False
+            _NDC[k] = r
+            if r: bad("med", "dupes", "two icons look like the same incident", "%s / %s" % (x.get("id"), y.get("id")))
+    try: json.dump(_NDC, open("audit_dupes.cache", "w", encoding="utf-8"))
+    except Exception: pass
 
+SECS["dupes"] = round(time.time() - now, 1)
 # ---- hostile framing in every text feed, not only the map
 if BAN:
     for f in ("news", "breaking", "ticker"):
@@ -168,6 +188,7 @@ if BAN:
             t = (x.get("title") or x.get("text") or "") if isinstance(x, dict) else str(x)
             if BAN.search(t): bad("high", "safety", "hostile-framed text in %s.json" % f, str(x.get("id", ""))[:40] if isinstance(x, dict) else "")
 
+SECS["text_feeds"] = round(time.time() - now, 1)
 # ---- civil defence
 civ = (load("civil.json") or {}).get("items", [])
 delays = []
@@ -179,6 +200,7 @@ if delays and max(delays[:10]) > 180: bad("med", "civil", "an early-warning mess
 ids = [int(x["id"]) for x in civ if str(x.get("id", "")).isdigit()]
 if ids != sorted(ids, reverse=True): bad("low", "civil", "messages are not newest-first")
 
+SECS["civil"] = round(time.time() - now, 1)
 # ---- feed freshness (age of file vs how often it should change). Only flagged when the feed is on.
 EXPECT = {"civil": 600, "events": 1800, "news": 3600, "breaking": 1800, "flights": 900, "net": 1800, "ukmto": 1800}
 ctl = load("../server/control.json") or {}
@@ -190,6 +212,7 @@ for f, mx in EXPECT.items():
     age = min(age, now - up) if up else age
     if age > mx * 4 and age > 1800: bad("low", "feeds", "%s.json has not changed for %d min (an unchanged feed is normal if nothing new happened)" % (f, age // 60))
 
+SECS["freshness"] = round(time.time() - now, 1)
 # ---- flights: complete list and fresh positions (a truncated list makes aircraft appear / vanish between refreshes)
 _fl = load("flights.json") or {}
 _db = _fl.get("dbg") or {}
