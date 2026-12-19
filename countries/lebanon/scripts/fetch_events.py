@@ -70,6 +70,7 @@ ANALYSIS_LIVE = re.compile(norm(r"تستهدف|يستهدف|استهدفت|اس�
 CALM = re.compile(norm(r"^(?:\S+\s+){0,3}?(?:هدوء|الهدوء)\s+(?:حذر|تام|يسود|نسبي|يخيم)"))
 # a party's source speaking to an outlet ('مصدر رفيع في حزب الله للLBCI: …') is a statement, not an incident
 PARTY_SRC = re.compile(norm(r"^(?:\S+\s+){0,3}?(?:في|من)\s+(?:حزب الله|حركة امل|حركة أمل|التيار الوطني الحر|القوات اللبنانية|الحزب)\s*[^:\n]{0,15}:"))
+LIVE_GATHER = re.compile(norm(r"(?:اتباع|أتباع|مناصر\w*|انصار|أنصار|محتج\w*|متظاهر\w*)\s+(?:\S+\s+){0,3}?(?:يتجمعون|يحتشدون|يتوافدون|احتشدوا|تجمعوا|توافدوا|يعتصمون)\s+(?:\S+\s+){0,2}?(?:في|امام|أمام|عند|قرب|بمحيط|محيط)"))
 FUTURE_PROTEST = re.compile(norm(r"(?:تظاهرة|التظاهرة|تظاهرات|اعتصام|الاعتصام|مسيرة|المسيرة|تجمع|التجمع|تحرك|التحرك)\s+(?:يوم\s+)?(?:الأحد|الاحد|الاثنين|الإثنين|الثلاثاء|الأربعاء|الاربعاء|الخميس|الجمعة|السبت|غدا|غداً|المقبل|المقبلة|المرتقب|المرتقبة|المقرر|المقررة)(?!\w)"))
 CAUSE_CLAUSE = re.compile(norm(r"(?:بسبب|جراء|نتيجة|بفعل)\s+(?:استمرار\s+)?(?:قطع|اغلاق|إغلاق|إقفال|اقفال)\s+(?:\S+\s+){0,8}?(?:الطرقات|الطرق|طرق|طريق|الطريق)(?:\s+\S+){0,6}"))
 PAST_FOOTAGE = re.compile(norm(r"(?:أظهر|اظهر|يظهر|تظهر|أظهرت|اظهرت|يوثق|توثق|وثق)\s+(?:مقطع|مقاطع|فيديو|صور|مشاهد|لقطات)\S*\s+(?:\S+\s+){0,12}?(?:التي|الذي)\s+(?:دارت|جرت|شهدتها|شهدها|حصلت|وقعت)"))
@@ -90,7 +91,7 @@ def kind(t):
     for key, rx, need, no in EXT_KINDS:   # dashboard-defined kinds first
         if rx.search(raw) and (not need or need.search(raw)) and not (no and no.search(raw)): return key
     if TALK.search(t): return None
-    if FUTURE_PROTEST.search(t): return None   # 'تظاهرة الأحد في ساحة رياض الصلح', 'المشاركة في اعتصام الأحد': a protest still to come is not an incident yet
+    if FUTURE_PROTEST.search(t) and not LIVE_GATHER.search(t): return None   # 'مناصرو حزب الله يتجمعون في محيط السراي عشية التظاهرة المرتقبة': a gathering now, ahead of the protest still to come   # 'تظاهرة الأحد في ساحة رياض الصلح', 'المشاركة في اعتصام الأحد': a protest still to come is not an incident yet
     if PAST_FOOTAGE.search(t) or CLIP.search(t): return None   # 'أظهر مقطع فيديو لحظة… خلال المواجهات التي دارت': footage of an earlier, already mapped incident
     if ISR_STRIKE.search(t) and not ISR_GROUND.search(t): return "air"
     if ISR_SWEEP.search(t): return "clash" if re.search(norm(r"رشاش|الرشاشة|رصاص|إطلاق نار|اطلاق نار|بالأسلحة|قذائف"), t) else "mov"   # 'عملية تمشيط إسرائيلية واسعة بالأسلحة الرشاشة في بلدة الخيام'

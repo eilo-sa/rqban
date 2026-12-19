@@ -219,6 +219,8 @@ _ev = [dict(_b, id="v", srcs=["الجزيرة"], approx=3.0), dict(_a, id="q", s
 chk("the merged strike stays on the village, not on the district name", len(_ev) == 1 and _ev[0]["place"] == "جرمق" and "الشرق" in _ev[0]["srcs"])
 chk("protesters assaulting a TV crew 'during a live report' (رسالة مباشرة) is unrest, not an analysis", E.kind('مراسل الجزيرة: المحتجون في وسط بيروت يعتدون على مراسل ومصور قناة الجزيرة أثناء تقديم رسالة مباشرة على الهواء') == "unrest")
 chk("an analysis of 'messages' is still not an incident", E.kind('غارات البقاع... رسائل آيزنكوت إلى الداخل') is None)
+chk("supporters gathering now around the Serail 'on the eve of the upcoming protest' is unrest", E.kind('مناصرو “حزب الله” يتجمعون في محيط السراي الحكومي عشية التظاهرة المرتقبة في ساحة رياض الصلح') == "unrest")
+chk("a call to Sunday's protest is still not an incident", E.kind('حزب الله يحشد جمهوره إلى رياض الصلح الأحد') is None)
 chk("a clip of an earlier disposal ('بالفيديو: تفجير قنبلة…') is not a new blast", E.kind('بالفيديو: تفجير قنبلة بالقرب من السراي الحكومي') is None)
 chk("'نشرت قوى الأمن مقطع فيديو يوثق لحظة تفجير…' is footage, not a new blast", E.kind('لحظة تفجير قنبلة حربية قرب السراي الحكومينشرت قوى الأمن الداخلي مقطع فيديو يوثق لحظة تفجير خبير المتفجرات في وحدة الشرطة القضائية قنبلة يدوية قرب السراي الحكومي') is None)
 chk("a live strike report is untouched by the clip rule", E.kind('مراسل الجديد: غارة استهدفت بلدة بيت ياحون قضاء بنت جبيل') == "air")
