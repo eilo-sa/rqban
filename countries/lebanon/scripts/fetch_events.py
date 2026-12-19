@@ -79,7 +79,7 @@ ISR_SWEEP = re.compile(norm(r"(?:تمشيط|عمليه تمشيط|عملية ت�
 UNIT_NAME = re.compile(norm(r"(?:خبير|خبراء)\s+(?:ال)?متفجرات(?:\s+(?:من|في|تابع\w*\s+ل)\s*(?:وحدة\s+)?(?:ال)?شرطة\s+(?:ال)?قضائية)?"))
 def kind(t):
     if CALM.search(norm(t)) or PARTY_SRC.search(norm(t)): return None
-    if ANALYSIS.search(norm(t)) and not ANALYSIS_LIVE.search(norm(t)): return None
+    if ANALYSIS.search(re.sub(norm(r"رسال(?:ة|ه)\s+(?:مباشر(?:ة|ه)|على الهواء)|رسالته المباشرة"), " ", norm(t))) and not ANALYSIS_LIVE.search(norm(t)): return None   # 'أثناء تقديم رسالة مباشرة على الهواء' is a live broadcast, not 'رسائل' (messages) of an analysis
     m = AFTER_BG.match(t)
     if m and len(t) - m.end() >= 10: t = t[m.end():]
     raw = t; t = UNIT_NAME.sub(" ", norm(t))   # 'خبير متفجرات من وحدة الشرطة القضائية فجّر قنبلة ألقاها محتجون': a unit's name is not a report or a statement

@@ -165,4 +165,8 @@ _c = {"id": "c", "t": "2026-12-19T18:15:00Z", "type": "air", "lat": 15.1817, "lo
 chk("the Houthi-media attack report and the Coalition statement on the same port 18 min apart are one incident", F.same_incident(_h, _c))
 _e = {"h": dict(_h), "c": dict(_c)}; F.consolidate(_e, {})
 chk("the merged event carries the Coalition's own account (air strike)", len(_e) == 1 and list(_e.values())[0]["type"] == "air" and list(_e.values())[0]["title"].startswith("التحالف"))
+chk("'the army publishes footage of the battles on the Saber front' is footage, not a new incident", F.kind("الجيش اليمني ينشر مشاهد مصورة توثق جانبا من المعارك الدائرة في جبهة جبل صبر بمحافظة تعز، وسط استمرار المواجهات في المنطقة.") is None)
+chk("fighting 'on the fronts of Jawf, Marib, Saada, Lahj and Abyan' is a country-wide roundup", F.kind("القوات اليمنية الحكومية تخوض مواجهات مستمرة على جبهات الجوف ومأرب وصعدة ولحج وأبين.") is None)
+chk("the Marib-Jawf fronts (two governorates) stay an incident", F.kind("القوات الحكومية: غارات على مواقع الحوثيين في جبهات محافظتي مأرب والجوف") == "air")
+chk("'محاور' (front axes) is never indexed as a village", F.norm("محاور") in F.STOP and F.GI_VER >= 2)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

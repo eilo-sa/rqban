@@ -348,7 +348,7 @@ def actor(text):
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 TASH = re.compile(r"[\u064B-\u065F\u0670\u0640]")
 def norm(x): return re.sub(r"[\u064B-\u065F\u0670]", "", x).translate(_NORM)
-STOP = set(norm(w) for w in "الجبل المدينة المحافظة المديرية الحوثي الحوثيين الجيش القوات الحكومة الشرعية السعودية الإمارات اليمن اليمني الوطني الطريق الشارع المركز الميناء الوادي الساحل الحدود الجبهة الجنوبية الشمالية الغربية الشرقية الوسطى العاصمة المنطقة القرية الحي المستشفى المدرسة الجامعة المطار البحر الأحمر العربي الرئاسي الانتقالي التحالف الأمم المتحدة".split())
+STOP = set(norm(w) for w in "المحاور محاور المحور الجبهات المعارك المواجهات الجبل المدينة المحافظة المديرية الحوثي الحوثيين الجيش القوات الحكومة الشرعية السعودية الإمارات اليمن اليمني الوطني الطريق الشارع المركز الميناء الوادي الساحل الحدود الجبهة الجنوبية الشمالية الغربية الشرقية الوسطى العاصمة المنطقة القرية الحي المستشفى المدرسة الجامعة المطار البحر الأحمر العربي الرئاسي الانتقالي التحالف الأمم المتحدة".split())
 _GI = None
 _POI = []
 def geo_index(build=False):
@@ -407,7 +407,7 @@ def geo_index(build=False):
     except Exception as ex: print("geo index cache not written:", ex)
     return _GI
 
-GI_CACHE, GI_VER, GENERIC_N = "geo_index.cache", 1, 40
+GI_CACHE, GI_VER, GENERIC_N = "geo_index.cache", 2, 40   # 2: «المحاور» / «المحور» (= front axes) are never a village
 def gi_stamp():
     srcs = [f for f in ("geo_ye.tsv", "ov_ye.tsv", "ocha_ye.tsv", os.path.join(os.path.dirname(os.path.abspath(__file__)), "places_ye.json")) if os.path.isfile(f)]
     return [[f, os.path.getmtime(f)] for f in srcs] + [GI_VER]
@@ -894,11 +894,13 @@ SANAA_FRONT = re.compile(r"نهم|بني حشيش|صرواح|خولان|جبه|�
 ARTY = re.compile(r"مدفع\w*|هاون|قذائف|قذيفة|كاتيوشا|دبابة|دبابات|قنص|مواجهات|اشتباك\w*|معارك|جبهة|جبهات")
 AD_ACTIVE = re.compile(r"(?:تفعيل|تشغيل|استنفار|إطلاق|اطلاق)\s+(?:ال)?(?:دفاعات|منظومات|منظومة|مضادات|المضادات)\s+(?:ال)?(?:جوية|الجوية|أرضية|الأرضية|الدفاع الجوي)")
 OFFICIAL_SAYS = re.compile(r"^\s*(?:قال|قالت|أكد|أكدت|اكد|حذر|حذرت|أعرب|أعربت|اعتبر|اعتبرت|وصف|وصفت)\s+(?:\S+\s+){0,1}?(?:مفوض|المفوض|المبعوث|منسق|المنسق|الأمين العام|الامين العام|مسؤول|المسؤول|مسؤولة|مدير|المدير|مديرة|ممثل|الممثل|السفير|المتحدث باسم الأمم|رئيس بعثة|المقرر)")
+ARMY_FOOTAGE = re.compile(r"(?:الجيش|القوات|المقاومة|الإعلام العسكري|التوجيه المعنوي)\S*\s+(?:\S+\s+){0,2}?(?:ينشر|تنشر|نشر|نشرت|يبث|تبث|بث|بثت)\s+(?:\S+\s+){0,1}?(?:مشاهد|لقطات|فيديو|مقطع|مقاطع|صور)")
 PARTY_FOOTAGE = re.compile(r"(?:مشاهد|لقطات|فيديو|مقطع|صور)\S*\s+(?:\S+\s+){0,3}?(?:نشر|نشره|نشرها|نشرته|بث|بثه|بثها|بثته|يبث|تبث|ينشر|تنشر)\s+(?:ال)?(?:مركز الإعلامي|المركز الاعلامي|الإعلام الحربي|الاعلام الحربي)")
 def kind(text):
     if SUMMARY.search(text): return None
     if re.search(r"(?<![\w])(?:و|ب)?تحييد\s+(?:أكثر من\s+|نحو\s+)?\d{2,}", text): return None   # 'تحييد 616 من قياداتهم وعناصرهم… وتدمير 124 وسيلة': an army tally of a period, not one incident
-    if PARTY_FOOTAGE.search(text): return None
+    if PARTY_FOOTAGE.search(text) or ARMY_FOOTAGE.search(text): return None   # 'الجيش اليمني ينشر مشاهد مصورة توثق جانباً من المعارك': footage, not a new incident
+    if re.search(r"جبهات", text) and len({g for g in GOVN if re.search(r"(?<![\w])(?:و|ب|في\s)?" + re.escape(g) + r"(?![\w])", text)}) >= 4: return None   # 'مواجهات مستمرة على جبهات الجوف ومأرب وصعدة ولحج وأبين': a country-wide roundup, not one incident
     if OFFICIAL_SAYS.search(text): return None   # 'قال مفوض الأمم المتحدة السامي… إن المدنيين في تعز… معرضون للموت والإصابة': an official's assessment, not an incident   # 'مشاهد ليلية نشره المركز الإعلامي… قال إنها من استهدافات…': a party's footage of earlier strikes, already on the map, not a new incident
     # a count of 20+ air strikes in one report is a tally of a period ('شنت 58 غارة جوية على مواقع… في تعز'), not one incident
     if any(int(n) >= 20 for n in re.findall(r"(?<!\d)(\d{2,4})\s*(?:غارة|غارات|ضربة جوية|ضربات جوية|عملية استهداف|عمليات استهداف|عملية|عمليات|هجوم|هجمات)", text)): return None   # '672 عملية استهداف… في مختلف الجبهات' (a tally)
