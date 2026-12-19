@@ -39,4 +39,12 @@ chk("full walk remembered", abs(st["ch"] - now.timestamp()) < 1 and d[0] == 1)
 st = {"max:ch": 100}; calls.clear()
 m = walk_back("ch", first, lambda ch, b=None: [], st, [0], now, iso)
 chk("empty older page keeps the newest", len(m) == 20)
+# out of time: a full walk is cut, remembers the oldest post reached, and the next run carries on from there
+import backfill, time as _t
+st = {}; d = [0]; calls.clear(); backfill.T0 = _t.time() - 1000
+m = walk_back("ch", first, page, st, d, now, iso)
+chk("cut walk: no paging, newest page kept", calls == [] and len(m) == 20 and st.get("low:ch") == 981 and "ch" not in st)
+backfill.T0 = _t.time(); calls.clear()
+m = walk_back("ch", first, page, st, d, now, iso)
+chk("resumed walk starts below the cut", calls[0] == 981 and "low:ch" not in st and abs(st["ch"] - now.timestamp()) < 1)
 print("backfill checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

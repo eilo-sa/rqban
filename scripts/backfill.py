@@ -3,8 +3,15 @@ A channel's web preview holds only ~20 posts per page: a few hours on a busy cha
 this walks back through older pages when
   - a gap is seen: the newest page no longer reaches the last post read before (the server was down, a burst of posts), or
   - six hours have passed since the last full walk (and on the first run),
-so no post of the last 24 h is skipped. 15 Dec: posts were lost on the Yemen feed, which had no backfill at all."""
+so no post of the last 24 h is skipped. 15 Dec: posts were lost on the Yemen feed, which had no backfill at all.
+19 Dec: a full walk on a busy room (Palestine) took longer than the lane's 60 s on the server, the run was killed before it saved
+anything, and the next run started the same walk again (the feed stalled). Now the walking of one run stops at a time budget
+(BUDGET seconds after the feed started); a cut full walk remembers the oldest post it reached and the next run carries on from there,
+so the newest posts are always published every cycle and the 24 h are still covered within a few cycles."""
+import os, time
 from datetime import datetime, timedelta
+BUDGET = float(os.environ.get("RQ_BACKFILL_BUDGET", "25"))
+T0 = time.time()   # the feed script imports this at its start
 
 def _ids(msgs):
     return [int(m["post"].split("/")[-1]) for m in msgs if m.get("post", "").split("/")[-1].isdigit()]
@@ -16,7 +23,16 @@ def walk_back(ch, msgs, page, state, dirty, now, iso, pages=12):
     full = now.timestamp() - (state.get(ch) or 0) > 6 * 3600
     gap = bool(last) and min(ids) > last + 1
     if full or gap:
+        low = state.get("low:" + ch) if full else None   # a full walk cut short by the budget carries on from where it stopped
+        if low and low < min(ids):
+            more = page(ch, low)
+            if more: msgs = msgs + more
+        cut = False
         for _ in range(pages):
+            if time.time() - T0 > BUDGET:
+                cut = True
+                if full: state["low:" + ch] = min(_ids(msgs))
+                break
             ids = _ids(msgs); ts = [iso(m["time"]) for m in msgs if m.get("time") and iso(m["time"])]
             if not ids or not ts: break
             if min(datetime.fromisoformat(x.replace("Z", "+00:00")) for x in ts) < now - timedelta(hours=24): break
@@ -24,7 +40,7 @@ def walk_back(ch, msgs, page, state, dirty, now, iso, pages=12):
             more = page(ch, min(ids))
             if not more: break
             msgs = msgs + more
-        if full: state[ch] = now.timestamp()
+        if full and not cut: state[ch] = now.timestamp(); state.pop("low:" + ch, None)
         dirty[0] = 1
     mx = max(_ids(msgs))
     if mx != last: state["max:" + ch] = mx; dirty[0] = 1
