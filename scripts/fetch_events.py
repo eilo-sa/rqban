@@ -886,6 +886,8 @@ HEARD_ONLY = re.compile(r"(?:سماع|سمع|دوي)\s+(?:\S+\s+){0,2}?(?:انف
 CAUSE = re.compile(r"غار|طيران|قصف|صاروخ|صواريخ|مسير|مسيّر|حوثي|استهد|هجوم|اشتباك|قذيف|مدفع|عبوة|لغم")
 # 'قصف' on a Houthi facility far from any front line (port, airport, depots, 'capabilities') is a strike from the air, not artillery
 FACILITY_STRIKE = re.compile(r"قصف\w*\s+(?:\S+\s+){0,3}?(?:قدرات|منشأ\w*|ميناء|مطار|مخازن|مخزن|مستودع\w*|منصات|منصة|معسكر)")
+SANAA_DEEP = re.compile(r"(?<![\w])(?:ب|في\s+|من\s+)?(?:صنعاء|أمانة العاصمة)(?![\w])")
+SANAA_FRONT = re.compile(r"نهم|بني حشيش|صرواح|خولان|جبه|خطوط التماس|محافظة صنعاء")
 ARTY = re.compile(r"مدفع\w*|هاون|قذائف|قذيفة|كاتيوشا|دبابة|دبابات|قنص|مواجهات|اشتباك\w*|معارك|جبهة|جبهات")
 AD_ACTIVE = re.compile(r"(?:تفعيل|تشغيل|استنفار|إطلاق|اطلاق)\s+(?:ال)?(?:دفاعات|منظومات|منظومة|مضادات|المضادات)\s+(?:ال)?(?:جوية|الجوية|أرضية|الأرضية|الدفاع الجوي)")
 OFFICIAL_SAYS = re.compile(r"^\s*(?:قال|قالت|أكد|أكدت|اكد|حذر|حذرت|أعرب|أعربت|اعتبر|اعتبرت|وصف|وصفت)\s+(?:\S+\s+){0,1}?(?:مفوض|المفوض|المبعوث|منسق|المنسق|الأمين العام|الامين العام|مسؤول|المسؤول|مسؤولة|مدير|المدير|مديرة|ممثل|الممثل|السفير|المتحدث باسم الأمم|رئيس بعثة|المقرر)")
@@ -898,6 +900,7 @@ def kind(text):
     # a count of 20+ air strikes in one report is a tally of a period ('شنت 58 غارة جوية على مواقع… في تعز'), not one incident
     if any(int(n) >= 20 for n in re.findall(r"(?<!\d)(\d{2,4})\s*(?:غارة|غارات|ضربة جوية|ضربات جوية|عملية استهداف|عمليات استهداف|عملية|عمليات|هجوم|هجمات)", text)): return None   # '672 عملية استهداف… في مختلف الجبهات' (a tally)
     if heard_only(text): return "boom"   # explosions heard, cause not named: its own honest marker (owner, 15 Dec), absorbed later by the cause report
+    if FACILITY_STRIKE.search(text) and not ARTY.search(text) and SANAA_DEEP.search(text) and not SANAA_FRONT.search(text) and not re.search(r"(?:قصف|قصفت|قصفوا)\s+(?:ال)?حوثي|حوثي\w*\s+(?:\S+\s+){0,2}?(?:يقصف|قصف)", text): return "air"   # 'مصادر من صنعاء: تجدد القصف على معسكر الخرافي': the capital has no ground front, a camp bombed there is struck from the air
     if FACILITY_STRIKE.search(text) and not ARTY.search(text) and re.search(r"حوثي", text) and not re.search(r"(?:قصف|قصفت|قصفوا)\s+(?:ال)?حوثي|حوثي\w*\s+(?:\S+\s+){0,2}?(?:يقصف|قصف)", text): return "air"
     if FUNERAL.search(text) and not re.search(r"غارة|غارات|هجوم|استهداف", text): return None
     if re.search(r"نزع الألغام|إزالة الألغام|تفكيك (?:الألغام|ألغام)|مشروع مسام", text): return "hum"

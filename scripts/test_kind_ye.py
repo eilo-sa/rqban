@@ -152,4 +152,7 @@ chk("the outlet's attribution word alone does not make two Sabr stories one", no
 chk("a UN commissioner's assessment of Taiz civilians is not an incident", F.kind("قال مفوض الأمم المتحدة السامي لحقوق الإنسان، فولكر تورك، إن المدنيين في محافظة تعز اليمنية يواجهون وضعا صعبا بسبب الحصار الذي يفرضه الحوثيون، مشيرا إلى أنهم معرضون للأعمال العدائية، ويواجهون تهديدا مستمرا بالموت والإصابة.") is None)
 chk("air defences activated over Aden is a drone/missile incident", F.kind("مراسل الحدث: تفعيل الدفاعات الجوية في عدن") == "drone")
 chk("'neutralising 616 Houthis' across three fronts is a tally", F.kind("الجيش اليمني يعلن استهداف مواقع الحوثيين في جبهات مأرب والجوف ولحج، وتحييد 616 من قياداتهم وعناصرهم، وتدمير وإعطاب 124 وسيلة قتالية") is None)
+chk("'renewed bombardment of the Kharafi camp' in Sanaa is an air strike (the capital has no ground front)", F.kind("مصادر من صنعاء: تجدد القصف على معسكر الخرافي") == "air")
+chk("artillery on a camp at the Nihm front stays a clash", F.kind("قصف مدفعي على معسكر في نهم شرق صنعاء") == "clash")
+chk("Houthi shelling of a camp stays a clash", F.kind("قصف حوثي على معسكر للقوات الحكومية في تعز") == "clash")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
