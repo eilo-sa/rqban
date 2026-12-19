@@ -20,31 +20,39 @@ def _start():   # under the warm runner this module was imported once for many r
 def _ids(msgs):
     return [int(m["post"].split("/")[-1]) for m in msgs if m.get("post", "").split("/")[-1].isdigit()]
 
+STATE_V = 2   # 19 Dec: a cut gap walk used to forget its gap (posts could be skipped); v2 remembers it. A state from before -> one full walk.
+
 def walk_back(ch, msgs, page, state, dirty, now, iso, pages=12):
     ids = _ids(msgs)
     if not ids: return msgs
+    if state.get("v") != STATE_V:   # older state: walk the full 24 h once, so anything an earlier cut walk skipped is read now
+        for k in [k for k in state if k == ch or k.startswith(("low:", "goal:"))]: state.pop(k, None)
+        for k in [k for k in state if not k.startswith(("max:", "low:", "goal:")) and k != "v"]: state[k] = 0
+        state["v"] = STATE_V; dirty[0] = 1
     last = state.get("max:" + ch)
     full = now.timestamp() - (state.get(ch) or 0) > 6 * 3600
-    gap = bool(last) and min(ids) > last + 1
-    if full or gap:
-        low = state.get("low:" + ch) if full else None   # a full walk cut short by the budget carries on from where it stopped
+    if last and min(ids) > last + 1 and not state.get("goal:" + ch): state["goal:" + ch] = last   # a gap: walk back to the last post read
+    goal = state.get("goal:" + ch)
+    if full or goal:
+        low = state.get("low:" + ch)   # a walk cut short by the budget carries on from where it stopped
         if low and low <= min(ids):   # (<=: a quiet channel whose newest page still starts at the cut must still move on)
             more = page(ch, low)
             if more: msgs = msgs + more
         cut = False
         for _ in range(pages):
-            if time.time() - _start() > BUDGET:
-                cut = True
-                if full: state["low:" + ch] = min(_ids(msgs))
-                break
             ids = _ids(msgs); ts = [iso(m["time"]) for m in msgs if m.get("time") and iso(m["time"])]
             if not ids or not ts: break
             if min(datetime.fromisoformat(x.replace("Z", "+00:00")) for x in ts) < now - timedelta(hours=24): break
-            if not full and last and min(ids) <= last + 1: break   # the gap is covered
+            if not full and goal and min(ids) <= goal + 1: break   # the gap is covered
+            if time.time() - _start() > BUDGET:
+                cut = True; state["low:" + ch] = min(ids)
+                break
             more = page(ch, min(ids))
             if not more: break
             msgs = msgs + more
-        if full and not cut: state[ch] = now.timestamp(); state.pop("low:" + ch, None)
+        if not cut:
+            if full: state[ch] = now.timestamp()
+            state.pop("low:" + ch, None); state.pop("goal:" + ch, None)
         dirty[0] = 1
     mx = max(_ids(msgs))
     if mx != last: state["max:" + ch] = mx; dirty[0] = 1
