@@ -74,7 +74,7 @@ FUTURE_PROTEST = re.compile(norm(r"(?:تظاهرة|التظاهرة|تظاهرا
 CAUSE_CLAUSE = re.compile(norm(r"(?:بسبب|جراء|نتيجة|بفعل)\s+(?:استمرار\s+)?(?:قطع|اغلاق|إغلاق|إقفال|اقفال)\s+(?:\S+\s+){0,8}?(?:الطرقات|الطرق|طرق|طريق|الطريق)(?:\s+\S+){0,6}"))
 PAST_FOOTAGE = re.compile(norm(r"(?:أظهر|اظهر|يظهر|تظهر|أظهرت|اظهرت|يوثق|توثق|وثق)\s+(?:مقطع|مقاطع|فيديو|صور|مشاهد|لقطات)\S*\s+(?:\S+\s+){0,12}?(?:التي|الذي)\s+(?:دارت|جرت|شهدتها|شهدها|حصلت|وقعت)"))
 # a clip of something already reported: 'بالفيديو: تفجير قنبلة بالقرب من السراي' / 'نشرت قوى الأمن مقطع فيديو يوثق لحظة تفجير…' (the disposal of the night before)
-CLIP = re.compile(norm(r"^\s*(?:بالفيديو|بالصور|بالصورة|فيديو|صور)\s*[:\-–]|(?:نشرت|تنشر|نشر|ينشر)\s+(?:\S+\s+){0,4}?(?:مقطع|مقاطع|فيديو|صور|لقطات)\S*\s+(?:\S+\s+){0,2}?(?:يوثق|توثق|تظهر|يظهر)"))
+CLIP = re.compile(norm(r"^\s*(?:بالفيديو|بالصور|بالصورة|فيديو|صور)\s*[:\-–]|(?:نشرت|تنشر|نشر|ينشر)\s+(?:\S+\s+){0,4}?(?:مقطع|مقاطع|فيديو|صور|لقطات|مشاهد)"))
 ISR_SWEEP = re.compile(norm(r"(?:تمشيط|عمليه تمشيط|عملية تمشيط)\s+(?:\S+\s+){0,2}?(?:اسرائيلي\w*|إسرائيلي\w*|للجيش الاسرائيلي|للاحتلال)|(?:عمليه|عملية)\s+تمشيط\s+(?:جديد\w*\s+|واسع\w*\s+)?(?:بالأسلحة|بالاسلحة|بالرشاشات|بالرشاش)\w*\s+(?:\S+\s+){0,2}?(?:في|على|ب)\s*(?:بلدة|أطراف|اطراف|محيط|منطقة)"))   # 'عملية تمشيط جديدة بالأسلحة الرشاشة في بلدة الخيام': a machine-gun sweep of a border village is the Israeli army even unnamed
 UNIT_NAME = re.compile(norm(r"(?:خبير|خبراء)\s+(?:ال)?متفجرات(?:\s+(?:من|في|تابع\w*\s+ل)\s*(?:وحدة\s+)?(?:ال)?شرطة\s+(?:ال)?قضائية)?"))
 def kind(t):
@@ -291,11 +291,16 @@ def same_incident(a, b):
     if dt > 12: return False
     d = km((a["lat"], a["lon"]), (b["lat"], b["lon"]))
     area = (a.get("prec", 2) == 1 or b.get("prec", 2) == 1) and a.get("gov") and a.get("gov") == b.get("gov")
+    # 'غارة استهدفت قضاء مرجعيون' and 'غارة على بلدة الجرمق' minutes apart: a report placed on the district name itself is the same strike as the village report next to it
+    if not area and a["type"] == b["type"] and dt <= 1 and d < 12 and (_on_qada(a) or _on_qada(b)): area = True
     if not (a["place"] == b["place"] or d < 3 or area): return False
     if a["type"] == b["type"] and dt < 6 and (a["place"] == b["place"] or (a["type"] != "road" and (d < 3 or area))): return True
     global _PT
     if not _PT: _PT = load_place_names("geo_lb.tsv", os.path.join(HERE, "seed_places.json"), os.path.join(HERE, "landmarks.json")) or frozenset({"_"})
     return same_story(a["title"], b["title"], _PT)
+def _on_qada(x):
+    """the event sits on a district name its text gives as 'قضاء X' (the district, not a village)"""
+    return bool(x.get("place") and re.search(norm(r"(?:قضاء|قضا)\s+(?:ال)?") + re.escape(norm(x["place"])), norm(x.get("title", ""))))
 def consolidate(ev):
     """one event per incident, also across the events kept from earlier runs; the better-located, better-sourced report survives"""
     ev.sort(key=lambda e: e["t"]); n = 0; i = 0
@@ -307,7 +312,7 @@ def consolidate(ev):
                 for sx in b.get("srcs", []):
                     if sx not in a["srcs"]: a["srcs"].append(sx)
                 if b.get("tr", 2) < a.get("tr", 2): a.update(title=b["title"], src=b["src"], tr=b["tr"], url=b.get("url"))
-                if (b.get("prec", 2), -(b.get("approx") or 99)) > (a.get("prec", 2), -(a.get("approx") or 99)):
+                if (not _on_qada(b), b.get("prec", 2), -(b.get("approx") or 99)) > (not _on_qada(a), a.get("prec", 2), -(a.get("approx") or 99)):   # a village beats a report placed on its district's name
                     for k2 in ("lat", "lon", "place", "prec", "approx", "gov"): a[k2] = b[k2]
                 del ev[j]; n += 1
             else: j += 1

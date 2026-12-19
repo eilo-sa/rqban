@@ -210,6 +210,13 @@ chk("plans for Sunday's protest ('اعتراض بيئة المقاومة') are n
 chk("money offered to join Sunday's sit-in is not unrest yet", E.kind("معلومات موقع MTV: عناصر من حزب الله زاروا خلال الأيام الماضية عددا من منازل بلدات منطقة البقاع الشمالي وعرضوا مبالغ مالية وتأمين المواصلات إلى رياض الصلح والعودة مقابل المشاركة في اعتصام الأحد") is None)
 chk("an interception of a drone is still a drone", E.kind("الجيش الإسرائيلي يعلن اعتراض مسيرة أطلقت من جنوب لبنان") == "drone")
 chk("a car set ablaze near the Serail is a fire", E.kind('مراسل الجديد: اشتعال النيران في سيارة بفعل هجمات مناصري "حزب الله" في محيط السراي الحكومي وتعمل فرق الإطفاء على إخمادها') == "fire")
+chk("'نشرت قوى الأمن مشاهد لتفجير قنبلة… ليل أمس' is footage of last night, not a new blast", E.kind('نشرت قوى الأمن الداخلي اللبنانية مشاهد لتفجير قنبلة يدوية، قالت إن محتجين ألقوها باتجاه عناصر مكافحة الشغب، ليل أمس، قرب مدخل السراي الحكومي') is None)
+_a = {"type": "air", "t": "2026-12-19T17:53:00Z", "lat": 33.35963, "lon": 35.5911, "place": "مرجعيون", "prec": 2, "gov": "النبطية", "title": "أفادت وسائل إعلام لبنانية، نقلا عن وزارة الصحة، بسقوط شخصين جراء غارة جوية إسرائيلية استهدفت قضاء مرجعيون في جنوب لبنان."}
+_b = {"type": "air", "t": "2026-12-19T17:46:00Z", "lat": 33.38832, "lon": 35.54028, "place": "جرمق", "prec": 2, "gov": "الجنوب", "title": "وزارة الصحة اللبنانية: شهيدان في غارة إسرائيلية على بلدة الجرمق بقضاء جزين جنوبي البلاد"}
+chk("a strike reported on 'قضاء مرجعيون' is the same as the village strike minutes earlier", E.same_incident(_a, _b))
+chk("...but not a strike on another village", not E.same_incident(dict(_b, place="الخيام", lat=33.328, lon=35.61, title="غارة على الخيام"), _b))
+_ev = [dict(_b, id="v", srcs=["الجزيرة"], approx=3.0), dict(_a, id="q", srcs=["الشرق"], approx=1.2)]; E.consolidate(_ev)
+chk("the merged strike stays on the village, not on the district name", len(_ev) == 1 and _ev[0]["place"] == "جرمق" and "الشرق" in _ev[0]["srcs"])
 chk("a clip of an earlier disposal ('بالفيديو: تفجير قنبلة…') is not a new blast", E.kind('بالفيديو: تفجير قنبلة بالقرب من السراي الحكومي') is None)
 chk("'نشرت قوى الأمن مقطع فيديو يوثق لحظة تفجير…' is footage, not a new blast", E.kind('لحظة تفجير قنبلة حربية قرب السراي الحكومينشرت قوى الأمن الداخلي مقطع فيديو يوثق لحظة تفجير خبير المتفجرات في وحدة الشرطة القضائية قنبلة يدوية قرب السراي الحكومي') is None)
 chk("a live strike report is untouched by the clip rule", E.kind('مراسل الجديد: غارة استهدفت بلدة بيت ياحون قضاء بنت جبيل') == "air")
