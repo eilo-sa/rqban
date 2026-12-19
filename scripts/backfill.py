@@ -10,7 +10,7 @@ anything, and the next run started the same walk again (the feed stalled). Now t
 so the newest posts are always published every cycle and the 24 h are still covered within a few cycles."""
 import os, time
 from datetime import datetime, timedelta
-BUDGET = float(os.environ.get("RQ_BACKFILL_BUDGET", "25"))
+BUDGET = float(os.environ.get("RQ_BACKFILL_BUDGET", "20"))
 T0 = time.time()   # the feed script imports this at its start
 
 def _ids(msgs):

@@ -4,7 +4,7 @@
  "page": "countries/palestine/index.html",
  "_": "Occupied-Palestine room (owner, 19 Dec 2026): Gaza, the West Bank and the 1948 lands; the occupation army deployment inside Gaza as zones. OFF until control feed 'country.palestine' is true; the home card stays «قريباً» until the owner opens it.",
  "lanes": {
-  "breaking": [["fetch_breaking.py", 1, 60]],
+  "breaking": [["fetch_breaking.py", 1, 120]],
   "events": [["fetch_events.py", 1, 90]],
   "audit": [["audit_map.py", 120, 60]],
   "review": [["review_events.py", 30, 120]]
