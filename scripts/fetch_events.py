@@ -872,6 +872,8 @@ def _load_kinds():
     return out
 EXT_KINDS = _load_kinds()
 
+COALITION_STRIKE = re.compile(r"(?<![\w])التحالف\s*:?\s*(?:\S+\s+){0,1}?(?:استهدفنا|دمرنا|تعاملنا\s+مع|نفذنا\s+(?:ضربة|ضربات|عملية)|يدمر|يستهدف|استهدف|دمر)(?![\w])")
+TALK_FUT = re.compile(r"(?<![\w])(?:سن|سي|ست)(?:تعامل|ستهدف|دمر|ضرب)\w*|سيتم|لن\s|تحذر|يحذر|ندين|يدين")
 SMG_REASON = re.compile(r"(?:هجوم|اعتداء|استهداف|يستهدف|استهدف|قصف|هاجم|يهاجم)[^.]{0,60}(?:الحوثي|الحوثيين|المليشيا|الميليشيا)|(?:الحوثي|الحوثيين|المليشيا|الميليشيا)\s+(?:\S+\s+){0,3}?(?:يستهدف|استهدف|هاجم|يهاجم|قصف)|مسؤولية الهجوم|الهجوم الذي وقع|عقب اعتراض|انتقاما")   # smuggling named only as the REASON of an attack = an attack, not a seizure
 GROUND = re.compile(r"مواجهات|اشتباكات|معارك|يخوض|تصد[يّ]|جبهات")
 SUPPORT = re.compile(r"بإسناد|مسنود\w*|بمشاركة|إسناد")   # air / drones named only as support of a ground fight = clash
@@ -905,6 +907,7 @@ def kind(text):
     if FACILITY_STRIKE.search(text) and not ARTY.search(text) and re.search(r"حوثي", text) and not re.search(r"(?:قصف|قصفت|قصفوا)\s+(?:ال)?حوثي|حوثي\w*\s+(?:\S+\s+){0,2}?(?:يقصف|قصف)", text): return "air"
     if FUNERAL.search(text) and not re.search(r"غارة|غارات|هجوم|استهداف", text): return None
     if re.search(r"نزع الألغام|إزالة الألغام|تفكيك (?:الألغام|ألغام)|مشروع مسام", text): return "hum"
+    if COALITION_STRIKE.search(text) and not TALK_FUT.search(text): return "air"   # 'التحالف: تعاملنا مع 3 سفن عملت على تهريب…' / 'استهدفنا مصادر حيوية بميناء رأس عيسى': the Coalition's own strike (smuggling is only its reason)
     for k, rx, need, no in EXT_KINDS:   # specific kinds first (they may also be talk-like, e.g. an appeal)
         if k == "smg" and SMG_REASON.search(text): continue
         if rx.search(text) and (need is None or need.search(text)) and not (no and no.search(text)): return k
@@ -963,7 +966,7 @@ def km_between(la1, lo1, la2, lo2):
 def _same_facility(a, b, dt, d, sc):
     """different kinds, but the same named facility hit within a few hours (e.g. the Tawahi coast-guard HQ reported as sea / clash / smuggling)"""
     na_, nb_ = _nums(a["title"]), _nums(b["title"])
-    if dt <= 6 and d <= 25 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and sc >= .2 and not (na_ and nb_ and na_ != nb_):
+    if dt <= 6 and d <= 25 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and (sc >= .2 or dt <= 2) and not (na_ and nb_ and na_ != nb_):   # within 2 h the named facility alone decides ('هجوم يستهدف ميناء رأس عيسى' / 'التحالف: تعاملنا مع 3 سفن… لميناء رأس عيسى')
         pa, pb = landmark_phrase(a["title"]), landmark_phrase(b["title"])
         if pa and pb:
             gen = set(norm(w) for w in "مقر قوات قيادة قاعدة معسكر ثكنة مركز محطة قصر سجن كلية بمديرية مديرية في على من الى إلى".split())
@@ -1018,6 +1021,8 @@ def merge_incident(keep, drop):
     for sx in drop.get("srcs", []):
         if sx not in keep["srcs"]: keep["srcs"].append(sx)
     if drop["tr"] < keep["tr"]: keep.update(title=drop["title"], src=drop["src"], tr=drop["tr"], url=drop["url"])
+    if drop["type"] != keep["type"] and COALITION_STRIKE.search(drop["title"]) and not TALK_FUT.search(drop["title"]) and not COALITION_STRIKE.search(keep["title"]):   # the striker's own account ('التحالف: تعاملنا مع 3 سفن… لميناء رأس عيسى') names the act: it carries the merged event
+        keep.update(title=drop["title"], src=drop["src"], tr=drop["tr"], url=drop["url"], type=drop["type"])
     if _geo_rank(drop) > _geo_rank(keep):   # keep the better-located position
         for k2 in ("lat", "lon", "place", "prec", "role", "side"): keep[k2] = drop[k2]
         if drop.get("approx"): keep["approx"] = drop["approx"]
@@ -1160,7 +1165,7 @@ def main():
         ax = uncertainty(c["h"], c["p"])
         if ax: ev[eid]["approx"] = ax
     for e in ev.values():   # governorate of every event (the daily brief groups by it)
-        try: e["gov"] = gov_of(e["lat"], e["lon"]) or e.get("gov") or ""
+        try: e["gov"] = gov_of(e["lat"], e["lon"]) or e.get("gov") or next((g for g in sorted(_GOV) if near_govs(e["lat"], e["lon"], [g], .1)), "")   # a port point just off the coast line (Ras Isa) takes the governorate it touches
         except Exception: e.setdefault("gov", "")
     for k in [k for k, e in ev.items() if in_ksa(e["lat"], e["lon"])]:   # never a point inside the Kingdom
         print("dropped (inside Saudi territory):", ev[k].get("place")); del ev[k]

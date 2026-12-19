@@ -157,4 +157,12 @@ chk("artillery on a camp at the Nihm front stays a clash", F.kind("قصف مدف
 chk("Houthi shelling of a camp stays a clash", F.kind("قصف حوثي على معسكر للقوات الحكومية في تعز") == "clash")
 chk("artillery and drones on front-line gatherings is a clash", F.kind("القوات الحكومية اليمنية: استهداف تجمعات وتحركات للحوثيين بالمدفعية والطائرات المسيرة بمحافظة الجوف") == "clash")
 chk("a drone shot down by artillery stays a drone", F.kind("إسقاط طائرة مسيرة حوثية بالمدفعية في تعز") == "drone")
+chk("the Coalition 'dealing with 3 smuggling ships' at Ras Isa is its strike, not a smuggling marker", F.kind("التحالف: تعاملنا مع 3 سفن عملت على تهريب ونقل المصادر الحيوية لميناء رأس عيسى الخاضع للميليشيا الحوثية") == "air")
+chk("'التحالف يدمر مصادر حيوية… في ميناء رأس عيسى' is an air strike", F.kind("التحالف يدمر مصادر حيوية لميليشيا الحوثي في ميناء رأس عيسى") == "air")
+chk("a Coalition warning ('سيتم التعامل مع أي سفينة') is not a strike", F.kind("التحالف: سيتم التعامل مع أي سفينة تحاول خرق آلية الأمم المتحدة للتحقق والتفتيش في الموانئ اليمنية") is None)
+_h = {"id": "h", "t": "2026-12-19T17:57:00Z", "type": "clash", "lat": 15.15, "lon": 42.6, "place": "رأس عيسى", "prec": 2, "role": None, "side": None, "tr": 1, "srcs": ["الجزيرة"], "src": "الجزيرة", "url": "u1", "title": "وسائل إعلام تابعة لأنصار الله الحوثيين: هجوم يستهدف ميناء رأس عيسى بالحديدة"}
+_c = {"id": "c", "t": "2026-12-19T18:15:00Z", "type": "air", "lat": 15.1817, "lon": 42.6277, "place": "ميناء رأس عيسى النفطي", "prec": 3, "role": None, "side": None, "tr": 2, "srcs": ["الحدث"], "src": "الحدث", "url": "u2", "title": "التحالف: تعاملنا مع 3 سفن عملت على تهريب ونقل المصادر الحيوية لميناء رأس عيسى الخاضع للميليشيا الحوثية"}
+chk("the Houthi-media attack report and the Coalition statement on the same port 18 min apart are one incident", F.same_incident(_h, _c))
+_e = {"h": dict(_h), "c": dict(_c)}; F.consolidate(_e, {})
+chk("the merged event carries the Coalition's own account (air strike)", len(_e) == 1 and list(_e.values())[0]["type"] == "air" and list(_e.values())[0]["title"].startswith("التحالف"))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
