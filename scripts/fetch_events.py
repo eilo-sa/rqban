@@ -110,7 +110,9 @@ def side_at(lon, lat):
 
 _GOV = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gov.json")))
 GOVN = set(_GOV)
-GOV_ALIAS = {"صنعاء": ("أمانة العاصمة", "صنعاء")}   # the name is used for both the capital and its governorate
+GOV_ALIAS = {"صنعاء": ("أمانة العاصمة", "صنعاء")}
+# a text that names several governorates as ONE front / border area ("جبهات محافظتي مأرب والجوف", "بين البيضاء ومأرب")
+FRONT_JOIN = re.compile(r"محافظتي|جبه|حدود|الحدودي|بين\s|تخوم|التماس")   # the name is used for both the capital and its governorate
 
 def gov_of(lat, lon):
     for n, mp in _GOV.items():
@@ -607,6 +609,8 @@ def label_ok(nm):
     return bool(nm) and not BAD_LABEL.search(nm)
 
 POI_GENERIC = {re.sub(r"^ال", "", norm(w)) for w in "يمني يمنية عام عامة حكومي حكومية مركزي مركزية جديد جديدة كبير رئيسي رئيسية محافظة مدينة عسكري عسكرية".split()} | {re.sub(r"^ال", "", norm(k)) for k in LM_KW}
+# a governorate / capital name is where the text already put the point, never what identifies the facility: «مصادر من صنعاء… مركز قيادة» is not «مدرسة صنعاء لتعليم قيادة السيارات»
+POI_GOVW = {re.sub(r"^ال", "", norm(g)) for g in list(GOVN) + ["صنعاء", "عدن", "تعز", "الحديدة", "المكلا", "مأرب"]}
 
 def poi_refine(text, la, lo, lv, govs):
     """OpenStreetMap institution (coast guard, port, camp...) named in the text near the located point; only when unambiguous"""
@@ -621,7 +625,7 @@ def poi_refine(text, la, lo, lv, govs):
         for nn, nm, pla, plo, g in _POI:
             if norm(kw) in nn and label_ok(nm) and (not govs or g in govs) and abs(pla - la) < rad and abs(plo - lo) < rad:
                 # the facility name must also share a distinctive word with the text, not just the keyword
-                if any(len(w) > 3 and w in ttok and w not in POI_GENERIC for w in (re.sub(r"^ال", "", x) for x in nn.split())) or nn == norm(kw): cands.append((((pla - la) ** 2 + (plo - lo) ** 2) ** .5, nm, pla, plo))
+                if any(len(w) > 3 and w in ttok and w not in POI_GENERIC and w not in POI_GOVW for w in (re.sub(r"^ال", "", x) for x in nn.split())) or nn == norm(kw): cands.append((((pla - la) ** 2 + (plo - lo) ** 2) ** .5, nm, pla, plo))
     if not cands: return None
     cands.sort()
     if len(cands) > 1 and cands[1][0] < cands[0][0] * 2 and cands[1][0] > .02: return None   # ambiguous
@@ -799,7 +803,10 @@ def locate(text, k, force_tgt=False):
     if lv == 1 and n in GOVN or (lv == 1 and bg):
         side0 = act if use_org else None
         if side0 is None and (k == "air" or hou_struck(text, k)) and HOU_RX.search(text) and re.search(r"مواقع|معسكر|تجمعات|مخازن|أهداف|آليات|تعزيزات|تحشيدات|عناصر|مليشيات|ميليشيات|للجماعة|شبكات|مخازن", text): side0 = "hou"
-        ra = refine_area(text, set(govs) | set(bg or ()), dr, bool(bg), side0, bool(MOUNT.search(text)))
+        rg = set(govs) | set(bg or ())
+        if not bg and len(rg) > 1 and n in GOVN and not FRONT_JOIN.search(text):   # 'غارات… بصنعاء والحديدة وحصار تعز': separate places in one roundup, not one area spanning them
+            rg = (rg & (set(GOV_ALIAS.get(n, ())) | {n})) or rg; govs = set(rg)   # and the event belongs to that governorate (a stored copy averaged elsewhere is re-placed)
+        ra = refine_area(text, rg, dr, bool(bg), side0, bool(MOUNT.search(text)))
         if ra: la, lo = ra[0], ra[1]
     if lv == 1 and FEAT.search(text):
         fm = feature_refine(text, govs)

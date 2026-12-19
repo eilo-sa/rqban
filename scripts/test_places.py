@@ -90,4 +90,16 @@ r = fe.locate("مصادر الحدث: ضربات جوية تستهدف منطق�
 check(r and r[6] == ["الحديدة"], "Ras Isa carries its governorate even when the port point is off the boundary file: %s" % (r,))
 r = fe.locate("مراسل الحدث: قصف حوثي متواصل على الأحياء الغربية لتعز", "clash")
 check(r and r[0] == "مدينة تعز" and abs(r[2] - 43.97) < .1, "'الأحياء الغربية لتعز' are the city's western neighbourhoods: %s" % (r,))
+# 12 a governorate / capital name in the text ('مصادر من صنعاء') is not the distinctive word that identifies a facility (live 19 Dec)
+_sp = list(fe._POI); fe._POI[:] = [(fe.norm("مدرسة صنعاء لتعليم قيادة السيارات"), "مدرسة صنعاء لتعليم قيادة السيارات", 15.27812, 44.24571, "أمانة العاصمة")]
+r = fe.poi_refine("مصادر من صنعاء: غارات عنيفة تستهدف أنفاقا ومخازن وقود ومركز قيادة للأمن الوقائي الحوثي", 15.33, 44.2, 1, {"أمانة العاصمة", "صنعاء"})
+check(r is None, "'مركز قيادة' in a Sanaa story is not the Sanaa driving school: %s" % (r,))
+fe._POI[:] = _sp
+# 13 a roundup naming several governorates as separate places ('بصنعاء والحديدة وحصار تعز') stays on the first one, not on a point averaged between them
+_saved_di, _saved_gi = fe._DI, fe._GI; fe._DI = None; fe._GI = {}
+r = fe.locate("غارات تستهدف مواقع حوثية بصنعاء والحديدة وحصار تعز يتصاعد", "air")
+check(r and r[0] == "صنعاء" and fe.gov_of(r[1], r[2]) in ("صنعاء", "أمانة العاصمة"), "a Sanaa+Hodeidah roundup is placed in Sanaa, not in rural Hodeidah: %s" % (r,))
+r = fe.locate("القوات الحكومية: غارات على مواقع الحوثيين في جبهات محافظتي مأرب والجوف", "air")
+check(r and r[0] == "مأرب" and r[1] > 15.8, "the Marib-Jawf fronts still sit on their shared front: %s" % (r,))
+fe._DI, fe._GI = _saved_di, _saved_gi
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
