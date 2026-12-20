@@ -192,12 +192,17 @@ def roads_in(text):
                 g = gov_of(cand[0][1], cand[0][2])
                 out.append({"place": cand[0][0], "lat": round(cand[0][1], 5), "lon": round(cand[0][2], 5), "prec": 2, "approx": APPROX["road"], "gov": g or "بيروت", "also": []})
     return out
-def locate(text):
-    """-> dict(place, lat, lon, prec, approx, gov, also) or None"""
-    t = strip_attrib(norm(text)); hits = []
+def loc_clean(text):
+    """the text as locate() reads it: attribution off, words that only look like villages removed"""
+    t = strip_attrib(norm(text))
     t = re.sub(r"(?<![\w])(?:و|ف)?(?:ب|ل)شان(?![\w])", " ", t)
     t = re.sub(norm(r"(?<![\w])(?:ال)?(?:رامية|راميه)\s+(?:الى|إلى)"), " ", t)
     t = re.sub(norm(r"(?<![\w])بلا\s+(?:حدود|شروط|قيود|توقف|مقابل|هوادة|رجعة|جدوى|نهاية|سقف|أي|اي|ضوابط|استثناء|تردد|خوف)"), " ", t)   # 'سقف التحركات بلا حدود' (= without limits) is not the village of Bla   # 'الرامية إلى' (aimed at) is not the village of Ramiyeh   # 'بشأن' (= about) is never the village of Shan
+    return t
+
+def locate(text):
+    """-> dict(place, lat, lon, prec, approx, gov, also) or None"""
+    t = loc_clean(text); hits = []
     if PL_RX:
         for m in PL_RX.finditer(t): hits.append((m.start(1), m.group(1)))
     mt = TYRE_RX.search(t)
@@ -347,7 +352,7 @@ def reverify(e):
     if k != e.get("type"):
         out = {"what": "icon", "before": e.get("type"), "after": k, "place": e.get("place")}; e["type"] = k
     p = locate(t) if os.path.isfile("geo_lb.tsv") else None   # never re-place without the full place index
-    if p is None and os.path.isfile("geo_lb.tsv") and e.get("prec", 2) >= 2 and e.get("place") and not re.search(PL_PFX + re.escape(norm(DISP_REV.get(e["place"], e["place"]))) + r"(?![\w])", norm(t)) and not any(norm(a) in norm(t) for a in DISP_ALIASES.get(e.get("place"), [])):
+    if p is None and os.path.isfile("geo_lb.tsv") and e.get("prec", 2) >= 2 and e.get("place") and not re.search(PL_PFX + re.escape(norm(DISP_REV.get(e["place"], e["place"]))) + r"(?![\w])", loc_clean(t)) and not any(norm(a) in norm(t) for a in DISP_ALIASES.get(e.get("place"), [])):
         return "drop"   # its place came from a reading the current rules reject ('عملية كبيرة' was once read as the village Bireh) and nothing else in the text places it: a fresh ingest would not map it either
     if p and (p["place"] != e.get("place") or km((e["lat"], e["lon"]), (p["lat"], p["lon"])) > 0.5):
         out = {"what": "location", "before": [e.get("place"), e["lat"], e["lon"]], "after": [p["place"], p["lat"], p["lon"]], "place": p["place"]}

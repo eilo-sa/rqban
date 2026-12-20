@@ -237,6 +237,11 @@ _saved_bla = dict(E.PL); E.PL[E.norm("بلا")] = [("بلا", 34.26527, 35.89183
 _r = E.locate('تزامنا مع تصعيد جديد لحزب الله بأكثر من مئة وخمسين ألف متظاهر.. إطلاق للنار يودي بحياة شخصين ويصيب آخرين، والحكومة تستنفر وتعتقل مشتبها به، والأمين العام لحزب الله يقول إن سقف التحركات بلا حدود.')
 chk("'سقف التحركات بلا حدود' (without limits) is not the village of Bla", not _r or _r["place"] != "بلا")
 chk("...but a strike on the village of Bla is still placed there", (E.locate('غارة إسرائيلية على بلدة بلا') or {}).get("place") == "بلا")
+import tempfile as _tf, os as _os
+_cwd = _os.getcwd(); _td = _tf.mkdtemp(); _os.chdir(_td); open("geo_lb.tsv", "w").close()
+_ev = {"type": "unrest", "place": "بلا", "lat": 34.26527, "lon": 35.89183, "prec": 2, "title": 'تزامنا مع تصعيد جديد لحزب الله بأكثر من مئة وخمسين ألف متظاهر.. إطلاق للنار يودي بحياة شخصين ويصيب آخرين، والحكومة تستنفر وتعتقل مشتبها به، والأمين العام لحزب الله يقول إن سقف التحركات بلا حدود.'}
+chk("a stored event placed on 'بلا' from 'بلا حدود' leaves the map", E.reverify(_ev) == "drop")
+_os.chdir(_cwd)
 E.PL.clear(); E.PL.update(_saved_bla); E.PL_RX = E._rx(list(E.PL))
 chk("a clip of an earlier disposal ('بالفيديو: تفجير قنبلة…') is not a new blast", E.kind('بالفيديو: تفجير قنبلة بالقرب من السراي الحكومي') is None)
 chk("'نشرت قوى الأمن مقطع فيديو يوثق لحظة تفجير…' is footage, not a new blast", E.kind('لحظة تفجير قنبلة حربية قرب السراي الحكومينشرت قوى الأمن الداخلي مقطع فيديو يوثق لحظة تفجير خبير المتفجرات في وحدة الشرطة القضائية قنبلة يدوية قرب السراي الحكومي') is None)
