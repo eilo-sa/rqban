@@ -76,6 +76,7 @@ CAUSE_CLAUSE = re.compile(norm(r"(?:بسبب|جراء|نتيجة|بفعل)\s+(?:
 PAST_FOOTAGE = re.compile(norm(r"(?:أظهر|اظهر|يظهر|تظهر|أظهرت|اظهرت|يوثق|توثق|وثق)\s+(?:مقطع|مقاطع|فيديو|صور|مشاهد|لقطات)\S*\s+(?:\S+\s+){0,12}?(?:التي|الذي)\s+(?:دارت|جرت|شهدتها|شهدها|حصلت|وقعت)"))
 # a clip of something already reported: 'بالفيديو: تفجير قنبلة بالقرب من السراي' / 'نشرت قوى الأمن مقطع فيديو يوثق لحظة تفجير…' (the disposal of the night before)
 CLIP = re.compile(norm(r"^\s*(?:بالفيديو|بالصور|بالصورة|فيديو|صور)\s*[:\-–]|(?:نشرت|تنشر|نشر|ينشر)\s+(?:\S+\s+){0,4}?(?:مقطع|مقاطع|فيديو|صور|لقطات|مشاهد)"))
+CELEB_FIRE = re.compile(norm(r"(?:إطلاق|اطلاق)\s+(?:ال)?(?:نار|رصاص)\s+(?:\S+\s+){0,3}?(?:عند|خلال|مع|اثناء|أثناء|ابتهاجا|احتفالا)\s+(?:بدء\s+|بداية\s+|انتهاء\s+)?(?:ال)?(?:كلمة|خطاب|إطلالة|اطلالة|اعلان|إعلان|كلمه)"))
 ISR_SWEEP = re.compile(norm(r"(?:تمشيط|عمليه تمشيط|عملية تمشيط)\s+(?:\S+\s+){0,2}?(?:اسرائيلي\w*|إسرائيلي\w*|للجيش الاسرائيلي|للاحتلال)|(?:عمليه|عملية)\s+تمشيط\s+(?:جديد\w*\s+|واسع\w*\s+)?(?:بالأسلحة|بالاسلحة|بالرشاشات|بالرشاش)\w*\s+(?:\S+\s+){0,2}?(?:في|على|ب)\s*(?:بلدة|أطراف|اطراف|محيط|منطقة)"))   # 'عملية تمشيط جديدة بالأسلحة الرشاشة في بلدة الخيام': a machine-gun sweep of a border village is the Israeli army even unnamed
 UNIT_NAME = re.compile(norm(r"(?:خبير|خبراء)\s+(?:ال)?متفجرات(?:\s+(?:من|في|تابع\w*\s+ل)\s*(?:وحدة\s+)?(?:ال)?شرطة\s+(?:ال)?قضائية)?"))
 def kind(t):
@@ -93,6 +94,7 @@ def kind(t):
     if TALK.search(t): return None
     if FUTURE_PROTEST.search(t) and not LIVE_GATHER.search(t): return None   # 'مناصرو حزب الله يتجمعون في محيط السراي عشية التظاهرة المرتقبة': a gathering now, ahead of the protest still to come   # 'تظاهرة الأحد في ساحة رياض الصلح', 'المشاركة في اعتصام الأحد': a protest still to come is not an incident yet
     if PAST_FOOTAGE.search(t) or CLIP.search(t): return None   # 'أظهر مقطع فيديو لحظة… خلال المواجهات التي دارت': footage of an earlier, already mapped incident
+    if CELEB_FIRE.search(t) and not re.search(norm(r"(?<![\w])بين\s|اشتباك|مواجه|مع القوى|مع الجيش|استهدف"), t): return "unrest"   # 'إطلاق نار وسط بيروت عند بدء كلمة زعيم حزب الله': gunfire greeting a speech, not a fight (kept apart from a real clash nearby)
     if ISR_STRIKE.search(t) and not ISR_GROUND.search(t): return "air"
     if ISR_SWEEP.search(t): return "clash" if re.search(norm(r"رشاش|الرشاشة|رصاص|إطلاق نار|اطلاق نار|بالأسلحة|قذائف"), t) else "mov"   # 'عملية تمشيط إسرائيلية واسعة بالأسلحة الرشاشة في بلدة الخيام'
     tc = CAUSE_CLAUSE.sub(" ", t)   # 'تراكم النفايات… بسبب قطع الطرقات من قبل أنصار…': a closure named as the background cause of another story is not itself the incident

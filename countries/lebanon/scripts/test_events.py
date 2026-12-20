@@ -225,6 +225,8 @@ chk("supporters attacking army soldiers at a checkpoint is unrest", E.kind('مر
 chk("'بدء توافد أتباع… إلى وسط بيروت' (verb first) is a gathering now", E.kind('بدء توافد أتباع ميليشيا حزب الله إلى وسط بيروت') == "unrest")
 chk("buses laid on to bring supporters is preparation, not an incident", E.kind('ميليشيا حزب الله توزع سيارات وباصات على المناطق لحث أتباعها ونقلهم إلى بيروت') is None)
 chk("supporters refusing an army search of their buses is a standoff (unrest)", E.kind('أتباع ميليشيا حزب الله يرفضون تفتيش الجيش اللبناني حافلاتهم في بعلبك شرقي لبنان') == "unrest")
+chk("gunfire greeting the start of a speech is unrest, not a clash", E.kind('إطلاق نار وسط بيروت عند بدء كلمة زعيم ميليشيا حزب الله') == "unrest")
+chk("a gunfight between supporters and security forces stays a clash", E.kind('مواجهة وإطلاق نار في "قصقص" ببيروت بين أتباع ميليشيا حزب الله والقوى الأمنية') == "clash")
 chk("a clip of an earlier disposal ('بالفيديو: تفجير قنبلة…') is not a new blast", E.kind('بالفيديو: تفجير قنبلة بالقرب من السراي الحكومي') is None)
 chk("'نشرت قوى الأمن مقطع فيديو يوثق لحظة تفجير…' is footage, not a new blast", E.kind('لحظة تفجير قنبلة حربية قرب السراي الحكومينشرت قوى الأمن الداخلي مقطع فيديو يوثق لحظة تفجير خبير المتفجرات في وحدة الشرطة القضائية قنبلة يدوية قرب السراي الحكومي') is None)
 chk("a live strike report is untouched by the clip rule", E.kind('مراسل الجديد: غارة استهدفت بلدة بيت ياحون قضاء بنت جبيل') == "air")
