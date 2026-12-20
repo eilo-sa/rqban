@@ -303,6 +303,9 @@ def same_incident(a, b):
     # 'غارة استهدفت قضاء مرجعيون' and 'غارة على بلدة الجرمق' minutes apart: a report placed on the district name itself is the same strike as the village report next to it
     if not area and a["type"] == b["type"] and dt <= 1 and d < 12 and (_on_qada(a) or _on_qada(b)): area = True
     if not (a["place"] == b["place"] or d < 3 or area): return False
+    # a riot at a named place ('أتباع حزب الله يطلقون قنابل صوتية وأعيرة نارية بمحيط السراي') and the gunfire reported there later
+    # ('سماع اطلاق نار مجددا في محيط السراي الحكومي') are one ongoing incident, not a riot marker plus a clash marker on the same spot
+    if a["place"] == b["place"] and min(a.get("prec", 2), b.get("prec", 2)) >= 2 and dt < 6 and {a["type"], b["type"]} in ({"unrest", "clash"}, {"unrest", "boom"}): return True
     if a["type"] == b["type"] and dt < 6 and (a["place"] == b["place"] or (a["type"] != "road" and ((d < 3 and dt <= 1) or area))): return True   # a different named place nearby is the same incident only within the hour
     global _PT
     if not _PT: _PT = load_place_names("geo_lb.tsv", os.path.join(HERE, "seed_places.json"), os.path.join(HERE, "landmarks.json")) or frozenset({"_"})
