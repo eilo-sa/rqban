@@ -196,7 +196,8 @@ def locate(text):
     """-> dict(place, lat, lon, prec, approx, gov, also) or None"""
     t = strip_attrib(norm(text)); hits = []
     t = re.sub(r"(?<![\w])(?:و|ف)?(?:ب|ل)شان(?![\w])", " ", t)
-    t = re.sub(norm(r"(?<![\w])(?:ال)?(?:رامية|راميه)\s+(?:الى|إلى)"), " ", t)   # 'الرامية إلى' (aimed at) is not the village of Ramiyeh   # 'بشأن' (= about) is never the village of Shan
+    t = re.sub(norm(r"(?<![\w])(?:ال)?(?:رامية|راميه)\s+(?:الى|إلى)"), " ", t)
+    t = re.sub(norm(r"(?<![\w])بلا\s+(?:حدود|شروط|قيود|توقف|مقابل|هوادة|رجعة|جدوى|نهاية|سقف|أي|اي|ضوابط|استثناء|تردد|خوف)"), " ", t)   # 'سقف التحركات بلا حدود' (= without limits) is not the village of Bla   # 'الرامية إلى' (aimed at) is not the village of Ramiyeh   # 'بشأن' (= about) is never the village of Shan
     if PL_RX:
         for m in PL_RX.finditer(t): hits.append((m.start(1), m.group(1)))
     mt = TYRE_RX.search(t)

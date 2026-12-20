@@ -233,6 +233,11 @@ _q = {"type": "clash", "t": "2026-12-20T11:40:00Z", "lat": 33.876, "lon": 35.508
 _c = {"type": "clash", "t": "2026-12-20T14:28:00Z", "lat": 33.87592, "lon": 35.49577, "place": "الكولا", "prec": 2, "gov": "بيروت", "title": "مصدر أمني لبناني للجزيرة: قتيل وعدد من الجرحى في إطلاق نار بمنطقة الكولا في بيروت"}
 chk("a fatal shooting in Cola 2.5 h after the Qasqas clash 1 km away is a separate incident", not E.same_incident(_q, _c))
 chk("two reports of the Cola shooting are one incident", E.same_incident(_c, dict(_c, t="2026-12-20T15:00:00Z", title="لبنان: مقتل شخص وإصابة آخرين بإطلاق نار بمنطقة الكولا ببيروت")))
+_saved_bla = dict(E.PL); E.PL[E.norm("بلا")] = [("بلا", 34.26527, 35.89183, "village")]; E.PL_RX = E._rx(list(E.PL))
+_r = E.locate('تزامنا مع تصعيد جديد لحزب الله بأكثر من مئة وخمسين ألف متظاهر.. إطلاق للنار يودي بحياة شخصين ويصيب آخرين، والحكومة تستنفر وتعتقل مشتبها به، والأمين العام لحزب الله يقول إن سقف التحركات بلا حدود.')
+chk("'سقف التحركات بلا حدود' (without limits) is not the village of Bla", not _r or _r["place"] != "بلا")
+chk("...but a strike on the village of Bla is still placed there", (E.locate('غارة إسرائيلية على بلدة بلا') or {}).get("place") == "بلا")
+E.PL.clear(); E.PL.update(_saved_bla); E.PL_RX = E._rx(list(E.PL))
 chk("a clip of an earlier disposal ('بالفيديو: تفجير قنبلة…') is not a new blast", E.kind('بالفيديو: تفجير قنبلة بالقرب من السراي الحكومي') is None)
 chk("'نشرت قوى الأمن مقطع فيديو يوثق لحظة تفجير…' is footage, not a new blast", E.kind('لحظة تفجير قنبلة حربية قرب السراي الحكومينشرت قوى الأمن الداخلي مقطع فيديو يوثق لحظة تفجير خبير المتفجرات في وحدة الشرطة القضائية قنبلة يدوية قرب السراي الحكومي') is None)
 chk("a live strike report is untouched by the clip rule", E.kind('مراسل الجديد: غارة استهدفت بلدة بيت ياحون قضاء بنت جبيل') == "air")
