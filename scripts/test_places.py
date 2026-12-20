@@ -115,4 +115,7 @@ _saved_di, _saved_gi = fe._DI, fe._GI; fe._DI = None; fe._GI = {}; _add("الم�
 r = fe.locate("تتواصل المواجهات العسكرية في محافظة تعز، مع دخول الهجوم الحوثي على عدة جبهات ومحاور يومه التاسع.", "clash")
 check(r and "المحاور" not in r[0], "'ومحاور' is not the village المحاور: %s" % (r,))
 fe._DI, fe._GI = _saved_di, _saved_gi
+# 17 a compound bearing ('الجبهة الشمالية الغربية', also typed 'الشمالة الغربية') puts the spot north-west of Taiz city
+r = fe.locate("للقوات الحكومية اليمنية: أحبطنا محاولة تسلل للحوثيين في الجبهة الشمالة الغربية لمدينة تعز", "clash")
+check(r and r[0] == "مدينة تعز" and r[1] > 13.59 and r[2] < 44.0, "the north-western front of Taiz city: %s" % (r,))
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

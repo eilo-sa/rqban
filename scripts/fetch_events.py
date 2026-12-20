@@ -248,7 +248,7 @@ def alt_at(lat, lon):
     return _DEM[r * 700 + c] * 15
 
 TAIZ_CITY = (13.5789, 44.0178)
-CITY_FRONT = re.compile(r"(?:الجبهة|الجبهات|جبهة|جبهات|الأحياء|الاحياء|أحياء|احياء|الحارات|حارات)\s+(الشرقية|الغربية|الشمالية|الجنوبية)\s+(?:ل|في\s+)?(?:(?:ال)?مدينة\s+(?:ال)?تعز|تعز(?![\w])(?!.*محافظة\s+تعز))")   # 'الجبهة الغربية لتعز' (no 'محافظة'): the city's front
+CITY_FRONT = re.compile(r"(?:الجبهة|الجبهات|جبهة|جبهات|الأحياء|الاحياء|أحياء|احياء|الحارات|حارات)\s+((?:ال)?(?:شرقي|غربي|شمالي|جنوبي|شمال)(?:ة|ه)(?:\s+(?:ال)?(?:شرقي|غربي|شمالي|جنوبي)(?:ة|ه))?)\s+(?:ل|في\s+)?(?:(?:ال)?مدينة\s+(?:ال)?تعز|تعز(?![\w])(?!.*محافظة\s+تعز))")   # 'الجبهة الغربية لتعز' (no 'محافظة'): the city's front
 CITY_DIR = re.compile(r"((?:(?:و)?(?:شمال|جنوب|شرق|غرب)\w*\s*){1,3})(?:ال)?مدينة\s+(?:ال)?تعز(?![\w])")
 NAMED_SNAP = .05
 TAIZ_GOV_WIDE = re.compile(r"محافظ[ةه]\s+(?:ال)?تعز|محافظات|ريف\s+(?:ال)?تعز|مديريات|الساحل\s+الغربي")
@@ -775,7 +775,14 @@ def locate(text, k, force_tgt=False):
     # 'منطقة عراعر بالجبهة الشمالية لمدينة تعز': the text ties the spot to the city's front, so a same-named village far out in the governorate is a homonym
     cf = CITY_FRONT.search(text) if (n == "تعز" and lv == 1 or lv == 2 and km_between(la0, lo0, TAIZ_CITY[0], TAIZ_CITY[1]) > 15 and "تعز" in govs) and not bp else None
     if cf:
-        dy, dx = {"الشرقية": (0, 1), "الغربية": (0, -1), "الشمالية": (1, 0), "الجنوبية": (-1, 0)}[cf.group(1)]
+        dy = dx = 0   # 'الجبهة الشمالية الغربية' (also typed 'الشمالة الغربية'): both bearings add up
+        for w in cf.group(1).split():
+            w = re.sub(r"^ال", "", w)
+            if w.startswith("شرق"): dx += 1
+            elif w.startswith("غرب"): dx -= 1
+            elif w.startswith("شمال"): dy += 1
+            elif w.startswith("جنوب"): dy -= 1
+        nrm = (dy * dy + dx * dx) ** .5 or 1; dy, dx = dy / nrm, dx / nrm
         la, lo = TAIZ_CITY[0] + .05 * dy, TAIZ_CITY[1] + .05 * dx
         la, lo, sd = on_hou("مدينة تعز", la, lo, text, k)
         INFER[("مدينة تعز", round(la, 4), round(lo, 4))] = 8
