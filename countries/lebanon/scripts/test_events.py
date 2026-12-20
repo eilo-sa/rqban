@@ -229,6 +229,10 @@ chk("gunfire greeting the start of a speech is unrest, not a clash", E.kind('إ�
 chk("a gunfight between supporters and security forces stays a clash", E.kind('مواجهة وإطلاق نار في "قصقص" ببيروت بين أتباع ميليشيا حزب الله والقوى الأمنية') == "clash")
 chk("'إشكال في منطقة قصقص' (a scuffle) is unrest", E.kind('إشكال في منطقة قصقص في بيروت') == "unrest")
 chk("'إشكال دستوري' (a legal problem) is not an incident", E.kind('إشكال دستوري حول صلاحيات الحكومة') is None)
+_q = {"type": "clash", "t": "2026-12-20T11:40:00Z", "lat": 33.876, "lon": 35.50893, "place": "قصقص", "prec": 2, "gov": "بيروت", "title": "مواجهة وإطلاق نار في قصقص ببيروت بين أتباع ميليشيا حزب الله والقوى الأمنية"}
+_c = {"type": "clash", "t": "2026-12-20T14:28:00Z", "lat": 33.87592, "lon": 35.49577, "place": "الكولا", "prec": 2, "gov": "بيروت", "title": "مصدر أمني لبناني للجزيرة: قتيل وعدد من الجرحى في إطلاق نار بمنطقة الكولا في بيروت"}
+chk("a fatal shooting in Cola 2.5 h after the Qasqas clash 1 km away is a separate incident", not E.same_incident(_q, _c))
+chk("two reports of the Cola shooting are one incident", E.same_incident(_c, dict(_c, t="2026-12-20T15:00:00Z", title="لبنان: مقتل شخص وإصابة آخرين بإطلاق نار بمنطقة الكولا ببيروت")))
 chk("a clip of an earlier disposal ('بالفيديو: تفجير قنبلة…') is not a new blast", E.kind('بالفيديو: تفجير قنبلة بالقرب من السراي الحكومي') is None)
 chk("'نشرت قوى الأمن مقطع فيديو يوثق لحظة تفجير…' is footage, not a new blast", E.kind('لحظة تفجير قنبلة حربية قرب السراي الحكومينشرت قوى الأمن الداخلي مقطع فيديو يوثق لحظة تفجير خبير المتفجرات في وحدة الشرطة القضائية قنبلة يدوية قرب السراي الحكومي') is None)
 chk("a live strike report is untouched by the clip rule", E.kind('مراسل الجديد: غارة استهدفت بلدة بيت ياحون قضاء بنت جبيل') == "air")
