@@ -893,13 +893,15 @@ SANAA_DEEP = re.compile(r"(?<![\w])(?:ب|في\s+|من\s+)?(?:صنعاء|أمان
 SANAA_FRONT = re.compile(r"نهم|بني حشيش|صرواح|خولان|جبه|خطوط التماس|محافظة صنعاء")
 ARTY = re.compile(r"مدفع\w*|هاون|قذائف|قذيفة|كاتيوشا|دبابة|دبابات|قنص|مواجهات|اشتباك\w*|معارك|جبهة|جبهات")
 AD_ACTIVE = re.compile(r"(?:تفعيل|تشغيل|استنفار|إطلاق|اطلاق)\s+(?:ال)?(?:دفاعات|منظومات|منظومة|مضادات|المضادات)\s+(?:ال)?(?:جوية|الجوية|أرضية|الأرضية|الدفاع الجوي)")
+POLICY_STMT = re.compile(r"(?:عمليات|عملياتنا|ضربات|ضرباتنا)\s+(?:\S+\s+){0,1}?(?:تقتصر|لا\s+تستهدف|لم\s+تستهدف)|(?<![\w])لا\s+صحة\s+(?:لما|ل)|(?:حريصون|حريصة)\s+على|(?:ينفي|تنفي|نفى|نفت)\s+(?:\S+\s+){0,2}?(?:استهداف|قصف)")
 OFFICIAL_SAYS = re.compile(r"^\s*(?:قال|قالت|أكد|أكدت|اكد|حذر|حذرت|أعرب|أعربت|اعتبر|اعتبرت|وصف|وصفت)\s+(?:\S+\s+){0,1}?(?:مفوض|المفوض|المبعوث|منسق|المنسق|الأمين العام|الامين العام|مسؤول|المسؤول|مسؤولة|مدير|المدير|مديرة|ممثل|الممثل|السفير|المتحدث باسم الأمم|رئيس بعثة|المقرر)")
 ARMY_FOOTAGE = re.compile(r"(?:الجيش|القوات|المقاومة|الإعلام العسكري|التوجيه المعنوي)\S*\s+(?:\S+\s+){0,2}?(?:ينشر|تنشر|نشر|نشرت|يبث|تبث|بث|بثت)\s+(?:\S+\s+){0,1}?(?:مشاهد|لقطات|فيديو|مقطع|مقاطع|صور)")
 PARTY_FOOTAGE = re.compile(r"(?:مشاهد|لقطات|فيديو|مقطع|صور)\S*\s+(?:\S+\s+){0,3}?(?:نشر|نشره|نشرها|نشرته|بث|بثه|بثها|بثته|يبث|تبث|ينشر|تنشر)\s+(?:ال)?(?:مركز الإعلامي|المركز الاعلامي|الإعلام الحربي|الاعلام الحربي)")
 def kind(text):
     if SUMMARY.search(text): return None
     if re.search(r"(?<![\w])(?:و|ب)?تحييد\s+(?:أكثر من\s+|نحو\s+)?\d{2,}", text): return None   # 'تحييد 616 من قياداتهم وعناصرهم… وتدمير 124 وسيلة': an army tally of a period, not one incident
-    if PARTY_FOOTAGE.search(text) or ARMY_FOOTAGE.search(text): return None   # 'الجيش اليمني ينشر مشاهد مصورة توثق جانباً من المعارك': footage, not a new incident
+    if PARTY_FOOTAGE.search(text) or ARMY_FOOTAGE.search(text): return None
+    if POLICY_STMT.search(text): return None   # 'عمليات الجيش تقتصر على استهداف الوسائل القتالية…' / 'لا صحة لما تروجه الميليشيا': a statement of policy or a denial, not an incident   # 'الجيش اليمني ينشر مشاهد مصورة توثق جانباً من المعارك': footage, not a new incident
     if re.search(r"جبهات", text) and len({g for g in GOVN if re.search(r"(?<![\w])(?:و|ب|في\s)?" + re.escape(g) + r"(?![\w])", text)}) >= 4: return None   # 'مواجهات مستمرة على جبهات الجوف ومأرب وصعدة ولحج وأبين': a country-wide roundup, not one incident
     if OFFICIAL_SAYS.search(text): return None   # 'قال مفوض الأمم المتحدة السامي… إن المدنيين في تعز… معرضون للموت والإصابة': an official's assessment, not an incident   # 'مشاهد ليلية نشره المركز الإعلامي… قال إنها من استهدافات…': a party's footage of earlier strikes, already on the map, not a new incident
     # a count of 20+ air strikes in one report is a tally of a period ('شنت 58 غارة جوية على مواقع… في تعز'), not one incident

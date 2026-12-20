@@ -169,4 +169,7 @@ chk("'the army publishes footage of the battles on the Saber front' is footage, 
 chk("fighting 'on the fronts of Jawf, Marib, Saada, Lahj and Abyan' is a country-wide roundup", F.kind("القوات اليمنية الحكومية تخوض مواجهات مستمرة على جبهات الجوف ومأرب وصعدة ولحج وأبين.") is None)
 chk("the Marib-Jawf fronts (two governorates) stay an incident", F.kind("القوات الحكومية: غارات على مواقع الحوثيين في جبهات محافظتي مأرب والجوف") == "air")
 chk("'محاور' (front axes) is never indexed as a village", F.norm("محاور") in F.STOP and F.GI_VER >= 2)
+chk("a spokesman's policy statement ('عمليات الجيش تقتصر على استهداف الوسائل القتالية… في مدينة تعز') is not an incident", F.kind("قال الناطق الرسمي باسم القوات المسلحة اليمنية العقيد الركن ماجد النزيلي إن عمليات الجيش تقتصر على استهداف الوسائل القتالية أو اللوجستية التي قال إنها تمول حرب الحوثيين على اليمنيين، لا سيما في مدينة تعز، حيث اتهمهم بقتل المدنيين ومحاصرتهم.") is None)
+chk("a denial ('لا صحة لما تروجه الميليشيا') is not an incident", F.kind("القوات المسلحة اليمنية: لا صحة لما تروجه ميليشيا الحوثي بشأن استهداف منشآت مدنية") is None)
+chk("a repelled attack reported by the forces stays a clash", F.kind("القوات الحكومية: صد هجوم حوثي على مواقع الجيش في جبهة الكدحة") == "clash")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
