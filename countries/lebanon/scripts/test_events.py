@@ -261,4 +261,7 @@ chk("...placed in Beirut, not on the port the case is named after", (E.locate("�
 chk("...also 'المحقق العدلي بانفجار مرفأ بيروت'", (E.locate("المحقق العدلي بانفجار مرفأ بيروت يصدر مذكرتي توقيف بحق قائد الجيش السابق") or {}).get("place") == "بيروت")
 chk("a fire IN the port stays on the port", (E.locate("حريق في مرفأ بيروت") or {}).get("place") == "مرفأ بيروت")
 chk("'عودة الهدوء إلى الكولا بعد توتر' is a calm report, not an incident", E.kind("لبنان.. عودة الهدوء إلى الكولا بعد توتر أعقب تظاهرة لحزب الله") is None)
+chk("'قرار بإخلاء العميد … بقضية مرفأ بيروت' is a release order (judicial), not an evacuation", E.kind('مراسلة الحدث: قرار بإخلاء العميد المتقاعد في الأمن العام "نجم الأحمدية" مع منع السفر بقضية مرفأ بيروت') == "doc")
+chk("...placed in Beirut, not on the port the case is named after", (E.locate("مراسلة الحدث: إخلاء سبيل وزير الداخلية السابق نهاد المشنوق بقضية مرفأ بيروت") or {}).get("place") == "بيروت")
+chk("an Israeli evacuation order is still humanitarian", E.kind("الجيش الإسرائيلي يطلب إخلاء بلدة يارين") == "hum")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
