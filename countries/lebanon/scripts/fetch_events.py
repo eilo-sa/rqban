@@ -205,6 +205,7 @@ def loc_clean(text):
     t = re.sub(norm(r"(?<![\w])بلا\s+(?:حدود|شروط|قيود|توقف|مقابل|هوادة|رجعة|جدوى|نهاية|سقف|أي|اي|ضوابط|استثناء|تردد|خوف)"), " ", t)   # 'سقف التحركات بلا حدود' (= without limits) is not the village of Bla   # 'الرامية إلى' (aimed at) is not the village of Ramiyeh   # 'بشأن' (= about) is never the village of Shan
     # 'بقضية انفجار مرفأ بيروت' / 'المحقق العدلي بانفجار مرفأ بيروت': the 2020 port-blast CASE names the port, the story (a court, a warrant) is in Beirut, not at the port
     t = re.sub(norm(r"(?:(?:ب|ل|في\s+)?(?:ال)?(?:انفجار|تفجير)|(?:ب|ل|في\s+)?(?:ال)?(?:قضية|ملف))\s+(?:ال)?مرفأ\s+(?=بيروت)"), " ", t)   # also 'بقضية مرفأ بيروت'
+    t = re.sub(norm(r"(?<![\w])حالات\s+(?=(?:ال)?(?:اختناق|إغماء|اغماء|تسمم|إصابة|اصابة|إصابات|ضيق|هلع|ذعر|نزوح|وفاة|فرار|توقيف|اعتقال|خطف|سرقة|طوارئ|إسعاف|اسعاف))"), " ", t)   # 'حالات اختناق بمحيط السراي' (= cases of choking) is not the village of Halat
     # 'نشاط رياضي قصير' (= a short activity) is not the village of Qusayr: only a word that introduces a place keeps it
     t = re.sub(norm(r"(?<![\w])(\S+)\s+قصير(?:ة|ه)?(?![\w])"), lambda m: m.group(0) if re.fullmatch(norm(r"(?:و)?(?:في|فى|ب|من|الى|إلى|على|عن|بلدة|قرية|منطقة|محيط|أطراف|اطراف|خراج|بلدتي|بلدات|قرى|و)"), m.group(1)) else m.group(1) + " ", t)
     if PORT_CASE.search(t): t = re.sub(norm(r"(?<![\w])(?:ب|في\s+|داخل\s+(?:حرم\s+)?)?(?:ال)?مرفأ(?:\s+بيروت)?(?![\w])"), " بيروت ", t)   # 'لم يكن يعلم بأمر النيترات بمرفأ بيروت', 'في قضية المرفأ': the case, not a spot at the port

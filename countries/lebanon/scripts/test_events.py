@@ -281,4 +281,8 @@ chk("...and 'لكل متهم في انفجار مرفأ بيروت الحق في
 chk("a blast IN the port today stays at the port", (E.locate("انفجار في مرفأ بيروت") or {}).get("place") == "مرفأ بيروت")
 chk("the indictment's finding on the 2020 blast ('… لم ينجم عن تفجير متعمد بل عن مفرقعات') is court news, not a blast", E.kind("مصدر رسمي لبناني للجزيرة: القرار الاتهامي يشير إلى أن انفجار مرفأ بيروت لم ينجم عن تفجير متعمد بل عن مفرقعات") == "doc")
 chk("'ما حصل في مرفأ بيروت في 4 آب' (the 2020 blast) is placed in Beirut, not on the port", (E.locate("معلومات MTV: القرار الاتهامي يقول إن ما حصل في مرفأ بيروت في 4 آب انفجار غير كامل ويعد غير مدبر") or {}).get("place") == "بيروت")
+_saved_h = dict(E.PL); E.PL[E.norm("حالات")] = [("حالات", 34.08421, 35.65847, "village")]; E.PL[E.norm("السراي الحكومي")] = [("السراي الحكومي", 33.8963, 35.5077, "landmark")]; E.PL_RX = E._rx(list(E.PL))
+chk("'حالات اختناق بمحيط السراي' (cases of choking) is at the Serail, not the village of Halat", (E.locate("مراسلة الجديد: حالات اختناق بمحيط السراي الحكومي جراء إلقاء القنابل المسيلة للدموع") or {}).get("place") == "السراي الحكومي")
+chk("...but 'غارة على بلدة حالات' is Halat", (E.locate("إشكال في بلدة حالات") or {}).get("place") == "حالات")
+E.PL.clear(); E.PL.update(_saved_h); E.PL_RX = E._rx(list(E.PL))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
