@@ -67,6 +67,7 @@ AFTER_BG = re.compile(r"^\s*(?:و)?بعد\s+[^\n]{3,80}?(?:\.{2,}|…|،|:)\s*")
 ANALYSIS = re.compile(norm(r"(?<![\w])(?:رسائل|رسالة|دلالات|أبعاد|ابعاد|قراءة في|خلفيات|ما وراء|ماذا وراء|تداعيات|كواليس|سيناريوهات|إلى الواجهة|الى الواجهة)(?![\w])"))
 ANALYSIS_LIVE = re.compile(norm(r"تستهدف|يستهدف|استهدفت|استهدف|تضرب|ضربت|اغارت|أغارت|على بلدة|على منطقة|على محيط|سقوط|قتلى|شهداء|جرحى|إصابة|اصابة"))
 # 'هدوء حذر في بيروت بعد ليلة من الاحتجاجات': a calm report, not an incident
+PLANNED = re.compile(norm(r"^(?:\S+\s+){0,4}?(?:من\s+)?(?:المرتقب|المتوقع|المقرر)\s+(?:أن|ان)\s"))
 CALM = re.compile(norm(r"^(?:\S+\s+){0,3}?(?:(?:هدوء|الهدوء)\s+(?:حذر|تام|يسود|نسبي|يخيم)|(?:عودة|عاد|يعود|تعود)\s+(?:ال)?هدوء)"))   # 'عودة الهدوء إلى الكولا بعد توتر': a calm report, not an incident
 # a party's source speaking to an outlet ('مصدر رفيع في حزب الله للLBCI: …') is a statement, not an incident
 PARTY_SRC = re.compile(norm(r"^(?:\S+\s+){0,3}?(?:في|من)\s+(?:حزب الله|حركة امل|حركة أمل|التيار الوطني الحر|القوات اللبنانية|الحزب)\s*[^:\n]{0,15}:"))
@@ -86,6 +87,7 @@ def kind(t):
     if m and len(t) - m.end() >= 10: t = t[m.end():]
     raw = t; t = UNIT_NAME.sub(" ", norm(t))   # 'خبير متفجرات من وحدة الشرطة القضائية فجّر قنبلة ألقاها محتجون': a unit's name is not a report or a statement
     if NONSEC.search(t): return None
+    if PLANNED.search(t) and not LIVE_RX.search(t): return None   # 'من المرتقب أن يشارك ماكرون… وأن تقام مراسم… تكريما لذكرى': a visit's programme, still to happen
     if WEATHER_CLOSE.search(t): return None   # 'طريق ترشيش زحلة مقطوعة بسبب تراكم الثلوج': a road shut by snow/storm is traffic news, not a security closure
     if REPORT_RX.search(t) and not LIVE_RX.search(t): return None if TALK.search(t) else "doc"   # a politician's statement that mentions an investigation is a statement, not a report marker   # a report / court / investigation about something: its own marker, never an attack
     if heard_only(raw): return "boom"   # explosions heard, cause not named: «دوي انفجارات — السبب غير معروف» (owner, 15 Dec), absorbed later by the cause report
@@ -200,6 +202,8 @@ def loc_clean(text):
     t = re.sub(norm(r"(?<![\w])بلا\s+(?:حدود|شروط|قيود|توقف|مقابل|هوادة|رجعة|جدوى|نهاية|سقف|أي|اي|ضوابط|استثناء|تردد|خوف)"), " ", t)   # 'سقف التحركات بلا حدود' (= without limits) is not the village of Bla   # 'الرامية إلى' (aimed at) is not the village of Ramiyeh   # 'بشأن' (= about) is never the village of Shan
     # 'بقضية انفجار مرفأ بيروت' / 'المحقق العدلي بانفجار مرفأ بيروت': the 2020 port-blast CASE names the port, the story (a court, a warrant) is in Beirut, not at the port
     t = re.sub(norm(r"(?:(?:ب|ل|في\s+)?(?:ال)?(?:انفجار|تفجير)|(?:ب|ل|في\s+)?(?:ال)?(?:قضية|ملف))\s+(?:ال)?مرفأ\s+(?=بيروت)"), " ", t)   # also 'بقضية مرفأ بيروت'
+    # 'نشاط رياضي قصير' (= a short activity) is not the village of Qusayr: only a word that introduces a place keeps it
+    t = re.sub(norm(r"(?<![\w])(\S+)\s+قصير(?:ة|ه)?(?![\w])"), lambda m: m.group(0) if re.fullmatch(norm(r"(?:و)?(?:في|فى|ب|من|الى|إلى|على|عن|بلدة|قرية|منطقة|محيط|أطراف|اطراف|خراج|بلدتي|بلدات|قرى|و)"), m.group(1)) else m.group(1) + " ", t)
     return t
 
 def locate(text):

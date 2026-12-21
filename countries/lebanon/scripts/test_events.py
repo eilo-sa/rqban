@@ -265,4 +265,11 @@ chk("'قرار بإخلاء العميد … بقضية مرفأ بيروت' is 
 chk("...placed in Beirut, not on the port the case is named after", (E.locate("مراسلة الحدث: إخلاء سبيل وزير الداخلية السابق نهاد المشنوق بقضية مرفأ بيروت") or {}).get("place") == "بيروت")
 chk("an Israeli evacuation order is still humanitarian", E.kind("الجيش الإسرائيلي يطلب إخلاء بلدة يارين") == "hum")
 chk("an arrest 'على خلفية تفجير مرفأ بيروت' is part of the judicial file, not a clash", E.kind("مصدر لبناني للحدث: توقيف عباس إبراهيم مدير عام الأمن العام السابق بمستشفى CMC على خلفية تفجير مرفأ بيروت") == "doc")
+_saved_q = dict(E.PL); E.PL[E.norm("قصير")] = [("قصير", 34.60583, 36.2389, "village")]; E.PL_RX = E._rx(list(E.PL))
+_mac = "معلومات الLBCI: من المرتقب أن يشارك ماكرون في نشاط رياضي قصير مع العسكريين الموجودين في القاعدة وأن تقام مراسم أرادها بشكل خاص تتمثل في وضع إكليل من الزهور تكريما لذكرى الجنود الفرنسيين الذين سقطوا في لبنان"
+chk("a visit programme ('من المرتقب أن يشارك ماكرون…') is not an incident", E.kind(_mac) is None)
+chk("'نشاط رياضي قصير' (short) is not the village of Qusayr", (E.locate(_mac) or {}).get("place") != "قصير")
+chk("...but 'غارة على بلدة قصير' is", (E.locate("غارة على بلدة قصير") or {}).get("place") == "قصير")
+chk("...and 'قصف مدفعي في قصير'", (E.locate("قصف مدفعي في قصير") or {}).get("place") == "قصير")
+E.PL.clear(); E.PL.update(_saved_q); E.PL_RX = E._rx(list(E.PL))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
