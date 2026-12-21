@@ -264,4 +264,5 @@ chk("'عودة الهدوء إلى الكولا بعد توتر' is a calm repor
 chk("'قرار بإخلاء العميد … بقضية مرفأ بيروت' is a release order (judicial), not an evacuation", E.kind('مراسلة الحدث: قرار بإخلاء العميد المتقاعد في الأمن العام "نجم الأحمدية" مع منع السفر بقضية مرفأ بيروت') == "doc")
 chk("...placed in Beirut, not on the port the case is named after", (E.locate("مراسلة الحدث: إخلاء سبيل وزير الداخلية السابق نهاد المشنوق بقضية مرفأ بيروت") or {}).get("place") == "بيروت")
 chk("an Israeli evacuation order is still humanitarian", E.kind("الجيش الإسرائيلي يطلب إخلاء بلدة يارين") == "hum")
+chk("an arrest 'على خلفية تفجير مرفأ بيروت' is part of the judicial file, not a clash", E.kind("مصدر لبناني للحدث: توقيف عباس إبراهيم مدير عام الأمن العام السابق بمستشفى CMC على خلفية تفجير مرفأ بيروت") == "doc")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
