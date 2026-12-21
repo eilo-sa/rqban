@@ -118,4 +118,11 @@ fe._DI, fe._GI = _saved_di, _saved_gi
 # 17 a compound bearing ('الجبهة الشمالية الغربية', also typed 'الشمالة الغربية') puts the spot north-west of Taiz city
 r = fe.locate("للقوات الحكومية اليمنية: أحبطنا محاولة تسلل للحوثيين في الجبهة الشمالة الغربية لمدينة تعز", "clash")
 check(r and r[0] == "مدينة تعز" and r[1] > 13.59 and r[2] < 44.0, "the north-western front of Taiz city: %s" % (r,))
+# 18 a named front with a bearing of Taiz ('جبهة الدفاع الجوي غربي تعز') is the city's west front, not the governorate's far west coast
+r = fe.locate("القوات الحكومية اليمنية: قواتنا صدت خلال الليل 3 هجمات متتالية للحوثيين على جبهة الدفاع الجوي غربي تعز", "clash")
+check(r and r[0] == "مدينة تعز" and r[2] < 44.0 and abs(r[2] - 44.0178) < .1, "named front west of Taiz -> west of the city: %s" % (r,))
+r = fe.locate("معارك في جبهة مقبنة غربي تعز", "clash")
+check(r and r[0].startswith("مقبنة"), "a named district front keeps its district: %s" % (r,))
+r = fe.locate("هجوم على جبهة الدفاع الجوي غربي محافظة تعز", "clash")
+check(r and r[0] != "مدينة تعز", "'غربي محافظة تعز' is the governorate, not the city: %s" % (r,))
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

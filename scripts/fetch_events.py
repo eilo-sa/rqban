@@ -249,6 +249,8 @@ def alt_at(lat, lon):
 
 TAIZ_CITY = (13.5789, 44.0178)
 CITY_FRONT = re.compile(r"(?:الجبهة|الجبهات|جبهة|جبهات|الأحياء|الاحياء|أحياء|احياء|الحارات|حارات)\s+((?:ال)?(?:شرقي|غربي|شمالي|جنوبي|شمال)(?:ة|ه)(?:\s+(?:ال)?(?:شرقي|غربي|شمالي|جنوبي)(?:ة|ه))?)\s+(?:ل|في\s+)?(?:(?:ال)?مدينة\s+(?:ال)?تعز|تعز(?![\w])(?!.*محافظة\s+تعز))")   # 'الجبهة الغربية لتعز' (no 'محافظة'): the city's front
+# 'جبهة الدفاع الجوي غربي تعز': a NAMED front with a bearing of Taiz is one of the city's fronts (used only when no place was found, so 'جبهة مقبنة غربي تعز' keeps its district)
+NAMED_FRONT = re.compile(r"(?:جبهة|جبهات)\s+(?:(?!(?:ال)?(?:شرق|غرب|شمال|جنوب))\S+\s+){1,3}?((?:ال)?(?:شرق|غرب|شمال|جنوب)(?:ي|ية|يه)?)\s+(?:(?:ال)?مدينة\s+(?:ال)?)?تعز(?![\w])(?!.*محافظة\s+تعز)")
 CITY_DIR = re.compile(r"((?:(?:و)?(?:شمال|جنوب|شرق|غرب)\w*\s*){1,3})(?:ال)?مدينة\s+(?:ال)?تعز(?![\w])")
 NAMED_SNAP = .05
 TAIZ_GOV_WIDE = re.compile(r"محافظ[ةه]\s+(?:ال)?تعز|محافظات|ريف\s+(?:ال)?تعز|مديريات|الساحل\s+الغربي")
@@ -774,6 +776,7 @@ def locate(text, k, force_tgt=False):
     # 'الجبهة الشرقية لمدينة تعز': a few km out of the city on that side
     # 'منطقة عراعر بالجبهة الشمالية لمدينة تعز': the text ties the spot to the city's front, so a same-named village far out in the governorate is a homonym
     cf = CITY_FRONT.search(text) if (n == "تعز" and lv == 1 or lv == 2 and km_between(la0, lo0, TAIZ_CITY[0], TAIZ_CITY[1]) > 15 and "تعز" in govs) and not bp else None
+    if not cf and n == "تعز" and lv == 1 and not bp: cf = NAMED_FRONT.search(text)
     if cf:
         dy = dx = 0   # 'الجبهة الشمالية الغربية' (also typed 'الشمالة الغربية'): both bearings add up
         for w in cf.group(1).split():
