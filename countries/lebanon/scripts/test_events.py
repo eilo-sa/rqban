@@ -272,4 +272,7 @@ chk("'نشاط رياضي قصير' (short) is not the village of Qusayr", (E.lo
 chk("...but 'غارة على بلدة قصير' is", (E.locate("غارة على بلدة قصير") or {}).get("place") == "قصير")
 chk("...and 'قصف مدفعي في قصير'", (E.locate("قصف مدفعي في قصير") or {}).get("place") == "قصير")
 E.PL.clear(); E.PL.update(_saved_q); E.PL_RX = E._rx(list(E.PL))
+chk("the prosecutor's brief in the port-blast case ('مطالعة… عند انفجار مرفأ بيروت') is a judicial file, not a clash", E.kind("مطالعة للمحامي التمييزي محمد صعب:كمية النيترات في العنبر عند انفجار مرفأ بيروت قدرت ب 2750 طنا") == "doc")
+chk("...and is placed in Beirut, not on the port", (E.locate("مطالعة للمحامي التمييزي محمد صعب:كمية النيترات في العنبر عند انفجار مرفأ بيروت قدرت ب 2750 طنا") or {}).get("place") != "مرفأ بيروت")
+chk("the PM on 'أهالي ضحايا انفجار مرفأ بيروت' is a statement, never a clash", E.kind("رئيس وزراء لبنان: أهالي ضحايا انفجار مرفأ بيروت انتظروا هذه اللحظة منذ6 سنوات") in (None, "doc"))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
