@@ -280,4 +280,5 @@ chk("...also 'في قضية المرفأ'", (E.locate("مصادر الحدث: ح
 chk("...and 'لكل متهم في انفجار مرفأ بيروت الحق في محاكمة' is never a clash", E.kind("رئيس وزراء لبنان: سيكون لكل متهم في انفجار مرفأ بيروت الحق في محاكمة عادلة") != "clash")
 chk("a blast IN the port today stays at the port", (E.locate("انفجار في مرفأ بيروت") or {}).get("place") == "مرفأ بيروت")
 chk("the indictment's finding on the 2020 blast ('… لم ينجم عن تفجير متعمد بل عن مفرقعات') is court news, not a blast", E.kind("مصدر رسمي لبناني للجزيرة: القرار الاتهامي يشير إلى أن انفجار مرفأ بيروت لم ينجم عن تفجير متعمد بل عن مفرقعات") == "doc")
+chk("'ما حصل في مرفأ بيروت في 4 آب' (the 2020 blast) is placed in Beirut, not on the port", (E.locate("معلومات MTV: القرار الاتهامي يقول إن ما حصل في مرفأ بيروت في 4 آب انفجار غير كامل ويعد غير مدبر") or {}).get("place") == "بيروت")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
