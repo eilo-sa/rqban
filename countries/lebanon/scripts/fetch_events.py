@@ -68,6 +68,7 @@ ANALYSIS = re.compile(norm(r"(?<![\w])(?:رسائل|رسالة|دلالات|أب
 ANALYSIS_LIVE = re.compile(norm(r"تستهدف|يستهدف|استهدفت|استهدف|تضرب|ضربت|اغارت|أغارت|على بلدة|على منطقة|على محيط|سقوط|قتلى|شهداء|جرحى|إصابة|اصابة"))
 # 'هدوء حذر في بيروت بعد ليلة من الاحتجاجات': a calm report, not an incident
 PORT_CASE = re.compile(norm(r"(?:انفجار|تفجير)\s+(?:ال)?مرفأ|(?:قضية|القضية|ملف)\s+(?:ال)?مرفأ|نيترات|النيترات|البيطار|(?:انفجار|تفجير)\s+[٤4]\s+آب"))   # the 2020 port-blast CASE: its news is court news in Beirut
+PORT_LIVE = re.compile(norm(r"غارة|غارات|قصف|اشتباك|مسير|درون|الآن|منذ قليل|حاليا"))
 PLANNED = re.compile(norm(r"^(?:\S+\s+){0,4}?(?:من\s+)?(?:المرتقب|المتوقع|المقرر)\s+(?:أن|ان)\s"))
 CALM = re.compile(norm(r"^(?:\S+\s+){0,3}?(?:(?:هدوء|الهدوء)\s+(?:حذر|تام|يسود|نسبي|يخيم)|(?:عودة|عاد|يعود|تعود)\s+(?:ال)?هدوء)"))   # 'عودة الهدوء إلى الكولا بعد توتر': a calm report, not an incident
 # a party's source speaking to an outlet ('مصدر رفيع في حزب الله للLBCI: …') is a statement, not an incident
@@ -90,7 +91,8 @@ def kind(t):
     if NONSEC.search(t): return None
     if PLANNED.search(t) and not LIVE_RX.search(t): return None   # 'من المرتقب أن يشارك ماكرون… وأن تقام مراسم… تكريما لذكرى': a visit's programme, still to happen
     if WEATHER_CLOSE.search(t): return None   # 'طريق ترشيش زحلة مقطوعة بسبب تراكم الثلوج': a road shut by snow/storm is traffic news, not a security closure
-    if (REPORT_RX.search(t) or PORT_CASE.search(t)) and not LIVE_RX.search(t): return None if TALK.search(t) else "doc"   # a politician's statement that mentions an investigation is a statement, not a report marker   # a report / court / investigation about something: its own marker, never an attack
+    if (REPORT_RX.search(t) or PORT_CASE.search(t)) and not LIVE_RX.search(t): return None if TALK.search(t) else "doc"
+    if PORT_CASE.search(t) and not PORT_LIVE.search(t): return None if TALK.search(t) else "doc"   # 'القرار الاتهامي: انفجار مرفأ بيروت لم ينجم عن تفجير متعمد بل عن مفرقعات': the 2020 blast's cause, a court finding   # a politician's statement that mentions an investigation is a statement, not a report marker   # a report / court / investigation about something: its own marker, never an attack
     if heard_only(raw): return "boom"   # explosions heard, cause not named: «دوي انفجارات — السبب غير معروف» (owner, 15 Dec), absorbed later by the cause report
     for key, rx, need, no in EXT_KINDS:   # dashboard-defined kinds first
         if rx.search(raw) and (not need or need.search(raw)) and not (no and no.search(raw)): return key
