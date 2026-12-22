@@ -10,6 +10,20 @@ sys.path.insert(0, HERE)
 import ps_events as E
 KEEP_H = 72
 RADIUS = {1: 2, 2: 6, 3: 25, 4: 80}   # 4 = only the state is named: its centre, a wide ring
+DUP_H = 1.5   # the same kind at the same place within 1.5 h = one incident, across every fetch (owner, 22 Dec)
+def _ts(e): return datetime.fromisoformat(e["t"].replace("Z", "+00:00"))
+def merge_runs(ev):
+    """ONE event per incident across every fetch, not only inside one batch: a later report of the same incident (same kind,
+    same place, within DUP_H of the first report) adds its outlet to the first report instead of adding a new pin."""
+    out = []
+    for e in sorted(ev, key=lambda e: e["t"]):
+        for o in out:
+            if o["type"] == e["type"] and o["place"] == e["place"] and abs((_ts(e) - _ts(o)).total_seconds()) < DUP_H * 3600:
+                for s_ in (e.get("srcs") or [e.get("src")]):
+                    if s_ and s_ not in o["srcs"]: o["srcs"].append(s_)
+                break
+        else: out.append(e)
+    return out
 
 def kind(h): return E.kind(h)
 def place(h):
@@ -29,7 +43,7 @@ def build(items, now):
              "approx": RADIUS.get(p["acc"], 25), "gov": None, "actors": ev["actors"]}
         for o in out:   # the same incident from several outlets = ONE event (same kind, same place, within 6 h)
             dt = abs((datetime.fromisoformat(e["t"].replace("Z", "+00:00")) - datetime.fromisoformat(o["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
-            if o["type"] == e["type"] and o["place"] == e["place"] and dt < 6:
+            if o["type"] == e["type"] and o["place"] == e["place"] and dt < DUP_H:
                 if e["src"] not in o["srcs"]: o["srcs"].append(e["src"])
                 break
         else: out.append(e)
@@ -54,7 +68,12 @@ def main():
         try: age = (now - datetime.fromisoformat(e["t"].replace("Z", "+00:00"))).total_seconds() / 3600
         except Exception: continue
         if e["id"] in have or age >= KEEP_H: continue
-        if E.kind(e.get("title", "")): ev.append(e)
+        n = E.event(e.get("title", ""))
+        if not n: continue
+        if n["place"]:   # re-read with today's rules: a better kind or a more exact place replaces the old one
+            p = n["place"]; e.update({"type": n["kind"], "place": p["ar"], "lat": p["lat"], "lon": p["lon"], "prec": 1 if p["acc"] == 1 else 2 if p["acc"] < 4 else 3, "approx": RADIUS.get(p["acc"], 25), "side": E.side_at(p["lon"], p["lat"])})
+        ev.append(e)
+    ev = merge_runs(ev)
     ev.sort(key=lambda e: e["t"], reverse=True)
     try:
         sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts")); import review_core; review = review_core.apply(ev[:80], country="palestine")

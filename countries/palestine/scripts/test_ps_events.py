@@ -29,5 +29,20 @@ chk("strip only: wide ring", e and e["place"] and e["place"]["acc"] == 4)
 chk("gaza east is occupation zone", E.side_at(34.535, 31.535) == "hou")
 chk("gaza city centre outside", E.side_at(34.445, 31.515) == "gov")
 chk("west bank no zones", E.side_at(35.28, 32.21) is None)
+# owner, 22 Dec: statements and analysis are not incidents; a hospital is the source, not the place; «مناطق متفرقة» = the Strip
+PL = lambda h: (E.event(h) or {}).get("place") and E.event(h)["place"]["ar"]
+chk("minister calls for", K("بارو يدعو لانسحاب إسرائيل من لبنان ويدين التوسع المحموم للاستيطان في الضفة الغربية حيث شن الجيش الإسرائيلي هجوما بريا ردا على هجمات صاروخية") is None)
+chk("press conference", K("خلال مؤتمر صحفي مع نظيره الإسرائيلي.. وزير خارجية فرنسا: قصف المدنيين في غزة أمر غير مقبول") is None)
+chk("analysis «despite»", K("رغم تعهد آيزنكوت بتنفيذ اتفاق وقف إطلاق النار.. الغارات الإسرائيلية تواصل حصد الأرواح في غزة") is None)
+chk("hospital is the source", PL("مصدر طبي بمستشفى الشفاء: 3 شهداء ومصابون في غارة إسرائيلية استهدفت مواطنين جنوب مدينة غزة") == "غزة")
+chk("hospital source, place after it", PL("مستشفى شهداء الأقصى: مصابان بنيران الاحتلال خارج مناطق سيطرته شرقي دير البلح وسط قطاع غزة") == "دير البلح")
+chk("scattered areas = the Strip", PL("قتلت غارات جوية إسرائيلية 8 فلسطينيين في مناطق متفرقة من قطاع غزة بالتزامن مع زيارة الوزير إلى معبر كرم أبو سالم") == "قطاع غزة")
+chk("reporter prefix still an event", K("مراسل الجزيرة: غارة إسرائيلية تستهدف شقة سكنية غرب مدينة غزة") == "air")
+chk("settlers attack still an event", K("مراسلة الجزيرة: مستوطنون يهاجمون منازل فلسطينيين في بلدة بورين جنوب نابلس بالضفة الغربية") == "cas")
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location("ps_fetch_events", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fetch_events.py")); F = _iu.module_from_spec(_sp); _sp.loader.exec_module(F)
+ev = [{"id": a, "t": t, "type": "shl", "place": "حي التفاح", "srcs": [s_]} for a, t, s_ in (("a", "2026-12-21T07:18:00Z", "x"), ("b", "2026-12-21T07:41:00Z", "y"), ("c", "2026-12-21T07:49:00Z", "z"), ("d", "2026-12-21T10:30:00Z", "x"))]
+m = F.merge_runs(ev)
+chk("three reports in half an hour = one pin", [e["id"] for e in m] == ["a", "d"] and set(m[0]["srcs"]) == {"x", "y", "z"})
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")

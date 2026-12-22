@@ -37,8 +37,13 @@ def actors(t):
     t = norm(t); return [a for a, rx in ACTORS if rx.search(t)]
 
 CEASE = R(r"(?:اتفاق\s+)?وقف\s+(?:ال)?(?:اطلاق\s+(?:ال)?نار|النار|الحرب)")
+LEAD_TALK = R(r"يدعو|تدعو|يدين|تدين|يحث|تحث|يطالب|تطالب|يرحب|ترحب|مؤتمر صحفي|خلال مؤتمر|رغم تعهد|رغم اتفاق|في تصريح|في كلمه|علي المجتمع الدولي|نطالب|نناشد|يناشد|تناشد")
+def _lead(t):
+    body = t.split(":", 1)[1] if ":" in t[:70] else t   # after a source prefix («مراسل الجزيرة:»), the sentence itself
+    return " ".join(t.split()[:7]) + " | " + " ".join(body.split()[:5])
 def kind(text):
     t = CEASE.sub(" ", norm(text))
+    if LEAD_TALK.search(_lead(t)): return None
     if re.search(r"متاثر\w*\s+(?:ب)?(?:اصاب|جراح)", t) and re.search(r"سابق|سابقه|قبل\s+(?:ايام|اسابيع|اشهر)", t): return None   # died of an earlier strike
     if OTHER.search(t) and not place(text): return None   # another arena, no place here: that room's event
     if any(int(n) >= 20 for n in TALLY.findall(text or "")): return None
@@ -58,7 +63,16 @@ for p in _P["places"]:
     _add(p["ar"], p)
 for pr in _P["provinces"]: _add(pr["ar"], {"ar": pr["ar"], "k": "province", "acc": 4, "lat": pr.get("lat"), "lon": pr.get("lon")})
 ALIAS = {"غزه": "قطاع غزة", "الضفه": "الضفة الغربية", "شمال غزه": "بيت لاهيا", "مدينه غزه": "غزة"}
+SRC_PRE = R(r"^\s*(?:مصدر|مصادر|مستشفي|مجمع|مراسل|مراسله|الاسعاف|الهلال|وزاره|الدفاع المدني|جهاز|مدير|المدير|رئيس|الناطق|المتحدث)[^:]{0,60}:")
+MULTI = R(r"مناطق (?:متفرقه|عده|مختلفه)|عده مناطق|انحاء (?:متفرقه من )?(?:القطاع|قطاع غزه)")
 def place(text):
+    n = norm(text); m = SRC_PRE.search(n)
+    if m:   # «مصدر طبي بمستشفى الشفاء: … جنوب مدينة غزة»: the place is in the report, not in its source
+        p = _place(n[m.end():])
+        if p: return p
+    if MULTI.search(n) and re.search(r"غزه|القطاع", n): return _place("قطاع غزة")
+    return _place(text)
+def _place(text):
     t = " " + norm(text) + " "
     hits = []
     for key, ps in PLACES.items():
