@@ -172,4 +172,6 @@ chk("'محاور' (front axes) is never indexed as a village", F.norm("محاو�
 chk("a spokesman's policy statement ('عمليات الجيش تقتصر على استهداف الوسائل القتالية… في مدينة تعز') is not an incident", F.kind("قال الناطق الرسمي باسم القوات المسلحة اليمنية العقيد الركن ماجد النزيلي إن عمليات الجيش تقتصر على استهداف الوسائل القتالية أو اللوجستية التي قال إنها تمول حرب الحوثيين على اليمنيين، لا سيما في مدينة تعز، حيث اتهمهم بقتل المدنيين ومحاصرتهم.") is None)
 chk("a denial ('لا صحة لما تروجه الميليشيا') is not an incident", F.kind("القوات المسلحة اليمنية: لا صحة لما تروجه ميليشيا الحوثي بشأن استهداف منشآت مدنية") is None)
 chk("a repelled attack reported by the forces stays a clash", F.kind("القوات الحكومية: صد هجوم حوثي على مواقع الجيش في جبهة الكدحة") == "clash")
+chk("a government comment ('واشنطن: مقتل … في تعز يكشف همجية الحوثيين') is a statement, not an incident", F.kind("واشنطن: مقتل خوزران الجرادي في تعز يكشف همجية الحوثيين") is None)
+chk("...while a killing by Houthi shelling stays a clash", F.kind("مقتل مدني بقصف حوثي في تعز") == "clash")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
