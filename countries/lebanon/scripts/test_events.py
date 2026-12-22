@@ -297,4 +297,5 @@ _m2 = dict(_m1, id="m2", t="2026-12-22T16:56:24Z", lat=33.8965, lon=35.5065, pla
 _mv = [dict(_m1, srcs=list(_m1["srcs"])), dict(_m2, srcs=list(_m2["srcs"]))]; E.consolidate(_mv)
 chk("a merged event that takes the better place also shows the text naming it (else sanity drops it)", len(_mv) == 1 and _mv[0]["place"] == "وسط بيروت" and E.sanity(_mv[0]) is None)
 chk("'مناصرو حزب الله نفذوا مسيرة بالدراجات النارية جابت شوارع بيروت… للمطالبة' is the march, not a statement", E.kind('الوكالة الوطنية للإعلام: مناصرو "حزب الله" نفذوا مسيرة بالدراجات النارية جابت شوارع بيروت وتوقفت أمام الجامعة الأميركية للمطالبة بطرد السفير الأميركي') == "unrest")
+chk("supporters burning the ambassador's pictures in front of the Serail is a protest act (unrest)", E.kind('مناصرو "حزب الله" يحرقون صور السفير الأميركي ميشال عيسى أمام السراي الحكومي في بيروت') == "unrest")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
