@@ -174,4 +174,6 @@ chk("a denial ('لا صحة لما تروجه الميليشيا') is not an inc
 chk("a repelled attack reported by the forces stays a clash", F.kind("القوات الحكومية: صد هجوم حوثي على مواقع الجيش في جبهة الكدحة") == "clash")
 chk("a government comment ('واشنطن: مقتل … في تعز يكشف همجية الحوثيين') is a statement, not an incident", F.kind("واشنطن: مقتل خوزران الجرادي في تعز يكشف همجية الحوثيين") is None)
 chk("...while a killing by Houthi shelling stays a clash", F.kind("مقتل مدني بقصف حوثي في تعز") == "clash")
+chk("a casualty tally of the fronts ('178 قتيلا وجريحا في صفوف ميليشيا الحوثي بمواجهات تعز') is a tally, not a new marker", F.kind("178 قتيلا وجريحا في صفوف ميليشيا الحوثي بمواجهات تعز") is None)
+chk("...while a strike that kills 25 is still an incident", F.kind("غارة على سوق في صعدة تقتل 25 مدنيا") is not None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
