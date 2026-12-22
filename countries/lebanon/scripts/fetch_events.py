@@ -69,6 +69,8 @@ ANALYSIS_LIVE = re.compile(norm(r"تستهدف|يستهدف|استهدفت|اس�
 # 'هدوء حذر في بيروت بعد ليلة من الاحتجاجات': a calm report, not an incident
 PORT_CASE = re.compile(norm(r"(?:قرار|القرار|قضية|القضية|ملف|ضحايا|جريمة|أهالي|اهالي|محاكمة)\s+(?:ال)?(?:انفجار|تفجير)\s+بيروت|(?:انفجار|تفجير)\s+(?:ال)?مرفأ|(?:قضية|القضية|ملف)\s+(?:ال)?مرفأ|نيترات|النيترات|البيطار|(?<![\d٠-٩])[٤4]\s+آب"))   # the 2020 port-blast CASE: its news is court news in Beirut
 PORT_LIVE = re.compile(norm(r"غارة|غارات|قصف|اشتباك|مسير|درون|الآن|منذ قليل|حاليا"))
+VENUE_STMT = re.compile(norm(r"^(?:\S+\s+){1,3}?من\s+(?:قصر\s+)?(?:السرايا|السراي|بعبدا|عين التينة|معراب|بيت الوسط|كليمنصو|الصيفي|ميرنا الشالوحي|ساحة النجمة|بكركي|دار الفتوى)\s*:"))
+PARTY_STMT = re.compile(norm(r"^(?:حزب\s+)?(?:الكتائب|الكتائب اللبنانية|القوات اللبنانية|التيار الوطني الحر|حركة أمل|تيار المستقبل|الحزب التقدمي الاشتراكي|الحزب الشيوعي)\s*:"))
 PLANNED = re.compile(norm(r"^(?:\S+\s+){0,4}?(?:من\s+)?(?:المرتقب|المتوقع|المقرر)\s+(?:أن|ان)\s"))
 CALM = re.compile(norm(r"^(?:\S+\s+){0,3}?(?:(?:هدوء|الهدوء)\s+(?:حذر|تام|يسود|نسبي|يخيم)|(?:عودة|عاد|يعود|تعود)\s+(?:ال)?هدوء)"))   # 'عودة الهدوء إلى الكولا بعد توتر': a calm report, not an incident
 # a party's source speaking to an outlet ('مصدر رفيع في حزب الله للLBCI: …') is a statement, not an incident
@@ -89,6 +91,7 @@ def kind(t):
     if m and len(t) - m.end() >= 10: t = t[m.end():]
     raw = t; t = UNIT_NAME.sub(" ", norm(t))   # 'خبير متفجرات من وحدة الشرطة القضائية فجّر قنبلة ألقاها محتجون': a unit's name is not a report or a statement
     if NONSEC.search(t): return None
+    if VENUE_STMT.search(t) or PARTY_STMT.search(t): return None   # 'البعريني من السرايا: نؤكد…', 'الكتائب: القرار الاتهامي… خطوة': a politician / party speaking, not an incident
     if PLANNED.search(t) and not LIVE_RX.search(t): return None   # 'من المرتقب أن يشارك ماكرون… وأن تقام مراسم… تكريما لذكرى': a visit's programme, still to happen
     if WEATHER_CLOSE.search(t): return None   # 'طريق ترشيش زحلة مقطوعة بسبب تراكم الثلوج': a road shut by snow/storm is traffic news, not a security closure
     if (REPORT_RX.search(t) or PORT_CASE.search(t)) and not LIVE_RX.search(t): return None if TALK.search(t) else "doc"

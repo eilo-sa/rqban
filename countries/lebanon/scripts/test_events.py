@@ -287,4 +287,7 @@ chk("...but 'غارة على بلدة حالات' is Halat", (E.locate("إشكا
 E.PL.clear(); E.PL.update(_saved_h); E.PL_RX = E._rx(list(E.PL))
 chk("'نقيب المحامين عن قرار انفجار بيروت: فترة السجن ستكون قصيرة' is court news, not a clash", E.kind("نقيب المحامين عن قرار انفجار بيروت: فترة السجن ستكون قصيرة") in (None, "doc"))
 chk("'رئيس مجلس النواب نبيه بري أجرى اتصالات' is a title, not the parliament building", (E.locate('"ما تلعبوا معي".. بري أبلغ المعنيين!أفادت صحيفة "الديار" بأن رئيس مجلس النواب نبيه بري أجرى اتصالات بالمعنيين بملف انفجار مرفأ بيروت') or {}).get("place") != "مجلس النواب")
+chk("'البعريني من السرايا: نؤكد…' is a politician's statement, not unrest", E.kind("البعريني من السرايا: نؤكد الوقوف إلى جانب مواقف سلام ومسؤولية أحداث بيروت تقع على من دعا إلى التظاهر والتحشيد وأطلق النار") is None)
+chk("'الكتائب: القرار الاتهامي… خطوة' is a party statement, not a marker", E.kind("الكتائب: القرار الاتهامي في جريمة انفجار مرفأ بيروت خطوة على طريق إنهاء الإفلات من العقاب") is None)
+chk("...but a clash in a village is still a clash", E.kind("اشتباك مسلح في بلدة عرسال") == "clash")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
