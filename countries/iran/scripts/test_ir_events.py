@@ -37,5 +37,27 @@ chk("mines hit tankers", K("الحرس الثوري الإيراني يعلن إ
 chk("houthi item is not Iran", K("السعودية تعلن إحباط هجوم حوثي على الرياض وإيران تهدد باستهداف السفن") is None)
 chk("diplomat statement", K("المتحدث باسم الخارجية الفرنسية: نعمل على إعادة الوضع الطبيعي للملاحة في مضيق هرمز") is None)
 chk("summit is not an event", K("ترمب: ناقشنا في قمة مجموعة العشرين قضايا إيران") is None)
+# owner, 22 Dec (Hormuz is the priority): drones destroyed, attacks on Iranian towns, tanker hits, round-ups, exact places
+PL = lambda s: (E.event(s) or {}).get("place") and E.event(s)["place"]["ar"]
+chk("drone destroyed", K("الجيش الإيراني: تدمير طائرة أمريكية مسيرة من نوع إم كيو إم ١٧٠ غربي مضيق هرمز") == "intercept")
+chk("attack on jask", K("الحرس الثوري الإيراني: استهدفنا موقعا أمريكيا في قاعدة علي السالم بالكويت ردا على عدوان أمريكي فاشل على جاسك") == "strike"
+    and PL("الحرس الثوري الإيراني: استهدفنا موقعا أمريكيا في قاعدة علي السالم بالكويت ردا على عدوان أمريكي فاشل على جاسك") == "جاسك")
+chk("tanker hit by projectile is naval", K("هيئة بحرية بريطانية: إخماد حريق في ناقلة بعد تعرضها لمقذوف مجهول في مضيق هرمز") == "naval")
+chk("ship master report is naval", K("هيئة عمليات التجارة البحرية البريطانية: ربان سفينة في مضيق هرمز أفاد بتعرضها لضربة من مقذوف مجهول ما أدى لحريق") == "naval")
+chk("tankers ablaze after explosions is naval, not heard-only", K("إعلام إيراني: اشتعال نيران ب4 ناقلات نفط عقب انفجارات في مضيق هرمز") == "naval")
+chk("round-up of two days is not a new event", K("أعلنت إيران في بيانين منفصلين يومي الأحد والاثنين أن 3 ناقلات نفط اشتعلت فيها النيران بعد اصطدامها بألغام في مضيق هرمز") is None)
+chk("warship moving", K("مدمرة إيرانية تعبر مضيق هرمز باتجاه خليج عمان") == "mov" and PL("مدمرة إيرانية تعبر مضيق هرمز باتجاه خليج عمان") == "مضيق هرمز")
+chk("safadasht, not tehran", PL("رئيس جهاز القضاء بمحافظة طهران: مقتل شخصين في انفجار سيارة في منطقة صفا دشت غربي العاصمة") == "صفادشت")
+chk("two cities stay unplaced", PL("انفجار في طهران وأصفهان") is None)
+chk("heard only stays boom", K("سماع دوي انفجارات في بندر عباس") == "boom")
+# one incident = one pin across fetches
+import importlib.util as _iu
+_sp = _iu.spec_from_file_location("ir_fetch_events", os.path.join(os.path.dirname(os.path.abspath(__file__)), "fetch_events.py")); F = _iu.module_from_spec(_sp); _sp.loader.exec_module(F)
+ev = [{"id": str(i), "t": "2026-12-20T1%d:0%d:00Z" % (1 + i // 6, i % 6), "type": "blast", "place": "طهران", "srcs": ["s%d" % (i % 3)]} for i in range(9)]
+ev += [{"id": "x", "t": "2026-12-20T20:00:00Z", "type": "blast", "place": "طهران", "srcs": ["s9"]}, {"id": "y", "t": "2026-12-20T11:30:00Z", "type": "naval", "place": "مضيق هرمز", "srcs": ["s1"]}]
+m = F.merge_runs(ev)
+chk("nine reports of one blast = one pin", len([e for e in m if e["type"] == "blast" and e["t"] < "2026-12-20T14"]) == 1 and set(m[0]["srcs"]) >= {"s0", "s1", "s2"})
+chk("a later blast (hours after) is a new pin", any(e["id"] == "x" for e in m))
+chk("another kind elsewhere stays", any(e["id"] == "y" for e in m))
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")

@@ -977,6 +977,91 @@
    "type": "water",
    "acc": 3,
    "approx": true
+  },
+  {
+   "ar": "صفادشت",
+   "en": "Safadasht",
+   "lat": 35.6917,
+   "lon": 50.8331,
+   "k": "city",
+   "type": "city",
+   "acc": 2
+  },
+  {
+   "ar": "جاسك",
+   "en": "Jask",
+   "lat": 25.6436,
+   "lon": 57.7744,
+   "k": "city",
+   "type": "city",
+   "acc": 2
+  },
+  {
+   "ar": "جزيرة قشم",
+   "en": "Qeshm Island",
+   "lat": 26.85,
+   "lon": 55.9,
+   "k": "facility",
+   "type": "island",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "جزيرة لارك",
+   "en": "Larak Island",
+   "lat": 26.86,
+   "lon": 56.36,
+   "k": "facility",
+   "type": "island",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "جزيرة هرمز",
+   "en": "Hormuz Island",
+   "lat": 27.06,
+   "lon": 56.46,
+   "k": "facility",
+   "type": "island",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "جزيرة سيري",
+   "en": "Sirri Island",
+   "lat": 25.91,
+   "lon": 54.54,
+   "k": "facility",
+   "type": "island",
+   "acc": 3,
+   "approx": true
+  },
+  {
+   "ar": "بندر لنجة",
+   "en": "Bandar Lengeh",
+   "lat": 26.557,
+   "lon": 54.88,
+   "k": "city",
+   "type": "city",
+   "acc": 2
+  },
+  {
+   "ar": "شهريار",
+   "en": "Shahriar",
+   "lat": 35.6597,
+   "lon": 51.0592,
+   "k": "city",
+   "type": "city",
+   "acc": 2
+  },
+  {
+   "ar": "ملارد",
+   "en": "Malard",
+   "lat": 35.6658,
+   "lon": 50.9767,
+   "k": "city",
+   "type": "city",
+   "acc": 2
   }
  ]
 }
