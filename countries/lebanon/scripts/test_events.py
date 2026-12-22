@@ -285,4 +285,5 @@ _saved_h = dict(E.PL); E.PL[E.norm("حالات")] = [("حالات", 34.08421, 35
 chk("'حالات اختناق بمحيط السراي' (cases of choking) is at the Serail, not the village of Halat", (E.locate("مراسلة الجديد: حالات اختناق بمحيط السراي الحكومي جراء إلقاء القنابل المسيلة للدموع") or {}).get("place") == "السراي الحكومي")
 chk("...but 'غارة على بلدة حالات' is Halat", (E.locate("إشكال في بلدة حالات") or {}).get("place") == "حالات")
 E.PL.clear(); E.PL.update(_saved_h); E.PL_RX = E._rx(list(E.PL))
+chk("'نقيب المحامين عن قرار انفجار بيروت: فترة السجن ستكون قصيرة' is court news, not a clash", E.kind("نقيب المحامين عن قرار انفجار بيروت: فترة السجن ستكون قصيرة") in (None, "doc"))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
