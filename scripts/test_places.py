@@ -125,4 +125,8 @@ r = fe.locate("معارك في جبهة مقبنة غربي تعز", "clash")
 check(r and r[0].startswith("مقبنة"), "a named district front keeps its district: %s" % (r,))
 r = fe.locate("هجوم على جبهة الدفاع الجوي غربي محافظة تعز", "clash")
 check(r and r[0] != "مدينة تعز", "'غربي محافظة تعز' is the governorate, not the city: %s" % (r,))
+_add("بني الحارث", 15.445, 44.22, "أمانة العاصمة")
+# 19 a missile launched from A that FELL in B sits at B (the impact), with the launch point drawn from A
+r, lp, ln = fe.resolve("القوات المسلحة اليمنية: ميليشيا الحوثي أطلقت صاروخا من ذمار وسقط في بني الحارث بصنعاء", "drone")
+check(r and r[0].startswith("بني الحارث") and lp and "ذمار" in ln, "launched from Dhamar, fell in Bani al-Harith -> Bani al-Harith with a launch point: %s %s %s" % (r, lp, ln))
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
