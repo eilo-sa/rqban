@@ -89,14 +89,14 @@ rep("const GR=[['من الفضاء',['hires','nlight','tcolor']],['الميدا�
     "const GR=[['من الفضاء',['hires','nlight','tcolor']],['الميدان',['zones','events','track','fires','cities','rings']],['الفضاء',['sats']],['البيئة والاتصالات',['night','gps']]];")
 
 # ---------------------------------------------------------------- two sides: the army (gov) and the RSF militia (hou), with zones
-line("const FAC=", 'const FAC={hou:{n:"انتشار جيش الاحتلال",c:"#ef4444"},gov:{n:"باقي قطاع غزة",c:"#22c55e"},stc:{n:"",c:"#f59e0b"},aq:{n:"",c:"#a855f7"},con:{n:"",c:"url(#hatch)"}};')
+line("const FAC=", 'const FAC={hou:{n:"الاحتلال",c:"#7dd3fc"},gov:{n:"فلسطين (الضفة الغربية وقطاع غزة)",c:"#22c55e"},stc:{n:"",c:"#f59e0b"},aq:{n:"",c:"#a855f7"},con:{n:"",c:"url(#hatch)"}};')
 rep("const FLG=PXF((x,y)=>y<2?'#e11d2e':y<4?'#f1f5f3':'#3b403e','علم اليمن'),", "const FLG=PXF((x,y)=>x<=[0,1,3,3,1,0][y]?'#ce1126':y<2?'#3b403e':y<4?'#f1f5f3':'#007a3d','علم فلسطين'),")
 rep("h+=lgSec('◩','السيطرة الميدانية',lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'حسب الخريطة المرجعية المعتمدة','zones','.cz')", "h+=lgSec('◩','السيطرة الميدانية',lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'"+G["zsrc"]+"','zones','.cz')")
 rex(r'<div class="mod"><h3>السيطرة حسب المحافظة <span class="tag rl">الخريطة المرجعية</span></h3>',
     '<div class="mod"><h3>المناطق <span class="tag rl">غزة: الخريطة المرجعية</span></h3>')
 rep("k=Math.max(view.k,base*(g.a>30000?1.3:g.a>8000?2:3))", "k=Math.max(view.k,base*(g.a>5000?1.3:g.a>1000?2:3))")
 rex(r"HBD=PXF\(\(x,y\)=>\{.*?\},'',7,11\)", "HBD=''", flags=0)   # a militia carries no flag on the platform
-s = s.replace("ميليشيا الحوثي", "انتشار جيش الاحتلال").replace("الحكومة الشرعية", "باقي قطاع غزة").replace("ادعاءات إعلام الحوثي", "ادعاءات إعلام الاحتلال").replace("مناطق الحوثي", "مناطق انتشار الاحتلال")
+s = s.replace("ميليشيا الحوثي", "الاحتلال").replace("الحكومة الشرعية", "فلسطين").replace("ادعاءات إعلام الحوثي", "ادعاءات إعلام الاحتلال").replace("مناطق الحوثي", "مناطق انتشار الاحتلال").replace("لمواقع الالاحتلالة", "لمواقع الاحتلال")
 rep("</head>", "<style>html body header .ttl h1{font-size:11.5px!important}@media (min-width:700px){html body header .ttl h1{font-size:15px!important}}</style>\n</head>")   # «فلسطين» is longer than «اليمن»: the title fits a phone header
 # ---------------------------------------------------------------- stubs: no demo values on the live page
 rex(r"const SAMPLE=\{\n.*?\n \]\};", "const SAMPLE={\n control:{},\n events:[]};")

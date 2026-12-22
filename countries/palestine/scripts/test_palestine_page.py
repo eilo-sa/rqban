@@ -10,7 +10,7 @@ def chk(n, c):
 chk("title", "<title>خرائط رقبان | فلسطين المحتلة" in s)
 chk("own room key", '(yemen|lebanon|iran|sudan|palestine)' in s and '||"palestine"' in s)
 chk("show2 off", "/lebanon|iran|sudan|palestine/i.test(location.pathname))return false" in s)
-chk("sides", 'hou:{n:"انتشار جيش الاحتلال"' in s and 'gov:{n:"باقي قطاع غزة"' in s)
+chk("sides", 'hou:{n:"الاحتلال",c:"#7dd3fc"}' in s and 'gov:{n:"فلسطين (الضفة الغربية وقطاع غزة)",c:"#22c55e"}' in s)   # owner 22 Dec: Palestine green, the occupier light blue
 chk("zones on", "zones:true" in s and "السيطرة الميدانية" in s)
 chk("no houthi wording", "الحوثي" not in s and "الحكومة الشرعية" not in s)
 chk("no militia flag", "HBD=''" in s)

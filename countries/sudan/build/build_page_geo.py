@@ -23,11 +23,13 @@ country = unary_union(list(ST.values()))
 zf = os.path.join(HERE, "zones_sd.json")
 if os.path.isfile(zf):
     z = json.load(open(zf, encoding="utf-8")); rsf = shape(z["rsf"]).buffer(0).intersection(country); ZSRC = z.get("src", "")
+    OTHER = shape(z["other"]).buffer(0) if z.get("other") else None   # neutral / disputed: neither side
 else:
     darfur = unary_union([ST[n] for n in ("North Darfur", "Western Darfur", "Central Darfur", "Southern Darfur", "Eastern Darfur")])
     westk = unary_union([ST["South Kordufan"], ST["North Kordufan"]]).intersection(box(20, 8, 29.2, 16.5))   # West Kordofan (2013 borders, approx.)
     rsf = unary_union([darfur, westk]); ZSRC = "تقريب أولي على مستوى الولايات (دارفور الخمس وغرب كردفان) — بانتظار خريطة مرجعية"
 saf = country.difference(rsf.buffer(.001))
+if zf and os.path.isfile(zf) and OTHER is not None: saf = saf.difference(OTHER)
 rsf, saf = mp(rsf.simplify(.01)), mp(saf.simplify(.01))
 front = rsf.boundary.intersection(saf.buffer(.02))
 lines = [front] if front.geom_type == "LineString" else [l for l in getattr(front, "geoms", []) if l.geom_type == "LineString"]

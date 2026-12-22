@@ -4,18 +4,11 @@ import re
 from fetch_ticker import BAN as BASE_BAN, HOUSRC
 from fetch_civil import TG, iso
 
-CHANNELS = [
-    {"ch": "alhadath_brk", "name": "الحدث", "tier": 2, "brk": True},
-    {"ch": "AlHadath", "name": "الحدث", "tier": 2, "brk": False},
-    {"ch": "AlArabiya", "name": "العربية", "tier": 2, "brk": False},
-    {"ch": "ajanews", "name": "الجزيرة", "tier": 2, "brk": False},
-    {"ch": "asharqnews", "name": "الشرق", "tier": 2, "brk": False},
-    {"ch": "france24_ar", "name": "فرانس 24", "tier": 2, "brk": False},
-    {"ch": "dwarabic", "name": "DW عربية", "tier": 2, "brk": False},
-]
+# owner, 22 Dec: Sudan's sources are exactly Yemen's — the platform's shared trusted list (control.json → news_policy.telegram_channels),
+# so a source added to / removed from Yemen changes here too; banned sources are already removed by channels()
+from fetch_ticker import channels
 def sd_channels():
-    from banned_sources import banned as _b
-    return [dict(c) for c in CHANNELS if not _b(c["ch"], c["name"])]
+    return channels()
 
 # the militia's own media / spokesmen as the SOURCE of a post (same principle as the Houthi filter in Yemen)
 SD_BAN = re.compile(r"^\s*(?:منصات|إعلام|اعلام|المكتب الإعلامي ل|الناطق باسم|المتحدث باسم)\s*(?:قوات\s+)?الدعم السريع")
