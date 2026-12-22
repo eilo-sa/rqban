@@ -290,4 +290,5 @@ chk("'رئيس مجلس النواب نبيه بري أجرى اتصالات' is
 chk("'البعريني من السرايا: نؤكد…' is a politician's statement, not unrest", E.kind("البعريني من السرايا: نؤكد الوقوف إلى جانب مواقف سلام ومسؤولية أحداث بيروت تقع على من دعا إلى التظاهر والتحشيد وأطلق النار") is None)
 chk("'الكتائب: القرار الاتهامي… خطوة' is a party statement, not a marker", E.kind("الكتائب: القرار الاتهامي في جريمة انفجار مرفأ بيروت خطوة على طريق إنهاء الإفلات من العقاب") is None)
 chk("...but a clash in a village is still a clash", E.kind("اشتباك مسلح في بلدة عرسال") == "clash")
+chk("an Israeli quadcopter ('محلقة') exploding over a house is a drone strike", E.kind("مراسل الجديد :محلقة اسرائيلية انفجرت فوق سطح منزل في بلدة شوكين - قضاء النبطية") == "drone")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
