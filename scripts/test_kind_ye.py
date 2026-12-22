@@ -177,4 +177,5 @@ chk("...while a killing by Houthi shelling stays a clash", F.kind("مقتل مد
 chk("a casualty tally of the fronts ('178 قتيلا وجريحا في صفوف ميليشيا الحوثي بمواجهات تعز') is a tally, not a new marker", F.kind("178 قتيلا وجريحا في صفوف ميليشيا الحوثي بمواجهات تعز") is None)
 chk("...while a strike that kills 25 is still an incident", F.kind("غارة على سوق في صعدة تقتل 25 مدنيا") is not None)
 chk("'الجيش اليمني يعلن 1061 استهدافا' is a tally, not a marker", F.kind("معارك تعز تحتدم.. الجيش اليمني يعلن 1061 استهدافا") is None)
+chk("a UN statistics report ('تعز تستحوذ على 60% من حالات النزوح') is not an incident", F.kind("مفوضية الأمم المتحدة للاجئين: تعز تستحوذ على 60% من حالات النزوح الجديدة تليها لحج بنسبة 28% والحديدة 11%") is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

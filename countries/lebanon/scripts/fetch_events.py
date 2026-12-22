@@ -26,7 +26,7 @@ RULES = [  # (type, regex): first match wins
     ("unrest", re.compile(norm(r"(?:بدء\s+|بدا\s+|يتواصل\s+)?(?:توافد|تجمع|احتشاد|تجمهر)\s+(?:\S+\s+){0,1}?(?:اتباع|أتباع|مناصري|انصار|أنصار|محتجين|متظاهرين)|(?:اتباع|أتباع|مناصر\w*|انصار|أنصار|محتج\w*|متظاهر\w*)\s+(?:\S+\s+){0,4}?(?:يعتدون|اعتدوا|يهاجمون|هاجموا)\s+على|(?<![\w])(?:إشكال|اشكال)\s+(?:أمني|امني|فردي|مسلح|في\s+منطقة|في\s+محيط|بين|عند|قرب)|(?:اتباع|أتباع|مناصر\w*|انصار|أنصار)\s+(?:\S+\s+){0,3}?(?:يرفضون|رفضوا|يمنعون|منعوا)\s+(?:تفتيش|دخول|مرور)\s+(?:ال)?(?:جيش|قوى|عناصر|دورية|دوريات)|(?:اتباع|مناصر\w*|انصار|أتباع|أنصار)[^.\n]{0,40}(?:يتوافدون|توافد|يتجمعون|يحتشدون|يتوجهون|التوجه|تجمع)|مسيرات?\s+(?:ل)?(?:مناصري|مناصرو|انصار|أنصار|اتباع|أتباع)"))),
     # 'تتجدد التحركات في محيط السراي الحكومي...' (street moves resume at a named spot)
     ("unrest", re.compile(norm(r"(?:تتجدد|تجددت|تجدد|عودة|استئناف|عادت)\s+(?:ال)?(?:تحركات|تحرك|التحركات)\s+(?:الشعبية\s+|الاحتجاجية\s+)?(?:في|امام|أمام|عند|قرب)"))),
-    ("unrest", re.compile(norm(r"احتجاج|احتجاجات|محتج|مسيرة (?:حاشدة|احتجاجية|جماهيرية|شعبية|راجلة|سيارات|سيارة|دراجات|دراجة|آليات|مركبات|نارية)|مسيرة\s+(?:ب)?(?:ال)?(?:سيار|دراج|آلي|مركب)\w*|مسيرات (?:احتجاجية|سيارات|دراجات)|مسيرة\s+(?:في|ب)\s*(?:ال)?(?:شارع|شوارع|ساحة|ساحات)|موكب سيارات|قافلة سيارات|متظاهر|تظاهر|مظاهرة|مظاهرات|اعتصام|مفرقعات|قنبلة صوتية|قنابل صوتية|رصاص عشوائي|ألعاب نارية|العاب نارية|قطع (?:ال)?طر|يقطعون|قطعوا|قطع الطريق|مسيلة للدموع|مسيل للدموع|شغب|حرق (?:ال)?إطارات|احراق (?:ال)?اطارات|إحراق (?:ال)?إطارات|مواجهات"))),
+    ("unrest", re.compile(norm(r"احتجاج|احتجاجات|محتج|مسيرة (?:ب|بال)?(?:حاشدة|احتجاجية|جماهيرية|شعبية|راجلة|سيارات|سيارة|دراجات|دراجة|آليات|مركبات|نارية)|مسيرة\s+(?:ب)?(?:ال)?(?:سيار|دراج|آلي|مركب)\w*|مسيرات (?:احتجاجية|سيارات|دراجات)|مسيرة\s+(?:في|ب)\s*(?:ال)?(?:شارع|شوارع|ساحة|ساحات)|موكب سيارات|قافلة سيارات|متظاهر|تظاهر|مظاهرة|مظاهرات|اعتصام|مفرقعات|قنبلة صوتية|قنابل صوتية|رصاص عشوائي|ألعاب نارية|العاب نارية|قطع (?:ال)?طر|يقطعون|قطعوا|قطع الطريق|مسيلة للدموع|مسيل للدموع|شغب|حرق (?:ال)?إطارات|احراق (?:ال)?اطارات|إحراق (?:ال)?إطارات|مواجهات"))),
     ("clash", re.compile(norm(r"اشتباك|قصف مدفعي|مدفعي|قذائف|قذيفة|توغل|إطلاق نار|نسف|تفجير|إطلاق قذائف|انفجار|استهدف|يستهدف|تستهدف|استهداف"))),
     ("hum",   re.compile(norm(r"مساعدات|إغاثة|نزوح|نازحين|إجلاء|إخلاء"))),
 ]
@@ -71,6 +71,7 @@ PORT_CASE = re.compile(norm(r"(?:قرار|القرار|قضية|القضية|م�
 PORT_LIVE = re.compile(norm(r"غارة|غارات|قصف|اشتباك|مسير|درون|الآن|منذ قليل|حاليا"))
 VENUE_STMT = re.compile(norm(r"^(?:\S+\s+){1,3}?من\s+(?:قصر\s+)?(?:السرايا|السراي|بعبدا|عين التينة|معراب|بيت الوسط|كليمنصو|الصيفي|ميرنا الشالوحي|ساحة النجمة|بكركي|دار الفتوى)\s*:"))
 PARTY_STMT = re.compile(norm(r"^(?:حزب\s+)?(?:الكتائب|الكتائب اللبنانية|القوات اللبنانية|التيار الوطني الحر|حركة أمل|تيار المستقبل|الحزب التقدمي الاشتراكي|الحزب الشيوعي)\s*:"))
+MARCH_NOW = re.compile(norm(r"مسير(?:ة|ات)\s+(?:ب|بال)?(?:سيار|دراج|راجل|حاشد|آلي|مركب)\w*\s+(?:\S+\s+){0,4}?(?:ل|من)?(?:مناصري|مناصرو|أنصار|انصار|أتباع|اتباع|المحتجين|محتجين)"))
 PLANNED = re.compile(norm(r"^(?:\S+\s+){0,4}?(?:من\s+)?(?:المرتقب|المتوقع|المقرر)\s+(?:أن|ان)\s"))
 CALM = re.compile(norm(r"^(?:\S+\s+){0,3}?(?:(?:هدوء|الهدوء)\s+(?:حذر|تام|يسود|نسبي|يخيم)|(?:عودة|عاد|يعود|تعود)\s+(?:ال)?هدوء)"))   # 'عودة الهدوء إلى الكولا بعد توتر': a calm report, not an incident
 # a party's source speaking to an outlet ('مصدر رفيع في حزب الله للLBCI: …') is a statement, not an incident
@@ -99,7 +100,7 @@ def kind(t):
     if heard_only(raw): return "boom"   # explosions heard, cause not named: «دوي انفجارات — السبب غير معروف» (owner, 15 Dec), absorbed later by the cause report
     for key, rx, need, no in EXT_KINDS:   # dashboard-defined kinds first
         if rx.search(raw) and (not need or need.search(raw)) and not (no and no.search(raw)): return key
-    if TALK.search(t): return None
+    if TALK.search(t) and not MARCH_NOW.search(t): return None   # 'مسيرة بالسيارات… للمطالبة بطرد السفير': a march under way, its demand is not a statement
     if FUTURE_PROTEST.search(t) and not LIVE_GATHER.search(t): return None   # 'مناصرو حزب الله يتجمعون في محيط السراي عشية التظاهرة المرتقبة': a gathering now, ahead of the protest still to come   # 'تظاهرة الأحد في ساحة رياض الصلح', 'المشاركة في اعتصام الأحد': a protest still to come is not an incident yet
     if PAST_FOOTAGE.search(t) or CLIP.search(t): return None   # 'أظهر مقطع فيديو لحظة… خلال المواجهات التي دارت': footage of an earlier, already mapped incident
     if CELEB_FIRE.search(t) and not re.search(norm(r"(?<![\w])بين\s|اشتباك|مواجه|مع القوى|مع الجيش|استهدف"), t): return "unrest"   # 'إطلاق نار وسط بيروت عند بدء كلمة زعيم حزب الله': gunfire greeting a speech, not a fight (kept apart from a real clash nearby)
@@ -341,6 +342,7 @@ def consolidate(ev):
                 if b.get("tr", 2) < a.get("tr", 2): a.update(title=b["title"], src=b["src"], tr=b["tr"], url=b.get("url"))
                 if (not _on_qada(b), b.get("prec", 2), -(b.get("approx") or 99)) > (not _on_qada(a), a.get("prec", 2), -(a.get("approx") or 99)):   # a village beats a report placed on its district's name
                     for k2 in ("lat", "lon", "place", "prec", "approx", "gov"): a[k2] = b[k2]
+                    a.update(title=b["title"], src=b.get("src"), tr=b.get("tr", 2), url=b.get("url"))   # the shown text must name the place it now sits on, or sanity() drops the merged event ('place_not_in_text')
                 del ev[j]; n += 1
             else: j += 1
         i += 1

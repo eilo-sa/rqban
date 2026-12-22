@@ -911,6 +911,7 @@ def kind(text):
     if SUMMARY.search(text): return None
     if re.search(r"(?<![\w])(?:و|ب)?تحييد\s+(?:أكثر من\s+|نحو\s+)?\d{2,}", text): return None   # 'تحييد 616 من قياداتهم وعناصرهم… وتدمير 124 وسيلة': an army tally of a period, not one incident
     if PARTY_FOOTAGE.search(text) or ARMY_FOOTAGE.search(text): return None
+    if re.search(r"\d+(?:[.,]\d+)?\s*%|بنسبة\s+\d", text) and re.search(r"مفوضية|الأمم المتحدة|الامم المتحدة|منظمة|تقرير|إحصائي|احصائي|مكتب تنسيق|يونيسف|اليونيسف|الصليب", text): return None   # 'مفوضية اللاجئين: تعز تستحوذ على 60% من حالات النزوح الجديدة': a statistics report, not an incident at Taiz
     if POLICY_STMT.search(text): return None   # 'عمليات الجيش تقتصر على استهداف الوسائل القتالية…' / 'لا صحة لما تروجه الميليشيا': a statement of policy or a denial, not an incident   # 'الجيش اليمني ينشر مشاهد مصورة توثق جانباً من المعارك': footage, not a new incident
     if re.search(r"جبهات", text) and len({g for g in GOVN if re.search(r"(?<![\w])(?:و|ب|في\s)?" + re.escape(g) + r"(?![\w])", text)}) >= 4: return None   # 'مواجهات مستمرة على جبهات الجوف ومأرب وصعدة ولحج وأبين': a country-wide roundup, not one incident
     if OFFICIAL_SAYS.search(text): return None   # 'قال مفوض الأمم المتحدة السامي… إن المدنيين في تعز… معرضون للموت والإصابة': an official's assessment, not an incident   # 'مشاهد ليلية نشره المركز الإعلامي… قال إنها من استهدافات…': a party's footage of earlier strikes, already on the map, not a new incident
