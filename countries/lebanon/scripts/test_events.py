@@ -330,4 +330,6 @@ _saved_z = dict(E.PL); E.PL[E.norm("زيتون")] = [("زيتون", 34.2, 35.9, 
 chk("'أحرقوا أشجار الزيتون بين زقاق البلاط والسراي' is not on the village Zaytoun", (E.locate("عناصر من حزب الله أحرقوا أشجار الزيتون بين زقاق البلاط والسراي الحكومي") or {}).get("place") != "زيتون")
 chk("...'غارة على بلدة زيتون' still is", (E.locate("غارة على بلدة زيتون") or {}).get("place") == "زيتون")
 E.PL.clear(); E.PL.update(_saved_z); E.PL_RX = E._rx(list(E.PL))
+chk("'الجيش اللبناني يعيد فتح طريق شتورا بعد إغلاقه' is the end of a mapped closure, not a new one", E.kind("الجيش اللبناني يعيد فتح طريق شتورا في البقاع بعد إغلاقه من قبل ميليشيا حزب الله") is None)
+chk("...'التحكم المروري: إعادة فتح السير على أوتوستراد المتن السريع' too", E.kind("التحكم المروري: إعادة فتح السير على أوتوستراد المتن السريع") is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

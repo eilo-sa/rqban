@@ -82,6 +82,7 @@ FUTURE_PROTEST = re.compile(norm(r"(?:تظاهرة|التظاهرة|تظاهرا
 CAUSE_CLAUSE = re.compile(norm(r"(?:بسبب|جراء|نتيجة|بفعل)\s+(?:استمرار\s+)?(?:قطع|اغلاق|إغلاق|إقفال|اقفال)\s+(?:\S+\s+){0,8}?(?:الطرقات|الطرق|طرق|طريق|الطريق)(?:\s+\S+){0,6}"))
 PAST_FOOTAGE = re.compile(norm(r"(?:أظهر|اظهر|يظهر|تظهر|أظهرت|اظهرت|يوثق|توثق|وثق)\s+(?:مقطع|مقاطع|فيديو|صور|مشاهد|لقطات)\S*\s+(?:\S+\s+){0,12}?(?:التي|الذي)\s+(?:دارت|جرت|شهدتها|شهدها|حصلت|وقعت)"))
 # a clip of something already reported: 'بالفيديو: تفجير قنبلة بالقرب من السراي' / 'نشرت قوى الأمن مقطع فيديو يوثق لحظة تفجير…' (the disposal of the night before)
+REOPEN = re.compile(norm(r"(?<![\w])(?:يعيد|يعيدون|تعيد|أعاد|اعاد|أعادت|اعادت|إعادة|اعادة|أعيد|اعيد)\s+(?:\S+\s+){0,1}?فتح|(?<![\w])(?:فتح|يفتح|يفتحون|فتحت|افتتاح)\s+(?:ال)?(?:طريق|طرق|طرقات|اوتوستراد|أوتوستراد|جسر|السير)"))
 ROAD_NOW = re.compile(norm(r"(?<![\w])(?:ت|ي)(?:قطع|قفل|غلق|سد)(?:ون)?\s"))
 CLIP = re.compile(norm(r"^\s*(?:بالفيديو|بالصور|بالصورة|فيديو|صور)\s*[:\-–]|(?:نشرت|تنشر|نشر|ينشر)\s+(?:\S+\s+){0,4}?(?:مقطع|مقاطع|فيديو|صور|لقطات|مشاهد)"))
 CELEB_FIRE = re.compile(norm(r"(?:إطلاق|اطلاق)\s+(?:ال)?(?:نار|رصاص)\s+(?:\S+\s+){0,3}?(?:عند|خلال|مع|اثناء|أثناء|ابتهاجا|احتفالا)\s+(?:بدء\s+|بداية\s+|انتهاء\s+)?(?:ال)?(?:كلمة|خطاب|إطلالة|اطلالة|اعلان|إعلان|كلمه)"))
@@ -105,6 +106,7 @@ def kind(t):
         if rx.search(raw) and (not need or need.search(raw)) and not (no and no.search(raw)): return key
     if TALK.search(t) and not MARCH_NOW.search(t): return None   # 'مسيرة بالسيارات… للمطالبة بطرد السفير': a march under way, its demand is not a statement
     if FUTURE_PROTEST.search(t) and not LIVE_GATHER.search(t): return None   # 'مناصرو حزب الله يتجمعون في محيط السراي عشية التظاهرة المرتقبة': a gathering now, ahead of the protest still to come   # 'تظاهرة الأحد في ساحة رياض الصلح', 'المشاركة في اعتصام الأحد': a protest still to come is not an incident yet
+    if REOPEN.search(t): return None   # 'الجيش يعيد فتح طريق شتورا بعد إغلاقه': the closure is over and already on the map
     if PAST_FOOTAGE.search(t) or (CLIP.search(t) and not ROAD_NOW.search(t)): return None   # 'بالفيديو: الميليشيا تقطع نهر الموت': a closure filmed as it happens is the closure   # 'أظهر مقطع فيديو لحظة… خلال المواجهات التي دارت': footage of an earlier, already mapped incident
     if CELEB_FIRE.search(t) and not re.search(norm(r"(?<![\w])بين\s|اشتباك|مواجه|مع القوى|مع الجيش|استهدف"), t): return "unrest"   # 'إطلاق نار وسط بيروت عند بدء كلمة زعيم حزب الله': gunfire greeting a speech, not a fight (kept apart from a real clash nearby)
     if ISR_STRIKE.search(t) and not ISR_GROUND.search(t): return "air"
