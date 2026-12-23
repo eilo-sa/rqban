@@ -2,7 +2,13 @@
 Checks every event of the last 24 h against the room's own rules: inside occupied Palestine's area, the place really named in the text and
 equal to what sd_events.place gives for that text, the icon type equal to what the current rules give, the uncertainty ring
 present, duplicates, stale feeds. Mirrors the Lebanon audit; nothing here touches another room."""
-import json, os, sys, time
+import json, os, re, sys, time
+def _dup_h():
+    try:
+        m = re.search(r"^DUP_H = ([0-9.]+)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "fetch_events.py"), encoding="utf-8").read(), re.M)
+        return float(m.group(1)) if m else 6
+    except Exception: return 6
+_DUP_H = _dup_h()
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "..", "..", "..", "scripts")]
 import findings
@@ -51,7 +57,7 @@ for i, a in enumerate(items):
     for b in items[i + 1:]:
         try:
             dt = abs((datetime.strptime(a["t"], "%Y-%m-%dT%H:%M:%SZ") - datetime.strptime(b["t"], "%Y-%m-%dT%H:%M:%SZ")).total_seconds()) / 3600
-            if a.get("type") == b.get("type") and a.get("place") == b.get("place") and dt < 6: bad("med", "dupes", "two icons look like the same incident", "%s / %s" % (a.get("id"), b.get("id")))
+            if a.get("type") == b.get("type") and a.get("place") == b.get("place") and dt < _DUP_H: bad("med", "dupes", "two icons look like the same incident", "%s / %s" % (a.get("id"), b.get("id")))
         except Exception: pass
 fresh = {}
 for f in ("breaking", "events"):
