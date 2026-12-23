@@ -473,6 +473,10 @@ def write_status():
         for slug in NEW_COUNTRIES:
             st["places"][slug] = {"queue": placeq.summary(os.path.join(WORK, slug, "places_queue.json"))}
     except Exception as ex: st["places"] = {"error": str(ex)[:80]}
+    try:   # the watchdog's alerts of the last 48 h (the same texts it sends to Telegram, no token / chat id): the hourly checker reads them
+        wl = read_json(os.path.join(WORK, "watchdog_log.json"), None) or []
+        st["alerts"] = [{"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(x["at"])), "text": x.get("text", "")} for x in wl if time.time() - x.get("at", 0) < 48 * 3600][-40:]
+    except Exception: st["alerts"] = []
     p = os.path.join(WORK, "status.json")
     json.dump(st, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     publish("status.json")

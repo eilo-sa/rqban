@@ -103,4 +103,13 @@ check(len(es) == n0 + 1 and "مستمر" in es[-1], "escalation after 10 min")
 w5.step(); check(len(es) == n0 + 1, "no escalation spam")
 open(d + "/lebanon/index.html", "w").write("x" * 6000)
 os.environ.pop("ANTHROPIC_API_KEY", None)
+# owner, 23 Dec: every alert is also logged on the server for the hourly checker (text only)
+lw = tempfile.mkdtemp(); lsent = []
+wl = W.Watchdog(dict(ctx, work=lw), send=lsent.append, now=lambda: T[0], fetch=fetch)
+wl.send("⚠️ تنبيه رقبان\nتجربة"); wl.send("✅ عاد للعمل")
+LG = json.load(open(os.path.join(lw, "watchdog_log.json"), encoding="utf-8"))
+check(len(lsent) == 2 and [x["text"] for x in LG] == ["⚠️ تنبيه رقبان\nتجربة", "✅ عاد للعمل"], "alerts logged for the checker and still sent")
+check(all(set(x) == {"at", "text"} for x in LG), "log holds the text and time only")
+T0 = T[0]; T[0] += 8 * 86400; wl.send("جديد"); T[0] = T0
+check([x["text"] for x in json.load(open(os.path.join(lw, "watchdog_log.json"), encoding="utf-8"))] == ["جديد"], "log keeps 7 days")
 print("fail", fails); sys.exit(1 if fails else 0)

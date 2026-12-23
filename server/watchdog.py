@@ -35,9 +35,28 @@ def tg_send(text):
 
 class Watchdog:
     def __init__(self, ctx, send=tg_send, now=time.time, fetch=None):
-        self.ctx, self.send, self.now = ctx, send, now
+        self.ctx, self.now = ctx, now
+        self._raw = send
         self.fetch = fetch or self._fetch
         self.fails, self.alerted, self.last_esc = {}, {}, {}
+
+    LOG_KEEP = 7 * 86400; LOG_MAX = 300
+    def _log_file(self):
+        w = self.ctx.get("work")
+        return os.path.join(w, "watchdog_log.json") if w else None
+    def send(self, text):
+        """Every alert goes to Telegram AND to a log on the server (owner, 23 Dec): the hourly checker reads the log and fixes
+        the cause, so a fault never waits for someone to watch Telegram. The text only: no token, no chat id."""
+        f = self._log_file()
+        if f:
+            try:
+                try: L = json.load(open(f, encoding="utf-8"))
+                except Exception: L = []
+                t = self.now(); L = [x for x in L if t - x.get("at", 0) < self.LOG_KEEP][-(self.LOG_MAX - 1):]
+                L.append({"at": int(t), "text": str(text)[:1500]})
+                json.dump(L, open(f + ".tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace(f + ".tmp", f)
+            except Exception as e: print("watchdog: log failed:", type(e).__name__, flush=True)
+        return self._raw(text)
 
     def _heal_file(self):
         w = self.ctx.get("work")
@@ -171,7 +190,7 @@ class Watchdog:
     def run(self):
         if not (os.environ.get("TG_BOT_TOKEN") and os.environ.get("TG_CHAT_ID")):
             print("watchdog: TG_BOT_TOKEN/TG_CHAT_ID not set, alerts are only logged", flush=True)
-            self.send = lambda text: print("watchdog ALERT:", text.replace("\n", " | "), flush=True)
+            self._raw = lambda text: print("watchdog ALERT:", text.replace("\n", " | "), flush=True)
         while True:
             try: self.step()
             except Exception as e: print("watchdog error:", type(e).__name__, e, flush=True)
