@@ -91,4 +91,13 @@ try: A.push_resync({"endpoint": "https://evil.example/x", "countries": "*"}, "ip
 except ValueError: chk("foreign address refused", True)
 A.push_feed_public(nid)
 chk("a service worker asking for its alerts is recorded as a real wake", nid in A.push_wakes())
+# owner, 23 Dec: alerts follow the rooms the home page opens (REG on:1), nothing else
+import tempfile as _tf
+_d = _tf.mkdtemp(); _p = os.path.join(_d, "index.html")
+open(_p, "w", encoding="utf-8").write("const REG=[{k:'YE',slug:'yemen',on:1,mul:1},{k:'LB',slug:'lebanon',on:1},{k:'IR',slug:'iran',n:'إيران',on:0,mul:1},{k:'SD',slug:'sudan',on:0}];")
+chk("closed rooms send nothing", A.open_rooms(_p) == ("yemen", "lebanon"))
+open(_p, "w", encoding="utf-8").write("const REG=[{k:'YE',slug:'yemen',on:1,mul:1},{k:'LB',slug:'lebanon',on:1},{k:'IR',slug:'iran',n:'إيران',on:1,mul:1},{k:'SD',slug:'sudan',on:0}];")
+os.utime(_p, (time.time() + 5, time.time() + 5))
+chk("an opened room alerts", A.open_rooms(_p) == ("yemen", "lebanon", "iran"))
+chk("the real home page opens yemen and lebanon", set(A.open_rooms()) >= {"yemen", "lebanon"})
 print("push checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

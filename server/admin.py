@@ -689,10 +689,12 @@ try:
 except Exception:  # keeps the dashboard alive even if the module is missing
     _wp = None
 PUSH_DEF = {"on": True, "events": True, "breaking": True, "kinds": [], "per_hour": 150, "country": "yemen"}
-_CNAME = {"yemen": "اليمن", "lebanon": "لبنان"}
-_FLAG = {"yemen": "\U0001F1FE\U0001F1EA", "lebanon": "\U0001F1F1\U0001F1E7"}
+_CNAME = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران", "sudan": "السودان", "palestine": "فلسطين المحتلة", "iraq": "العراق"}
+_FLAG = {"yemen": "\U0001F1FE\U0001F1EA", "lebanon": "\U0001F1F1\U0001F1E7", "iran": "\U0001F1EE\U0001F1F7", "sudan": "\U0001F1F8\U0001F1E9",
+         "palestine": "\U0001F1F5\U0001F1F8", "iraq": "\U0001F1EE\U0001F1F6"}
 _KIND_AR = {"air": "غارة جوية", "mis": "صاروخ", "drn": "مسيّرة", "drone": "مسيّرة", "shl": "قصف مدفعي", "clash": "اشتباكات", "cas": "ضحايا مدنيون",
-            "int": "اعتراض / إسقاط", "sea": "حادث بحري", "hum": "مساعدات وإغاثة", "wat": "مياه وخدمات", "boom": "دوي انفجارات — السبب غير معروف", "gen": "حدث"}
+            "int": "اعتراض / إسقاط", "sea": "حادث بحري", "naval": "حادث بحري", "strike": "ضربة جوية أو صاروخية", "intercept": "اعتراض / دفاع جوي",
+            "blast": "انفجار", "fire": "حريق", "protest": "احتجاج", "security": "حدث أمني", "outage": "انقطاع خدمات", "mov": "تحرك عسكري", "hum": "مساعدات وإغاثة", "wat": "مياه وخدمات", "boom": "دوي انفجارات — السبب غير معروف", "gen": "حدث"}
 _SA_RX = re.compile(r"(السعودي|سعودي|المملكة|مملكة|الرياض|جدة|مكة|المدينة المنورة|الدمام|الطائف|ينبع|تبوك|نجران|جازان|عسير)")
 _pair = {}; _pair_rl = {}; _plock = threading.Lock()
 def _pf(n): return os.path.join(adir(), n)
@@ -705,7 +707,24 @@ def push_cfg_save(b, who):
     n["kinds"] = [k for k in (b.get("kinds") or []) if isinstance(k, str) and re.match(r"^[a-z0-9_]{1,12}$", k)][:40]
     n["country"] = old.get("country", "yemen")
     json.dump(n, open(_pf("push_cfg.json"), "w", encoding="utf-8"), ensure_ascii=False); audit(who, "push_cfg", json.dumps(n, ensure_ascii=False)[:200])
-PUSH_ROOMS = ("yemen", "lebanon")
+_OPEN = {"m": None, "v": ("yemen", "lebanon")}
+def open_rooms(path=None):
+    """The rooms open to visitors: ONE source of truth, the home page's REG list (on:1), the same list the visitor's alert
+    panel offers. A room the owner has not opened yet sends no alert, even to a device that follows «all rooms»."""
+    p = path or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "index.html")
+    try:
+        m = (p, os.path.getmtime(p))
+        if _OPEN["m"] != m:
+            reg = re.search(r"const REG=\[(.*?)\];", open(p, encoding="utf-8").read(), re.S)
+            v = tuple(re.findall(r"slug:'([a-z]+)'[^{}]*?on:1", reg.group(1))) if reg else ()
+            _OPEN.update(m=m, v=v or ("yemen", "lebanon"))
+    except Exception: pass
+    return _OPEN["v"]
+class _Rooms:
+    """PUSH_ROOMS kept as a name: `x in PUSH_ROOMS` and iteration follow open_rooms() live"""
+    def __contains__(self, x): return x in open_rooms()
+    def __iter__(self): return iter(open_rooms())
+PUSH_ROOMS = _Rooms()
 def _push_countries(v):
     """visitor's choice -> ["*"] (all rooms, future ones too) or a sorted list of known rooms; [] = nothing valid"""
     if v in (None, "*", "all") or (isinstance(v, list) and ("*" in v or "all" in v)): return ["*"]
@@ -894,7 +913,7 @@ def push_scan():
         try: return now - calendar.timegm(time.strptime(t, "%Y-%m-%dT%H:%M:%SZ"))
         except Exception: return 1e9
     fresh = []   # (room, body, tag, slug)
-    for slug in ("yemen", "lebanon"):
+    for slug in open_rooms():
         wd = work if slug == "yemen" else os.path.join(work, slug)
         ke, kb = ("ev", "br") if slug == "yemen" else ("ev_" + slug, "br_" + slug)
         evs = (_read(os.path.join(wd, "events.json"), {}) or {}).get("items") or []
