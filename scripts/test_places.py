@@ -129,4 +129,7 @@ _add("بني الحارث", 15.445, 44.22, "أمانة العاصمة")
 # 19 a missile launched from A that FELL in B sits at B (the impact), with the launch point drawn from A
 r, lp, ln = fe.resolve("القوات المسلحة اليمنية: ميليشيا الحوثي أطلقت صاروخا من ذمار وسقط في بني الحارث بصنعاء", "drone")
 check(r and r[0].startswith("بني الحارث") and lp and "ذمار" in ln, "launched from Dhamar, fell in Bani al-Harith -> Bani al-Harith with a launch point: %s %s %s" % (r, lp, ln))
+# 20 'جبهات القتال شمالي وغربي تعز' (two bearings joined by و) are the city's north-west fronts
+r = fe.locate("القوات الحكومية اليمنية: نخوض مواجهات عنيفة مع جماعة الحوثي في عدد من جبهات القتال شمالي وغربي تعز", "clash")
+check(r and r[0] == "مدينة تعز" and r[1] > 13.58 and r[2] < 44.0178, "fronts north and west of Taiz -> north-west of the city: %s" % (r,))
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
