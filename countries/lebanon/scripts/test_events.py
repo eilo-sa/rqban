@@ -314,4 +314,10 @@ _ua = {"type": "unrest", "place": "وسط بيروت", "lat": 33.8955, "lon": 35
 _fb = {"type": "fire", "place": "ساحة الشهداء", "lat": 33.8963, "lon": 35.5072, "prec": 2, "gov": "بيروت", "t": "2026-12-23T07:30:00Z", "title": "مشاهد متداولة تظهر اشتعال النيران في شجرة الميلاد المنصوبة بساحة الشهداء في العاصمة اللبنانية بيروت، بعدما أشعلها أشخاص"}
 chk("the Christmas tree burnt by protesters (unrest) and the footage of it burning (fire) are one marker", E.same_incident(_ua, _fb))
 chk("...but a fire on another street with nothing in common stays its own", not E.same_incident(_ua, dict(_fb, title="اندلاع حريق في مبنى سكني في الأشرفية")))
+_geo_made = not os.path.isfile("geo_lb.tsv")
+if _geo_made: open("geo_lb.tsv", "w").close()
+_e = {"type": "road", "place": "ضهر البيدر", "lat": 33.81, "lon": 35.77, "prec": 2, "t": "2026-12-23T07:21:40Z", "title": "مراسل الجزيرة: مناصرو حزب الله يغلقون طرقات في مناطق لبنانية احتجاجا على إحالة قضية ضهر البيدر للمجلس العدلي"}
+chk("a stored closure placed on a case name ('قضية ضهر البيدر') leaves when nothing else places it", E.reverify(dict(_e)) == "drop")
+chk("...a closure on a road the text names stays", E.reverify(dict(_e, place="طريق المطار", title="مناصرو حزب الله يقطعون طريق المطار")) != "drop")
+if _geo_made: os.remove("geo_lb.tsv")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

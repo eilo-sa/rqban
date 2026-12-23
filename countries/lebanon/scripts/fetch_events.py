@@ -373,6 +373,7 @@ def reverify(e):
     """clear-cut self-correction of a stored event against the current rules (same rules as a fresh ingest):
     -> "drop" | {"what": ..., "before": ..., "after": ...} | None. Roads keep their own fan-out logic."""
     t = e.get("title", "")
+    if e.get("type") == "road" and kind(t) and os.path.isfile("geo_lb.tsv") and e.get("place") and norm(e["place"]) in norm(t) and norm(e["place"]) not in loc_clean(t) and not locate(t): return "drop"   # 'احتجاجا على إحالة قضية ضهر البيدر للمجلس العدلي': the name the closure sat on is now read as a case name, and nothing else places it
     if e.get("type") == "road": return "drop" if not kind(t) else None   # a stored 'closure' the current rules no longer read as an incident leaves; places keep their fan-out
     k = kind(t)
     if not k: return "drop"
