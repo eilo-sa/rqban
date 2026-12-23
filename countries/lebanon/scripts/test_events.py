@@ -320,4 +320,6 @@ _e = {"type": "road", "place": "ضهر البيدر", "lat": 33.81, "lon": 35.77
 chk("a stored closure placed on a case name ('قضية ضهر البيدر') leaves when nothing else places it", E.reverify(dict(_e)) == "drop")
 chk("...a closure on a road the text names stays", E.reverify(dict(_e, place="طريق المطار", title="مناصرو حزب الله يقطعون طريق المطار")) != "drop")
 if _geo_made: os.remove("geo_lb.tsv")
+chk("'أنصار حزب الله يحرقون المزيد من الأشجار في بيروت' is a protest act", E.kind('أنصار "حزب الله" يحرقون المزيد من الأشجار في بيروت') == "unrest")
+chk("'قطعوا طريق الأشرفية – كرم الزيتون' sits on Achrafieh (Beirut)", (E.locate('مناصرو ميليشيا "حزب الله" قطعوا طريق الأشرفية – كرم الزيتون') or {}).get("place") in ("الأشرفية", "الاشرفية"))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
