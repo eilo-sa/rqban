@@ -332,4 +332,5 @@ chk("...'غارة على بلدة زيتون' still is", (E.locate("غارة ع�
 E.PL.clear(); E.PL.update(_saved_z); E.PL_RX = E._rx(list(E.PL))
 chk("'الجيش اللبناني يعيد فتح طريق شتورا بعد إغلاقه' is the end of a mapped closure, not a new one", E.kind("الجيش اللبناني يعيد فتح طريق شتورا في البقاع بعد إغلاقه من قبل ميليشيا حزب الله") is None)
 chk("...'التحكم المروري: إعادة فتح السير على أوتوستراد المتن السريع' too", E.kind("التحكم المروري: إعادة فتح السير على أوتوستراد المتن السريع") is None)
+chk("'إسرائيل تستهدف منشأة صواريخ لحزب الله في البقاع' is an air strike on a site, not a drone/rocket", E.kind("إسرائيل تستهدف منشأة صواريخ لحزب الله في البقاع") == "air")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
