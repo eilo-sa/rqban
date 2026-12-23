@@ -334,4 +334,8 @@ chk("'الجيش اللبناني يعيد فتح طريق شتورا بعد إ�
 chk("...'التحكم المروري: إعادة فتح السير على أوتوستراد المتن السريع' too", E.kind("التحكم المروري: إعادة فتح السير على أوتوستراد المتن السريع") is None)
 chk("'إسرائيل تستهدف منشأة صواريخ لحزب الله في البقاع' is an air strike on a site, not a drone/rocket", E.kind("إسرائيل تستهدف منشأة صواريخ لحزب الله في البقاع") == "air")
 chk("'تمشيط معاد واسع بالقنابل والرشاشات… في الخيام' (NNA's word for an Israeli sweep) is fire on the town", E.kind("الوكالة الوطنية: تمشيط معاد واسع بالقنابل والرشاشات الثقيلة والمتوسطة في منطقة الجلاحية في الخيام") == "clash")
+_saved_m = dict(E.PL); E.PL[E.norm("معاد")] = [("معاد", 34.12, 35.68, "village")]; E.PL[E.norm("الخيام")] = [("الخيام", 33.32811, 35.60998, "town")]; E.PL_RX = E._rx(list(E.PL))
+chk("'تمشيط معاد واسع… في الخيام' sits on Khiam, not the village of Maad", (E.locate("الوكالة الوطنية: تمشيط معاد واسع بالقنابل والرشاشات الثقيلة والمتوسطة في منطقة الجلاحية في الخيام") or {}).get("place") == "الخيام")
+chk("...'غارة على بلدة معاد' still is Maad", (E.locate("غارة على بلدة معاد") or {}).get("place") == "معاد")
+E.PL.clear(); E.PL.update(_saved_m); E.PL_RX = E._rx(list(E.PL))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

@@ -210,6 +210,7 @@ def loc_clean(text):
     """the text as locate() reads it: attribution off, words that only look like villages removed"""
     t = strip_attrib(norm(text))
     t = re.sub(r"(?<![\w])(?:و|ف)?(?:ب|ل)شان(?![\w])", " ", t)
+    t = re.sub(norm(r"(?<![\w])((?:تمشيط|قصف|رصد|تحليق|نشاط|استهداف|اعتداء|خرق|توغل|إطلاق نار|اطلاق نار)\s+)(?:معاد|معادي|معادية|معاديه)(?![\w])"), r"\1", t)   # 'تمشيط معاد واسع… في الخيام': NNA's 'hostile', not the village of Maad
     t = re.sub(norm(r"(?<![\w])((?:ال)?(?:اشجار|أشجار|شجر|شجرة|حقول|حقل|كروم|بساتين|زيت|زيتها)\s+)(?:ال)?زيتون(?:ها)?(?![\w])"), r"\1", t)   # 'أحرقوا أشجار الزيتون بين زقاق البلاط والسراي': olive trees, not the village of Zaytoun
     t = re.sub(norm(r"(?<![\w])(?:(?:ا|إ)حال(?:ة|ه)\s+)?(?:قضية|قضيه|ملف|جريمة|جريمه|حادثة|حادثه)\s+(?:\S+\s+){1,3}?(?:لل|الى|إلى)\s*(?:ال)?مجلس\s+(?:ال)?عدلي"), " ", t)   # 'احتجاجا على إحالة قضية ضهر البيدر للمجلس العدلي': the case is named after a place, the protest is elsewhere
     t = re.sub(norm(r"(?<![\w])(?:ال)?(?:رامية|راميه)\s+(?:الى|إلى)"), " ", t)
