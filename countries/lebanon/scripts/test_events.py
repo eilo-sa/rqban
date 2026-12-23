@@ -303,4 +303,7 @@ chk("'يقطعون دوار الطيونة بشاحنات الرمل' is a road 
 chk("...at Tayouneh, not the village of Dawwar", (E.locate("مناصرو حزب الله يقطعون دوار الطيونة بشاحنات الرمل") or {}).get("place") == "الطيونة")
 chk("...but 'غارة على بلدة دوار' stays on Dawwar", (E.locate("غارة على بلدة دوار") or {}).get("place") == "دوار")
 E.PL.clear(); E.PL.update(_saved_d); E.PL_RX = E._rx(list(E.PL))
+chk("'آيزنكوت: لن نستعجل في سحب القوات…' is a stated intention, not an incident", E.kind("آيزنكوت: لن نستعجل في سحب القوات الاسرائيلية من غزة أو لبنان ولا مطالب إقليمية لإسرائيل في سوريا") is None)
+chk("'يقفلون طريق القنطاري' is a road closure", E.kind('مناصرو ميليشيا "حزب الله" يقفلون طريق القنطاري في بيروت') == "road")
+chk("'اقفال طريق المطار القديم' is a road closure", E.kind("اقفال طريق المطار القديم من قبل مناصري حزب الله") == "road")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
