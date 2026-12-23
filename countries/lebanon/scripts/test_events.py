@@ -339,4 +339,5 @@ chk("'تمشيط معاد واسع… في الخيام' sits on Khiam, not the 
 chk("...'غارة على بلدة معاد' still is Maad", (E.locate("غارة على بلدة معاد") or {}).get("place") == "معاد")
 E.PL.clear(); E.PL.update(_saved_m); E.PL_RX = E._rx(list(E.PL))
 chk("'متحدث باسم الخارجية الأمريكية للجزيرة: نرحب بالقرار الاتهامي…' is a statement to a channel, no marker", E.kind("متحدث باسم الخارجية الأمريكية للجزيرة: نرحب بالقرار الاتهامي الصادر عن القاضي البيطار بشأن انفجار مرفأ بيروت") is None)
+chk("a TV programme's topic ('القرار الاتهامي… على طاولة \"الأربعا بنص الجمعة\" مع رياض قبيسي') is not news", E.kind('القرار الاتهامي في قضية انفجار مرفأ بيروت على طاولة "الأربعا بنص الجمعة" مع رياض قبيسي') is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

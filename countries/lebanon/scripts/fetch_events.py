@@ -88,8 +88,10 @@ CLIP = re.compile(norm(r"^\s*(?:بالفيديو|بالصور|بالصورة|ف�
 CELEB_FIRE = re.compile(norm(r"(?:إطلاق|اطلاق)\s+(?:ال)?(?:نار|رصاص)\s+(?:\S+\s+){0,3}?(?:عند|خلال|مع|اثناء|أثناء|ابتهاجا|احتفالا)\s+(?:بدء\s+|بداية\s+|انتهاء\s+)?(?:ال)?(?:كلمة|خطاب|إطلالة|اطلالة|اعلان|إعلان|كلمه)"))
 ISR_SWEEP = re.compile(norm(r"(?:تمشيط|عمليه تمشيط|عملية تمشيط)\s+(?:\S+\s+){0,2}?(?:اسرائيلي\w*|إسرائيلي\w*|معاد|معادي|للجيش الاسرائيلي|للاحتلال)|(?:عمليه|عملية)\s+تمشيط\s+(?:جديد\w*\s+|واسع\w*\s+)?(?:بالأسلحة|بالاسلحة|بالرشاشات|بالرشاش)\w*\s+(?:\S+\s+){0,2}?(?:في|على|ب)\s*(?:بلدة|أطراف|اطراف|محيط|منطقة)"))   # 'عملية تمشيط جديدة بالأسلحة الرشاشة في بلدة الخيام': a machine-gun sweep of a border village is the Israeli army even unnamed
 UNIT_NAME = re.compile(norm(r"(?:خبير|خبراء)\s+(?:ال)?متفجرات(?:\s+(?:من|في|تابع\w*\s+ل)\s*(?:وحدة\s+)?(?:ال)?شرطة\s+(?:ال)?قضائية)?"))
+TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|حلقة الليلة|الليلة في|عبر برنامج|في برنامج|ببرنامج)\s+[\x22«“]|(?:برنامج|حلقة)\s+[\x22«“][^\x22»”]{2,40}[\x22»”]\s+(?:مع|الليلة|عند|عبر)"))
 def kind(t):
     if CALM.search(norm(t)) or PARTY_SRC.search(norm(t)): return None
+    if TV_SHOW.search(norm(t)): return None   # 'القرار الاتهامي… على طاولة "الأربعا بنص الجمعة" مع رياض قبيسي': a programme's topic, not news
     if ANALYSIS.search(re.sub(norm(r"رسال(?:ة|ه)\s+(?:مباشر(?:ة|ه)|على الهواء)|رسالته المباشرة"), " ", norm(t))) and not ANALYSIS_LIVE.search(norm(t)): return None   # 'أثناء تقديم رسالة مباشرة على الهواء' is a live broadcast, not 'رسائل' (messages) of an analysis
     m = AFTER_BG.match(t)
     if m and len(t) - m.end() >= 10: t = t[m.end():]
