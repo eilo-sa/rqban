@@ -41,6 +41,16 @@ LEAD_TALK = R(r"يدعو|تدعو|يدين|تدين|يحث|تحث|يطالب|ت�
 def _lead(t):
     body = t.split(":", 1)[1] if ":" in t[:70] else t   # after a source prefix («مراسل الجزيرة:»), the sentence itself
     return " ".join(t.split()[:7]) + " | " + " ".join(body.split()[:5])
+# owner, 22 Dec: field verbs the rules missed — demolitions / bulldozing / demolition orders (cas), arrests, raids, a special
+# force infiltrating, beatings by soldiers (clash). Placed before «hum», after the weapon rules.
+_HUM = [i for i, (k, _) in enumerate(RULES) if k == "hum"][0]
+RULES[_HUM:_HUM] = [
+    ("cas", R(r"(?:تنسف|ينسف|نسفت|نسف|عمليات نسف)\s+(?:\S+\s+){0,2}?(?:مبان|مباني|منازل|منزل|بنايات|مربعات)|(?:تجرف|يجرف|جرفت|تجريف)\s+(?:\S+\s+){0,2}?(?:اراض|اراضي|ارض|اشجار|شوارع)|"
+              r"اخطار\w*\s+(?:\S+\s+){0,4}?(?:بالهدم|بهدم|هدم|بوقف العمل|بوقف البناء)|(?:تهدم|يهدم|هدمت)\s+(?:\S+\s+){0,2}?(?:منزل|منازل|منشا\w*|مبني|مباني|غرف)")),
+    ("clash", R(r"(?<![\w])(?:تعتقل|يعتقل|اعتقلت|اعتقل)(?![\w])|(?:دهمت|داهمت|تداهم|يداهم|تدهم)\s|تسلل\w*\s+(?:\S+\s+){0,2}?(?:قوه|وحده)|قوه (?:خاصه|اسرائيليه خاصه)\s+(?:\S+\s+){0,2}?تسلل|"
+                r"(?:الاعتداء|اعتداء|تعتدي|يعتدي|اعتدت|اعتدي)\s+(?:\S+\s+){0,4}?(?:بالضرب|قوات الاحتلال|جنود الاحتلال|الاحتلال|طاقم|طواقم)|بالضرب علي يد")),
+]
+LIVE = R(LIVE.pattern + r"|نسف|تنسف|ينسف|تجرف|تجريف|تعتقل|يعتقل|اعتقلت|دهمت|داهمت|تداهم|تسلل|اعتداء|تعتدي|بالضرب|اخطار")
 def kind(text):
     t = CEASE.sub(" ", norm(text))
     if LEAD_TALK.search(_lead(t)): return None

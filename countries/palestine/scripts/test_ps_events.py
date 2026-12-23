@@ -44,5 +44,13 @@ _sp = _iu.spec_from_file_location("ps_fetch_events", os.path.join(os.path.dirnam
 ev = [{"id": a, "t": t, "type": "shl", "place": "حي التفاح", "srcs": [s_]} for a, t, s_ in (("a", "2026-12-21T07:18:00Z", "x"), ("b", "2026-12-21T07:41:00Z", "y"), ("c", "2026-12-21T07:49:00Z", "z"), ("d", "2026-12-21T10:30:00Z", "x"))]
 m = F.merge_runs(ev)
 chk("three reports in half an hour = one pin", [e["id"] for e in m] == ["a", "d"] and set(m[0]["srcs"]) == {"x", "y", "z"})
+# owner, 23 Dec (launch readiness): demolitions, arrests, raids, infiltration, beatings
+chk("blowing up buildings", K("مراسل الجزيرة: الجيش الإسرائيلي ينسف مباني سكنية داخل مناطق سيطرته شرقي مدينة غزة") == "cas")
+chk("beaten by soldiers", K("الهلال الأحمر الفلسطيني: إصابة 4 فلسطينيين إثر الاعتداء عليهم بالضرب على يد الاحتلال بجنين شمالي الضفة") == "clash")
+chk("arrest verb", K("قوات الاحتلال تعتقل شابين من بلدة بيت أمر شمال الخليل") == "clash")
+chk("raid verb", K("قوات الاحتلال تدهم منازل في بلدة عزون شرق قلقيلية") == "clash")
+chk("special force", K("قوة خاصة إسرائيلية تسللت إلى مخيم بلاطة شرق نابلس") == "clash")
+chk("bulldozing", K("جرافات الاحتلال تجرف أراضي زراعية في بلدة الخضر جنوب بيت لحم") == "cas")
+chk("unicef tally still not an event", K("اليونيسف: مقتل 31 طفلا في هجمات منذ 1 نوفمبر حتى الآن في قطاع غزة") is None)
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")

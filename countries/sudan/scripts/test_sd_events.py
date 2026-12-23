@@ -32,5 +32,6 @@ chk("statement is not an event", E.kind("حاكم إقليم دارفور: تق�
 chk("side darfur", E.side_at(24.88, 12.05) == "hou")
 chk("side port sudan", E.side_at(37.22, 19.62) == "gov")
 chk("labels", "ميليشيا الدعم السريع" in [a for a, _ in E.ACTORS])
+chk("assassinations wave", E.kind("مقتل نحو 20 شخصا في موجة اغتيالات بمدينة النهود السودانية") == "cas")
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")
