@@ -338,4 +338,5 @@ _saved_m = dict(E.PL); E.PL[E.norm("معاد")] = [("معاد", 34.12, 35.68, "v
 chk("'تمشيط معاد واسع… في الخيام' sits on Khiam, not the village of Maad", (E.locate("الوكالة الوطنية: تمشيط معاد واسع بالقنابل والرشاشات الثقيلة والمتوسطة في منطقة الجلاحية في الخيام") or {}).get("place") == "الخيام")
 chk("...'غارة على بلدة معاد' still is Maad", (E.locate("غارة على بلدة معاد") or {}).get("place") == "معاد")
 E.PL.clear(); E.PL.update(_saved_m); E.PL_RX = E._rx(list(E.PL))
+chk("'متحدث باسم الخارجية الأمريكية للجزيرة: نرحب بالقرار الاتهامي…' is a statement to a channel, no marker", E.kind("متحدث باسم الخارجية الأمريكية للجزيرة: نرحب بالقرار الاتهامي الصادر عن القاضي البيطار بشأن انفجار مرفأ بيروت") is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
