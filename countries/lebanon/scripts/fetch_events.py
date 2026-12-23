@@ -208,6 +208,7 @@ def loc_clean(text):
     """the text as locate() reads it: attribution off, words that only look like villages removed"""
     t = strip_attrib(norm(text))
     t = re.sub(r"(?<![\w])(?:و|ف)?(?:ب|ل)شان(?![\w])", " ", t)
+    t = re.sub(norm(r"(?<![\w])(?:(?:ا|إ)حال(?:ة|ه)\s+)?(?:قضية|قضيه|ملف|جريمة|جريمه|حادثة|حادثه)\s+(?:\S+\s+){1,3}?(?:لل|الى|إلى)\s*(?:ال)?مجلس\s+(?:ال)?عدلي"), " ", t)   # 'احتجاجا على إحالة قضية ضهر البيدر للمجلس العدلي': the case is named after a place, the protest is elsewhere
     t = re.sub(norm(r"(?<![\w])(?:ال)?(?:رامية|راميه)\s+(?:الى|إلى)"), " ", t)
     t = re.sub(norm(r"(?<![\w])بلا\s+(?:حدود|شروط|قيود|توقف|مقابل|هوادة|رجعة|جدوى|نهاية|سقف|أي|اي|ضوابط|استثناء|تردد|خوف)"), " ", t)   # 'سقف التحركات بلا حدود' (= without limits) is not the village of Bla   # 'الرامية إلى' (aimed at) is not the village of Ramiyeh   # 'بشأن' (= about) is never the village of Shan
     # 'بقضية انفجار مرفأ بيروت' / 'المحقق العدلي بانفجار مرفأ بيروت': the 2020 port-blast CASE names the port, the story (a court, a warrant) is in Beirut, not at the port
@@ -326,6 +327,9 @@ def same_incident(a, b):
     # a riot at a named place ('أتباع حزب الله يطلقون قنابل صوتية وأعيرة نارية بمحيط السراي') and the gunfire reported there later
     # ('سماع اطلاق نار مجددا في محيط السراي الحكومي') are one ongoing incident, not a riot marker plus a clash marker on the same spot
     if a["place"] == b["place"] and min(a.get("prec", 2), b.get("prec", 2)) >= 2 and dt < 6 and {a["type"], b["type"]} in ({"unrest", "clash"}, {"unrest", "boom"}): return True
+    if {a["type"], b["type"]} == {"unrest", "fire"} and d < 3 and dt < 6 and min(a.get("prec", 2), b.get("prec", 2)) >= 2:   # 'مناصرو حزب الله يحرقون شجرة الميلاد وسط بيروت' and 'مشاهد… اشتعال النيران في شجرة الميلاد بساحة الشهداء': one act, one marker
+        from dedupe import tokens
+        if len((tokens(a["title"]) & tokens(b["title"])) - tokens(a["place"]) - tokens(b["place"])) >= 3: return True
     if a["type"] == b["type"] and dt < 6 and (a["place"] == b["place"] or (a["type"] != "road" and ((d < 3 and dt <= 1) or area))): return True   # a different named place nearby is the same incident only within the hour
     global _PT
     if not _PT: _PT = load_place_names("geo_lb.tsv", os.path.join(HERE, "seed_places.json"), os.path.join(HERE, "landmarks.json")) or frozenset({"_"})

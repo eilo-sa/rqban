@@ -309,4 +309,9 @@ chk("'اقفال طريق المطار القديم' is a road closure", E.kind(
 chk("'والمغادرون … السير على الأقدام بسبب قطع … لطريقي المطار' is the road closure, not a drone ('درون' inside 'والمغادرون')", E.kind("الواصلون إلى بيروت والمغادرون اضطروا إلى السير على الأقدام بسبب قطع ميليشيا حزب الله لطريقي المطار") == "road")
 chk("...while 'درون إسرائيلي' / 'الدرون' stay drones", E.kind("درون إسرائيلي يستهدف سيارة في بنت جبيل") == "drone" and E.kind("الدرون استهدف دراجة نارية") == "drone")
 chk("'الميليشيا تقطع نهر الموت - المتن السريع' is a road closure", E.kind("بالفيديو: الميليشيا تقطع نهر الموت - المتن السريع") == "road")
+chk("'احتجاجا على إحالة قضية ضهر البيدر للمجلس العدلي': the case's name is not where the roads are closed", (E.locate("مراسل الجزيرة: مناصرو حزب الله يغلقون طرقات في مناطق لبنانية احتجاجا على إحالة قضية ضهر البيدر للمجلس العدلي") or {}).get("place") != "ضهر البيدر")
+_ua = {"type": "unrest", "place": "وسط بيروت", "lat": 33.8955, "lon": 35.5055, "prec": 2, "gov": "بيروت", "t": "2026-12-23T05:23:00Z", "title": "مناصرو حزب الله يحرقون شجرة الميلاد وسط بيروت.. ويقطعون مداخل العاصمة"}
+_fb = {"type": "fire", "place": "ساحة الشهداء", "lat": 33.8963, "lon": 35.5072, "prec": 2, "gov": "بيروت", "t": "2026-12-23T07:30:00Z", "title": "مشاهد متداولة تظهر اشتعال النيران في شجرة الميلاد المنصوبة بساحة الشهداء في العاصمة اللبنانية بيروت، بعدما أشعلها أشخاص"}
+chk("the Christmas tree burnt by protesters (unrest) and the footage of it burning (fire) are one marker", E.same_incident(_ua, _fb))
+chk("...but a fire on another street with nothing in common stays its own", not E.same_incident(_ua, dict(_fb, title="اندلاع حريق في مبنى سكني في الأشرفية")))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
