@@ -52,7 +52,7 @@ NONSEC = re.compile(norm(r"الهندسة المالية|مصرف لبنان|ح�
 WEAPON_SITE = re.compile(norm(r"(?:تصنيع|لتصنيع|انتاج|لانتاج|مخزن|مخازن|لتخزين|تخزين|مستودع\w*|منصة|منصات|ورشة|ورش|مصنع|مصانع)\s+(?:\S+\s+){0,1}?[\x22“”]?(?:ال)?(?:صواريخ|صاروخ|مسيرات|مسيرة)"))
 # the reporter / outlet a report is attributed to ('مراسلة الحدث:', 'مصادر الجديد:') is never the place of the incident
 ATTRIB = re.compile(r"^\s*(?:\S+\s+){0,1}?(?:مراسل|مراسله|مراسلة|مصادر|موفد|موفده|موفدة|مندوب|مندوبه|مندوبة)\s+[^:\n]{1,30}:")
-REL_DIR = re.compile(r"(?<![\w])(?:الى\s+)?(?:شمال|جنوب|شرق|غرب)ي?\s+(?:العاصمه\s+|مدينه\s+)?\S+")
+REL_DIR = re.compile(r"(?<![\w])(?:الى\s+)?(?:شمال|جنوب|شرق|غرب)ي?\s+(?:العاصمه\s+|مدينه\s+)?\S+|(?<![\w])(?:في\s+|ب)اتجاه\s+(?:العاصمه\s+|مدينه\s+)?\S+")   # 'قطع أوتوستراد الناعمة… في اتجاه بيروت': the direction of traffic is not where it happens
 # the Israeli army's own statement 'we struck sites / depots / infrastructure ...' deep in Lebanon is an air strike, not a clash
 # (a ground move, artillery or a drone named in the same text keeps its own kind)
 ISR_STRIKE = re.compile(norm(r"(?:الجيش الإسرائيلي|جيش الاحتلال|المتحدث باسم الجيش الإسرائيلي|أدرعي)(?:[^:\n]{0,40}:\s*(?:\S+\s+){0,2}?(?:استهدفنا|هاجمنا|ضربنا|قصفنا|أغرنا|دمرنا)|\s+(?:يعلن|أعلن|تعلن)\s+(?:عن\s+)?(?:مهاجمة|استهداف|ضرب|قصف))\s+(?:\S+\s+){0,6}?(?:مواقع|موقع|بنى تحتية|بنية تحتية|مخازن|مخزن|مستودع\w*|منصات|منصة|مقر\w*|مباني|مبنى|أهداف|هدف)"))
