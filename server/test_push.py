@@ -28,7 +28,7 @@ sub("ye", ["yemen"]); sub("lb", ["lebanon"]); sub("all", "*")
 L = A.push_subs(); L.append({"id": "0123456789", "endpoint": EP("old"), "label": "x"}); A._subs_save(L)
 chk("choice stored", A.push_mine({"endpoint": EP("ye")}) == {"on": True, "countries": ["yemen"]})
 chk("all stored as *", A.push_mine({"endpoint": EP("all")})["countries"] == ["*"])
-try: sub("bad", ["iraq"]); chk("unknown-only choice refused", False)
+try: sub("bad", ["atlantis"]); chk("unknown-only choice refused", False)
 except ValueError: chk("unknown-only choice refused", True)
 # welcome notes are private to their device
 f = A.push_feed_public(did("lb"))["items"]
