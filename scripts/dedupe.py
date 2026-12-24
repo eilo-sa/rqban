@@ -105,7 +105,24 @@ if __name__ == "__main__":
 
 
 def load_place_names(*files):
-    """first column of the gazetteer tsv files / first item of each row of seed json files that exist in the work dir"""
+    """first column of the gazetteer tsv files / first item of each row of seed json files that exist in the work dir.
+    The gazetteer is large on the server: parsing it took 20-70 s in EVERY run that compares headlines (the audit was killed by
+    its time limit for hours, 24 Dec). The result is kept in .place_tokens.cache next to it and rebuilt only when a file changes."""
+    import json, os, hashlib
+    try: key = hashlib.sha1(repr([(f, os.path.getsize(f), int(os.path.getmtime(f))) if os.path.isfile(f) else (f,) for f in files]).encode()).hexdigest()[:16]
+    except OSError: key = None
+    cf = ".place_tokens.%s.cache" % hashlib.sha1(repr(files).encode()).hexdigest()[:8]
+    if key:
+        try:
+            c = json.load(open(cf, encoding="utf-8"))
+            if c.get("key") == key: return set(c["tokens"])
+        except Exception: pass
+    out = _load_place_names(files)
+    if key and out:
+        try: json.dump({"key": key, "tokens": sorted(out)}, open(cf + ".tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace(cf + ".tmp", cf)
+        except Exception: pass
+    return out
+def _load_place_names(files):
     import json, os
     names = set()
     for f in files:
