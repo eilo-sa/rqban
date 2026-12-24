@@ -181,4 +181,5 @@ chk("a UN statistics report ('تعز تستحوذ على 60% من حالات ا�
 chk("'71 غارة في تعز.. الجيش يكثف ضرباته' is a tally of strikes, not one strike on the city", F.kind("71 غارة في تعز.. الجيش اليمني يكثف ضرباته ضد الحوثيين") is None)
 chk("...while 'غارة في تعز تقتل 25' is still an incident", F.kind("غارة في تعز تقتل 25 من عناصر الحوثي") is not None)
 chk("'مسيرتان استهدفتا تحصينات للحوثيين في معسكر الحفا' (dual) is a drone strike", F.kind("مصادر من صنعاء: مسيرتان استهدفتا تحصينات للحوثيين في معسكر الحفا") == "drone")
+chk("a roundup ('… وغارات جوية تستهدف صنعاء وعددا من المحافظات اليمنية') is not one strike on Sanaa", F.kind("مواجهات متواصلة بين القوات الحكومية اليمنية والحوثيين، وغارات جوية تستهدف صنعاء وعددا من المحافظات اليمنية.") is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
