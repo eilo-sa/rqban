@@ -39,6 +39,7 @@ class Watchdog:
         self._raw = send
         self.fetch = fetch or self._fetch
         self.fails, self.alerted, self.last_esc = {}, {}, {}
+        self.to_noted = set()
 
     LOG_KEEP = 7 * 86400; LOG_MAX = 300
     def _log_file(self):
@@ -70,6 +71,9 @@ class Watchdog:
         # a script that keeps hitting its time limit is healed by the runner itself (its limit grows with each timeout, up to 3x,
         # and is kept across restarts): restarting the whole platform cannot make it faster and only interrupts everything else
         if "انتهت مهلة التشغيل" in d and not k.startswith("lane:"):
+            # said once per fault: repeating it every 10 minutes read as if the healing itself were broken (owner, 24 Dec)
+            if k in self.to_noted: return True
+            self.to_noted.add(k)
             self.send("🔧 علاج تلقائي\n%s\nالمهلة تُرفع تلقائياً مع كل تجاوز (حتى 3 أضعاف) دون إعادة تشغيل المنصة. سيصلك «✅ عاد للعمل» عند التعافي." % d)
             return True
         # a dead fetch lane is restarted in place (no process restart: nothing else stops, a running deploy check survives)
@@ -182,7 +186,7 @@ class Watchdog:
         for k in list(self.fails):
             if k not in cur:
                 self.fails.pop(k)
-                self.last_esc.pop(k, None)
+                self.last_esc.pop(k, None); self.to_noted.discard(k)
                 if k in self.alerted:
                     since = int((self.now() - self.alerted.pop(k)) / 60)
                     self.send("✅ عاد للعمل (%s)\nدام العطل نحو %d دقيقة" % (k, since))

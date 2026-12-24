@@ -96,6 +96,8 @@ g11 = []; m11 = []
 w11 = W.Watchdog(dict(ctx, work=tempfile.mkdtemp(), restart=lambda: g11.append(1), last_err=lambda: {"breaking": (T[0] - 120, "انتهت مهلة التشغيل (60 ثانية) قبل أن ينجح")}, last_ok=lambda: hk), send=m11.append, now=lambda: T[0], fetch=fetch)
 w11.step(); w11.step()
 check(not g11 and any("المهلة تُرفع تلقائياً" in m for m in m11), "timeout fault: self-adjusting limit, no restart")
+_t11 = T[0]; T[0] += 700; w11.step(); T[0] += 700; w11.step()
+check(sum("المهلة تُرفع تلقائياً" in m for m in m11) == 1 and not g11, "timeout fault: the healing notice is sent once per fault, not every 10 min"); T[0] = _t11
 # escalation: broken page (not healable) re-alerts every 10 min
 os.remove(d + "/lebanon/index.html"); es = []; w5 = W.Watchdog(ctx, send=es.append, now=lambda: T[0], fetch=fetch)
 w5.step(); w5.step(); n0 = len(es); T[0] += 11 * 60; ok.update({k: T[0] for k in ok}); w5.step()
