@@ -797,6 +797,9 @@ def locate(text, k, force_tgt=False):
         return ("محيط مدينة تعز", round(la, 4), round(lo, 4), 2, role, sd, ["تعز"])
     if n == "تعز" and lv == 1 and not bp and CITY_TAIZ.search(text) and not landmark_phrase(text):
         la, lo = TAIZ_CITY
+        if not dr:   # 'مصادر من تعز: غارات… شمال غربي مدينة تعز': the compass word sits before the city phrase, not before the source's 'تعز'
+            for m_ in CITY_TAIZ.finditer(text):
+                dr = direction(text, m_.start()) or dr
         if dr:
             dy, dx = dr; nrm = (dy * dy + dx * dx) ** .5
             la, lo = la + .05 * dy / nrm, lo + .05 * dx / nrm
