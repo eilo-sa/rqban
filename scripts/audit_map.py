@@ -86,7 +86,7 @@ import hashlib
 # Root fix (owner, 24 Dec: «العلاج التلقائي متعطل»): the audit must ALWAYS finish inside its time limit (base 120 s), however busy the
 # server is. Each costly part has its own share of RUN_BUDGET; what is left over is resumable (its cache keeps what is done, the next
 # run - one minute later - continues). A run that cannot finish is never killed half-way, so the watchdog never sees a stalled audit.
-_T0 = now; RUN_BUDGET = float(os.environ.get("RQ_AUDIT_RUN", "80"))
+_T0 = now; RUN_BUDGET = float(os.environ.get("RQ_AUDIT_RUN", "60"))   # + the 30-min video check (~25 s) stays well under the base 120 s
 GEO_BUDGET = min(float(os.environ.get("RQ_AUDIT_BUDGET", "35")), RUN_BUDGET * .45)
 DUP_DEADLINE = _T0 + RUN_BUDGET * .85
 os.environ["RQ_OFFLINE"] = "1"   # the audit never waits on the network inside the geocoder
