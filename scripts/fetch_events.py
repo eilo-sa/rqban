@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 21  # geocoder version: bump to re-validate every stored event on the next run
+GV = 22  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -918,7 +918,8 @@ def kind(text):
     if re.search(r"(?:و)?(?:عددا|عدداً|عدد)\s+من\s+(?:ال)?محافظات|(?:و)?(?:محافظات|مناطق)\s+(?:يمنية\s+)?(?:أخرى|اخرى|عدة|متفرقة)|(?:عدة|عده)\s+محافظات", text): return None   # 'مواجهات متواصلة… وغارات جوية تستهدف صنعاء وعددا من المحافظات': a country roundup, not one strike
     if POLICY_STMT.search(text): return None   # 'عمليات الجيش تقتصر على استهداف الوسائل القتالية…' / 'لا صحة لما تروجه الميليشيا': a statement of policy or a denial, not an incident   # 'الجيش اليمني ينشر مشاهد مصورة توثق جانباً من المعارك': footage, not a new incident
     if re.search(r"جبهات", text) and len({g for g in GOVN if re.search(r"(?<![\w])(?:و|ب|في\s)?" + re.escape(g) + r"(?![\w])", text)}) >= 4: return None   # 'مواجهات مستمرة على جبهات الجوف ومأرب وصعدة ولحج وأبين': a country-wide roundup, not one incident
-    if OFFICIAL_SAYS.search(text): return None   # 'قال مفوض الأمم المتحدة السامي… إن المدنيين في تعز… معرضون للموت والإصابة': an official's assessment, not an incident   # 'مشاهد ليلية نشره المركز الإعلامي… قال إنها من استهدافات…': a party's footage of earlier strikes, already on the map, not a new incident
+    if OFFICIAL_SAYS.search(text): return None
+    if re.search(r"^[^:]{0,70}(?:الأمم المتحدة|الامم المتحدة|أوتشا|اوتشا|يونيسف|اليونيسف|برنامج الأغذية|الصحة العالمية|المفوضية|الصليب الأحمر|منظمة)[^:]{0,40}:", text) and re.search(r"مهدد|يهدد|تهدد|نحذر|تحذر|يحذر|ما لم|خطر|قد\s|يواجه|تواجه|بحاجة|يحتاج|تحتاج|نناشد|ندعو", text): return None   # 'مكتب الأمم المتحدة للشؤون الإنسانية: نحو 900 ألف شخص في تعز مهددون بنقص حاد في المياه ما لم…': an agency's warning, not an event   # 'قال مفوض الأمم المتحدة السامي… إن المدنيين في تعز… معرضون للموت والإصابة': an official's assessment, not an incident   # 'مشاهد ليلية نشره المركز الإعلامي… قال إنها من استهدافات…': a party's footage of earlier strikes, already on the map, not a new incident
     # a count of 20+ air strikes in one report is a tally of a period ('شنت 58 غارة جوية على مواقع… في تعز'), not one incident
     if any(int(n) >= 20 for n in re.findall(r"(?<!\d)(\d{2,4})\s*(?:غارة|غارات|ضربة جوية|ضربات جوية|عملية استهداف|عمليات استهداف|استهدافا|استهدافاً|عملية|عمليات|هجوم|هجمات|قتيلا|قتيلاً|قتيل|قتلى|جريحا|جريحاً|جريح|جرحى|عنصرا|عنصراً)", text)) and not re.search(r"(?<!\d)(?<!\d\s)(?:غارة|غارات|قصف|انفجار|هجوم)\s+(?:\S+\s+){0,3}?(?:على|استهدف|في)\s", text[:40]): return None   # '672 عملية استهداف… في مختلف الجبهات' (a tally)
     if heard_only(text): return "boom"
