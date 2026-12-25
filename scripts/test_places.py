@@ -135,4 +135,7 @@ check(r and r[0] == "مدينة تعز" and r[1] > 13.58 and r[2] < 44.0178, "fr
 # 21 'مصادر من تعز: غارات… شمال غربي مدينة تعز': the bearing is the city phrase's, not the source's 'تعز'
 r = fe.locate("مصادر من تعز: غارات تستهدف مواقع الحوثيين شمال غربي مدينة تعز", "air")
 check(r and r[0] == "مدينة تعز" and r[1] > 13.58 and r[2] < 44.0178, "strikes north-west of Taiz city after a 'from Taiz' source -> north-west: %s" % (r,))
+# 22 'الحوثي تشن قصفا مدفعيا من مناطق تمركزها بجبل صبر باتجاه أحياء تعز': the shells land in the city (the gun position is context)
+r = fe.locate("مصادر الحدث: ميليشيات الحوثي تشن قصفا مدفعيا من مناطق تمركزها بجبل صبر باتجاه أحياء تعز", "clash")
+check(r and "تعز" in r[0] and r[0] != "جبل صبر" and r[5] != "hou", "Houthi shelling from Sabr toward Taiz districts -> the city, not the gun position nor Houthi ground: %s" % (r,))
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)

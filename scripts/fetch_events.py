@@ -83,13 +83,13 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 22  # geocoder version: bump to re-validate every stored event on the next run
+GV = 23  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
 LAUNCH = re.compile(r"أطلق\w*|اطلق\w*|إطلاق|يطلق|تطلق|انطلق\w*|قصف\w*|شن\w*|قذائف|قذيفة|مدفعي\w*")
-ORIGIN_W = re.compile(r"(?<![\w])(?:انطلاقا|انطلاقاً|انطلاق|إطلاقا|إطلاقاً)?\s*(?:من|من مناطق|من داخل|من جبهة)\s*(?:(?:شمال|جنوب|شرق|غرب)\w*\s*)*(?:مدينة|محافظة|منطقة|مديرية|مناطق)?\s*$")
-TARGET_W = re.compile(r"(?<![\w])(?:(?:و|ف)?(?:سقط|سقطت|سقوطه|سقوطها|انفجر|انفجرت|ارتطم|ارتطمت)\s+(?:\S+\s+){0,1}?(?:في|فى|على|ب)\s*(?:مدينة|محافظة|منطقة|مديرية)?\s*$|(?:باتجاه|بإتجاه|بإتجاه|نحو|صوب|تجاه|على|ضد|استهداف\w*|تستهدف|يستهدف|استهدفت|استهدف|قصف\w*)\s*(?:مدينة|محافظة|منطقة|مديرية|مواقع في|مواقع|مناطق)?\s*$)")
+ORIGIN_W = re.compile(r"(?<![\w])(?:انطلاقا|انطلاقاً|انطلاق|إطلاقا|إطلاقاً)?\s*(?:من|من مناطق|من داخل|من جبهة|من مواقع|من مناطق تمركز\w*\s*(?:في|ب)?|من مواقع\w*\s+(?:في|ب)?|من أماكن تمركز\w*\s*(?:في|ب)?)\s*(?:(?:شمال|جنوب|شرق|غرب)\w*\s*)*(?:مدينة|محافظة|منطقة|مديرية|مناطق)?\s*$")
+TARGET_W = re.compile(r"(?<![\w])(?:(?:و|ف)?(?:سقط|سقطت|سقوطه|سقوطها|انفجر|انفجرت|ارتطم|ارتطمت)\s+(?:\S+\s+){0,1}?(?:في|فى|على|ب)\s*(?:مدينة|محافظة|منطقة|مديرية)?\s*$|(?:باتجاه|بإتجاه|بإتجاه|نحو|صوب|تجاه|على|ضد|استهداف\w*|تستهدف|يستهدف|استهدفت|استهدف|قصف\w*)\s*(?:أحياء\s+|احياء\s+|منازل\s+(?:في\s+)?|قرى\s+)?(?:مدينة|محافظة|منطقة|مديرية|مواقع في|مواقع|مناطق)?\s*$)")
 SNAP_MAX = 0.5
 
 def _ring(x, y, r):
@@ -259,6 +259,7 @@ def hou_struck(text, k):
     """the text reports strikes / shelling ON Houthi positions (not by them): the icon must sit on Houthi-held ground"""
     if not HOU_RX.search(text) or not HOU_TGT.search(text): return False
     if k == "air": return True
+    text = re.sub(r"من\s+(?:مناطق|أماكن|اماكن|مواقع)\s+(?:تمركز|سيطرت|سيطرة|انتشار)\w*", " ", text)   # 'قصف مدفعي من مناطق تمركزها بجبل صبر': fired FROM their positions, not on them
     return bool(re.search(r"(?:قصف|قصفنا|استهدف|استهدفنا|استهداف|غارات|غارة|ضربات|ضربة|دك|دكت)\w*\s+(?:\w+\s+){0,7}?(?:على\s+|ل)?(?:و)?(?:مواقع|تجمعات|تمركز|تحشيدات|مخازن|معسكر|مقر|تحصينات|آليات|اليات)", text)) and not re.search(r"(?:قصف|هجوم|استهداف)\s+(?:\w+\s+)?(?:ال)?حوثي", text)
 def on_hou(n, la, lo, text, k, rmax=.05):
     """keep a Taiz position honest about sides: strikes on Houthi positions go to the nearest Houthi-held ground (a few km at most)"""
@@ -711,7 +712,7 @@ def locate(text, k, force_tgt=False):
     act = actor(text)
     org = [p for p in P if p[4] == "origin"]; tgt = [p for p in P if p[4] == "target"]
     if force_tgt and not tgt: return None
-    use_org = bool(org and (LAUNCH.search(text) or k in ("drone", "air"))) and not force_tgt
+    use_org = bool(org and (LAUNCH.search(text) or k in ("drone", "air"))) and not force_tgt and not (k == "clash" and tgt)   # 'قصف مدفعي من مناطق تمركزها بجبل صبر باتجاه أحياء تعز': shelling lands on its target, the gun position is context
     base = org if use_org else (tgt or P)
     # governorates the text itself names (for a launch: the launching side's governorates only)
     named = set()
