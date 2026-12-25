@@ -195,4 +195,5 @@ chk("...and is not added twice on the next run", F.event_id(_c, "صنعاء", _o
 chk("...nor once the old raid ages out", F.event_id(_c, "صنعاء", {_id: _old[_id]}) is None)
 chk("the same report seen again within hours stays one event", F.event_id(dict(_c, t="2026-12-23T12:00:00Z"), "صنعاء", {"36012b0603": {"id": "36012b0603", "t": "2026-12-23T11:15:44Z"}}) is None)
 chk("'الضربات الجوية تدمر 3 مخازن أسلحة…' (definite form) is an air strike", F.kind("مراسل الحدث: الضربات الجوية تدمر 3 مخازن أسلحة لميليشيات الحوثي في معسكر صبير") == "air")
+chk("'عدة ضربات تستهدف معسكرات حوثية…' is an air strike, a figurative 'ضربات موجعة للاقتصاد' is not", F.kind("مراسل الحدث: عدة ضربات تستهدف معسكرات حوثية في محيط مدينة عمران شمال اليمن") == "air" and F.kind("الرئيس: ضربات موجعة للاقتصاد") is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

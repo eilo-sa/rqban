@@ -141,4 +141,6 @@ check(r and "تعز" in r[0] and r[0] != "جبل صبر" and r[5] != "hou", "Hou
 # 25 Dec: «جبل صبرة جنوب تعز» is a spelling of Jabal Sabr, not al-Sabra district (13.72, 44.41)
 _add("الصبرة", 13.7208, 44.4084, "إب")
 r = fe.locate("مراسل الحدث: سلسلة غارات على مواقع وتحشيدات في جبل صبرة جنوب تعز", "air"); check(r and r[0] == "جبل صبر", "'جبل صبرة' -> Jabal Sabr, got %r" % (r,))
+# 25 Dec: 'ضربات… معسكرات حوثية في محيط مدينة عمران' names the (Houthi-held) city: not the pooled Houthi ground of the governorate
+r = fe.locate("مراسل الحدث: عدة ضربات تستهدف معسكرات حوثية في محيط مدينة عمران شمال اليمن", "air"); check(r and abs(r[1] - 15.659) < .02 and abs(r[2] - 43.944) < .02, "'محيط مدينة عمران' -> Amran city, got %r" % (r,))
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
