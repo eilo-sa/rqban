@@ -83,7 +83,27 @@ def _geo_issues(e):
 # index changes, so it is cached (audit_geo.cache, private) and only new / changed events are re-checked, within a time budget;
 # what does not fit is checked on the next run.
 import hashlib
-_T0 = now; GEO_BUDGET = float(os.environ.get("RQ_AUDIT_BUDGET", "60"))
+# Root fix (owner, 24 Dec: «العلاج التلقائي متعطل»): the audit must ALWAYS finish inside its time limit (base 120 s), however busy the
+# server is. Each costly part has its own share of RUN_BUDGET; what is left over is resumable (its cache keeps what is done, the next
+# run - one minute later - continues). A run that cannot finish is never killed half-way, so the watchdog never sees a stalled audit.
+_T0 = now; RUN_BUDGET = float(os.environ.get("RQ_AUDIT_RUN", "60"))   # + the 30-min video check (~25 s) stays well under the base 120 s
+GEO_BUDGET = min(float(os.environ.get("RQ_AUDIT_BUDGET", "35")), RUN_BUDGET * .45)
+DUP_DEADLINE = _T0 + RUN_BUDGET * .85
+os.environ["RQ_OFFLINE"] = "1"   # the audit never waits on the network inside the geocoder
+# A hard clock inside the script: whatever is slow (one event, a busy CPU), the costly parts are interrupted at HARD_STOP and the
+# report is still written. The runner's own kill (120-360 s) is never reached, so the audit can never stall the watchdog again.
+import signal
+class _OutOfTime(Exception): pass
+OUT_OF_TIME = [False]; ZONE = [False]   # the interrupt is raised only inside the costly loops (ZONE); elsewhere it just sets the flag
+def _alarm(*_):
+    OUT_OF_TIME[0] = True
+    if ZONE[0]: ZONE[0] = False; raise _OutOfTime()
+HARD_STOP = RUN_BUDGET + 15
+try: signal.signal(signal.SIGALRM, _alarm); signal.setitimer(signal.ITIMER_REAL, max(1.0, HARD_STOP - (time.time() - _T0)))
+except Exception: pass   # not in the main thread: the per-part budgets still apply
+def _disarm():
+    try: signal.setitimer(signal.ITIMER_REAL, 0)
+    except Exception: pass
 try: _GC = json.load(open("audit_geo.cache", encoding="utf-8"))
 except Exception: _GC = {}
 def _stamp():
@@ -91,16 +111,37 @@ def _stamp():
     except OSError: return "-"
 def _gkey(e): return hashlib.sha1(("%s|%s|%s|%s|%s|%s|%s" % (e.get("id"), e.get("title"), e.get("lat"), e.get("lon"), e.get("approx"), getattr(fe, "GV", ""), _stamp())).encode()).hexdigest()[:16]
 GEO_LEFT = 0; _NGC = {}
-for e in GEO_TODO:
-    k = _gkey(e)
-    if k in _GC: res = _GC[k]
-    elif time.time() - _T0 > GEO_BUDGET: GEO_LEFT += 1; continue
-    else:
-        try: res = [list(x) for x in _geo_issues(e)]
-        except Exception as ex: res = [["med", "events", "geocoder error: %s" % str(ex)[:60]]]
-    _NGC[k] = res
-    for sv, area, msg in res: bad(sv, area, msg, e.get("id", "?"))
-try: json.dump(_NGC, open("audit_geo.cache", "w", encoding="utf-8"), ensure_ascii=False)
+def _geo_save():
+    try: json.dump({**_GC, **_NGC} if len(_GC) < 400 else _NGC, open("audit_geo.cache.tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace("audit_geo.cache.tmp", "audit_geo.cache")
+    except Exception: pass
+# an event whose re-check was still running when the previous run was killed is a poison pill: it would be retried forever and
+# stop every run. It is recorded once (a finding to look at) and never retried until the event or the geocoder changes.
+_INF = "audit_geo.inflight"
+try: _POISON = open(_INF).read().strip()
+except OSError: _POISON = ""
+try:
+    ZONE[0] = True
+    for e in GEO_TODO:
+        k = _gkey(e)
+        if k in _GC: res = _GC[k]
+        elif k == _POISON: res = [["med", "audit", "location re-check of this event could not finish in time (skipped until it changes)"]]; _geo_save()
+        elif time.time() - _T0 > GEO_BUDGET or OUT_OF_TIME[0]: GEO_LEFT += 1; continue   # left for the next run (resumable)
+        else:
+            try: open(_INF, "w").write(k)
+            except OSError: pass
+            try: res = [list(x) for x in _geo_issues(e)]
+            except _OutOfTime: raise
+            except Exception as ex: res = [["med", "events", "geocoder error: %s" % str(ex)[:60]]]
+        _NGC[k] = res; _GC[k] = res
+        try: os.remove(_INF)
+        except OSError: pass
+        for sv, area, msg in res: bad(sv, area, msg, e.get("id", "?"))
+except _OutOfTime:
+    GEO_LEFT = max(GEO_LEFT, 1)   # the marker stays: an event starts before GEO_BUDGET, so it had over a minute alone -> skipped next run
+ZONE[0] = False
+_live = {_gkey(e) for e in GEO_TODO}
+_NGC = {k: v for k, v in _GC.items() if k in _live}
+try: json.dump(_NGC, open("audit_geo.cache.tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace("audit_geo.cache.tmp", "audit_geo.cache")
 except Exception: pass
 SECS["geo"] = round(time.time() - now, 1)
 
@@ -144,40 +185,61 @@ def _ind_checks(e):
     # (3) the basic rule: strikes ON Houthi positions are never drawn on government-held ground
     if fe.hou_struck(t, e.get("type")) and fe.side_at(lo, la) != "hou": out.append(("high", "location", "strike on Houthi positions is pinned on government-held ground"))
     return out
-for e in ev:
-    if not isinstance(e.get("lat"), (int, float)) or (ts(e.get("t")) or 0) < now - 24 * 3600: continue
-    try:
-        for sv, area, msg in _ind_checks(e): bad(sv, area, msg, e.get("id", "?"))
-    except Exception as ex: bad("low", "audit", "independent check error: %s" % str(ex)[:60], e.get("id", "?"))
+try:
+    ZONE[0] = True
+    for e in ev:
+        if OUT_OF_TIME[0]: break
+        if not isinstance(e.get("lat"), (int, float)) or (ts(e.get("t")) or 0) < now - 24 * 3600: continue
+        try:
+            for sv, area, msg in _ind_checks(e): bad(sv, area, msg, e.get("id", "?"))
+        except _OutOfTime: raise
+        except Exception as ex: bad("low", "audit", "independent check error: %s" % str(ex)[:60], e.get("id", "?"))
+except _OutOfTime: pass
+ZONE[0] = False
 
 SECS["text_vs_pin"] = round(time.time() - now, 1)
 # ---- the same incident must not appear twice
 # (every pair of events, ~1,100 comparisons a run: the answer for a pair only changes with the two events or the rules, so it is
 #  cached like the geocoder re-check; only pairs with a new or changed event are compared)
 def _ver():
-    try: return "%s|%s" % (getattr(fe, "GV", ""), "|".join(str(int(os.path.getmtime(m.__file__))) for m in (fe, sys.modules.get("dedupe")) if m and getattr(m, "__file__", None)))
+    """the dupes answers only change with the comparison code itself: hash its source (a file's mtime changed on every git pull,
+    which threw away the whole cache and cost ~100 s a run)"""
+    try:
+        import inspect
+        src = [inspect.getsource(getattr(fe, n)) for n in ("same_incident", "similarity", "_story", "_same_facility", "landmark_phrase", "_nums", "km_between") if hasattr(fe, n)]
+        d = sys.modules.get("dedupe")
+        if d is not None and getattr(d, "__file__", None): src.append(open(d.__file__, encoding="utf-8").read())
+        return "%s|%s" % (getattr(fe, "GV", ""), hashlib.sha1("\n".join(src).encode()).hexdigest()[:12])
     except Exception: return "-"
 try: _DC = json.load(open("audit_dupes.cache", encoding="utf-8"))
 except Exception: _DC = {}
 if _DC.get("v") != _ver(): _DC = {"v": _ver()}
 _NDC = {"v": _DC["v"]}
 def _ek(e): return hashlib.sha1(("%s|%s|%s|%s|%s|%s|%s|%s" % (e.get("id"), e.get("t"), e.get("type"), e.get("place"), e.get("lat"), e.get("lon"), e.get("approx"), e.get("title"))).encode()).hexdigest()[:10]
-if fe:
-    _EK = [_ek(e) for e in ev]
+DUP_LEFT = 0
+if fe and OUT_OF_TIME[0]: DUP_LEFT = 1; fe_dup = False
+else: fe_dup = bool(fe)
+if fe_dup:
+    _EK = [_ek(e) for e in ev]; _ET = [ts(e.get("t")) for e in ev]
     for i, x in enumerate(ev):
         for j in range(i + 1, len(ev)):
             y = ev[j]
             if x.get("lat") is None or y.get("lat") is None: continue
+            # same_incident never matches two reports more than 24 h apart (its widest rule is 24 h): no need to ask it
+            if _ET[i] is not None and _ET[j] is not None and abs(_ET[i] - _ET[j]) > 24 * 3600 + 60: continue
             k = _EK[i] + _EK[j]
             if k in _DC: r = _DC[k]
+            elif time.time() > DUP_DEADLINE or OUT_OF_TIME[0]: DUP_LEFT += 1; continue   # compared in the next run (not cached = not forgotten)
             else:
-                try: r = bool(fe.same_incident(x, y))
-                except Exception: r = False
+                try: ZONE[0] = True; r = bool(fe.same_incident(x, y)); ZONE[0] = False
+                except _OutOfTime: DUP_LEFT += 1; continue
+                except Exception: ZONE[0] = False; r = False
             _NDC[k] = r
             if r: bad("med", "dupes", "two icons look like the same incident", "%s / %s" % (x.get("id"), y.get("id")))
     try: json.dump(_NDC, open("audit_dupes.cache", "w", encoding="utf-8"))
     except Exception: pass
 
+ZONE[0] = False; _disarm()
 SECS["dupes"] = round(time.time() - now, 1)
 # ---- hostile framing in every text feed, not only the map
 if BAN:
@@ -280,7 +342,7 @@ except Exception as e: bad("low", "show", "تعذر تدقيق العرض: " + t
 sev = {"high": 0, "med": 0, "low": 0}
 for i in issues: sev[i["sev"]] += 1
 SECS["total"] = round(time.time() - now, 1)
-rep = {"secs": SECS, "location_check": ("full" if not GEO_LEFT else "partial: %d events left for the next run (time budget)" % GEO_LEFT) if HAVE_INDEX else "partial: place index missing (text-vs-pin and side checks still run)", "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ok": sev["high"] == 0, "counts": sev, "checked": {"events": len(ev), "civil": len(civ)}, "history": (load(OUT) or {}).get("history", [])[-287:] + [[int(now), sev["high"], sev["med"], sev["low"]]], "issues": issues[:200]}
+rep = {"secs": SECS, "out_of_time": OUT_OF_TIME[0], "dupes_check": "full" if not DUP_LEFT else "partial: %d pairs left for the next run (time budget)" % DUP_LEFT, "location_check": ("full" if not GEO_LEFT else "partial: %d events left for the next run (time budget)" % GEO_LEFT) if HAVE_INDEX else "partial: place index missing (text-vs-pin and side checks still run)", "updated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "ok": sev["high"] == 0, "counts": sev, "checked": {"events": len(ev), "civil": len(civ)}, "history": (load(OUT) or {}).get("history", [])[-287:] + [[int(now), sev["high"], sev["med"], sev["low"]]], "issues": issues[:200]}
 _recent = {e.get("id") for e in ev if (ts(e.get("t")) or 0) > now - 24 * 3600}   # the map shows 24 h: older events are not the ledger's business
 try: rep["ledger"] = findings.update("yemen", [i for i in issues if not (i["area"] in ("events", "unresolved", "safety", "dupes") and i["ref"] and not any(r in _recent for r in str(i["ref"]).split(" / ")))], checked=len(_recent), meta={e.get("id"): {"place": e.get("place"), "src": e.get("src")} for e in ev})
 except Exception as _e: rep["ledger"] = {"error": str(_e)[:60]}

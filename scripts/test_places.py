@@ -132,4 +132,7 @@ check(r and r[0].startswith("بني الحارث") and lp and "ذمار" in ln, 
 # 20 'جبهات القتال شمالي وغربي تعز' (two bearings joined by و) are the city's north-west fronts
 r = fe.locate("القوات الحكومية اليمنية: نخوض مواجهات عنيفة مع جماعة الحوثي في عدد من جبهات القتال شمالي وغربي تعز", "clash")
 check(r and r[0] == "مدينة تعز" and r[1] > 13.58 and r[2] < 44.0178, "fronts north and west of Taiz -> north-west of the city: %s" % (r,))
+# 21 'مصادر من تعز: غارات… شمال غربي مدينة تعز': the bearing is the city phrase's, not the source's 'تعز'
+r = fe.locate("مصادر من تعز: غارات تستهدف مواقع الحوثيين شمال غربي مدينة تعز", "air")
+check(r and r[0] == "مدينة تعز" and r[1] > 13.58 and r[2] < 44.0178, "strikes north-west of Taiz city after a 'from Taiz' source -> north-west: %s" % (r,))
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
