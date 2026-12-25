@@ -73,7 +73,7 @@ rex(r"let BGZ=null;\nconst BHOME=\[47\.6,15\.6\],BXG2=\[.*?\];", "let BGZ=null;\
 rep("sea=g.n==='باب المندب'||/^(البحر|بحر|خليج|الربع)/.test(g.n)", "sea=g.n==='مضيق هرمز'||/^(البحر|بحر|خليج|الخليج)/.test(g.n)")
 
 # ---------------------------------------------------------------- features that do not apply are switched off, not deleted
-rep("const EMBED=!/claude|frame/.test(location.hostname);", "const EMBED=!/claude|frame/.test(location.hostname);\nconst FEAT={coal:0,show:0,cd:0,ships:0,uk:0,flights:0,airports:0,trn:0};")
+rep("const EMBED=!/claude|frame/.test(location.hostname);", "const EMBED=!/claude|frame/.test(location.hostname);\nconst FEAT={coal:0,show:0,cd:0,ships:0,uk:1,flights:0,airports:0,trn:1};")
 for fn, k in [("async function coalPoll(first){", "coal"), ("async function cdPoll(first){", "cd"), ("function cdStart(){", "cd"), ("async function ukLoad(){", "uk"),
               ("async function fltLoad(){", "flights"), ("async function apLoad(){", "airports"), ("async function trnLoad(){", "trn"),
               ("async function shipLoad(){", "ships"), ("async function showRun(){", "show"), ("function showPre(){", "show")]:
@@ -81,11 +81,11 @@ for fn, k in [("async function coalPoll(first){", "coal"), ("async function cdPo
 rex(r"const JETIMG='data:image/webp;base64,[^']*';", "const JETIMG='';")
 rex(r"const JETSND='data:audio/mpeg;base64,[^']*';", "const JETSND='';")
 rep("lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:true,sats:true,rings:false,track:true,cities:true,lane:true,flights:true,ships:true,ukmto:true,airports:true,hires:true};",
-    "lay={nlight:false,tcolor:false,zones:false,terrain:false,events:true,night:true,gps:true,fires:true,cables:false,sats:true,rings:false,track:true,cities:true,lane:false,flights:false,ships:false,ukmto:false,airports:false,hires:true};")
+    "lay={nlight:false,tcolor:false,zones:false,terrain:false,events:true,night:true,gps:true,fires:true,cables:false,sats:true,rings:false,track:true,cities:true,lane:false,flights:false,ships:false,ukmto:true,airports:false,hires:true};")
 rep("const NM={nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية يومية',zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري',cities:'المدن',track:'تتبّع الإنذارات',rings:'المسافات',flights:'الطيران',ships:'السفن',lane:'ممر الملاحة',sats:'أقمار صناعية',night:'الليل والنهار',gps:'تشويش GPS',cables:'كابلات بحرية',ukmto:'حوادث بحرية · UKMTO',airports:'المطارات اليمنية',hires:'صورة عالية الدقة عند التقريب'};",
-    "const NM={nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية يومية',events:'الأحداث',fires:'رصد حراري',cities:'المدن',track:'تتبّع تلقائي',rings:'المسافات',sats:'أقمار صناعية',night:'الليل والنهار',gps:'تشويش GPS',hires:'صورة عالية الدقة عند التقريب'};")
+    "const NM={nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية يومية',events:'الأحداث',fires:'رصد حراري',cities:'المدن',track:'تتبّع تلقائي',rings:'المسافات',sats:'أقمار صناعية',night:'الليل والنهار',gps:'تشويش GPS',ukmto:'حوادث الملاحة المؤكدة · UKMTO',hires:'صورة عالية الدقة عند التقريب'};")
 rep("const GR=[['من الفضاء',['hires','nlight','tcolor']],['الميدان',['zones','terrain','roads','events','track','fires','cities','rings']],['الأجواء والبحر',['flights','airports','ships','ukmto','lane','sats']],['البيئة والاتصالات',['night','gps','cables']]];",
-    "const GR=[['من الفضاء',['hires','nlight','tcolor']],['الميدان',['events','track','fires','cities','rings']],['الفضاء',['sats']],['البيئة والاتصالات',['night','gps']]];")
+    "const GR=[['من الفضاء',['hires','nlight','tcolor']],['الميدان',['events','track','fires','cities','rings']],['البحر',['ukmto']],['الفضاء',['sats']],['البيئة والاتصالات',['night','gps']]];")
 
 # ---------------------------------------------------------------- neutral room: no control zones, no faction colours
 rep("const GS=CTRL.gstat,TOT=CTRL.total,TA=TOT.hou+TOT.gov,PH=+(TOT.hou/TA*100).toFixed(1),PG=+(100-PH).toFixed(1);", "const GS=CTRL.gstat,TOT=CTRL.total,TA=TOT.gov||1,PH=0,PG=100;")
@@ -124,13 +124,13 @@ rep("[FIRES.length,'نقاط حرارية',FIRELIVE?1:0]", "[(EMBED&&!FIRELIVE)?
 
 # ---------------------------------------------------------------- Show 2 never runs here; tabs / indicators of Yemen-only feeds
 rep("if(/lebanon/i.test(location.pathname))return false;return SHOW2_LIVE", "if(/lebanon|iran/i.test(location.pathname))return false;return SHOW2_LIVE")
-rep(",flights:['الطيران',FLIGHTS.length],ships:['الملاحة',SHIPS.length||UK.length||''],tv:['البث',''],coal:['التحالف',''],", ",tv:['البث',''],")
+rep(",flights:['الطيران',FLIGHTS.length],ships:['الملاحة',SHIPS.length||UK.length||''],tv:['البث',''],coal:['التحالف',''],", ",ships:['الملاحة · هرمز',UK.length||''],tv:['البث',''],")
 rep("[FLIGHTS.length,'طائرة',FLTLIVE?1:0],", "")
-rep("[TRN?Math.round(TRN.avg7):'—','عبور باب المندب/يوم',TRN?1:0],", "")
-rep("const CI=['ev','net','gps','fire','fl','sat','st',", "const CI=['ev','net','gps','fire','sat',")
+rep("[TRN?Math.round(TRN.avg7):'—','عبور باب المندب/يوم',TRN?1:0],", "[TRN?Math.round(TRN.avg7):'—','عبور هرمز/يوم',TRN?1:0],")
+rep("const CI=['ev','net','gps','fire','fl','sat','st',", "const CI=['ev','net','gps','fire','sat','st',")
 rep("⚠ حدود السيطرة حسب الخريطة المرجعية المعتمدة. الأحداث والحركة والمؤشرات المعلّمة DEMO عيّنات للعرض.", "⚠ رصد محايد: الأحداث والمؤشرات المعلّمة DEMO عيّنات للعرض فقط.")
 rep("h+=lgSec('⚠','إنذارات الدفاع المدني · السعودية',", "if(FEAT.cd)h+=lgSec('⚠','إنذارات الدفاع المدني · السعودية',")
-rep("h+=lgSec('⚓','البحر',", "if(FEAT.uk)h+=lgSec('⚓','البحر',")
+# the sea legend stays (Hormuz watch)
 for a, b in [("أجواء اليمن", "أجواء إيران"), ("فوق اليمن", "فوق إيران"), ("في اليمن", "في إيران"), ("موقف اليمن", "موقف إيران"),
              ("الأوقات بتوقيت اليمن", "الأوقات بتوقيت طهران"), ("'اليمن · الموقع غير محدد'", "'إيران · الموقع غير محدد'")]:
     if a in s: s = s.replace(a, b)
@@ -145,5 +145,47 @@ rep('var RQR=(location.pathname.match(/\\/(yemen|lebanon)\\//)||[])[1]||"yemen"'
 
 # event types of the Iran rules (neutral names), replacing the Yemen set
 rex(r'const TYP=\{air:.*?\};', 'const TYP={strike:{n:"ضربة جوية أو صاروخية",c:"#ff4d4d"},intercept:{n:"اعتراض / دفاع جوي",c:"#35d0ff"},blast:{n:"انفجار",c:"#ff9a3c"},fire:{n:"حريق أو حادث صناعي",c:"#ffd23c"},protest:{n:"احتجاج",c:"#b48cff"},security:{n:"إجراء أمني",c:"#8aa0b5"},outage:{n:"انقطاع",c:"#6ee0b0"},naval:{n:"حادث بحري",c:"#4d9bff"},mov:{n:"تحرك عسكري",c:"#d0d0d0"},boom:{n:"دوي انفجارات",c:"#facc15"}};', flags=0)
+# ---------------------------------------------------------------- Strait of Hormuz watch (owner, 25 Dec 2026)
+# the room's ukmto.json / transits.json / jmic.json come from countries/iran/scripts/fetch_hormuz.py; Yemen's sea layer and transit panel are reused
+for a, b in [("العبور في باب المندب", "العبور في مضيق هرمز"), ("tag:'باب المندب <em>عبور السفن</em>'", "tag:'مضيق هرمز <em>عبور السفن</em>'"),
+             ("<span>المعتاد يومياً (2023)</span>", "<span>المعتاد يومياً (${j.base_label||'2023'})</span>"), ("<span>من المعتاد قبل الأزمة</span>", "<span>من المعتاد قبل الحرب</span>"),
+             ("لا حوادث مسجّلة في البحر الأحمر وخليج عدن خلال 45 يوماً.", "لا حوادث مسجّلة في الخليج العربي ومضيق هرمز وخليج عُمان خلال 45 يوماً."),
+             ("في باب المندب وجنوب البحر الأحمر عبر التطبيقات المتخصصة", "في مضيق هرمز والخليج العربي عبر التطبيقات المتخصصة"),
+             ("centerx:43.4/centery:13.6/zoom:7", "centerx:56.3/centery:26.4/zoom:8"), ("zoom=7&lat=13.6&lon=43.4", "zoom=8&lat=26.4&lon=56.3"),
+             ("تتبّع السفن لحظياً غير متاح مجاناً للبحر الأحمر حالياً", "تتبّع السفن لحظياً غير موثوق في مضيق هرمز حالياً: التشويش يزيّف المواقع وكثير من السفن تطفئ أجهزة التتبع · المعتمد هنا البلاغات الرسمية وأعداد العبور"),
+             ("الخط المتقطع = المعتاد قبل الأزمة", "الخط المتقطع = المعتاد قبل الحرب")]:
+    if s.count(a) < 1: sys.exit("template mismatch (hormuz): " + a[:60])
+    s = s.replace(a, b)
+rep("${['air','drone','sea','clash'].filter(t=>TYP[t]).map(t=>`<span><i style=\"background:${TYP[t].c}\"></i>${TYP[t].n}", "${['strike','intercept','naval','seize'].map(t=>`<span><i style=\"background:${TYP[t].c}\"></i>${TYP[t].n}")
+rep("rv:x.rv||'',tr:x.tr,", "rv:x.rv||'',claim:x.claim||'',tr:x.tr,")
+# the new shipping kinds get their own marks (built from the sea mark), and keep their kind
+rep("function evKind(e){if(EXT[e.t])return e.t;", "function evKind(e){if(!EVK.seize&&EVK.sea){EVK.naval=EVK.naval||{...EVK.sea};EVK.seize={...EVK.sea,n:'احتجاز أو صعود على سفينة',c:'#fb923c',s:'sh',d:'احتجاز سفينة أو صعود عليها'};EVK.gnss={...EVK.sea,n:'تشويش على الملاحة',c:'#a3e635',s:'dm',d:'تشويش أو تزييف لإشارات تحديد المواقع'}}if(e.t==='seize'||e.t==='gnss')return e.t;if(EXT[e.t])return e.t;")
+rep('naval:{n:"حادث بحري",c:"#4d9bff"},', 'naval:{n:"حادث بحري",c:"#4d9bff"},seize:{n:"احتجاز أو صعود على سفينة",c:"#fb923c"},gnss:{n:"تشويش على الملاحة",c:"#a3e635"},')
+# confirmed (an official UKMTO report within 12 h and 60 km) / an IRGC claim not confirmed yet: said on the event, never hidden
+HZ = r"""
+const HZSEA=new Set(['naval','seize','gnss']);
+function hzConf(e){if(!HZSEA.has(e.t)||!UK.length||!e.ts)return null;return UK.find(u=>Math.abs(u.ts-e.ts)<12*36e5&&Math.hypot((u.lat-e.lat)*111,(u.lon-e.lon)*111*Math.cos(e.lat*Math.PI/180))<60+(e.approx||0))||null}
+function evTag(e){if(!e)return '';if(hzConf(e))return '<span class="hzt ok">مؤكد رسمياً · UKMTO</span>';if(e.claim==='irgc')return '<span class="hzt cl">إعلان الحرس الثوري · لم يتأكد رسمياً بعد</span>';return ''}
+let JMIC=null;async function jmicLoad(){if(!EMBED)return;try{const r=await fetch('data/jmic.json?'+Date.now(),{cache:'no-store'});if(r.ok){JMIC=await r.json();side()}}catch(_){}}
+setTimeout(()=>{jmicLoad();setInterval(jmicLoad,3600000)},1800);
+const HZLV={CRITICAL:'#ef4444',SEVERE:'#f97316',SUBSTANTIAL:'#facc15',MODERATE:'#38bdf8',LOW:'#3dff9a'};
+function hzHTML(){const now=Date.now(),m0=Date.parse(new Date().toISOString().slice(0,8)+'01T00:00:00Z'),inS=u=>u.lat>=25.6&&u.lat<=27.2&&u.lon>=55.4&&u.lon<=57.2;
+ const mon=UK.filter(u=>u.ts>=m0),st=mon.filter(inS),last=UK[0],cl=(data.events||[]).filter(e=>e.claim==='irgc'&&HZSEA.has(e.t)&&e.h<24&&!hzConf(e)).length;
+ const lv=JMIC&&JMIC.levels?JMIC.levels:null,chip=(k,n)=>lv&&lv[k]?`<span class="hzl" style="border-color:${HZLV[lv[k]]};color:${HZLV[lv[k]]}">${n}: ${esc((JMIC.levels_ar||{})[k]||lv[k])}</span>`:'';
+ return `<div class="mod hz"><h3>مضيق هرمز الآن <span class="tag rl">رصد مباشر</span></h3>
+ ${lv?`<div class="hzr"><small>مستوى التهديد الرسمي · JMIC${JMIC.update?' (تحديث '+JMIC.update+')':''}</small><div>${chip('hormuz','المضيق')}${chip('gulf_of_oman','خليج عُمان')}${chip('gulf','الخليج العربي')}</div></div>`:''}
+ <div class="kv"><span>حوادث مؤكدة منذ بداية الشهر</span><b style="color:${mon.length?'#f97316':'#3dff9a'}">${mon.length}</b><span>منها داخل المضيق</span><b>${st.length}</b>
+ <span>إعلانات الحرس الثوري غير المؤكدة (24 س)</span><b>${cl}</b><span>العبور اليومي</span><b>${TRN?Math.round(TRN.avg7)+(TRN.pct!=null?' ('+TRN.pct+'%)':''):'—'}</b></div>
+ ${last?`<div class="hzlast" data-ukl="0" tabindex="0">آخر حادث مؤكد: <b>${esc(ukN(last))}</b> · ${esc(last.place||'')} · <span class="mono">${ago((now-last.ts)/36e5)}</span></div>`:'<div class="srcn">لا حوادث مؤكدة خلال 45 يوماً</div>'}
+ <div class="srcn">المؤكد = بلاغ رسمي من UKMTO · إعلانات الحرس الثوري تُعرض كما هي حتى تتأكد · العبور من IMF PortWatch ويتأخر عدة أيام</div></div>`}
+"""
+rep("let SHIP404=0;", HZ + "let SHIP404=0;")
+rep(" if(tab==='ships')h=ukHTML()+trnHTML()+", " if(tab==='ships')h=hzHTML()+ukHTML()+trnHTML()+")
+rep("if(tab==='events'){h=`<div class=\"sub\">", "if(tab==='events'){h=hzHTML()+`<div class=\"sub\">")
+rep("<p>${esc(E.title)}</p>${E.fl?", "<p>${esc(E.title)}</p>${evTag(E)}${E.fl?")
+rep("<span class=\"m\"><span>${esc(TYP[e.t]?.n||e.t)}</span>", "<span class=\"m\">${evTag(e)}<span>${esc(TYP[e.t]?.n||e.t)}</span>")
+s = s.replace("</style>", ".hzt{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin:4px 0}.hzt.ok{background:#0f3a24;color:#3dff9a;border:1px solid #1f6b48}.hzt.cl{background:#3a2a0f;color:#fbbf24;border:1px solid #7a5a1a}.hz .hzr{margin:6px 0 8px}.hz .hzr small{color:var(--dim);font-size:11px}.hzl{display:inline-block;border:1px solid;border-radius:7px;padding:2px 8px;margin:4px 0 0 6px;font-size:12px;font-weight:700}.hzlast{margin-top:8px;font-size:12.5px;cursor:pointer}\n</style>", 1)
+rep(" · ادعاءات إعلام الحوثي ×0.5 · تعدد المصادر", " · تعدد المصادر")
+rep("</span></h2><p>${esc(E.title)}</p><p style=\"color:var(--dim)\">${esc(E.place||'')} · ${ago(E.h)}</p>", "</span></h2><p>${esc(E.title)}</p>${evTag(E)}<p style=\"color:var(--dim)\">${esc(E.place||'')} · ${ago(E.h)}</p>")
 open(OUT, "w", encoding="utf-8").write(s)
 print("wrote", OUT, len(s.encode()) // 1024, "KB")

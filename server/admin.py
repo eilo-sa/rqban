@@ -693,7 +693,7 @@ _CNAME = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران", 
 _FLAG = {"yemen": "\U0001F1FE\U0001F1EA", "lebanon": "\U0001F1F1\U0001F1E7", "iran": "\U0001F1EE\U0001F1F7", "sudan": "\U0001F1F8\U0001F1E9",
          "palestine": "\U0001F1F5\U0001F1F8", "iraq": "\U0001F1EE\U0001F1F6"}
 _KIND_AR = {"air": "غارة جوية", "mis": "صاروخ", "drn": "مسيّرة", "drone": "مسيّرة", "shl": "قصف مدفعي", "clash": "اشتباكات", "cas": "ضحايا مدنيون",
-            "int": "اعتراض / إسقاط", "sea": "حادث بحري", "naval": "حادث بحري", "strike": "ضربة جوية أو صاروخية", "intercept": "اعتراض / دفاع جوي",
+            "int": "اعتراض / إسقاط", "sea": "حادث بحري", "naval": "حادث بحري", "seize": "احتجاز أو صعود على سفينة", "gnss": "تشويش على الملاحة", "strike": "ضربة جوية أو صاروخية", "intercept": "اعتراض / دفاع جوي",
             "blast": "انفجار", "fire": "حريق", "protest": "احتجاج", "security": "حدث أمني", "outage": "انقطاع خدمات", "mov": "تحرك عسكري", "hum": "مساعدات وإغاثة", "wat": "مياه وخدمات", "boom": "دوي انفجارات — السبب غير معروف", "gen": "حدث"}
 _SA_RX = re.compile(r"(السعودي|سعودي|المملكة|مملكة|الرياض|جدة|مكة|المدينة المنورة|الدمام|الطائف|ينبع|تبوك|نجران|جازان|عسير)")
 _pair = {}; _pair_rl = {}; _plock = threading.Lock()
@@ -939,6 +939,17 @@ def push_scan():
             if first or not cfg["breaking"] or not n.get("u") or age(n.get("t", "")) > 30 * 60: continue
             if slug == "yemen" and _SA_RX.search(n.get("h", "")): continue   # same rule as the site's breaking strip
             fresh.append((room, "عاجل · " + (n.get("s") or "") + "\n" + (n.get("h") or "")[:600], "br" + n["id"], slug))
+        # official shipping incidents (UKMTO) of the rooms with a sea watch (owner, 25 Dec 2026: Hormuz): alerted as confirmed incidents
+        if slug in ("iran", "iraq"):
+            ku = "uk_" + slug; lst_u = list(st.get(ku, [])); seen_u = set(lst_u); fu = ku not in st
+            for u in sorted((_read(os.path.join(wd, "ukmto.json"), {}) or {}).get("items") or [], key=lambda x: x.get("t", "")):
+                if not u.get("id") or u["id"] in seen_u: continue
+                seen_u.add(u["id"]); lst_u.append(u["id"])
+                if fu or not cfg["events"] or age(u.get("t", "")) > 6 * 3600: continue
+                what = "احتجاز أو صعود على سفينة" if u.get("seized") else "لغم بحري" if u.get("mine") else "تشويش على الملاحة" if u.get("gnss") else "حادث أمن ملاحة"
+                vs = " · ".join(x for x in (u.get("vtype"), u.get("vessel") if (u.get("vessel") or "").strip(". ") else "") if x)
+                fresh.append((room, "مؤكد · UKMTO · " + what + "\n" + (u.get("place") or "") + (" · " + vs if vs else "") + ((" — " + u["text"][:400]) if u.get("text") else ""), "uk" + str(u["id"]), slug))
+            st[ku] = lst_u[-2000:]
         st[ke] = lst_e[-4000:]; st[kb] = lst_b[-4000:]
     _st_save(st)   # remembered BEFORE anything is sent: a crash or a slow send can never make the same alert go out again
     sent = 0

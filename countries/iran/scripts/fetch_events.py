@@ -24,7 +24,7 @@ def merge_runs(ev):
         else: out.append(e)
     return out
 # page icon types (the page's TYP): the rules' neutral kinds
-TYPE = {"strike": "strike", "intercept": "intercept", "blast": "blast", "fire": "fire", "protest": "protest", "security": "security", "outage": "outage", "naval": "naval", "mov": "mov", "boom": "boom"}
+TYPE = {"strike": "strike", "intercept": "intercept", "blast": "blast", "fire": "fire", "protest": "protest", "security": "security", "outage": "outage", "naval": "naval", "seize": "seize", "gnss": "gnss", "mov": "mov", "boom": "boom"}
 
 # ---- the hooks scripts/content_type.ticker_rules / ticker_place expect from a country's fetch_events
 def kind(h): return E.kind(h)
@@ -42,7 +42,7 @@ def build(items, now):
         p = ev["place"]
         e = {"id": x["id"], "t": x["t"], "type": TYPE[ev["kind"]], "lat": p["lat"], "lon": p["lon"], "place": p["ar"], "prec": 1 if p["acc"] == 1 else 2,
              "role": None, "side": None, "gv": 1, "title": h, "src": x.get("s"), "tr": x.get("tr", 2), "srcs": [x.get("s")], "url": x.get("url"),
-             "approx": RADIUS.get(p["acc"], 25), "gov": None, "actors": ev["actors"]}
+             "approx": RADIUS.get(p["acc"], 25), "gov": None, "actors": ev["actors"], "claim": ev.get("claim")}
         for o in out:   # the same incident from several outlets = ONE event (same kind, same place, within 6 h)
             dt = abs((datetime.fromisoformat(e["t"].replace("Z", "+00:00")) - datetime.fromisoformat(o["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
             if o["type"] == e["type"] and o["place"] == e["place"] and dt < DUP_H:
@@ -67,6 +67,7 @@ def main():
         if not n: continue
         if n["place"]:   # re-read with today's rules: a better kind or a more exact place replaces the old one
             p = n["place"]; e.update({"type": TYPE[n["kind"]], "place": p["ar"], "lat": p["lat"], "lon": p["lon"], "prec": 1 if p["acc"] == 1 else 2, "approx": RADIUS.get(p["acc"], 25)})
+        e["claim"] = n.get("claim")
         ev.append(e)
     ev = merge_runs(ev)
     ev.sort(key=lambda e: e["t"], reverse=True)

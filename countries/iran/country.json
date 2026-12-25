@@ -31,13 +31,21 @@
     30,
     120
    ]
+  ],
+  "sea": [
+   [
+    "fetch_hormuz.py",
+    300,
+    150
+   ]
   ]
  },
  "feeds": {
   "fetch_breaking.py": "breaking",
   "fetch_events.py": "events",
   "audit_map.py": "events",
-  "review_events.py": "review"
+  "review_events.py": "review",
+  "fetch_hormuz.py": "sea"
  },
  "exclude_channels": []
 }
