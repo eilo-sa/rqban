@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 20  # geocoder version: bump to re-validate every stored event on the next run
+GV = 21  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -921,7 +921,8 @@ def kind(text):
     if OFFICIAL_SAYS.search(text): return None   # 'قال مفوض الأمم المتحدة السامي… إن المدنيين في تعز… معرضون للموت والإصابة': an official's assessment, not an incident   # 'مشاهد ليلية نشره المركز الإعلامي… قال إنها من استهدافات…': a party's footage of earlier strikes, already on the map, not a new incident
     # a count of 20+ air strikes in one report is a tally of a period ('شنت 58 غارة جوية على مواقع… في تعز'), not one incident
     if any(int(n) >= 20 for n in re.findall(r"(?<!\d)(\d{2,4})\s*(?:غارة|غارات|ضربة جوية|ضربات جوية|عملية استهداف|عمليات استهداف|استهدافا|استهدافاً|عملية|عمليات|هجوم|هجمات|قتيلا|قتيلاً|قتيل|قتلى|جريحا|جريحاً|جريح|جرحى|عنصرا|عنصراً)", text)) and not re.search(r"(?<!\d)(?<!\d\s)(?:غارة|غارات|قصف|انفجار|هجوم)\s+(?:\S+\s+){0,3}?(?:على|استهدف|في)\s", text[:40]): return None   # '672 عملية استهداف… في مختلف الجبهات' (a tally)
-    if heard_only(text): return "boom"   # explosions heard, cause not named: its own honest marker (owner, 15 Dec), absorbed later by the cause report
+    if heard_only(text): return "boom"
+    if re.search(r"(?<![\w])(?:انفجار|انفجارات)(?![\w])", text) and not CAUSE.search(text) and not re.search(r"خزان|غاز|اسطوانة|أسطوانة|محطة وقود|حريق|ماس كهربائي", text): return "boom"   # 'انفجار بمحيط مبنى الاتصالات المركزي في مديرية الثورة بصنعاء': an explosion, cause not named (no ground front in the capital)   # explosions heard, cause not named: its own honest marker (owner, 15 Dec), absorbed later by the cause report
     if FACILITY_STRIKE.search(text) and not ARTY.search(text) and SANAA_DEEP.search(text) and not SANAA_FRONT.search(text) and not re.search(r"(?:قصف|قصفت|قصفوا)\s+(?:ال)?حوثي|حوثي\w*\s+(?:\S+\s+){0,2}?(?:يقصف|قصف)", text): return "air"   # 'مصادر من صنعاء: تجدد القصف على معسكر الخرافي': the capital has no ground front, a camp bombed there is struck from the air
     if FACILITY_STRIKE.search(text) and not ARTY.search(text) and re.search(r"حوثي", text) and not re.search(r"(?:قصف|قصفت|قصفوا)\s+(?:ال)?حوثي|حوثي\w*\s+(?:\S+\s+){0,2}?(?:يقصف|قصف)", text): return "air"
     if FUNERAL.search(text) and not re.search(r"غارة|غارات|هجوم|استهداف", text): return None
