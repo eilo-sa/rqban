@@ -948,6 +948,23 @@ def jitter(seed, lv):
     h = hashlib.sha1(seed.encode()).digest(); r = (0.012, 0.03, 0.02)[min(lv, 2)] if lv else 0.25
     return (h[0] / 255 - .5) * 2 * r, (h[1] / 255 - .5) * 2 * r
 
+def event_id(c, n, ev):
+    """Id of a new candidate, or None when it is an event already stored.
+    The plain id hashes type + place + the first 50 letters, and Houthi-media headlines share a long prefix
+    («وسائل إعلام تابعة لجماعة أنصار الله الحوثيين: غارات…»): 25 Dec, a new raid on Sanaa got the id of the 23 Dec raid
+    and was dropped as already stored. A stored event more than 6 h away is another incident: the candidate takes an id
+    that also hashes its time (checked first, so it keeps that id once the old event ages out)."""
+    base = c["k"] + n + c["h"][:50]
+    eid = hashlib.sha1(base.encode()).hexdigest()[:10]
+    alt = hashlib.sha1((base + c["t"]).encode()).hexdigest()[:10]
+    if alt in ev: return None
+    if eid not in ev: return eid
+    try:
+        dt = abs((datetime.fromisoformat(ev[eid]["t"].replace("Z", "+00:00")) - datetime.fromisoformat(c["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
+    except Exception: return None
+    return alt if dt > 6 else None
+
+
 def finalize(eid, p):
     """final map position of an event: the located point + a tiny stable spread so several events do not stack,
     kept on the right side of the front line and inside the governorate the text names"""
@@ -1177,8 +1194,8 @@ def main():
             if c["s"] not in hit["srcs"]: hit["srcs"].append(c["s"])
             if c["tr"] < hit["tr"]: hit.update(title=c["h"][:2000], src=c["s"], tr=c["tr"], url=c["url"])
             continue
-        eid = hashlib.sha1((c["k"] + n + c["h"][:50]).encode()).hexdigest()[:10]
-        if eid in ev or (eid in merged and c["k"] != "boom"): continue   # a boom is never kept out by an old merge (absorb_booms re-decides every run)
+        eid = event_id(c, n, ev)
+        if eid is None or (eid in merged and c["k"] != "boom"): continue   # a boom is never kept out by an old merge (absorb_booms re-decides every run)
         nl, ng = finalize(eid, c["p"])
         ev[eid] = {"id": eid, "t": c["t"], "type": c["k"], "lat": nl, "lon": ng, "place": n,
                    "prec": lv, "role": role, "side": fside, "gv": GV, "title": c["h"][:2000], "src": c["s"], "tr": c["tr"], "srcs": [c["s"]], "url": c["url"],

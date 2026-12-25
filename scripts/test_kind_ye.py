@@ -186,4 +186,12 @@ chk("'انفجار بمحيط مبنى الاتصالات المركزي في م
 chk("...while 'انفجار عبوة ناسفة…' keeps its own kind", F.kind("انفجار عبوة ناسفة بدورية عسكرية في أبين") != "boom")
 chk("a UN agency's warning ('أوتشا: 900 ألف شخص في تعز مهددون بنقص حاد في مياه الشرب ما لم…') is not a humanitarian event", F.kind("مكتب الأمم المتحدة للشؤون الإنسانية: نحو 900 ألف شخص في تعز مهددون بنقص حاد في مياه الشرب ما لم تصلهم إمدادات") is None and F.kind("مكتب الأمم المتحدة للشؤون الإنسانية: نحذر من انتشار الأمراض في تعز بفعل تراكم النفايات وتعطل الخدمات الصحية") is None)
 chk("'دعت وزيرة الخارجية… المجتمع الدولي إلى… وقف استهداف المدنيين… في تعز' is an appeal, not a clash", F.kind("دعت وزيرة الخارجية اليمنية أفراح الزوبة، الجمعة، المجتمع الدولي إلى ممارسة ضغوط فعالة ومنسقة على الحوثيين لوقف استهداف المدنيين وفتح الطرق وإنهاء الحصار المفروض على مدينة تعز منذ أكثر من 11 عاما.") != "clash")
+_old = {"36012b0603": {"id": "36012b0603", "t": "2026-12-23T11:15:44Z"}}
+_c = {"k": "air", "t": "2026-12-25T20:15:20Z", "h": "وسائل إعلام تابعة لجماعة أنصار الله الحوثيين: غارات على العاصمة صنعاء"}
+_id = F.event_id(_c, "صنعاء", _old)
+chk("a new raid on Sanaa whose headline shares 50 letters with a raid 2 days earlier gets its own id (25 Dec)", _id not in (None, "36012b0603"))
+_old[_id] = {"id": _id, "t": _c["t"]}
+chk("...and is not added twice on the next run", F.event_id(_c, "صنعاء", _old) is None)
+chk("...nor once the old raid ages out", F.event_id(_c, "صنعاء", {_id: _old[_id]}) is None)
+chk("the same report seen again within hours stays one event", F.event_id(dict(_c, t="2026-12-23T12:00:00Z"), "صنعاء", {"36012b0603": {"id": "36012b0603", "t": "2026-12-23T11:15:44Z"}}) is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
