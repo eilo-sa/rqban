@@ -1062,6 +1062,83 @@
    "k": "city",
    "type": "city",
    "acc": 2
+  },
+  {
+   "ar": "ميناء الفجيرة (الإمارات)",
+   "en": "Fujairah port",
+   "lat": 25.17,
+   "lon": 56.36,
+   "k": "facility",
+   "type": "port",
+   "acc": 3,
+   "approx": true,
+   "foreign": true
+  },
+  {
+   "ar": "ميناء خورفكان (الإمارات)",
+   "en": "Khor Fakkan port",
+   "lat": 25.35,
+   "lon": 56.36,
+   "k": "facility",
+   "type": "port",
+   "acc": 3,
+   "approx": true,
+   "foreign": true
+  },
+  {
+   "ar": "ليما (عُمان)",
+   "en": "Limah, Oman",
+   "lat": 25.95,
+   "lon": 56.42,
+   "k": "facility",
+   "type": "town",
+   "acc": 3,
+   "approx": true,
+   "foreign": true
+  },
+  {
+   "ar": "جزيرة أم الغنم (عُمان)",
+   "en": "Umm al-Ghanam island, Oman",
+   "lat": 26.37,
+   "lon": 56.37,
+   "k": "facility",
+   "type": "island",
+   "acc": 3,
+   "approx": true,
+   "foreign": true
+  },
+  {
+   "ar": "جزيرة أبو موسى الإماراتية",
+   "en": "Abu Musa (UAE, occupied by Iran)",
+   "lat": 25.87,
+   "lon": 55.03,
+   "k": "facility",
+   "type": "island",
+   "acc": 3,
+   "approx": true,
+   "foreign": true
+  },
+  {
+   "ar": "جزيرة طنب الكبرى الإماراتية",
+   "en": "Greater Tunb (UAE, occupied by Iran)",
+   "lat": 26.26,
+   "lon": 55.3,
+   "k": "facility",
+   "type": "island",
+   "acc": 3,
+   "approx": true,
+   "foreign": true
+  },
+  {
+   "ar": "جزيرة طنب الصغرى الإماراتية",
+   "en": "Lesser Tunb (UAE, occupied by Iran)",
+   "lat": 26.24,
+   "lon": 55.14,
+   "k": "facility",
+   "type": "island",
+   "acc": 3,
+   "approx": true,
+   "foreign": true
   }
  ]
 }

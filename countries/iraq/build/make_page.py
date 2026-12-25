@@ -73,7 +73,7 @@ rex(r"let BGZ=null;\nconst BHOME=\[47\.6,15\.6\],BXG2=\[.*?\];", "let BGZ=null;\
 rep("sea=g.n==='باب المندب'||/^(البحر|بحر|خليج|الربع)/.test(g.n)", "sea=g.n==='شط العرب'||/^(البحر|بحر|خليج|الخليج)/.test(g.n)")
 
 # ---------------------------------------------------------------- features that do not apply are switched off, not deleted
-rep("const EMBED=!/claude|frame/.test(location.hostname);", "const EMBED=!/claude|frame/.test(location.hostname);\nconst FEAT={coal:0,show:0,cd:0,ships:0,uk:0,flights:0,airports:0,trn:0};")
+rep("const EMBED=!/claude|frame/.test(location.hostname);", "const EMBED=!/claude|frame/.test(location.hostname);\nconst FEAT={coal:0,show:0,cd:0,ships:0,uk:1,flights:0,airports:0,trn:0};")
 for fn, k in [("async function coalPoll(first){", "coal"), ("async function cdPoll(first){", "cd"), ("function cdStart(){", "cd"), ("async function ukLoad(){", "uk"),
               ("async function fltLoad(){", "flights"), ("async function apLoad(){", "airports"), ("async function trnLoad(){", "trn"),
               ("async function shipLoad(){", "ships"), ("async function showRun(){", "show"), ("function showPre(){", "show")]:
@@ -81,7 +81,7 @@ for fn, k in [("async function coalPoll(first){", "coal"), ("async function cdPo
 rex(r"const JETIMG='data:image/webp;base64,[^']*';", "const JETIMG='';")
 rex(r"const JETSND='data:audio/mpeg;base64,[^']*';", "const JETSND='';")
 rep("lay={roads:true,nlight:false,tcolor:false,zones:true,terrain:true,events:true,night:true,gps:true,fires:true,cables:true,sats:true,rings:false,track:true,cities:true,lane:true,flights:true,ships:true,ukmto:true,airports:true,hires:true};",
-    "lay={nlight:false,tcolor:false,zones:false,terrain:false,events:true,night:true,gps:true,fires:true,cables:false,sats:true,rings:false,track:true,cities:true,lane:false,flights:false,ships:false,ukmto:false,airports:false,hires:true};")
+    "lay={nlight:false,tcolor:false,zones:false,terrain:false,events:true,night:true,gps:true,fires:true,cables:false,sats:true,rings:false,track:true,cities:true,lane:false,flights:false,ships:false,ukmto:true,airports:false,hires:true};")
 rep("const NM={nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية يومية',zones:'السيطرة',terrain:'التضاريس',events:'الأحداث',fires:'رصد حراري',cities:'المدن',track:'تتبّع الإنذارات',rings:'المسافات',flights:'الطيران',ships:'السفن',lane:'ممر الملاحة',sats:'أقمار صناعية',night:'الليل والنهار',gps:'تشويش GPS',cables:'كابلات بحرية',ukmto:'حوادث بحرية · UKMTO',airports:'المطارات اليمنية',hires:'صورة عالية الدقة عند التقريب'};",
     "const NM={nlight:'أضواء المدن ليلاً',tcolor:'صورة فضائية يومية',events:'الأحداث',fires:'رصد حراري',cities:'المدن',track:'تتبّع تلقائي',rings:'المسافات',sats:'أقمار صناعية',night:'الليل والنهار',gps:'تشويش GPS',hires:'صورة عالية الدقة عند التقريب'};")
 rep("const GR=[['من الفضاء',['hires','nlight','tcolor']],['الميدان',['zones','terrain','roads','events','track','fires','cities','rings']],['الأجواء والبحر',['flights','airports','ships','ukmto','lane','sats']],['البيئة والاتصالات',['night','gps','cables']]];",
@@ -124,7 +124,7 @@ rep("[FIRES.length,'نقاط حرارية',FIRELIVE?1:0]", "[(EMBED&&!FIRELIVE)?
 
 # ---------------------------------------------------------------- Show 2 never runs here; tabs / indicators of Yemen-only feeds
 rep("if(/lebanon/i.test(location.pathname))return false;return SHOW2_LIVE", "if(/lebanon|iran|sudan|palestine|iraq/i.test(location.pathname))return false;return SHOW2_LIVE")
-rep(",flights:['الطيران',FLIGHTS.length],ships:['الملاحة',SHIPS.length||UK.length||''],tv:['البث',''],coal:['التحالف',''],", ",tv:['البث',''],")
+rep(",flights:['الطيران',FLIGHTS.length],ships:['الملاحة',SHIPS.length||UK.length||''],tv:['البث',''],coal:['التحالف',''],", ",ships:['الملاحة · الخليج',UK.length||''],tv:['البث',''],")
 rep("[FLIGHTS.length,'طائرة',FLTLIVE?1:0],", "")
 rep("[TRN?Math.round(TRN.avg7):'—','عبور باب المندب/يوم',TRN?1:0],", "")
 rep("const CI=['ev','net','gps','fire','fl','sat','st',", "const CI=['ev','net','gps','fire','sat',")
@@ -145,5 +145,9 @@ rep('var RQR=(location.pathname.match(/\\/(yemen|lebanon)\\//)||[])[1]||"yemen"'
 
 # event types of the Iraq rules (neutral names), replacing the Yemen set
 rex(r'const TYP=\{air:.*?\};', 'const TYP={strike:{n:"ضربة جوية أو صاروخية",c:"#ff4d4d"},intercept:{n:"اعتراض / دفاع جوي",c:"#35d0ff"},blast:{n:"انفجار",c:"#ff9a3c"},fire:{n:"حريق أو حادث صناعي",c:"#ffd23c"},protest:{n:"احتجاج",c:"#b48cff"},security:{n:"إجراء أمني",c:"#8aa0b5"},outage:{n:"انقطاع",c:"#6ee0b0"},naval:{n:"حادث بحري",c:"#4d9bff"},mov:{n:"تحرك عسكري",c:"#d0d0d0"},boom:{n:"دوي انفجارات",c:"#facc15"}};', flags=0)
+# ---- northern Gulf watch (owner, 25 Dec 2026): official UKMTO incidents off Basra / Umm Qasr / Khor al-Zubair (countries/iraq/scripts/fetch_sea.py)
+for a, b in [("لا حوادث مسجّلة في البحر الأحمر وخليج عدن خلال 45 يوماً.", "لا حوادث مسجّلة قبالة البصرة وأم قصر وخور الزبير خلال 45 يوماً."),
+             (" if(tab==='ships')h=ukHTML()+trnHTML()+", " if(tab==='ships')h=ukHTML()+'<div class=\"srcn\">المصدر: البلاغات الرسمية لمركز عمليات التجارة البحرية البريطاني (UKMTO) في شمال الخليج العربي</div>';else if(0)h=ukHTML()+trnHTML()+")]:
+    rep(a, b)
 open(OUT, "w", encoding="utf-8").write(s)
 print("wrote", OUT, len(s.encode()) // 1024, "KB")
