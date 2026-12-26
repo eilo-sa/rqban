@@ -382,4 +382,6 @@ _l = E.locate('قطع عدد من أنصار "حزب الله"، السبت، ا
 chk("'الجيش الإسرائيلي: استهداف مسؤول في حزب الله قرب دوحة الحص' / 'هاجمنا قياديا بارزا…' are an air strike (26 Dec)", E.kind("الجيش الإسرائيلي: استهداف مسؤول في حزب الله قرب دوحة الحص") == "air" and E.kind("الجيش الإسرائيلي: هاجمنا قياديا بارزا في حزب الله في منطقة جبل لبنان لإزالة تهديد فوري") == "air" and E.kind("الجيش الإسرائيلي: لن نسمح لعناصر حزب الله بالعودة") is None)
 _a = {"id": "d1", "type": "air", "place": "دوحة", "lat": 33.762, "lon": 35.462, "t": "2026-12-26T19:26:00Z", "title": "غارة على منطقة دوحة الحص جنوب بيروت", "srcs": ["الحدث"], "tr": 1, "prec": 2, "gov": "جبل لبنان"}
 chk("...and the army's claim 4 min later at the same place is the same strike", E.same_incident(_a, dict(_a, id="d2", t="2026-12-26T19:30:00Z", title="الجيش الإسرائيلي: استهداف مسؤول في حزب الله قرب دوحة الحص")))
+_b = dict(_a, id="d3", place="جبل لبنان", lat=33.864, lon=35.694, prec=1, approx=18, t="2026-12-26T19:46:00Z", title='الجيش الإسرائيلي يستهدف مسؤولا بارزا في حزب الله في جبل لبنان.. والتفاصيل مع مراسل "الجديد"')
+chk("'الجيش الإسرائيلي يستهدف مسؤولا بارزا… في جبل لبنان' is the same air strike, merged with Doha al-Hoss", E.kind(_b["title"]) == "air" and E.same_incident(_a, dict(_b, type="air")))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
