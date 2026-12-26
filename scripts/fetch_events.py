@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 26  # geocoder version: bump to re-validate every stored event on the next run
+GV = 27  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -846,10 +846,15 @@ def locate(text, k, force_tgt=False):
         la, lo = fit_gov(la, lo, [g for g in govs if g in _GOV])
     return (n, round(la, 4), round(lo, 4), lv, role, side, sorted(govs))
 
+BG_AFTER = re.compile(r"\s(?:عقب|بعد|إثر|اثر|عقيب)\s+(?:\S+\s+){0,1}?(?:سيطرة|سيطرت|سقوط|تقدم|انسحاب|استعادة|تحرير|السيطرة)")
 def resolve(text, k):
     """-> (position, launch_point or None, launch place names). When the text gives BOTH ends ('launched from Dhale and Bayda towards Aden',
     'the missiles that targeted Aden were launched from north Dhale') the event sits at the TARGET and the launch point is returned
     separately so the map can draw the trajectory; with only a launch place the event stays at the launch point."""
+    m_bg = BG_AFTER.search(text)
+    if m_bg:   # 26 Dec: 'اشتداد المعارك في مشرعة وحدنان عقب سيطرة الحوثيين على صبر الموادم': the fighting is in Mashraa; the takeover is background
+        pb = locate(text[:m_bg.start()], k)
+        if pb: return pb, None, None
     p = locate(text, k)
     if not p: return None, None, None
     if p[4] == "origin":
