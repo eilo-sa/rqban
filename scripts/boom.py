@@ -14,6 +14,8 @@ def heard_only(text):
     return bool(HEARD.search(text)) and not CAUSE.search(HEARD.sub(" ", text))
 
 def _t(e): return datetime.fromisoformat(e["t"].replace("Z", "+00:00"))
+def _gv(g):   # the capital (أمانة العاصمة) is an enclave of Sanaa governorate and both are called «صنعاء»: one area here (26 Dec: «دوي انفجارات في صنعاء» then «غارات على مديرية همدان» 24 km away, 26 min later)
+    return "صنعاء" if g in ("أمانة العاصمة", "صنعاء") else g
 def absorb_booms(ev, merged, km, hours=6, radius=30):
     """ev: id -> event. A boom followed (up to `hours` later, or reported up to 1 h after) by a cause event at the same place or within
     `radius` km (+ the events' uncertainty) is absorbed into the closest one in time. Returns the number absorbed."""
@@ -26,7 +28,7 @@ def absorb_booms(ev, merged, km, hours=6, radius=30):
             dt = (_t(e) - tb).total_seconds() / 3600
             if dt < -1 or dt > hours: continue
             if e.get("place") != b.get("place"):   # another place: only in the same governorate and close (a governorate-wide ring never stretches it:
-                if b.get("gov") and e.get("gov") and b["gov"] != e["gov"]: continue   # 15 Dec, Sanaa blasts were swallowed by a Dhamar strike 90 km away)
+                if b.get("gov") and e.get("gov") and _gv(b["gov"]) != _gv(e["gov"]): continue   # 15 Dec, Sanaa blasts were swallowed by a Dhamar strike 90 km away)
                 if km(b["lat"], b["lon"], e["lat"], e["lon"]) > radius: continue
             if best is None or abs(dt) < best[0]: best = (abs(dt), e)
         if best:

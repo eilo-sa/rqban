@@ -40,4 +40,9 @@ late = dict(a, id="l", t="2026-12-15T03:00:00Z"); ev = {"b": dict(B), "l": late}
 chk("a strike 8 h later does not", absorb_booms(ev, {}, Y.km_between) == 0)
 hum = dict(a, id="h", type="hum"); ev = {"b": dict(B), "h": hum}
 chk("a non-violent event never explains it", absorb_booms(ev, {}, Y.km_between) == 0)
+# 26 Dec: blasts heard in Sanaa (the capital) explained by strikes on Hamdan (Sanaa governorate) 24 km away, 26 min later
+_b = {"id": "sb", "type": "boom", "t": "2026-12-26T09:23:01Z", "place": "صنعاء", "gov": "أمانة العاصمة", "lat": 15.3296, "lon": 44.2337, "title": "مصادر الحدث: سماع دوي انفجارات في صنعاء", "srcs": ["الحدث"]}
+_s = {"id": "sh", "type": "air", "t": "2026-12-26T09:49:58Z", "place": "مديرية همدان · صنعاء", "gov": "صنعاء", "lat": 15.4824, "lon": 44.0727, "title": "غارات جوية على مديرية همدان وقاع المنقب في صنعاء", "srcs": ["الجزيرة"]}
+ev = {"sb": dict(_b), "sh": dict(_s)}; chk("capital blasts are explained by a strike in Sanaa governorate next to it", absorb_booms(ev, {}, Y.km_between) == 1 and "sb" not in ev)
+ev = {"sb": dict(_b), "dh": dict(_s, id="dh", gov="ذمار", place="ذمار")}; chk("...but not by one in another governorate", absorb_booms(ev, {}, Y.km_between) == 0)
 print("boom checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)
