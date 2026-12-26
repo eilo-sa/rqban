@@ -391,4 +391,5 @@ _c = dict(_a, id="d4", place="بيروت", lat=33.892, lon=35.487, t="2026-12-26
 chk("'…في شقة سرية جنوب بيروت' (pinned on Beirut) is the Doha al-Hoss strike 43 min earlier", E.same_incident(_a, _c))
 chk("...but a strike IN Beirut 40 min later is not merged with it", not E.same_incident(_a, dict(_c, title="غارة إسرائيلية على الضاحية الجنوبية لبيروت")))
 chk("'القيادة الشمالية في حالة تأهب بعد عملية استهداف رئيس أركان حزب الله' is an alert status, not an incident (26 Dec)", E.kind("القناة 12 الإسرائيلية: القيادة الشمالية في حالة تأهب بعد عملية استهداف رئيس أركان حزب الله بجبل لبنان") is None and E.kind("اطلاق نار كثيف في محيط السراي الحكومي") == "clash")
+chk("'الجيش الإسرائيلي يعلن عن استهداف رئيس أركان حزب الله… بمنطقة جبل لبنان' is the air strike", E.kind('الجيش الإسرائيلي يعلن عن استهداف رئيس أركان "حزب الله" بلال أبو عيسى بمنطقة جبل لبنان') == "air")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

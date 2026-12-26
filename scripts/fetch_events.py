@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 28  # geocoder version: bump to re-validate every stored event on the next run
+GV = 29  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -821,7 +821,7 @@ def locate(text, k, force_tgt=False):
         rg = set(govs) | set(bg or ())
         if not bg and len(rg) > 1 and n in GOVN and not FRONT_JOIN.search(text):   # 'غارات… بصنعاء والحديدة وحصار تعز': separate places in one roundup, not one area spanning them
             rg = (rg & (set(GOV_ALIAS.get(n, ())) | {n})) or rg; govs = set(rg)   # and the event belongs to that governorate (a stored copy averaged elsewhere is re-placed)
-        city_named = not dr and not bg and re.search(r"(?<![\w])(?:ال)?مدينة\s+" + re.escape(n) + r"(?![\w])", text) and (side0 is None or side_at(lo, la) == side0)   # 25 Dec: 'ضربات تستهدف معسكرات حوثية في محيط مدينة عمران' is the city (Houthi-held), not the pooled Houthi ground of the governorate
+        city_named = not dr and not bg and (re.search(r"(?<![\w])(?:(?:ال)?مدينة|(?:ال)?عاصمة(?:\s+اليمنية)?)\s+" + re.escape(n) + r"(?![\w])", text) or (re.search(r"^[^:]{0,40}من\s+" + re.escape(n) + r"\s*:", text) and re.search(r"(?:أنحاء|انحاء|أحياء|احياء)\s+(?:\S+\s+){0,1}?(?:من\s+)?(?:ال)?مدينة(?![\w])", text))) and (side0 is None or side_at(lo, la) == side0)   # 25 Dec: 'ضربات تستهدف معسكرات حوثية في محيط مدينة عمران' is the city (Houthi-held), not the pooled Houthi ground of the governorate
         ra = None if city_named else refine_area(text, rg, dr, bool(bg), side0, bool(MOUNT.search(text)))
         if ra: la, lo = ra[0], ra[1]
     if lv == 1 and FEAT.search(text):
@@ -910,7 +910,7 @@ from boom import heard_only, absorb_booms
 HEARD_ONLY = re.compile(r"(?:سماع|سمع|دوي)\s+(?:\S+\s+){0,2}?(?:انفجار|انفجارات)")
 CAUSE = re.compile(r"غار|طيران|قصف|صاروخ|صواريخ|مسير|مسيّر|حوثي|استهد|هجوم|اشتباك|قذيف|مدفع|عبوة|لغم")
 # 'قصف' on a Houthi facility far from any front line (port, airport, depots, 'capabilities') is a strike from the air, not artillery
-FACILITY_STRIKE = re.compile(r"قصف\w*\s+(?:\S+\s+){0,3}?(?:قدرات|منشأ\w*|ميناء|مطار|مخازن|مخزن|مستودع\w*|منصات|منصة|معسكر)")
+FACILITY_STRIKE = re.compile(r"قصف\w*\s+(?:\S+\s+){0,3}?(?:قدرات|منشأ\w*|ميناء|مطار|مخازن|مخزن|مستودع\w*|منصات|منصة|معسكر)|(?<![\w])استهداف\s+(?:\S+\s+){0,2}?(?:مقر|مقرات|موقع تخزين|مواقع تخزين|مخازن|مخزن|القصر الجمهوري|دار الرئاسة)")   # 26 Dec: 'استهداف مقر قيادة للميليشيا الحوثية في مبنى القصر الجمهوري بصنعاء' / 'استهداف موقع تخزين… في حي الجراف': a deep strike in Sanaa
 SANAA_DEEP = re.compile(r"(?<![\w])(?:ب|في\s+|من\s+)?(?:صنعاء|أمانة العاصمة)(?![\w])")
 SANAA_FRONT = re.compile(r"نهم|بني حشيش|صرواح|خولان|جبه|خطوط التماس|محافظة صنعاء")
 ARTY = re.compile(r"مدفع\w*|هاون|قذائف|قذيفة|كاتيوشا|دبابة|دبابات|قنص|مواجهات|اشتباك\w*|معارك|جبهة|جبهات")

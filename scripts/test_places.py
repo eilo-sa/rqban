@@ -148,4 +148,7 @@ _add("مشرعة وحدنان", 13.53, 44.01, "تعز")
 _add("مشرعة وحدنان", 15.10, 44.20, "صنعاء")   # a homonym elsewhere: the cut text alone cannot pick one, the governorate of the whole text does
 r = fe.resolve("مراسل الحدث: اشتداد المعارك في مشرعة وحدنان عقب سيطرة الحوثيين على صبر الموادم", "clash")[0]; check(r and "مشرعة" in r[0] and abs(r[1] - 13.53) < .05, "fighting placed on Mashraa (Taiz), not the background takeover: %r" % (r,))
 r = fe.resolve("سيطرة الحوثيين على صبر الموادم", "clash")[0]; check(r and "صبر الموادم" in r[0], "the takeover alone stays on Sabr al-Mawadim: %r" % (r,))
+# 26 Dec: 'العاصمة اليمنية صنعاء' / 'مصادر من صنعاء: … في أنحاء متفرقة من المدينة' are the capital, not pooled Houthi ground of the governorate
+for _t, _k in [("وسائل إعلام تابعة لأنصار الله الحوثيين: غارات تستهدف القصر الجمهوري ومواقع أخرى في العاصمة اليمنية صنعاء", "air"), ("مصادر من صنعاء: 8 مسيرات انقضاضية استهدفت الليلة مواقع حوثية في أنحاء متفرقة من المدينة", "drone")]:
+    r = fe.resolve(_t, _k)[0]; check(r and abs(r[2] - 44.207) < .03, "capital Sanaa, got %r" % (r,))
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
