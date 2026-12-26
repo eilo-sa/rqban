@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 23
+KEEP_H, GV = 72, 24
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -58,6 +58,7 @@ REL_DIR = re.compile(r"(?<![\w])(?:الى\s+)?(?:شمال|جنوب|شرق|غرب
 # the Israeli army's own statement 'we struck sites / depots / infrastructure ...' deep in Lebanon is an air strike, not a clash
 # (a ground move, artillery or a drone named in the same text keeps its own kind)
 ISR_HIT_HOME = re.compile(norm(r"(?:استهداف|غارة|ضربة)\s+(?:جوي\w*\s+)?(?:إسرائيلي\w*|اسرائيلي\w*|معادي\w*)\s+(?:\S+\s+){0,1}?(?:ل|على\s+)(?:ال)?(?:شقة|شقه|منزل|مبنى|بناية|سيارة|سياره|دراجة|مكتب)"))   # 26 Dec: 'استهداف إسرائيلي لشقة سكنية في دوحة الحص': a strike from the air, not a clash
+OP_EXPLAIN = re.compile(norm(r"(?:الاستهدافات|الاستهداف|الغارات|الغارة|الضربات|الضربة|الهجوم|الهجمات|العملية|عملية الاغتيال)\s+(?:\S+\s+){0,4}?(?:جاءت|جاء|تمت|تم|نفذت|نفذ)\s+(?:\S+\s+){0,1}?(?:استنادا|استناداً|بناء|بناءً|ردا|رداً|بذخائر|بقرار|بعد توفر)"))   # 26 Dec: 'مسؤول عسكري إسرائيلي: الاستهدافات في لبنان وغزة اليوم جاءت استنادا إلى فرصة عملياتية': how a strike was decided, not a strike
 OP_NOTICE = re.compile(norm(r"(?:جرى|تم|قد)\s+(?:إبلاغ|ابلاغ|إخطار|اخطار|إطلاع|اطلاع|تنسيق|إعلام)\s+(?:\S+\s+){0,3}?(?:مسبقا|مسبقاً|سلفا|قبل)?\s*(?:ب|عن|حول)?(?:ال)?(?:عملية|العملية|الهجوم|الغارة|الضربة)"))   # 26 Dec: 'إعلام إسرائيلي: جرى إبلاغ الأميركيين مسبقا بعملية الاستهداف في جبل لبنان': background on a strike already on the map
 ISR_TARGETED = re.compile(norm(r"(?:الجيش الإسرائيلي|جيش الاحتلال|المتحدث باسم الجيش الإسرائيلي|أدرعي|سلاح الجو)[^\n]{0,40}?(?:استهداف|استهدف|استهدفنا|يستهدف|تستهدف|استهدفت|هاجمنا|هاجم|يهاجم|مهاجمة|اغتيال|اغتلنا|يغتال|قصفنا|ضربنا|قضينا على)\s+(?:\S+\s+){0,1}?(?:مسؤول\w*|قيادي\w*|القيادي|عنصر\w*|إرهابي\w*|ارهابي\w*|قائد\w*|القائد)(?![\w])"))   # 26 Dec: 'الجيش الإسرائيلي: استهداف مسؤول في حزب الله قرب دوحة الحص': a targeted killing from the air, not a clash
 ISR_STRIKE = re.compile(norm(r"(?:الجيش الإسرائيلي|جيش الاحتلال|المتحدث باسم الجيش الإسرائيلي|أدرعي)(?:[^:\n]{0,40}:\s*(?:\S+\s+){0,2}?(?:استهدفنا|هاجمنا|ضربنا|قصفنا|أغرنا|دمرنا)|\s+(?:يعلن|أعلن|تعلن)\s+(?:عن\s+)?(?:مهاجمة|استهداف|ضرب|قصف))\s+(?:\S+\s+){0,6}?(?:مواقع|موقع|بنى تحتية|بنية تحتية|مخازن|مخزن|مستودع\w*|منصات|منصة|مقر\w*|مباني|مبنى|أهداف|هدف)"))
@@ -102,7 +103,7 @@ TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|�
 def kind(t):
     if CALM.search(norm(t)) or PARTY_SRC.search(norm(t)): return None
     if TUNNEL_DEMO.search(norm(t)) and not re.search(norm(r"(?:مسؤول|متحدث|المتحدث)\S*\s+(?:\S+\s+){0,3}?:"), norm(t)[:60]): return "blast"   # 'الجيش الإسرائيلي: دمرنا… بنية تحتية تضم 5 أنفاق… في أودية زبقين': a demolition, not an air strike nor a document
-    if OP_NOTICE.search(norm(t)): return None
+    if OP_NOTICE.search(norm(t)) or OP_EXPLAIN.search(norm(t)): return None
     if ISR_HIT_HOME.search(norm(t)) and not FUT_STMT.search(norm(t)): return "air"
     if ISR_TARGETED.search(norm(t)) and not FUT_STMT.search(norm(t)): return "air"
     if NO_HARM.search(norm(t)): return None   # 'لا شهداء ولا جرحى جراء الغارات الإسرائيلية على البقاع اليوم': a follow-up on strikes already on the map
@@ -229,6 +230,7 @@ def loc_clean(text):
     """the text as locate() reads it: attribution off, words that only look like villages removed"""
     t = strip_attrib(norm(text))
     t = re.sub(r"(?<![\w])(?:و|ف)?(?:ب|ل)شان(?![\w])", " ", t)
+    t = re.sub(norm(r"(?<![\w])(?:قطاع\s+غزة|(?:لبنان|سوريا|سورية|اليمن|الضفة)\s+و\s*غزة|غزة\s+و\s*(?:لبنان|سوريا|اليمن))(?![\w])"), " ", t)   # 26 Dec: 'الاستهدافات في لبنان وغزة': the Gaza Strip, not the West Bekaa village
     t = re.sub(norm(r"(?<![\w])(?:ال)?(?:بنية|بنيه|بنى)\s+(?:ال)?(?:تحتية|تحتيه)"), " ", t)   # 'بنية تحتية تضم 5 أنفاق': infrastructure, not the village of Bnayyeh
     t = re.sub(norm(r"(?<![\w])((?:تمشيط|قصف|رصد|تحليق|نشاط|استهداف|اعتداء|خرق|توغل|إطلاق نار|اطلاق نار)\s+)(?:معاد|معادي|معادية|معاديه)(?![\w])"), r"\1", t)   # 'تمشيط معاد واسع… في الخيام': NNA's 'hostile', not the village of Maad
     t = re.sub(norm(r"(?<![\w])((?:ال)?(?:اشجار|أشجار|شجر|شجرة|حقول|حقل|كروم|بساتين|زيت|زيتها)\s+)(?:ال)?زيتون(?:ها)?(?![\w])"), r"\1", t)   # 'أحرقوا أشجار الزيتون بين زقاق البلاط والسراي': olive trees, not the village of Zaytoun
@@ -347,6 +349,8 @@ def same_incident(a, b):
     area = (a.get("prec", 2) == 1 or b.get("prec", 2) == 1) and a.get("gov") and a.get("gov") == b.get("gov")
     # 'غارة استهدفت قضاء مرجعيون' and 'غارة على بلدة الجرمق' minutes apart: a report placed on the district name itself is the same strike as the village report next to it
     if not area and a["type"] == b["type"] and dt <= 1 and d < 12 and (_on_qada(a) or _on_qada(b)): area = True
+    if a["type"] == b["type"] == "air" and dt <= 2 and d < 20 and any(REL_DIR.search(norm(x.get("title", ""))) and norm(x.get("place", "")) in REL_DIR.search(norm(x.get("title", ""))).group(0) for x in (a, b)):   # 26 Dec: 'سلاح الجو استهدف… في شقة سرية جنوب بيروت' (pinned on Beirut) is the Doha al-Hoss strike 15 km away, 43 min earlier
+        return True
     if not (a["place"] == b["place"] or d < 3 or area): return False
     # a riot at a named place ('أتباع حزب الله يطلقون قنابل صوتية وأعيرة نارية بمحيط السراي') and the gunfire reported there later
     # ('سماع اطلاق نار مجددا في محيط السراي الحكومي') are one ongoing incident, not a riot marker plus a clash marker on the same spot

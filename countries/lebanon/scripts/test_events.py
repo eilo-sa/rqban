@@ -386,4 +386,8 @@ _b = dict(_a, id="d3", place="جبل لبنان", lat=33.864, lon=35.694, prec=1
 chk("'الجيش الإسرائيلي يستهدف مسؤولا بارزا… في جبل لبنان' is the same air strike, merged with Doha al-Hoss", E.kind(_b["title"]) == "air" and E.same_incident(_a, dict(_b, type="air")))
 chk("'جرى إبلاغ الأميركيين مسبقا بعملية الاستهداف في جبل لبنان' is background, not an incident", E.kind("إعلام إسرائيلي: جرى إبلاغ الأميركيين مسبقا بعملية الاستهداف في جبل لبنان") is None)
 chk("'استهداف إسرائيلي لشقة سكنية في منطقة دوحة الحص' is an air strike (26 Dec)", E.kind("وكالة الأنباء اللبنانية: استهداف إسرائيلي لشقة سكنية في منطقة دوحة الحص بمحافظة جبل لبنان.") == "air")
+chk("'الاستهدافات في لبنان وغزة اليوم جاءت استنادا إلى فرصة عملياتية' is an explanation, and 'غزة' there is not a Lebanese village (26 Dec)", E.kind("مسؤول عسكري إسرائيلي: الاستهدافات في لبنان وغزة اليوم جاءت استنادا إلى فرصة عملياتية") is None and "غزه" not in E.loc_clean("الاستهدافات في لبنان وغزة اليوم"))
+_c = dict(_a, id="d4", place="بيروت", lat=33.892, lon=35.487, t="2026-12-26T20:09:00Z", title="هيئة البث الإسرائيلية: سلاح الجو استهدف رئيس أركان حزب الله بلال أبو عيسى في شقة سرية جنوب بيروت", gov="بيروت")
+chk("'…في شقة سرية جنوب بيروت' (pinned on Beirut) is the Doha al-Hoss strike 43 min earlier", E.same_incident(_a, _c))
+chk("...but a strike IN Beirut 40 min later is not merged with it", not E.same_incident(_a, dict(_c, title="غارة إسرائيلية على الضاحية الجنوبية لبيروت")))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
