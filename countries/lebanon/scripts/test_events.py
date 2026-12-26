@@ -376,4 +376,5 @@ chk("two names of one road on one point, 30 min apart = one closure", E.same_inc
 chk("...but two different roads stay two closures", not E.same_incident(_a, dict(_b, place="طريق سليم سلام", lat=33.87, lon=35.496, title="قطع طريق سليم سلام")))
 _l = E.locate("مراسلة الحدث: أتباع حزب الله يغلقون كافة الطرقات المؤدية إلى مطار بيروت"); chk("'الطرقات المؤدية إلى مطار بيروت' is the airport road, not the airport", _l and abs(_l["lat"] - 33.854) < .002)
 chk("'دبابة إسرائيلية تقصف الخيام' is shelling; 'دبابات… تتحرك… باتجاه المنصوري' stays a movement (26 Dec)", E.kind("الوكالة الوطنية للإعلام: دبابة إسرائيلية تقصف الخيام قرب المدافن") == "clash" and E.kind("دبابات إسرائيلية تتحرك من جهة البياضة باتجاه بلدة المنصوري") == "mov")
+chk("'حزب الله يلوح بإغلاق الطرقة المؤدية إلى مطار بيروت لعدة أيام' is a threat, not a closure (26 Dec)", E.kind("مراسل الحدث: حزب الله يلوح بإغلاق الطرقة المؤدية إلى مطار بيروت لعدة أيام") is None and E.kind("مراسل الجديد: مناصرو حزب الله يقطعون طريق زحلة الكرك امام محطة سلهب بالاطارات المشتعلة") == "road")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
