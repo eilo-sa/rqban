@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 21
+KEEP_H, GV = 72, 22
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -57,6 +57,7 @@ ATTRIB = re.compile(r"^\s*(?:\S+\s+){0,1}?(?:مراسل|مراسله|مراسل�
 REL_DIR = re.compile(r"(?<![\w])(?:الى\s+)?(?:شمال|جنوب|شرق|غرب)ي?\s+(?:العاصمه\s+|مدينه\s+)?\S+|(?<![\w])(?:في\s+|ب)اتجاه\s+(?:العاصمه\s+|مدينه\s+)?\S+")   # 'قطع أوتوستراد الناعمة… في اتجاه بيروت': the direction of traffic is not where it happens
 # the Israeli army's own statement 'we struck sites / depots / infrastructure ...' deep in Lebanon is an air strike, not a clash
 # (a ground move, artillery or a drone named in the same text keeps its own kind)
+OP_NOTICE = re.compile(norm(r"(?:جرى|تم|قد)\s+(?:إبلاغ|ابلاغ|إخطار|اخطار|إطلاع|اطلاع|تنسيق|إعلام)\s+(?:\S+\s+){0,3}?(?:مسبقا|مسبقاً|سلفا|قبل)?\s*(?:ب|عن|حول)?(?:ال)?(?:عملية|العملية|الهجوم|الغارة|الضربة)"))   # 26 Dec: 'إعلام إسرائيلي: جرى إبلاغ الأميركيين مسبقا بعملية الاستهداف في جبل لبنان': background on a strike already on the map
 ISR_TARGETED = re.compile(norm(r"(?:الجيش الإسرائيلي|جيش الاحتلال|المتحدث باسم الجيش الإسرائيلي|أدرعي|سلاح الجو)[^\n]{0,40}?(?:استهداف|استهدف|استهدفنا|يستهدف|تستهدف|استهدفت|هاجمنا|هاجم|يهاجم|مهاجمة|اغتيال|اغتلنا|يغتال|قصفنا|ضربنا|قضينا على)\s+(?:\S+\s+){0,1}?(?:مسؤول\w*|قيادي\w*|القيادي|عنصر\w*|إرهابي\w*|ارهابي\w*|قائد\w*|القائد)(?![\w])"))   # 26 Dec: 'الجيش الإسرائيلي: استهداف مسؤول في حزب الله قرب دوحة الحص': a targeted killing from the air, not a clash
 ISR_STRIKE = re.compile(norm(r"(?:الجيش الإسرائيلي|جيش الاحتلال|المتحدث باسم الجيش الإسرائيلي|أدرعي)(?:[^:\n]{0,40}:\s*(?:\S+\s+){0,2}?(?:استهدفنا|هاجمنا|ضربنا|قصفنا|أغرنا|دمرنا)|\s+(?:يعلن|أعلن|تعلن)\s+(?:عن\s+)?(?:مهاجمة|استهداف|ضرب|قصف))\s+(?:\S+\s+){0,6}?(?:مواقع|موقع|بنى تحتية|بنية تحتية|مخازن|مخزن|مستودع\w*|منصات|منصة|مقر\w*|مباني|مبنى|أهداف|هدف)"))
 ISR_GROUND = re.compile(norm(r"مدفعي|قذائف|قذيفة|توغل|قوة|قوات|جنود|دبابة|دبابات|اشتباك|مسير|درون"))
@@ -100,6 +101,7 @@ TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|�
 def kind(t):
     if CALM.search(norm(t)) or PARTY_SRC.search(norm(t)): return None
     if TUNNEL_DEMO.search(norm(t)) and not re.search(norm(r"(?:مسؤول|متحدث|المتحدث)\S*\s+(?:\S+\s+){0,3}?:"), norm(t)[:60]): return "blast"   # 'الجيش الإسرائيلي: دمرنا… بنية تحتية تضم 5 أنفاق… في أودية زبقين': a demolition, not an air strike nor a document
+    if OP_NOTICE.search(norm(t)): return None
     if ISR_TARGETED.search(norm(t)) and not FUT_STMT.search(norm(t)): return "air"
     if NO_HARM.search(norm(t)): return None   # 'لا شهداء ولا جرحى جراء الغارات الإسرائيلية على البقاع اليوم': a follow-up on strikes already on the map
     if TV_SHOW.search(norm(t)): return None
