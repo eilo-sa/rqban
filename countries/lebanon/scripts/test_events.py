@@ -374,4 +374,5 @@ _a = {"id": "a", "type": "road", "place": "طريق المطار", "lat": 33.854
 _b = dict(_a, id="b", place="مداخل مطار بيروت", t="2026-12-26T10:41:00Z", title="مراسل الجديد :أنصار حزب الله يقطعون كافة مداخل مطار بيروت")
 chk("two names of one road on one point, 30 min apart = one closure", E.same_incident(_a, _b))
 chk("...but two different roads stay two closures", not E.same_incident(_a, dict(_b, place="طريق سليم سلام", lat=33.87, lon=35.496, title="قطع طريق سليم سلام")))
+_l = E.locate("مراسلة الحدث: أتباع حزب الله يغلقون كافة الطرقات المؤدية إلى مطار بيروت"); chk("'الطرقات المؤدية إلى مطار بيروت' is the airport road, not the airport", _l and abs(_l["lat"] - 33.854) < .002)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
