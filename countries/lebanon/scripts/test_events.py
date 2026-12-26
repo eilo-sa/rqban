@@ -385,4 +385,5 @@ chk("...and the army's claim 4 min later at the same place is the same strike", 
 _b = dict(_a, id="d3", place="جبل لبنان", lat=33.864, lon=35.694, prec=1, approx=18, t="2026-12-26T19:46:00Z", title='الجيش الإسرائيلي يستهدف مسؤولا بارزا في حزب الله في جبل لبنان.. والتفاصيل مع مراسل "الجديد"')
 chk("'الجيش الإسرائيلي يستهدف مسؤولا بارزا… في جبل لبنان' is the same air strike, merged with Doha al-Hoss", E.kind(_b["title"]) == "air" and E.same_incident(_a, dict(_b, type="air")))
 chk("'جرى إبلاغ الأميركيين مسبقا بعملية الاستهداف في جبل لبنان' is background, not an incident", E.kind("إعلام إسرائيلي: جرى إبلاغ الأميركيين مسبقا بعملية الاستهداف في جبل لبنان") is None)
+chk("'استهداف إسرائيلي لشقة سكنية في منطقة دوحة الحص' is an air strike (26 Dec)", E.kind("وكالة الأنباء اللبنانية: استهداف إسرائيلي لشقة سكنية في منطقة دوحة الحص بمحافظة جبل لبنان.") == "air")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
