@@ -425,7 +425,7 @@ def main():
             if why == "drop": fixes.append({"id": e["id"], "what": "removed", "why": "no longer an incident under the current rules", "place": e.get("place"), "src": e.get("src")}); continue
             if why: fixes.append(dict(why, id=e["id"], src=e.get("src")))
             ev.append(e)
-        elif e["id"] not in have and age < KEEP_H and e.get("gv") == GV: ev.append(e)
+        elif e["id"] not in have and age < KEEP_H: ev.append(e)   # 26 Dec: older than the 24 h window = not re-checked and not deleted either (a GV bump to 14 had dropped 12 valid events of 23-25 Dec)
     if fixes:
         print("re-verified, corrected", len(fixes))
         try:

@@ -186,6 +186,15 @@ finally:
     if _had: os.rename(_rf + ".off", _rf)
 _out = _j.load(open("events.json"))["items"]
 chk("an event stored under the previous geocoder version is kept and re-checked", [x["id"] for x in _out] == ["k1"] and _out[0]["gv"] == E.GV)
+# 26 Dec: one past the 24 h window (not re-checked) is kept too: the GV 14 bump had dropped 12 valid events of 23-25 Dec
+_t30 = (_dt.now(_tz.utc) - _td(hours=30)).strftime("%Y-%m-%dT%H:%M:%SZ")
+_j.dump({"items": []}, open("breaking.json", "w")); _j.dump({"items": [dict(_old, id="k2", t=_t30)]}, open("events.json", "w"))
+if _had: os.rename(_rf, _rf + ".off")
+try: E.main()
+finally:
+    if _had: os.rename(_rf + ".off", _rf)
+_out = _j.load(open("events.json"))["items"]
+chk("an event 30 h old under the previous geocoder version is kept (outside the re-check window, never deleted)", [x["id"] for x in _out] == ["k2"])
 os.chdir(_cwd)
 
 chk("'كبيرة' (big) is not the village Bireh", not E.PL_RX or not any(m.group(1) == E.norm("بيرة") for m in E.PL_RX.finditer(E.norm("سيكون جاهزا ل عملية كبيرة خلال أيام"))))
