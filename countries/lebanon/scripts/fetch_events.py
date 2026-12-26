@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 14
+KEEP_H, GV = 72, 15
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -17,7 +17,7 @@ REPORT_RX = re.compile(norm(r"استدعاء\w*|قضائي\w*|الهندسة ا�
 LIVE_RX = re.compile(norm(r"غارة|غارات|قصف|اشتباك|مسير|درون|يغلقون|يقطعون|قطعوا|متظاهر|احتجاج|مفرقعات|مناصر\w*|اتباع|انصار"))
 RULES = [  # (type, regex): first match wins
     ("fire",  re.compile(norm(r"(?:اندلع|اندلاع|نشب|نشوب)\s+حريق|(?:اشتعال|اشتعلت|اشتعل)\s+(?:ال)?(?:نيران|النار|نار)\s+(?:في|ب)|(?:حريق|احتراق|حرق|احراق|إحراق|أحرق\w*|احرق\w*|يحرق\w*|اضرام|إضرام|تخريب|تحطيم|تكسير|اتلاف|إتلاف)\s+(?:\S+\s+){0,3}?(?:شقة|شقق|منزل|منازل|مبنى|بناية|سيارة|سيارات|آلية|محل|محلات|متجر|مطعم|مكتب|مقر|ممتلكات|خيمة|خيم|مركز|كنيسة|مسجد|مستودع|مصنع|مبان)"))),
-    ("road",  re.compile(norm(r"(?:قطع|يقطع\w*|قطعوا|قطعت|اغلاق|إغلاق|غلق|يغلق\w*|اغلق\w*|أغلق\w*|مغلق\w*|مقطوع\w*|سد|يسد\w*|اقفال|إقفال|يقفل\w*|أقفل\w*|اقفل\w*|مقفل\w*)\s+(?:\S+\s+){0,6}?(?:ل|ب)?(?:المتن السريع|نهر الموت|ساحة|ساحه|طريق|الطريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|مسلك|شارع|شوارع|دوار|مستديرة|تقاطع)|(?:طريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|شارع)\s+(?:\S+\s+){0,8}?(?:مقطوع\w*|مغلق\w*|قطع|اغلاق|إغلاق|اغلق\w*|أغلق\w*|يغلق\w*|قطعو\w*)"))),
+    ("road",  re.compile(norm(r"(?:قطع|يقطع\w*|قطعوا|قطعت|اغلاق|إغلاق|غلق|يغلق\w*|اغلق\w*|أغلق\w*|مغلق\w*|مقطوع\w*|سد|يسد\w*|اقفال|إقفال|يقفل\w*|أقفل\w*|اقفل\w*|مقفل\w*)\s+(?:\S+\s+){0,6}?(?:ل|ب)?(?:المتن السريع|نهر الموت|ساحة|ساحه|مداخل|مدخل|منافذ|طريق|الطريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|مسلك|شارع|شوارع|دوار|مستديرة|تقاطع)|(?:طريق|طرق|الطرق|جسر|جسور|اوتوستراد|أوتوستراد|نفق|معبر|شارع)\s+(?:\S+\s+){0,8}?(?:مقطوع\w*|مغلق\w*|قطع|اغلاق|إغلاق|اغلق\w*|أغلق\w*|يغلق\w*|قطعو\w*)"))),
     ("ord",   re.compile(norm(r"(?:قذائف|قذيفة|صواريخ|صاروخ|ذخائر|ذخيرة|الغام|ألغام|قنبلة|قنابل|رمانة|رمانات)\s+(?:\S+\s+){0,1}?(?:قديمة|غير منفجرة|من مخلفات)|تفجير\s+(?:\S+\s+){0,3}?(?:ل)?(?:رمانة|قنبلة|قذيفة|عبوة)\s+(?:\S+\s+){0,2}?(?:وجدت|عثر|غير منفجرة)|(?:عثر|العثور|يعثر|عثرت|ضبط|ضبطت|يضبط|كشف|يكشف|تفكيك|يفكك|فكك|فككت|اكتشاف)\s+(?:\S+\s+){0,4}?(?:قذائف|قذيفة|صواريخ|صاروخ|ذخائر|ذخيرة|عبوة|عبوات|متفجرات|اسلحة|أسلحة|RPG|قنابل|قنبلة|الغام|ألغام|لغم)"))),
     ("air",   re.compile(norm(r"سلاح\s+(?:ال)?جو\s+(?:ال)?(?:اسرائيلي\s+|إسرائيلي\s+)?(?:\S+\s+){0,1}?(?:قصف|يقصف|هاجم|يهاجم|شن|يشن|استهدف|يستهدف|ضرب|يضرب|اغار|أغار|يغير)|(?:(?:الجيش|جيش)\s+(?:ال)?(?:اسرائيلي|إسرائيلي)|(?<![\w])(?:اسرائيل|إسرائيل))\s+(?:\S+\s+){0,1}?(?:استهدف|يستهدف|تستهدف|استهدفت|هاجم|يهاجم|تهاجم|هاجمت|قصف|يقصف|تقصف|قصفت|ضرب|يضرب|تضرب|ضربت)\s+(?:\S+\s+){0,1}?(?:مستودع|مستودعات|منشأة|منشاة|منشآت|مخزن|مخازن|مصنع|مصانع)|(?<![\w])(?:و|ف)?(?:اغار)\w{0,3}\s+(?:\S+\s+){0,3}?على|(?<![\w])(?:يغير|تغير)\s+(?:مجدد\w*\s+)?على\s+(?:بلد|مواقع|موقع|منطق|قري|محيط|أطراف|اطراف|منزل|مبنى|مبان|تجمع|مخزن|مخازن|معسكر)|غارة|غارات|غارتان|غارتين|الطيران الحربي|قصف جوي|ضربة جوية|بغارة"))),
     ("drone", re.compile(norm(r"مسير|(?<![\w])(?:ال|و|ب)?درون|محلق(?:ة|ه|ات)(?![\w])|صاروخ|صواريخ|اعتراض|اعترض"))),
@@ -259,7 +259,7 @@ def locate(text):
         else: cand = PL.get(nm, [])
         if not cand: continue
         if named_g:   # the text names a governorate ('تل عمارة - أبلح في البقاع'): a same-named village elsewhere is not it
-            cand = [c for c in cand if gov_of(c[1], c[2]) in named_g]
+            cand = [c for c in cand if gov_of(c[1], c[2]) in named_g or ("بيروت" in named_g and c[3] in ("landmark", "road") and km((33.888, 35.495), (c[1], c[2])) < 8)]   # 26 Dec: 'طريق مطار رفيق الحريري في بيروت': the airport and its road are 'Beirut' in every report, though in Mount Lebanon (Baabda) on the map
             if not cand: continue
         lmk = [c for c in cand if c[3] == "landmark"]   # a hand-verified position beats same-named OSM entries (which may be far apart and make the name 'ambiguous')
         if lmk: cand = lmk
@@ -346,7 +346,7 @@ def same_incident(a, b):
     if {a["type"], b["type"]} == {"unrest", "fire"} and d < 3 and dt < 6 and min(a.get("prec", 2), b.get("prec", 2)) >= 2:   # 'مناصرو حزب الله يحرقون شجرة الميلاد وسط بيروت' and 'مشاهد… اشتعال النيران في شجرة الميلاد بساحة الشهداء': one act, one marker
         from dedupe import tokens
         if len((tokens(a["title"]) & tokens(b["title"])) - tokens(a["place"]) - tokens(b["place"])) >= 3: return True
-    if a["type"] == b["type"] and dt < 6 and (a["place"] == b["place"] or (a["type"] != "road" and ((d < 3 and dt <= 1) or area))): return True   # a different named place nearby is the same incident only within the hour
+    if a["type"] == b["type"] and dt < 6 and (a["place"] == b["place"] or (a["type"] == "road" and d < .2) or (a["type"] != "road" and ((d < 3 and dt <= 1) or area))): return True   # 26 Dec: 'طريق المطار' / 'طريق مطار رفيق الحريري' / 'مداخل مطار بيروت': names of one road on one point   # a different named place nearby is the same incident only within the hour
     global _PT
     if not _PT: _PT = load_place_names("geo_lb.tsv", os.path.join(HERE, "seed_places.json"), os.path.join(HERE, "landmarks.json")) or frozenset({"_"})
     return same_story(a["title"], b["title"], _PT)

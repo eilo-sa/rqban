@@ -367,4 +367,11 @@ E.PL.clear(); E.PL.update(_saved_b); E.PL_RX = E._rx(list(E.PL))
 chk("'الجيش اللبناني يتحسب لقطع أتباع حزب الله لبعض الطرقات ببيروت' is a closure feared, not a closure (26 Dec)", E.kind("مراسلة الحدث: الجيش اللبناني يتحسب لقطع أتباع حزب الله لبعض الطرقات ببيروت") is None and E.kind("مناصرو حزب الله يقطعون طريق المطار") == "road")
 _l = E.locate("وسائل إعلام لبنانية: سماع دوي إطلاق نار في محيط السرايا الحكومية في بيروت")
 chk("'في محيط السرايا الحكومية' (feminine) sits on the Grand Serail, not central Beirut (26 Dec)", _l and abs(_l["lat"] - 33.8963) < .002 and abs(_l["lon"] - 35.5077) < .002)
+# 26 Dec: the airport road closure, told four ways within 30 min
+for _t in ["مراسل الجزيرة: مناصرو حزب الله يغلقون أحد مسالك طريق مطار رفيق الحريري في بيروت", "مراسل الجديد :أنصار حزب الله يقطعون كافة مداخل مطار بيروت", "ميليشيا \"حزب الله\" قطعت كل مداخل مطار بيروت"]:
+    _l = E.locate(_t); chk("'%s' is a closure on the airport road (Mount Lebanon on the map, 'Beirut' in the text)" % _t[:40], E.kind(_t) == "road" and _l and abs(_l["lat"] - 33.854) < .002)
+_a = {"id": "a", "type": "road", "place": "طريق المطار", "lat": 33.854, "lon": 35.4905, "t": "2026-12-26T10:13:00Z", "title": "قطع طريق المطار من قبل مناصري حزب الله", "srcs": ["LBCI"], "tr": 1, "prec": 2}
+_b = dict(_a, id="b", place="مداخل مطار بيروت", t="2026-12-26T10:41:00Z", title="مراسل الجديد :أنصار حزب الله يقطعون كافة مداخل مطار بيروت")
+chk("two names of one road on one point, 30 min apart = one closure", E.same_incident(_a, _b))
+chk("...but two different roads stay two closures", not E.same_incident(_a, dict(_b, place="طريق سليم سلام", lat=33.87, lon=35.496, title="قطع طريق سليم سلام")))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
