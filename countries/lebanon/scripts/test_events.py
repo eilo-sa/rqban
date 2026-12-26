@@ -355,4 +355,7 @@ chk("'دمرنا… بنية تحتية تضم 5 أنفاق… في أودية �
 chk("...on Zebqine, not the village of Bnayyeh ('بنية تحتية' = infrastructure)", (E.locate(_h) or {}).get("place") == "زبقين")
 chk("...and 'الجيش الإسرائيلي يعلن تدمير 5 أنفاق… في بيان' is the same demolition, not a document", E.kind("الجيش الإسرائيلي يعلن تدمير 5 أنفاق لحزب الله جنوب لبنان زعمت المتحدثة باسم الجيش الإسرائيلي في بيان، أن قواته دمرت خلال الأيام الأخيرة خمسة أنفاق تابعة لحزب الله في أودية زبقين") == "blast")
 E.PL.clear(); E.PL.update(_saved_b); E.PL_RX = E._rx(list(E.PL))
+chk("'الجيش اللبناني يتحسب لقطع أتباع حزب الله لبعض الطرقات ببيروت' is a closure feared, not a closure (26 Dec)", E.kind("مراسلة الحدث: الجيش اللبناني يتحسب لقطع أتباع حزب الله لبعض الطرقات ببيروت") is None and E.kind("مناصرو حزب الله يقطعون طريق المطار") == "road")
+_l = E.locate("وسائل إعلام لبنانية: سماع دوي إطلاق نار في محيط السرايا الحكومية في بيروت")
+chk("'في محيط السرايا الحكومية' (feminine) sits on the Grand Serail, not central Beirut (26 Dec)", _l and abs(_l["lat"] - 33.8963) < .002 and abs(_l["lon"] - 35.5077) < .002)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

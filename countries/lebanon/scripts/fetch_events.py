@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 13
+KEEP_H, GV = 72, 14
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -82,6 +82,7 @@ FUTURE_PROTEST = re.compile(norm(r"(?:تظاهرة|التظاهرة|تظاهرا
 CAUSE_CLAUSE = re.compile(norm(r"(?:بسبب|جراء|نتيجة|بفعل)\s+(?:استمرار\s+)?(?:قطع|اغلاق|إغلاق|إقفال|اقفال)\s+(?:\S+\s+){0,8}?(?:الطرقات|الطرق|طرق|طريق|الطريق)(?:\s+\S+){0,6}"))
 PAST_FOOTAGE = re.compile(norm(r"(?:أظهر|اظهر|يظهر|تظهر|أظهرت|اظهرت|يوثق|توثق|وثق)\s+(?:مقطع|مقاطع|فيديو|صور|مشاهد|لقطات)\S*\s+(?:\S+\s+){0,12}?(?:التي|الذي)\s+(?:دارت|جرت|شهدتها|شهدها|حصلت|وقعت)"))
 # a clip of something already reported: 'بالفيديو: تفجير قنبلة بالقرب من السراي' / 'نشرت قوى الأمن مقطع فيديو يوثق لحظة تفجير…' (the disposal of the night before)
+ANTICIPATE = re.compile(norm(r"(?<![\w])(?:يتحسب|تتحسب|يتحسبون|تحسبا|تحسباً|خشية|تخوفا|تخوفاً|يتخوف|تتخوف)\s+(?:من\s+)?(?:\S+\s+){0,1}?(?:ل|ال|لل)?(?:قطع|إقفال|اقفال|إغلاق|اغلاق|تحركات|تحرك|احتجاجات|تظاهرات)"))
 REOPEN = re.compile(norm(r"(?<![\w])(?:يعيد|يعيدون|تعيد|أعاد|اعاد|أعادت|اعادت|إعادة|اعادة|أعيد|اعيد)\s+(?:\S+\s+){0,1}?فتح|(?<![\w])(?:فتح|يفتح|يفتحون|فتحت|افتتاح)\s+(?:ال)?(?:طريق|طرق|طرقات|اوتوستراد|أوتوستراد|جسر|السير)"))
 ROAD_NOW = re.compile(norm(r"(?<![\w])(?:ت|ي)(?:قطع|قفل|غلق|سد)(?:ون)?\s"))
 CLIP = re.compile(norm(r"^\s*(?:بالفيديو|بالصور|بالصورة|فيديو|صور)\s*[:\-–]|(?:نشرت|تنشر|نشر|ينشر)\s+(?:\S+\s+){0,4}?(?:مقطع|مقاطع|فيديو|صور|لقطات|مشاهد)"))
@@ -106,7 +107,8 @@ def kind(t):
     if NONSEC.search(t): return None
     if FUT_STMT.search(t): return None   # 'آيزنكوت: لن نستعجل في سحب القوات الاسرائيلية من غزة أو لبنان': an official's stated intention, not an incident
     if VENUE_STMT.search(t) or PARTY_STMT.search(t): return None   # 'البعريني من السرايا: نؤكد…', 'الكتائب: القرار الاتهامي… خطوة': a politician / party speaking, not an incident
-    if PLANNED.search(t) and not LIVE_RX.search(t): return None   # 'من المرتقب أن يشارك ماكرون… وأن تقام مراسم… تكريما لذكرى': a visit's programme, still to happen
+    if PLANNED.search(t) and not LIVE_RX.search(t): return None
+    if ANTICIPATE.search(t): return None   # 26 Dec: 'الجيش اللبناني يتحسب لقطع أتباع حزب الله لبعض الطرقات ببيروت': a closure feared, not one that happened   # 'من المرتقب أن يشارك ماكرون… وأن تقام مراسم… تكريما لذكرى': a visit's programme, still to happen
     if WEATHER_CLOSE.search(t): return None   # 'طريق ترشيش زحلة مقطوعة بسبب تراكم الثلوج': a road shut by snow/storm is traffic news, not a security closure
     if (REPORT_RX.search(t) or PORT_CASE.search(t)) and not LIVE_RX.search(t): return None if TALK.search(t) else "doc"
     if PORT_CASE.search(t) and not PORT_LIVE.search(t): return None if TALK.search(t) else "doc"   # 'القرار الاتهامي: انفجار مرفأ بيروت لم ينجم عن تفجير متعمد بل عن مفرقعات': the 2020 blast's cause, a court finding   # a politician's statement that mentions an investigation is a statement, not a report marker   # a report / court / investigation about something: its own marker, never an attack
