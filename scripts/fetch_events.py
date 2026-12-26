@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 27  # geocoder version: bump to re-validate every stored event on the next run
+GV = 28  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -853,8 +853,10 @@ def resolve(text, k):
     separately so the map can draw the trajectory; with only a launch place the event stays at the launch point."""
     m_bg = BG_AFTER.search(text)
     if m_bg:   # 26 Dec: 'اشتداد المعارك في مشرعة وحدنان عقب سيطرة الحوثيين على صبر الموادم': the fighting is in Mashraa; the takeover is background
-        pb = locate(text[:m_bg.start()], k)
-        if pb: return pb, None, None
+        pf = locate(text, k); pre = text[:m_bg.start()]
+        for ctx in [""] + [" في " + g for g in ((pf[6] if pf else None) or [])]:   # the cut text keeps the governorate the whole text implies (the gazetteer never guesses a homonym without it)
+            pb = locate(pre + ctx, k)
+            if pb and (pb[3] >= 2 or not ctx): return pb, None, None
     p = locate(text, k)
     if not p: return None, None, None
     if p[4] == "origin":
