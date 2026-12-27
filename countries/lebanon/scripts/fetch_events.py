@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 40
+KEEP_H, GV = 72, 41
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -286,8 +286,8 @@ def locate(text):
             if any(km(c0, (c[1], c[2])) > 4 for c in cand): continue
         la = sum(c[1] for c in cand) / len(cand); lo = sum(c[2] for c in cand) / len(cand)
         if not any(n == cand[0][0] for n, *_ in found): found.append((cand[0][0], la, lo, cand[0][3]))
-    if found and found[0][3] in ("city", "town", "seed") and any(f[3] == "landmark" and km((found[0][1], found[0][2]), (f[1], f[2])) < 12 for f in found[1:]):   # 'دوي في بيروت… باتجاه السراي الحكومي': the named landmark inside the city is the spot
-        found = [f for f in found if f[3] == "landmark"] + [f for f in found if f[3] != "landmark"]
+    if found and found[0][3] in ("city", "town", "seed") and any(f[3] in ("landmark", "road") and km((found[0][1], found[0][2]), (f[1], f[2])) < 12 for f in found[1:]):   # 'دوي في بيروت… باتجاه السراي الحكومي': the named landmark inside the city is the spot
+        found = [f for f in found if f[3] in ("landmark", "road")] + [f for f in found if f[3] not in ("landmark", "road")]   # 27 Dec: 'الصوت الذي سمع في بيروت… قنبلة صوتية رميت في نفق شاتيلا': the named tunnel, not the city
     if found:
         n, la, lo, kd = found[0]
         g = gov_of(la, lo)

@@ -420,4 +420,6 @@ _h1 = E.locate("أنباء عن إصابة ٧ عناصر من قوى الأمن 
 chk("'في الحمرا' / 'شارع بلس في الحمرا' are placed in Hamra, Beirut (clashes with security forces, 27 Dec)", _h1 and _h1["place"] == "الحمرا" and _h1["gov"] == "بيروت" and _h2 and _h2["place"] == "شارع بلس" and abs(_h2["lat"] - 33.8998) < .01)
 _h3 = E.locate("أعلنت قوى الأمن الداخلي اللبنانية إصابة 8 عناصر من وحدات مكافحة الشغب، إثر إلقاء محتجين قنبلة باتجاههم في شارع بليس بالعاصمة بيروت")
 chk("'شارع بليس' (spelling of Bliss Street) is Bliss Street in Hamra, not the generic Beirut point (27 Dec)", _h3 and _h3["place"] == "شارع بليس" and abs(_h3["lat"] - 33.8998) < .01)
+_s1 = E.locate("مراسل MTV: الصوت القوي الذي سمع في بيروت ناجم عن قنبلة صوتية رميت في نفق شاتيلا")
+chk("'قنبلة صوتية رميت في نفق شاتيلا' is placed at the Shatila tunnel, not the generic Beirut point (27 Dec)", _s1 and _s1["place"] == "نفق شاتيلا" and abs(_s1["lat"] - 33.8628) < .01)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
