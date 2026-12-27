@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 28
+KEEP_H, GV = 72, 29
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -90,7 +90,7 @@ CAUSE_CLAUSE = re.compile(norm(r"(?:بسبب|جراء|نتيجة|بفعل)\s+(?:
 PAST_FOOTAGE = re.compile(norm(r"(?:أظهر|اظهر|يظهر|تظهر|أظهرت|اظهرت|يوثق|توثق|وثق)\s+(?:مقطع|مقاطع|فيديو|صور|مشاهد|لقطات)\S*\s+(?:\S+\s+){0,12}?(?:التي|الذي)\s+(?:دارت|جرت|شهدتها|شهدها|حصلت|وقعت)"))
 # a clip of something already reported: 'بالفيديو: تفجير قنبلة بالقرب من السراي' / 'نشرت قوى الأمن مقطع فيديو يوثق لحظة تفجير…' (the disposal of the night before)
 ANTICIPATE = re.compile(norm(r"(?<![\w])(?:يلوح|يلوحون|لوح|لوحت|تلوح|يهدد|يهددون|هدد|هددت|تهدد|يتوعد|توعد)\s+(?:\S+\s+){0,1}?(?:ب|با)?(?:قطع|إغلاق|اغلاق|إقفال|اقفال|ال?تصعيد)|(?<![\w])(?:يتحسب|تتحسب|يتحسبون|تحسبا|تحسباً|خشية|تخوفا|تخوفاً|يتخوف|تتخوف)\s+(?:من\s+)?(?:\S+\s+){0,1}?(?:ل|ال|لل)?(?:قطع|إقفال|اقفال|إغلاق|اغلاق|تحركات|تحرك|احتجاجات|تظاهرات)"))
-REOPEN = re.compile(norm(r"(?<![\w])(?:نعلق|يعلق|تعلق|علق|علقت|تعليق|إنهاء|انهاء|ننهي|فض|فك)\s+(?:\S+\s+){0,1}?(?:اعتصام\w*|الاعتصام|التحركات|تحركاتنا|الاحتجاجات|احتجاجاتنا)|(?<![\w])(?:يعيد|يعيدون|تعيد|أعاد|اعاد|أعادت|اعادت|إعادة|اعادة|أعيد|اعيد)\s+(?:\S+\s+){0,1}?فتح|(?<![\w])(?:فتح|يفتح|يفتحون|فتحت|افتتاح)\s+(?:ال)?(?:طريق|طرق|طرقات|اوتوستراد|أوتوستراد|جسر|السير)"))
+REOPEN = re.compile(norm(r"(?<![\w])(?:نعلق|يعلق|تعلق|علق|علقت|تعليق|إنهاء|انهاء|ننهي|فض|فك)\s+(?:\S+\s+){0,4}?(?:اعتصام\w*|الاعتصام|التحركات|تحركاتنا|الاحتجاجات|احتجاجاتنا)|(?<![\w])(?:يعيد|يعيدون|تعيد|أعاد|اعاد|أعادت|اعادت|إعادة|اعادة|أعيد|اعيد)\s+(?:\S+\s+){0,1}?فتح|(?<![\w])(?:فتح|يفتح|يفتحون|فتحت|افتتاح)\s+(?:ال)?(?:طريق|طرق|طرقات|اوتوستراد|أوتوستراد|جسر|السير)"))
 ROAD_NOW = re.compile(norm(r"(?<![\w])(?:ت|ي)(?:قطع|قفل|غلق|سد)(?:ون)?\s"))
 CLIP = re.compile(norm(r"^\s*(?:بالفيديو|بالصور|بالصورة|فيديو|صور)\s*[:\-–]|(?:نشرت|تنشر|نشر|ينشر)\s+(?:\S+\s+){0,4}?(?:مقطع|مقاطع|فيديو|صور|لقطات|مشاهد)"))
 CELEB_FIRE = re.compile(norm(r"(?:إطلاق|اطلاق)\s+(?:ال)?(?:نار|رصاص)\s+(?:\S+\s+){0,3}?(?:عند|خلال|مع|اثناء|أثناء|ابتهاجا|احتفالا)\s+(?:بدء\s+|بداية\s+|انتهاء\s+)?(?:ال)?(?:كلمة|خطاب|إطلالة|اطلالة|اعلان|إعلان|كلمه)"))
@@ -231,6 +231,7 @@ def loc_clean(text):
     """the text as locate() reads it: attribution off, words that only look like villages removed"""
     t = strip_attrib(norm(text))
     t = re.sub(r"(?<![\w])(?:و|ف)?(?:ب|ل)شان(?![\w])", " ", t)
+    t = re.sub(norm(r"(?<![\w])(?:في\s+|ب)?(?:ال)?(?:قرية|قريه|بلدة|بلده)(?=\s+\S)"), " ", t)   # 27 Dec: 'في قرية النبي شيت': the noun «قرية» is not the place called Qariyeh
     t = re.sub(norm(r"(?<![\w])(?:قطاع\s+غزة|(?:لبنان|سوريا|سورية|اليمن|الضفة)\s+و\s*غزة|غزة\s+و\s*(?:لبنان|سوريا|اليمن))(?![\w])"), " ", t)   # 26 Dec: 'الاستهدافات في لبنان وغزة': the Gaza Strip, not the West Bekaa village
     t = re.sub(norm(r"(?<![\w])(?:ال)?(?:بنية|بنيه|بنى)\s+(?:ال)?(?:تحتية|تحتيه)"), " ", t)   # 'بنية تحتية تضم 5 أنفاق': infrastructure, not the village of Bnayyeh
     t = re.sub(norm(r"(?<![\w])((?:تمشيط|قصف|رصد|تحليق|نشاط|استهداف|اعتداء|خرق|توغل|إطلاق نار|اطلاق نار)\s+)(?:معاد|معادي|معادية|معاديه)(?![\w])"), r"\1", t)   # 'تمشيط معاد واسع… في الخيام': NNA's 'hostile', not the village of Maad
@@ -350,7 +351,7 @@ def same_incident(a, b):
     area = (a.get("prec", 2) == 1 or b.get("prec", 2) == 1) and a.get("gov") and a.get("gov") == b.get("gov")
     # 'غارة استهدفت قضاء مرجعيون' and 'غارة على بلدة الجرمق' minutes apart: a report placed on the district name itself is the same strike as the village report next to it
     if not area and a["type"] == b["type"] and dt <= 1 and d < 12 and (_on_qada(a) or _on_qada(b)): area = True
-    if a["type"] == b["type"] == "air" and dt <= 2 and d < 20 and any(REL_DIR.search(norm(x.get("title", ""))) and norm(x.get("place", "")) in REL_DIR.search(norm(x.get("title", ""))).group(0) for x in (a, b)):   # 26 Dec: 'سلاح الجو استهدف… في شقة سرية جنوب بيروت' (pinned on Beirut) is the Doha al-Hoss strike 15 km away, 43 min earlier
+    if a["type"] == b["type"] == "air" and dt <= 2 and d < 20 and any(re.search(norm(r"(?:(?:شمال|جنوب|شرق|غرب)ي?|قرب|بالقرب من|محيط)\s+(?:العاصمه\s+)?") + re.escape(norm(x.get("place", ""))) + r"(?![\w])", norm(x.get("title", ""))) for x in (a, b) if x.get("place")):   # 26 Dec: 'سلاح الجو استهدف… في شقة سرية جنوب بيروت' (pinned on Beirut) is the Doha al-Hoss strike 15 km away, 43 min earlier
         return True
     if not (a["place"] == b["place"] or d < 3 or area): return False
     # a riot at a named place ('أتباع حزب الله يطلقون قنابل صوتية وأعيرة نارية بمحيط السراي') and the gunfire reported there later

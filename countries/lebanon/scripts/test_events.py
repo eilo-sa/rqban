@@ -397,4 +397,7 @@ chk("'حزب الله: نعلق اعتصامنا على طريق المطار' e
 chk("an evacuation warning is «إنذار إخلاء», placed on the named village, not on a hamlet called «قرية» (27 Dec)", E.kind("الجيش الإسرائيلي يصدر تحذيرا بالإخلاء لسكان مبان في قرية النبي شيت بلبنان") == "evac" and (E.locate("الجيش الإسرائيلي يصدر تحذيرا بالإخلاء لسكان مبان في قرية النبي شيت بلبنان") or {}).get("place") == "النبي شيت")
 chk("a warning before a strike stays a warning; a judicial release stays out; aid stays aid", E.kind("إنذار بإخلاء مبنى في الضاحية قبل استهدافه") == "evac" and E.kind("مراسلة الحدث: قرار بإخلاء سبيل وزير سابق") != "evac" and E.kind("وصول مساعدات إلى النازحين في صيدا") == "hum")
 chk("generic words are never a place", all(E.norm(w) in E.STOP for w in ("قرية", "بلدة", "مدينة", "منطقة")))
+chk("'في قرية النبي شيت': the noun «قرية» is stripped (27 Dec)", "قريه" not in E.loc_clean("الجيش الإسرائيلي يصدر تحذيرا بالإخلاء لسكان مبان في قرية النبي شيت بلبنان"))
+chk("'الحدث ترصد الوضع في طريق مطار بيروت بعد تعليق أتباع حزب الله اعتصامهم' is not a new protest", E.kind("الحدث ترصد الوضع في طريق مطار بيروت بعد تعليق أتباع حزب الله اعتصامهم") is None)
+chk("'إسرائيل تستهدف قياديا بحزب الله في أول غارة قرب بيروت' (pinned on Beirut) is the Doha al-Hoss strike", E.same_incident(_a, dict(_c, t="2026-12-26T20:51:00Z", title="إسرائيل تستهدف قياديا بحزب الله في أول غارة قرب بيروت بعهد آيزنكوت")))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
