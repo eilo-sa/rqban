@@ -392,4 +392,5 @@ chk("'…في شقة سرية جنوب بيروت' (pinned on Beirut) is the Doh
 chk("...but a strike IN Beirut 40 min later is not merged with it", not E.same_incident(_a, dict(_c, title="غارة إسرائيلية على الضاحية الجنوبية لبيروت")))
 chk("'القيادة الشمالية في حالة تأهب بعد عملية استهداف رئيس أركان حزب الله' is an alert status, not an incident (26 Dec)", E.kind("القناة 12 الإسرائيلية: القيادة الشمالية في حالة تأهب بعد عملية استهداف رئيس أركان حزب الله بجبل لبنان") is None and E.kind("اطلاق نار كثيف في محيط السراي الحكومي") == "clash")
 chk("'الجيش الإسرائيلي يعلن عن استهداف رئيس أركان حزب الله… بمنطقة جبل لبنان' is the air strike", E.kind('الجيش الإسرائيلي يعلن عن استهداف رئيس أركان "حزب الله" بلال أبو عيسى بمنطقة جبل لبنان') == "air")
+chk("'استهداف غير مسبوق.. إسرائيل تكشف هوية المستهدف في جبل لبنان' is about who was hit, not another strike", E.kind("استهداف غير مسبوق.. إسرائيل تكشف هوية المستهدف في جبل لبنان") is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
