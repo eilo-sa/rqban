@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 32
+KEEP_H, GV = 72, 33
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -349,6 +349,8 @@ def same_incident(a, b):
         A, B = tokens(a["title"]), tokens(b["title"])
         NA, NB = {x for x in A if x.isdigit()}, {x for x in B if x.isdigit()}
         if NA and NA == NB and len(A & B) >= 4: return True
+    if a["type"] == b["type"] == "air" and a.get("place") and a["place"] == b["place"] and dt <= 24 and any(re.search(norm(r"(?:في|جراء|بسبب|حصيلة)\s+(?:ال)?(?:غارة|غارات|ضربة|استهداف|عدوان|اعتداء)\s+(?:ال)?(?:إسرائيلي\w*\s+|اسرائيلي\w*\s+)?(?:على|التي استهدفت|في)\s+(?:منطقة\s+|بلدة\s+)?") + re.escape(norm(x["place"])), norm(x.get("title", ""))) for x in (a, b)):   # 27 Dec: 'وزارة الصحة: ٣ شهداء ومصابان في الغارة الإسرائيلية على دوحة الحص' 10 h later is the toll of that strike
+        return True
     if dt > 12: return False
     d = km((a["lat"], a["lon"]), (b["lat"], b["lon"]))
     area = (a.get("prec", 2) == 1 or b.get("prec", 2) == 1) and a.get("gov") and a.get("gov") == b.get("gov")

@@ -405,4 +405,6 @@ chk("'سلسلة جبال لبنان الشرقية' is not the village Sharqiye
 chk("'عون وسلام: قطع الطرق المؤدية إلى مطار… اعتداء على حق التنقل' is a statement, not a closure", E.kind("عون وسلام: قطع الطرق المؤدية إلى مطار رفيق الحريري اعتداء على حق التنقل بحرية وأمن وكرامة") is None)
 chk("'لحظة استهداف المبنى المهدد في النبي شيت' is the air strike on the warned building", E.kind("لحظة استهداف المبنى المهدد في النبي شيت - البقاع") == "air")
 chk("'الرئيسان عون وسلام: قطع طريق المطار ألحق أضرارا…' is a statement too", E.kind("الرئيسان عون وسلام: قطع طريق المطار ألحق أضرارا كبيرة بالمسافرين والمغتربين") is None)
+chk("'وزارة الصحة: ٣ شهداء ومصابان في الغارة الإسرائيلية على دوحة الحص' 10 h later is the toll of that strike (27 Dec)", E.same_incident(_a, dict(_a, id="d5", t="2026-12-27T05:15:00Z", title="وزارة الصحة اللبنانية: ٣ شهداء ومصابان في الغارة الإسرائيلية على دوحة الحص في جبل لبنان")))
+chk("...but a new strike on the same place the next morning is not", not E.same_incident(_a, dict(_a, id="d6", t="2026-12-27T05:15:00Z", title="غارة إسرائيلية جديدة تستهدف دوحة الحص")))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
