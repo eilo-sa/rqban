@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 31
+KEEP_H, GV = 72, 32
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -106,7 +106,7 @@ def kind(t):
     if TUNNEL_DEMO.search(norm(t)) and not re.search(norm(r"(?:مسؤول|متحدث|المتحدث)\S*\s+(?:\S+\s+){0,3}?:"), norm(t)[:60]): return "blast"   # 'الجيش الإسرائيلي: دمرنا… بنية تحتية تضم 5 أنفاق… في أودية زبقين': a demolition, not an air strike nor a document
     if OP_NOTICE.search(norm(t)) or OP_EXPLAIN.search(norm(t)): return None
     if re.search(norm(r"(?:استهداف|قصف|تدمير|غارة على)\s+(?:ال)?(?:مبنى|المبنى|مبان|منزل|المنزل)\s+(?:ال)?(?:مهدد|المهدد|المستهدف بالإنذار|المنذر)"), norm(t)): return "air"   # 27 Dec: 'لحظة استهداف المبنى المهدد في النبي شيت': the strike on the building the army had warned
-    if re.match(norm(r"^\s*(?:الرئيس\s+(?:اللبناني\s+)?)?(?:جوزيف\s+)?(?:عون|سلام|نواف سلام|بري|نبيه بري)(?:\s+و\s*(?:عون|سلام|بري))?\s*:"), norm(t)): return None   # 27 Dec: 'عون وسلام: قطع الطرق المؤدية إلى مطار رفيق الحريري اعتداء على حق التنقل': a statement, not a closure
+    if re.match(norm(r"^\s*(?:(?:الرئيس|الرئيسان|الرئيسين|رئيسا)\s+(?:اللبناني\s+)?)?(?:جوزيف\s+)?(?:عون|سلام|نواف سلام|بري|نبيه بري)(?:\s+و\s*(?:عون|سلام|بري))?\s*:"), norm(t)): return None   # 27 Dec: 'عون وسلام: قطع الطرق المؤدية إلى مطار رفيق الحريري اعتداء على حق التنقل': a statement, not a closure
     if ISR_HIT_HOME.search(norm(t)) and not FUT_STMT.search(norm(t)): return "air"
     if ISR_TARGETED.search(norm(t)) and not FUT_STMT.search(norm(t)): return "air"
     if NO_HARM.search(norm(t)): return None   # 'لا شهداء ولا جرحى جراء الغارات الإسرائيلية على البقاع اليوم': a follow-up on strikes already on the map
