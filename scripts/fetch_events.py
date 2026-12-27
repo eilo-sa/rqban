@@ -1027,8 +1027,18 @@ def _story(a, b):
     """the two headlines say the same thing (shared content-word check, numbers and place names must agree)"""
     try: return same_story(a["title"], b["title"], _PLACE_TOK)
     except Exception: return False
+_MSL = re.compile(r"صاروخ|صواريخ|باليستي")
+_UAV = re.compile(r"مسير|مسيّر|طائرات? بدون طيار|درون")
+def weapons_differ(ta, tb):
+    """27 Dec: 'سقوط صاروخ باليستي… في سوق مفرق شرعب' and 'أطلقت عددا من المسيرات الانتحارية تجاه تعز' came in the same minute from one outlet:
+    a missile-only report and a drone-only report are two attacks, never one marker"""
+    wa = (bool(_MSL.search(ta)), bool(_UAV.search(ta))); wb = (bool(_MSL.search(tb)), bool(_UAV.search(tb)))
+    return {wa, wb} == {(True, False), (False, True)}
+
+
 def same_incident(a, b):
     """a, b: stored events. Same kind, within 6h, located within ~50 km of each other (or the same place) and worded as the same incident"""
+    if a["type"] == b["type"] == "drone" and weapons_differ(a["title"], b["title"]): return False
     same_kind = a["type"] == b["type"]
     dt = abs((datetime.fromisoformat(a["t"].replace("Z", "+00:00")) - datetime.fromisoformat(b["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
     # owner decision 14 Dec: the same named facility (prec 3: a hospital, a camp...) reported again within a day = one incident
@@ -1205,7 +1215,7 @@ def main():
         hit = None
         for e in ev.values():
             if e["type"] != c["k"] or e["place"] != n: continue
-            if numbers_conflict(e["title"], c["h"]): continue   # '2 صاروخين' then '4 صواريخ': a second wave, not the same report
+            if numbers_conflict(e["title"], c["h"]) or (c["k"] == "drone" and weapons_differ(e["title"], c["h"])): continue   # '2 صاروخين' then '4 صواريخ': a second wave, not the same report
             dt = abs((datetime.fromisoformat(e["t"].replace("Z", "+00:00")) - t).total_seconds()) / 3600
             if dt > 6: continue
             a, b = words(e["title"]), words(c["h"])
