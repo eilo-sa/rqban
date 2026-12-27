@@ -597,13 +597,13 @@ document.addEventListener('rq-theme',()=>{if(gBG&&!gGl){gSize();if(gpath)gpath.c
 /* owner, 18 Dec: rooms ranked by activity (weighted events, last 24 h) + «نظرة حية شاملة»: the globe flies to every new event and shows its headline */
 (()=>{
 const OPEN=REG.map((r,i)=>({...r,i})).filter(r=>r.on);
-const W3=new Set(['air','mis','drn','shl','apl','bls','blast','int','cas']),W2=new Set(['clash','sea','naval','fire','frm','boom','mvf','ord']);
+const W3=new Set(['air','mis','drn','shl','apl','bls','blast','int','cas']),W2=new Set(['clash','sea','naval','seize','fire','frm','boom','mvf','ord','evac']);
 const wt=k=>W3.has(k)?3:W2.has(k)?2:1;
 const CAT=[['hit','ضربات وقصف','#ff4d4d',['air','mis','shl','apl','strike','bls','cas']],['drn','مسيّرات','#c084fc',['drn','drone']],['int','اعتراض','#38bdf8',['int','intercept']],
- ['sea','بحري','#22d3ee',['sea','naval','seize','gnss']],['clash','اشتباكات','#fb923c',['clash','mvf']],['boom','انفجار ودوي','#facc15',['boom','blast','ord']],['oth','أخرى','#9fb5aa',[]]];
+ ['sea','بحري','#22d3ee',['sea','naval','seize','gnss']],['clash','اشتباكات','#fb923c',['clash','mvf']],['boom','انفجار ودوي','#facc15',['boom','blast','ord']],['evac','إنذارات إخلاء','#f472b6',['evac']],['oth','أخرى','#9fb5aa',[]]];
 const CATK={};CAT.forEach(c=>c[3].forEach(k=>CATK[k]=c[0]));const catOf=k=>CATK[k]||'oth',CATC={};CAT.forEach(c=>CATC[c[0]]=c[2]);
 const LVOFF=new Set();
-const KN={air:'غارة جوية',mis:'صاروخ',drn:'مسيّرة',shl:'قصف مدفعي',apl:'قصف مدفعي',clash:'اشتباكات',cas:'ضحايا مدنيون',int:'اعتراض / إسقاط',sea:'حادث بحري',naval:'حادث بحري',hum:'مساعدات وإغاثة',wat:'مياه وخدمات',boom:'دوي انفجارات',prt:'احتجاج واضطراب',unrest:'احتجاج واضطراب',rbk:'قطع طرق',road:'قطع طرق',frm:'حريق وتخريب',fire:'حريق',bls:'نسف وتفجير',blast:'انفجار',mvf:'تحرك قوات إسرائيلية',ord:'ذخائر وعبوات',doc:'تقرير / تحقيق',gen:'حدث'};
+const KN={air:'غارة جوية',mis:'صاروخ',drn:'مسيّرة',shl:'قصف مدفعي',apl:'قصف مدفعي',clash:'اشتباكات',cas:'ضحايا مدنيون',int:'اعتراض / إسقاط',sea:'حادث بحري',naval:'حادث بحري',hum:'مساعدات وإغاثة',evac:'إنذار إخلاء',seize:'احتجاز سفينة',gnss:'تشويش على الملاحة',wat:'مياه وخدمات',boom:'دوي انفجارات',prt:'احتجاج واضطراب',unrest:'احتجاج واضطراب',rbk:'قطع طرق',road:'قطع طرق',frm:'حريق وتخريب',fire:'حريق',bls:'نسف وتفجير',blast:'انفجار',mvf:'تحرك قوات إسرائيلية',ord:'ذخائر وعبوات',doc:'تقرير / تحقيق',gen:'حدث'};
 const LVL=s=>s>=40?['ملتهبة','#ff5a5a']:s>=20?['نشطة','#f59e0b']:s>=8?['متوسطة','#3dff9a']:['هادئة','#8fb3a2'];
 const ZEV={yemen:5.5,lebanon:15};
 // flags are the platform's own pixel flags, exactly as on the room cards (owner, 18 Dec: the flags are a red line)

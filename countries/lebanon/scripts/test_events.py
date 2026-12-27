@@ -272,7 +272,7 @@ chk("a fire IN the port stays on the port", (E.locate("حريق في مرفأ ب
 chk("'عودة الهدوء إلى الكولا بعد توتر' is a calm report, not an incident", E.kind("لبنان.. عودة الهدوء إلى الكولا بعد توتر أعقب تظاهرة لحزب الله") is None)
 chk("'قرار بإخلاء العميد … بقضية مرفأ بيروت' is a release order (judicial), not an evacuation", E.kind('مراسلة الحدث: قرار بإخلاء العميد المتقاعد في الأمن العام "نجم الأحمدية" مع منع السفر بقضية مرفأ بيروت') == "doc")
 chk("...placed in Beirut, not on the port the case is named after", (E.locate("مراسلة الحدث: إخلاء سبيل وزير الداخلية السابق نهاد المشنوق بقضية مرفأ بيروت") or {}).get("place") == "بيروت")
-chk("an Israeli evacuation order is still humanitarian", E.kind("الجيش الإسرائيلي يطلب إخلاء بلدة يارين") == "hum")
+chk("an Israeli evacuation order is its own kind (27 Dec)", E.kind("الجيش الإسرائيلي يطلب إخلاء بلدة يارين") == "evac")
 chk("an arrest 'على خلفية تفجير مرفأ بيروت' is part of the judicial file, not a clash", E.kind("مصدر لبناني للحدث: توقيف عباس إبراهيم مدير عام الأمن العام السابق بمستشفى CMC على خلفية تفجير مرفأ بيروت") == "doc")
 _saved_q = dict(E.PL); E.PL[E.norm("قصير")] = [("قصير", 34.60583, 36.2389, "village")]; E.PL_RX = E._rx(list(E.PL))
 _mac = "معلومات الLBCI: من المرتقب أن يشارك ماكرون في نشاط رياضي قصير مع العسكريين الموجودين في القاعدة وأن تقام مراسم أرادها بشكل خاص تتمثل في وضع إكليل من الزهور تكريما لذكرى الجنود الفرنسيين الذين سقطوا في لبنان"
@@ -394,4 +394,7 @@ chk("'القيادة الشمالية في حالة تأهب بعد عملية �
 chk("'الجيش الإسرائيلي يعلن عن استهداف رئيس أركان حزب الله… بمنطقة جبل لبنان' is the air strike", E.kind('الجيش الإسرائيلي يعلن عن استهداف رئيس أركان "حزب الله" بلال أبو عيسى بمنطقة جبل لبنان') == "air")
 chk("'استهداف غير مسبوق.. إسرائيل تكشف هوية المستهدف في جبل لبنان' is about who was hit, not another strike", E.kind("استهداف غير مسبوق.. إسرائيل تكشف هوية المستهدف في جبل لبنان") is None)
 chk("'حزب الله: نعلق اعتصامنا على طريق المطار' ends the protest, not a new one (27 Dec)", E.kind("حزب الله: نعلق اعتصامنا على طريق المطار على أن نعلن عن تحركاتنا في الشارع لاحقا") is None and E.kind("بعد مهلة الجيش اللبناني.. ميليشيا حزب الله تعلق اعتصام طريق مطار بيروت") is None and E.kind("مناصرو حزب الله يقطعون طريق المطار") == "road")
+chk("an evacuation warning is «إنذار إخلاء», placed on the named village, not on a hamlet called «قرية» (27 Dec)", E.kind("الجيش الإسرائيلي يصدر تحذيرا بالإخلاء لسكان مبان في قرية النبي شيت بلبنان") == "evac" and (E.locate("الجيش الإسرائيلي يصدر تحذيرا بالإخلاء لسكان مبان في قرية النبي شيت بلبنان") or {}).get("place") == "النبي شيت")
+chk("a warning before a strike stays a warning; a judicial release stays out; aid stays aid", E.kind("إنذار بإخلاء مبنى في الضاحية قبل استهدافه") == "evac" and E.kind("مراسلة الحدث: قرار بإخلاء سبيل وزير سابق") != "evac" and E.kind("وصول مساعدات إلى النازحين في صيدا") == "hum")
+chk("generic words are never a place", all(E.norm(w) in E.STOP for w in ("قرية", "بلدة", "مدينة", "منطقة")))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

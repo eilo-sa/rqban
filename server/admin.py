@@ -693,7 +693,7 @@ _CNAME = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران", 
 _FLAG = {"yemen": "\U0001F1FE\U0001F1EA", "lebanon": "\U0001F1F1\U0001F1E7", "iran": "\U0001F1EE\U0001F1F7", "sudan": "\U0001F1F8\U0001F1E9",
          "palestine": "\U0001F1F5\U0001F1F8", "iraq": "\U0001F1EE\U0001F1F6"}
 _KIND_AR = {"air": "غارة جوية", "mis": "صاروخ", "drn": "مسيّرة", "drone": "مسيّرة", "shl": "قصف مدفعي", "clash": "اشتباكات", "cas": "ضحايا مدنيون",
-            "int": "اعتراض / إسقاط", "sea": "حادث بحري", "naval": "حادث بحري", "seize": "احتجاز أو صعود على سفينة", "gnss": "تشويش على الملاحة", "strike": "ضربة جوية أو صاروخية", "intercept": "اعتراض / دفاع جوي",
+            "int": "اعتراض / إسقاط", "sea": "حادث بحري", "naval": "حادث بحري", "seize": "احتجاز أو صعود على سفينة", "evac": "إنذار إخلاء", "gnss": "تشويش على الملاحة", "strike": "ضربة جوية أو صاروخية", "intercept": "اعتراض / دفاع جوي",
             "blast": "انفجار", "fire": "حريق", "protest": "احتجاج", "security": "حدث أمني", "outage": "انقطاع خدمات", "mov": "تحرك عسكري", "hum": "مساعدات وإغاثة", "wat": "مياه وخدمات", "boom": "دوي انفجارات — السبب غير معروف", "gen": "حدث"}
 _SA_RX = re.compile(r"(السعودي|سعودي|المملكة|مملكة|الرياض|جدة|مكة|المدينة المنورة|الدمام|الطائف|ينبع|تبوك|نجران|جازان|عسير)")
 _pair = {}; _pair_rl = {}; _plock = threading.Lock()
@@ -932,7 +932,7 @@ def push_scan():
             if first or not cfg["events"] or age(e.get("t", "")) > 3 * 3600: continue
             if cfg["kinds"] and e.get("type") not in cfg["kinds"]: continue
             kn = (lk.get(e.get("type")) if lk else None) or _kname(e.get("type"))
-            fresh.append((room, kn + " · " + (e.get("place") or "") + "\n" + (e.get("title") or "")[:600], "ev" + e["id"], slug))
+            fresh.append((room, " · ".join(x for x in (kn, e.get("place") or "") if x) + "\n" + (e.get("title") or "")[:600], "ev" + e["id"], slug))
         for n in sorted(brs, key=lambda x: x.get("t", "")):
             if not n.get("id") or n["id"] in seen_b: continue
             seen_b.add(n["id"]); lst_b.append(n["id"])
