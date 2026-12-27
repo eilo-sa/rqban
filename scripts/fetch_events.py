@@ -1078,6 +1078,15 @@ def merge_incident(keep, drop):
         else: keep.pop("approx", None)
     if drop.get("fl") and not keep.get("fl"): keep["fl"], keep["from"] = drop["fl"], drop.get("from")
     if drop["t"] < keep["t"]: keep["t"] = drop["t"]
+def release_merged(merged, ev):
+    """Keep a merge only while the event it was merged into is still on the map; a report whose keeper was removed must be free to stand on its own."""
+    def root(k):
+        seen = 0
+        while k in merged and seen < 50: k = merged[k]; seen += 1
+        return k
+    return {k: v for k, v in merged.items() if root(v) in ev}
+
+
 def consolidate(ev, merged):
     """merge duplicates in place; remembers which ids were absorbed so they are not re-added on the next run"""
     ids = sorted(ev, key=lambda i: ev[i]["t"]); n = 0
@@ -1187,6 +1196,7 @@ def main():
         cand.append({"t": it["t"], "k": k, "p": p, "fl": fl, "from": frm, "h": h, "s": it.get("s", ""), "tr": it.get("tr", 9), "url": it.get("url", "")})
     cand.sort(key=lambda c: (c["t"], -c["tr"]))
     ev = {e["id"]: e for e in old if now - datetime.fromisoformat(e["t"].replace("Z", "+00:00")) < timedelta(hours=KEEP_H)}
+    merged = release_merged(merged, ev)   # 27 Dec: 'سقوط صاروخ باليستي… في سوق مفرق شرعب' was merged into '41 صاروخا… في 24 ساعة'; when the tally left the map the incident stayed blocked by `merged`
     words = lambda s: set(w for w in re.findall(r"\w{3,}", s))
     for c in cand:
         t = datetime.fromisoformat(c["t"].replace("Z", "+00:00"))
