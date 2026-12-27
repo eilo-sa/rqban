@@ -85,14 +85,30 @@ def transits(name, where, base_from, base_to, base_label, out="transits.json", r
 
 # ---- the latest official UKMTO weekly report (owner, 27 Dec 2026). The JMIC advisories sit behind a Cloudflare challenge that no script can pass
 # (the root cause of the empty threat level), so the page computes its own indicator from the official incidents and links this report.
-PRODUCTS = "https://sccd.royalnavy.mod.uk/api/ukmto/products/filtered"
+LATEST = "https://sccd.royalnavy.mod.uk/api/ukmto/products/626c8b4d-f3c7-41dd-b22a-b773621fdd71/latest"   # GET, as ukmto.org calls it
+PRODUCTS = "https://sccd.royalnavy.mod.uk/api/ukmto/products/filtered"   # POST {productFolder, DateFrom, Dateto}: the fallback
+FOLDER = "559b5635-9914-4bbb-970b-afc6a84040fc"
+def _get(url, body=None):
+    h = {**UA, "Referer": "https://www.ukmto.org/", "Accept": "application/json"}
+    if body is not None: h["Content-Type"] = "application/json"
+    return json.load(urllib.request.urlopen(urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(), headers=h), timeout=30))
+def _date(name):
+    m = re.match(r"(\d{4})(\d{2})(\d{2})", name or "")
+    return "%s-%s-%s" % m.groups() if m else ""
 def weekly(out="weekly.json", data=None):
+    """data: a pre-fetched product (dict, the 'latest' form) or list (the 'filtered' form) for tests"""
     if data is None:
-        data = json.load(urllib.request.urlopen(urllib.request.Request(PRODUCTS, headers={**UA, "Referer": "https://www.ukmto.org/"}), timeout=30))
-    L = [d for d in (data if isinstance(data, list) else data.get("items") or []) if d.get("pdfUrl") and d.get("issueDate")]
-    if not L: raise RuntimeError("weekly: no report listed")
-    d = max(L, key=lambda d: d["issueDate"])
-    body = {"source": "UKMTO", "name": d.get("name") or d.get("reference") or "", "date": d["issueDate"][:10], "type": d.get("productType") or "", "url": d["pdfUrl"]}
+        try: data = _get(LATEST)
+        except Exception:
+            now = _now(); data = _get(PRODUCTS, {"productFolder": FOLDER, "DateFrom": (now - timedelta(days=60)).strftime("%Y-%m-%dT%H:%M:%S.000Z"), "Dateto": now.strftime("%Y-%m-%dT%H:%M:%S.000Z")})
+    if isinstance(data, dict) and data.get("pdfUrl"):
+        nm = data.get("productName") or data.get("name") or ""; d = {"name": nm, "issueDate": data.get("issueDate") or _date(nm), "pdfUrl": data["pdfUrl"]}
+    else:
+        L = [d for d in (data if isinstance(data, list) else (data or {}).get("items") or []) if d.get("pdfUrl") and d.get("issueDate")]
+        if not L: raise RuntimeError("weekly: no report listed")
+        d = max(L, key=lambda d: d["issueDate"])
+    if not d.get("issueDate"): raise RuntimeError("weekly: no date")
+    body = {"source": "UKMTO", "name": d.get("name") or d.get("reference") or "", "date": d["issueDate"][:10], "url": d["pdfUrl"]}
     _save(out, body)
     return body
 

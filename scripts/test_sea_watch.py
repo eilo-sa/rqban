@@ -25,6 +25,10 @@ m = os.path.getmtime("ukmto.json"); W.ukmto((22.0, 30.6, 47.8, 61.5), data=D)
 chk("unchanged content is not rewritten", os.path.getmtime("ukmto.json") == m)
 wk = W.weekly(data=[{"issueDate": "2026-12-18T10:00:00", "name": "A", "pdfUrl": "https://x/a.pdf", "productType": "Weekly Reports"},
                     {"issueDate": "2026-12-25T10:47:00", "name": "B", "pdfUrl": "https://x/b.pdf", "productType": "Weekly Reports"}, {"issueDate": "2026-12-26", "name": "no pdf"}])
+wl = W.weekly(data={"productName": "20261225-UKMTO_VRA_OVERVIEW_U", "pdfUrl": "https://x/c.pdf"})
+chk("latest form: date from the name", wl["date"] == "2026-12-25" and wl["url"] == "https://x/c.pdf")
+wk = W.weekly(data=[{"issueDate": "2026-12-18T10:00:00", "name": "A", "pdfUrl": "https://x/a.pdf", "productType": "Weekly Reports"},
+                    {"issueDate": "2026-12-25T10:47:00", "name": "B", "pdfUrl": "https://x/b.pdf", "productType": "Weekly Reports"}, {"issueDate": "2026-12-26", "name": "no pdf"}])
 chk("latest weekly report", wk["name"] == "B" and wk["date"] == "2026-12-25" and json.load(open("weekly.json"))["url"] == "https://x/b.pdf")
 rows = [{"date": (datetime(2025, 1, 1) + timedelta(days=i)).strftime("%Y-%m-%d"), "n_total": 100 if i < 400 else 40, "n_tanker": 40, "n_container": 20, "n_dry_bulk": 20, "n_general_cargo": 10, "n_roro": 2} for i in range(600)]
 b = W.transits("مضيق هرمز", "x", "2025-01-01", "2026-02-04", "2025", rows=rows)
