@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 34
+KEEP_H, GV = 72, 35
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -134,6 +134,7 @@ def kind(t):
     if CELEB_FIRE.search(t) and not re.search(norm(r"(?<![\w])بين\s|اشتباك|مواجه|مع القوى|مع الجيش|استهدف"), t): return "unrest"   # 'إطلاق نار وسط بيروت عند بدء كلمة زعيم حزب الله': gunfire greeting a speech, not a fight (kept apart from a real clash nearby)
     if ISR_STRIKE.search(t) and not ISR_GROUND.search(t): return "air"
     if ISR_SWEEP.search(t): return "clash" if re.search(norm(r"رشاش|الرشاشة|رصاص|إطلاق نار|اطلاق نار|بالأسلحة|قذائف"), t) else "mov"   # 'عملية تمشيط إسرائيلية واسعة بالأسلحة الرشاشة في بلدة الخيام'
+    if re.search(norm(r"(?:اعتدوا|اعتدى|اعتداء|الاعتداء|هاجموا|تعرض\s+\S+\s+لاعتداء)\s+(?:\S+\s+){0,2}?(?:على\s+)?(?:ال)?(?:فريق|مراسل|مراسلة|صحفي|صحافي|صحفيين|طاقم|مصور)"), t): return "unrest"   # 27 Dec: '…فاعتدوا على الفريق! تعرض فريق "الجديد" لاعتداء على يد أنصار "حزب الله"': an assault on a press crew, not a road closure
     tc = CAUSE_CLAUSE.sub(" ", t)   # 'تراكم النفايات… بسبب قطع الطرقات من قبل أنصار…': a closure named as the background cause of another story is not itself the incident
     for k, rx in RULES:
         if rx.search(tc):
