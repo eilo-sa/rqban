@@ -416,4 +416,6 @@ _n = {"id": "n1", "type": "air", "place": "النبي شيت", "lat": 33.875, "l
 chk("...and that account 8 h later merges with the strike on the same village", E.same_incident(_n, dict(_n, id="n2", t="2026-12-27T15:56:00Z", title="الجيش اللبناني: الاحتلال الإسرائيلي استهدف منازل سكنية عائدة لأحد عسكريي الجيش وشقيقه العسكري المتقاعد في النبي شيت")))
 _l = E.locate("مناصرو ميليشيا حزب الله يقطعون نفق المدينة الرياضية المؤدي الى المطار بالاتجاهين")
 chk("'يقطعون نفق المدينة الرياضية المؤدي الى المطار' is placed at the Sports City tunnel in Beirut (27 Dec)", E.kind("مناصرو ميليشيا حزب الله يقطعون نفق المدينة الرياضية المؤدي الى المطار بالاتجاهين") == "road" and _l and _l["place"] == "نفق المدينة الرياضية" and abs(_l["lat"] - 33.8656) < .01)
+_h1 = E.locate("أنباء عن إصابة ٧ عناصر من قوى الأمن الداخلي في الحمرا جراء المواجهات مع عناصر ميليشيا حزب الله"); _h2 = E.locate("مواجهات بين القوى الامنية ومناصري \"حزب الله\" في شارع بلس في الحمرا منذ قليل")
+chk("'في الحمرا' / 'شارع بلس في الحمرا' are placed in Hamra, Beirut (clashes with security forces, 27 Dec)", _h1 and _h1["place"] == "الحمرا" and _h1["gov"] == "بيروت" and _h2 and _h2["place"] == "شارع بلس" and abs(_h2["lat"] - 33.8998) < .01)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
