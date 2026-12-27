@@ -146,7 +146,7 @@ rep('var RQR=(location.pathname.match(/\\/(yemen|lebanon)\\//)||[])[1]||"yemen"'
 # event types of the Iran rules (neutral names), replacing the Yemen set
 rex(r'const TYP=\{air:.*?\};', 'const TYP={strike:{n:"ضربة جوية أو صاروخية",c:"#ff4d4d"},intercept:{n:"اعتراض / دفاع جوي",c:"#35d0ff"},blast:{n:"انفجار",c:"#ff9a3c"},fire:{n:"حريق أو حادث صناعي",c:"#ffd23c"},protest:{n:"احتجاج",c:"#b48cff"},security:{n:"إجراء أمني",c:"#8aa0b5"},outage:{n:"انقطاع",c:"#6ee0b0"},naval:{n:"حادث بحري",c:"#4d9bff"},mov:{n:"تحرك عسكري",c:"#d0d0d0"},boom:{n:"دوي انفجارات",c:"#facc15"}};', flags=0)
 # ---------------------------------------------------------------- Strait of Hormuz watch (owner, 25 Dec 2026)
-# the room's ukmto.json / transits.json / jmic.json come from countries/iran/scripts/fetch_hormuz.py; Yemen's sea layer and transit panel are reused
+# the room's ukmto.json / transits.json / weekly.json come from countries/iran/scripts/fetch_hormuz.py; Yemen's sea layer and transit panel are reused
 for a, b in [("العبور في باب المندب", "العبور في مضيق هرمز"), ("tag:'باب المندب <em>عبور السفن</em>'", "tag:'مضيق هرمز <em>عبور السفن</em>'"),
              ("<span>المعتاد يومياً (2023)</span>", "<span>المعتاد يومياً (${j.base_label||'2023'})</span>"), ("<span>من المعتاد قبل الأزمة</span>", "<span>من المعتاد قبل الحرب</span>"),
              ("لا حوادث مسجّلة في البحر الأحمر وخليج عدن خلال 45 يوماً.", "لا حوادث مسجّلة في الخليج العربي ومضيق هرمز وخليج عُمان خلال 45 يوماً."),
@@ -166,17 +166,21 @@ HZ = r"""
 const HZSEA=new Set(['naval','seize','gnss']);
 function hzConf(e){if(!HZSEA.has(e.t)||!UK.length||!e.ts)return null;return UK.find(u=>Math.abs(u.ts-e.ts)<12*36e5&&Math.hypot((u.lat-e.lat)*111,(u.lon-e.lon)*111*Math.cos(e.lat*Math.PI/180))<60+(e.approx||0))||null}
 function evTag(e){if(!e)return '';if(hzConf(e))return '<span class="hzt ok">مؤكد رسمياً · UKMTO</span>';if(e.claim==='irgc')return '<span class="hzt cl">إعلان الحرس الثوري · لم يتأكد رسمياً بعد</span>';return ''}
-let JMIC=null;async function jmicLoad(){if(!EMBED)return;try{const r=await fetch('data/jmic.json?'+Date.now(),{cache:'no-store'});if(r.ok){JMIC=await r.json();side()}}catch(_){}}
-setTimeout(()=>{jmicLoad();setInterval(jmicLoad,3600000)},1800);
-const HZLV={CRITICAL:'#ef4444',SEVERE:'#f97316',SUBSTANTIAL:'#facc15',MODERATE:'#38bdf8',LOW:'#3dff9a'};
+let WK=null;async function wkLoad(){if(!EMBED)return;try{const r=await fetch('data/weekly.json?'+Date.now(),{cache:'no-store'});if(r.ok){WK=await r.json();side()}}catch(_){}}
+setTimeout(()=>{wkLoad();setInterval(wkLoad,3600000)},1800);
+// the platform's own threat indicator per sea area: official UKMTO reports of the last 7 days, weighted (attack / seizure / mine 3, suspicious 1.5, advisory 0.5)
+const HZZ=[['hormuz','المضيق',u=>u.lat>=25.6&&u.lat<=27.2&&u.lon>=55.4&&u.lon<=57.2],['oman','خليج عُمان',u=>u.lat<25.6&&u.lon>=56.3],['gulf','الخليج العربي',u=>!(u.lat>=25.6&&u.lat<=27.2&&u.lon>=55.4&&u.lon<=57.2)&&!(u.lat<25.6&&u.lon>=56.3)]];
+const HZW=u=>u.seized||u.mine||/attack|hijack|board/i.test(u.type||'')?3:/suspicious/i.test(u.type||'')?1.5:.5;
+const HZL=s=>s>=9?['حرج','#ef4444']:s>=5?['شديد','#f97316']:s>=2?['مرتفع','#facc15']:s>0?['متوسط','#38bdf8']:['منخفض','#3dff9a'];
 function hzHTML(){const now=Date.now(),m0=Date.parse(new Date().toISOString().slice(0,8)+'01T00:00:00Z'),inS=u=>u.lat>=25.6&&u.lat<=27.2&&u.lon>=55.4&&u.lon<=57.2;
  const mon=UK.filter(u=>u.ts>=m0),st=mon.filter(inS),last=UK[0],cl=(data.events||[]).filter(e=>e.claim==='irgc'&&HZSEA.has(e.t)&&e.h<24&&!hzConf(e)).length;
- const lv=JMIC&&JMIC.levels?JMIC.levels:null,chip=(k,n)=>lv&&lv[k]?`<span class="hzl" style="border-color:${HZLV[lv[k]]};color:${HZLV[lv[k]]}">${n}: ${esc((JMIC.levels_ar||{})[k]||lv[k])}</span>`:'';
+ const w7=UK.filter(u=>now-u.ts<7*864e5),chips=HZZ.map(([k,n,f])=>{const sc=w7.filter(f).reduce((a,u)=>a+HZW(u),0),[t,c]=HZL(sc);return `<span class="hzl" style="border-color:${c};color:${c}">${n}: ${t}</span>`}).join('');
  return `<div class="mod hz"><h3>مضيق هرمز الآن <span class="tag rl">رصد مباشر</span></h3>
- ${lv?`<div class="hzr"><small>مستوى التهديد الرسمي · JMIC${JMIC.update?' (تحديث '+JMIC.update+')':''}</small><div>${chip('hormuz','المضيق')}${chip('gulf_of_oman','خليج عُمان')}${chip('gulf','الخليج العربي')}</div></div>`:''}
+ ${UKLIVE?`<div class="hzr"><small>مؤشر التهديد · تقدير المنصة من بلاغات UKMTO الرسمية خلال 7 أيام</small><div>${chips}</div></div>`:''}
  <div class="kv"><span>حوادث مؤكدة منذ بداية الشهر</span><b style="color:${mon.length?'#f97316':'#3dff9a'}">${mon.length}</b><span>منها داخل المضيق</span><b>${st.length}</b>
  <span>إعلانات الحرس الثوري غير المؤكدة (24 س)</span><b>${cl}</b><span>العبور اليومي</span><b>${TRN?Math.round(TRN.avg7)+(TRN.pct!=null?' ('+TRN.pct+'%)':''):'—'}</b></div>
  ${last?`<div class="hzlast" data-ukl="0" tabindex="0">آخر حادث مؤكد: <b>${esc(ukN(last))}</b> · ${esc(last.place||'')} · <span class="mono">${ago((now-last.ts)/36e5)}</span></div>`:'<div class="srcn">لا حوادث مؤكدة خلال 45 يوماً</div>'}
+ ${WK&&WK.url?`<a class="hzwk" href="${esc(WK.url)}" target="_blank" rel="noopener">📄 آخر تقرير أسبوعي رسمي من UKMTO · ${esc(WK.date)}</a>`:''}
  <div class="srcn">المؤكد = بلاغ رسمي من UKMTO · إعلانات الحرس الثوري تُعرض كما هي حتى تتأكد · العبور من IMF PortWatch ويتأخر عدة أيام</div></div>`}
 """
 rep("let SHIP404=0;", HZ + "let SHIP404=0;")
@@ -184,7 +188,7 @@ rep(" if(tab==='ships')h=ukHTML()+trnHTML()+", " if(tab==='ships')h=hzHTML()+ukH
 rep("if(tab==='events'){h=`<div class=\"sub\">", "if(tab==='events'){h=hzHTML()+`<div class=\"sub\">")
 rep("<p>${esc(E.title)}</p>${E.fl?", "<p>${esc(E.title)}</p>${evTag(E)}${E.fl?")
 rep("<span class=\"m\"><span>${esc(TYP[e.t]?.n||e.t)}</span>", "<span class=\"m\">${evTag(e)}<span>${esc(TYP[e.t]?.n||e.t)}</span>")
-s = s.replace("</style>", ".hzt{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin:4px 0}.hzt.ok{background:#0f3a24;color:#3dff9a;border:1px solid #1f6b48}.hzt.cl{background:#3a2a0f;color:#fbbf24;border:1px solid #7a5a1a}.hz .hzr{margin:6px 0 8px}.hz .hzr small{color:var(--dim);font-size:11px}.hzl{display:inline-block;border:1px solid;border-radius:7px;padding:2px 8px;margin:4px 0 0 6px;font-size:12px;font-weight:700}.hzlast{margin-top:8px;font-size:12.5px;cursor:pointer}\n</style>", 1)
+s = s.replace("</style>", ".hzt{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin:4px 0}.hzt.ok{background:#0f3a24;color:#3dff9a;border:1px solid #1f6b48}.hzt.cl{background:#3a2a0f;color:#fbbf24;border:1px solid #7a5a1a}.hz .hzr{margin:6px 0 8px}.hz .hzr small{color:var(--dim);font-size:11px}.hzl{display:inline-block;border:1px solid;border-radius:7px;padding:2px 8px;margin:4px 0 0 6px;font-size:12px;font-weight:700}.hzwk{display:block;margin-top:8px;font-size:12.5px;color:#7dd3fc}.hzlast{margin-top:8px;font-size:12.5px;cursor:pointer}\n</style>", 1)
 rep(" · ادعاءات إعلام الحوثي ×0.5 · تعدد المصادر", " · تعدد المصادر")
 rep("</span></h2><p>${esc(E.title)}</p><p style=\"color:var(--dim)\">${esc(E.place||'')} · ${ago(E.h)}</p>", "</span></h2><p>${esc(E.title)}</p>${evTag(E)}<p style=\"color:var(--dim)\">${esc(E.place||'')} · ${ago(E.h)}</p>")
 open(OUT, "w", encoding="utf-8").write(s)

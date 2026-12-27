@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""sea_watch: the room's box keeps only its incidents, flags (mine / seizure / jamming) are read, and the JMIC level is found."""
+"""sea_watch: the room's box keeps only its incidents, flags (mine / seizure / jamming) are read, and the latest weekly report is picked."""
 import os, sys, json, tempfile
 from datetime import datetime, timezone, timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -23,8 +23,9 @@ chk("jamming flag", f["c"]["gnss"])
 chk("file written", json.load(open("ukmto.json"))["items"][0]["id"] == "a")
 m = os.path.getmtime("ukmto.json"); W.ukmto((22.0, 30.6, 47.8, 61.5), data=D)
 chk("unchanged content is not rewritten", os.path.getmtime("ukmto.json") == m)
-lv = W.jmic_levels("Threat Assessment. The threat level in the Strait of Hormuz remains SEVERE. Gulf of Oman: SUBSTANTIAL. Arabian Gulf threat is assessed as SUBSTANTIAL.")
-chk("jmic levels", lv == {"hormuz": "SEVERE", "gulf_of_oman": "SUBSTANTIAL", "gulf": "SUBSTANTIAL"})
+wk = W.weekly(data=[{"issueDate": "2026-12-18T10:00:00", "name": "A", "pdfUrl": "https://x/a.pdf", "productType": "Weekly Reports"},
+                    {"issueDate": "2026-12-25T10:47:00", "name": "B", "pdfUrl": "https://x/b.pdf", "productType": "Weekly Reports"}, {"issueDate": "2026-12-26", "name": "no pdf"}])
+chk("latest weekly report", wk["name"] == "B" and wk["date"] == "2026-12-25" and json.load(open("weekly.json"))["url"] == "https://x/b.pdf")
 rows = [{"date": (datetime(2025, 1, 1) + timedelta(days=i)).strftime("%Y-%m-%d"), "n_total": 100 if i < 400 else 40, "n_tanker": 40, "n_container": 20, "n_dry_bulk": 20, "n_general_cargo": 10, "n_roro": 2} for i in range(600)]
 b = W.transits("مضيق هرمز", "x", "2025-01-01", "2026-02-04", "2025", rows=rows)
 chk("transits vs baseline", b["base"] == 100 and b["avg7"] == 40 and b["pct"] == 40 and len(b["ser"]) == 120)

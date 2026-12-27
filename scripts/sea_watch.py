@@ -2,9 +2,9 @@
 """Shared shipping watch for a room's sea area (owner, 25 Dec 2026: «نراقب السفن في مضيق هرمز»). Stdlib only.
   ukmto(box)        -> ukmto.json   official UKMTO incidents inside the room's box (same format as Yemen's, so the page reuses its layer)
   transits(...)     -> transits.json daily transits of a chokepoint from IMF PortWatch (same format as Yemen's Bab el-Mandeb file)
-  jmic()            -> jmic.json    the official JMIC threat level of the Strait of Hormuz / Gulf of Oman (best effort, every 6 h)
+  weekly()          -> weekly.json  the latest official UKMTO weekly report (name, date, link)
 Every part fails on its own: a dead source never stops the others, and a file is only rewritten when its content changes."""
-import json, os, re, sys, time, zlib, statistics, urllib.request, urllib.parse
+import json, os, re, sys, time, statistics, urllib.request, urllib.parse
 from datetime import datetime, timezone, timedelta
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fetch_ukmto import txt, pick, URL as UKMTO_URL
@@ -83,53 +83,18 @@ def transits(name, where, base_from, base_to, base_label, out="transits.json", r
     _save(out, body)
     return body
 
-# ---- JMIC threat level: the advisory is a PDF on ukmto.org; its text is read without any PDF library (Flate streams + text operators)
-JMIC_PAGES = ["https://www.ukmto.org/partner-products/jmic-products", "https://www.ukmto.org/indian-ocean/jmic-products", "https://www.ukmto.org/"]
-LEVELS = ["CRITICAL", "SEVERE", "SUBSTANTIAL", "MODERATE", "LOW"]
-LEVEL_AR = {"CRITICAL": "حرج", "SEVERE": "شديد", "SUBSTANTIAL": "كبير", "MODERATE": "متوسط", "LOW": "منخفض"}
-def pdf_text(raw):
-    out = []
-    for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", raw, re.S):
-        b = m.group(1)
-        try: b = zlib.decompress(b)
-        except Exception:
-            try: b = zlib.decompressobj().decompress(b)
-            except Exception: continue
-        for t in re.findall(rb"\[(.*?)\]\s*TJ|\((.*?)\)\s*Tj", b, re.S):
-            seg = t[0] or t[1]
-            parts = re.findall(rb"\(((?:\\.|[^\\)])*)\)", seg) if t[0] else [seg]
-            out.append(b"".join(parts).replace(rb"\(", b"(").replace(rb"\)", b")").decode("latin-1", "ignore"))
-        out.append("\n")
-    return re.sub(r"[ \t]+", " ", "".join(out))
-def jmic_levels(text):
-    """-> {'hormuz': 'SEVERE', 'gulf_of_oman': 'SUBSTANTIAL', 'gulf': ...} from the advisory text (the level named nearest after the area)"""
-    t = re.sub(r"\s+", " ", text); lv = "|".join(LEVELS); res = {}
-    for key, rx in (("hormuz", r"Strait of Hormuz"), ("gulf_of_oman", r"Gulf of Oman"), ("gulf", r"(?:Arabian|Persian) Gulf")):
-        m = re.search(rx + r"[^.]{0,160}?\b(" + lv + r")\b", t, re.I)
-        if m: res[key] = m.group(1).upper()
-    return res
-def jmic(out="jmic.json", every=6 * 3600):
-    st = ".jmic_t"
-    try:
-        if time.time() - float(open(st).read()) < every: return None
-    except Exception: pass
-    try: open(st, "w").write(str(time.time()))
-    except OSError: pass
-    links = []
-    for pg in JMIC_PAGES:
-        try: h = urllib.request.urlopen(urllib.request.Request(pg, headers=UA), timeout=25).read().decode("utf-8", "ignore")
-        except Exception: continue
-        for href in re.findall(r"""href=["']([^"']*jmic[^"']*\.pdf[^"']*)["']""", h, re.I):
-            n = re.search(r"(?:update|note)[_\- ]*(\d{2,4})", href, re.I)
-            links.append((int(n.group(1)) if n else 0, urllib.parse.urljoin(pg, href.replace("&amp;", "&"))))
-        if links: break
-    if not links: raise RuntimeError("jmic: no advisory link found")
-    num, url = max(links)
-    raw = urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40).read()
-    lv = jmic_levels(pdf_text(raw))
-    if not lv.get("hormuz"): raise RuntimeError("jmic: no Hormuz level in update %s" % num)
-    _save(out, {"source": "JMIC", "update": num, "url": url, "levels": lv, "levels_ar": {k: LEVEL_AR[v] for k, v in lv.items()}})
-    return lv
+# ---- the latest official UKMTO weekly report (owner, 27 Dec 2026). The JMIC advisories sit behind a Cloudflare challenge that no script can pass
+# (the root cause of the empty threat level), so the page computes its own indicator from the official incidents and links this report.
+PRODUCTS = "https://sccd.royalnavy.mod.uk/api/ukmto/products/filtered"
+def weekly(out="weekly.json", data=None):
+    if data is None:
+        data = json.load(urllib.request.urlopen(urllib.request.Request(PRODUCTS, headers={**UA, "Referer": "https://www.ukmto.org/"}), timeout=30))
+    L = [d for d in (data if isinstance(data, list) else data.get("items") or []) if d.get("pdfUrl") and d.get("issueDate")]
+    if not L: raise RuntimeError("weekly: no report listed")
+    d = max(L, key=lambda d: d["issueDate"])
+    body = {"source": "UKMTO", "name": d.get("name") or d.get("reference") or "", "date": d["issueDate"][:10], "type": d.get("productType") or "", "url": d["pdfUrl"]}
+    _save(out, body)
+    return body
 
 def run(parts):
     """parts: [(name, callable)] -> each runs alone; one line per part in the log"""

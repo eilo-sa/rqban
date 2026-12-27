@@ -19,8 +19,9 @@ print("ok")
 
 # ---- Strait of Hormuz watch (owner, 25 Dec 2026)
 _s = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "index.html"), encoding="utf-8").read()
-for _need in ("uk:1", "trn:1", "ukmto:true", "function hzHTML", "function evTag", "data/jmic.json", "مضيق هرمز الآن", "عبور هرمز/يوم", "claim:x.claim"):
+for _need in ("uk:1", "trn:1", "ukmto:true", "function hzHTML", "function evTag", "data/weekly.json", "تقدير المنصة", "مضيق هرمز الآن", "عبور هرمز/يوم", "claim:x.claim"):
     assert _need in _s, "hormuz watch missing: " + _need
 assert "البحر الأحمر وخليج عدن" not in _s, "a Bab el-Mandeb text left in the Iran room"
 assert "['air','drone','sea','clash'].map(" not in _s, "the escalation box reads kinds the room does not have"
+assert "data/jmic.json" not in _s, "the unreachable JMIC level is still read"
 print("hormuz page ok")
