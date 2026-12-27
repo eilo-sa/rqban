@@ -418,4 +418,6 @@ _l = E.locate("مناصرو ميليشيا حزب الله يقطعون نفق �
 chk("'يقطعون نفق المدينة الرياضية المؤدي الى المطار' is placed at the Sports City tunnel in Beirut (27 Dec)", E.kind("مناصرو ميليشيا حزب الله يقطعون نفق المدينة الرياضية المؤدي الى المطار بالاتجاهين") == "road" and _l and _l["place"] == "نفق المدينة الرياضية" and abs(_l["lat"] - 33.8656) < .01)
 _h1 = E.locate("أنباء عن إصابة ٧ عناصر من قوى الأمن الداخلي في الحمرا جراء المواجهات مع عناصر ميليشيا حزب الله"); _h2 = E.locate("مواجهات بين القوى الامنية ومناصري \"حزب الله\" في شارع بلس في الحمرا منذ قليل")
 chk("'في الحمرا' / 'شارع بلس في الحمرا' are placed in Hamra, Beirut (clashes with security forces, 27 Dec)", _h1 and _h1["place"] == "الحمرا" and _h1["gov"] == "بيروت" and _h2 and _h2["place"] == "شارع بلس" and abs(_h2["lat"] - 33.8998) < .01)
+_h3 = E.locate("أعلنت قوى الأمن الداخلي اللبنانية إصابة 8 عناصر من وحدات مكافحة الشغب، إثر إلقاء محتجين قنبلة باتجاههم في شارع بليس بالعاصمة بيروت")
+chk("'شارع بليس' (spelling of Bliss Street) is Bliss Street in Hamra, not the generic Beirut point (27 Dec)", _h3 and _h3["place"] == "شارع بليس" and abs(_h3["lat"] - 33.8998) < .01)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
