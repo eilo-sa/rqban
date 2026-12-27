@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 35
+KEEP_H, GV = 72, 36
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -293,6 +293,7 @@ def locate(text):
         ap = APPROX.get(kd, 2)
         also = [x[0] for x in found[1:4]]
         if also and any(km((la, lo), (x[1], x[2])) > 3 for x in found[1:]): ap = max(ap, 6)   # several places named: honest wider ring
+        if re.search(norm(r"(?:قضاء|قضا)\s+(?:ال)?") + re.escape(norm(n)) + r"(?![\w])", t) and re.search(norm(r"(?:بلدة|بلده|قرية|قريه|أطراف|اطراف|خراج|محيط)\s+\S"), norm(text)): ap = max(ap, 10)   # 27 Dec: 'أطراف بلدة ميس الجبل في قضاء مرجعيون': the village is not in the index, so the pin is the district only — a district-wide ring, not the town's 4 km
         return {"place": n, "lat": round(la, 5), "lon": round(lo, 5), "prec": 2, "approx": ap, "gov": g, "also": also}
     for m_ in QADA_NAME_RX.finditer(tg):   # district-level fallback: 'في قضاء بنت جبيل' and no place inside it found -> the district's own town, wide ring
         g_ = QADA_GOV[m_.group(1)]

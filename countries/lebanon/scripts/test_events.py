@@ -409,4 +409,6 @@ chk("'وزارة الصحة: ٣ شهداء ومصابان في الغارة ال
 chk("...but a new strike on the same place the next morning is not", not E.same_incident(_a, dict(_a, id="d6", t="2026-12-27T05:15:00Z", title="غارة إسرائيلية جديدة تستهدف دوحة الحص")))
 chk("'نعى حزب الله رئيس أركانه… الذي اغتالته إسرائيل في غارة جوية على منطقة جبل لبنان' (on the governorate) is the Doha al-Hoss strike", E.same_incident(_a, dict(_a, id="d7", place="جبل لبنان", prec=1, approx=18, lat=33.864, lon=35.694, t="2026-12-27T05:15:00Z", title='نعى "حزب الله" اللبناني، صباح الأحد، رئيس أركانه محمد علي شرف أبو عيسى، الذي اغتالته إسرائيل في غارة جوية على منطقة جبل لبنان.')))
 chk("an assault on a TV crew near the airport road is unrest, not a closure (27 Dec)", E.kind('مراسل "الجديد" اختار علم لبنان بدل الحزب.. فاعتدوا على الفريق!تعرض فريق "الجديد" لاعتداء على يد عدد من أنصار "حزب الله" مساء السبت، اثناء تغطيتهم المباشرة لقطع الطريق المؤدي إلى المطار') == "unrest")
+_l = E.locate("قصف مدفعي إسرائيلي يستهدف أطراف بلدة ميس الجبل في قضاء مرجعيون")
+chk("a village missing from the index, named 'في قضاء مرجعيون', falls back to the district with a wide ring (27 Dec)", _l is None or _l["place"] != "مرجعيون" or _l["approx"] >= 10)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
