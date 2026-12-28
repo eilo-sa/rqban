@@ -442,4 +442,8 @@ chk("Dahiyeh explosions first reported as strikes, then as a chemical fire (no s
 _D4 = [_d("a", "2026-12-27T23:29:02Z", "air", "الضاحية الجنوبية", 33.84526, 35.50705, "غارة إسرائيلية تستهدف الضاحية الجنوبية"), _d("h", "2026-12-28T00:10:00Z", "boom", "الضاحية الجنوبية", 33.84526, 35.50705, "دوي انفجارات في الضاحية الجنوبية")]
 E.consolidate(_D4)
 chk("...but explosions heard after a strike report stay the strike", len(_D4) == 1 and _D4[0]["type"] == "air")
+_m = "إنفجار في حي ماضي بالضاحية الجنوبية... الموسوي: ناجم عن حريق في معمل للأحذية لا عن غارات"
+_D5 = [_d("a", "2026-12-27T23:29:02Z", "boom", "الضاحية الجنوبية", 33.84526, 35.50705, "انفجارات في حي ماضي في ضاحية بيروت الجنوبية"), _d("m", "2026-12-28T06:03:39Z", E.kind(_m) or "x", "الضاحية الجنوبية", 33.84526, 35.50705, _m)]
+E.consolidate(_D5)
+chk("'إنفجار… ناجم عن حريق… لا عن غارات' is an explosion (not a strike) and joins the night's Dahiyeh marker 6.5 h later (28 Dec)", E.kind(_m) == "boom" and len(_D5) == 1 and _D5[0]["type"] == "boom" and E.kind("غارة إسرائيلية على بلدة عيترون") == "air")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
