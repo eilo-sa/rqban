@@ -458,4 +458,7 @@ _D7 = [_d("p", "2026-12-28T00:21:02Z", "boom", "بيروت", 33.89196, 35.48672,
 E.consolidate(_D7)
 chk("...and the two Dahiyeh explosion reports (one on the Beirut point) are one marker", len(_D7) == 1)
 chk("'هيئة البث عن الجيش الإسرائيلي: لا صحة للتقارير عن شن غارات على بيروت' is a denial; 'شهود عيان يتحدثون عن انفجار سيارات مفخخة في حي ماضي' is an explosion, not a clash (28 Dec)", E.kind("هيئة البث عن الجيش الإسرائيلي: لا صحة للتقارير عن شن غارات على بيروت الليلة") is None and E.kind("شهود عيان يتحدثون عن انفجار سيارات مفخخة في حي ماضي بضاحية بيروت الجنوبية") == "boom")
+_D8 = [_d("r", "2026-12-28T00:17:02Z", "boom", "الضاحية الجنوبية", 33.84526, 35.50705, "انفجارات في حي ماضي في ضاحية بيروت الجنوبية"), _d("s", "2026-12-28T00:41:25Z", "clash", "الضاحية الجنوبية", 33.84526, 35.50705, "لحظة الانفجار الثاني في الضاحية الجنوبية لبيروت")]
+E.consolidate(_D8)
+chk("an explosion marker merged with an explosion-footage report stays «انفجار», never «اشتباكات»; an analysis piece ('ملفان يضعان الحزب في دائرة التساؤلات') is not an incident (28 Dec)", len(_D8) == 1 and _D8[0]["type"] == "boom" and E.kind("انفجار حي ماضي ومطار بيروت... ملفان يضعان الحزب في دائرة التساؤلات") is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

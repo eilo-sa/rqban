@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 48
+KEEP_H, GV = 72, 49
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -102,6 +102,7 @@ STMT_1P = re.compile(norm(r"(?:تدابير|اجراءات|إجراءات|عمل
 RETRO = re.compile(norm(r"^بعد\s+(?:\S+\s+){1,4}?(?:امس|أمس)(?![\w])"))
 TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|حلقة الليلة|الليلة في|عبر برنامج|في برنامج|ببرنامج)\s+[\x22«“]|(?:برنامج|حلقة)\s+[\x22«“][^\x22»”]{2,40}[\x22»”]\s+(?:مع|الليلة|عند|عبر)"))
 def kind(t):
+    if re.search(norm(r"دائرة\s+(?:ال)?تساؤلات|ملف(?:ان|ين)\s+(?:ي|ت)ضع|(?:قراءة|تحليل)\s+في\s"), norm(t)): return None   # 28 Dec: 'انفجار حي ماضي ومطار بيروت... ملفان يضعان الحزب في دائرة التساؤلات' is analysis
     t = re.sub(r"(?:على خلفية|في ظل|بسبب)\s+(?:أزمة|ازمة)\s+(?:إقفال|اقفال|قطع|إغلاق|اغلاق)[^.]*", " ", t)   # 28 Dec: 'مبادرة… مطار دمشق… على خلفية أزمة إقفال طريق المطار': the closure is background, not a new one
     if CALM.search(norm(t)) or PARTY_SRC.search(norm(t)): return None
     if TUNNEL_DEMO.search(norm(t)) and not re.search(norm(r"(?:مسؤول|متحدث|المتحدث)\S*\s+(?:\S+\s+){0,3}?:"), norm(t)[:60]): return "blast"   # 'الجيش الإسرائيلي: دمرنا… بنية تحتية تضم 5 أنفاق… في أودية زبقين': a demolition, not an air strike nor a document
@@ -408,6 +409,7 @@ def consolidate(ev):
                     a.update(title=b["title"], src=b.get("src"), tr=b.get("tr", 2), url=b.get("url"))   # the shown text must name the place it now sits on, or sanity() drops the merged event ('place_not_in_text')
                 if b["type"] == "air" and a["type"] in ("clash", "boom"): a["type"] = "air"   # the strike report names what the explosions were
                 if a["type"] == "air" and b["type"] == "boom" and NOT_STRIKE.search(norm(b.get("title", ""))): a["type"] = "boom"; nostrike.add(id(a))
+                if {a["type"], b["type"]} == {"clash", "boom"} and not any(re.search(norm(r"اشتباك|مواجه|إطلاق نار|اطلاق نار|رصاص|معارك"), norm(x.get("title", ""))) for x in (a, b)): a["type"] = "boom"   # 28 Dec: the Dahiyeh explosions showed as «اشتباكات» once the 'boom' reports merged under a footage headline
                 if id(a) in nostrike: a["type"] = "boom"   # a later strike-worded report does not undo it
                 del ev[j]; n += 1
             else: j += 1
