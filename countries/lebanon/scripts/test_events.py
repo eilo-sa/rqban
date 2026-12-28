@@ -430,4 +430,9 @@ _D = [_d("a", "2026-12-27T23:29:02Z", "air", "بيروت", 33.89196, 35.48672, "
       _d("f", "2026-12-27T23:40:00Z", "air", "صور", 33.27, 35.2, "غارة على صور")]
 E.consolidate(_D)
 chk("one strike on the Dahiyeh reported on the Beirut point, on 'الضاحية الجنوبية' and as footage = one air marker; a strike on Tyre stays apart (27 Dec)", len(_D) == 2 and {x["type"] for x in _D} == {"air"})
+_D2 = [_d("a", "2026-12-27T23:29:02Z", "air", "بيروت", 33.89196, 35.48672, "مراسلة الحدث: غارة إسرائيلية تستهدف الضاحية الجنوبية لبيروت دون إنذار"),
+       dict(_d("b", "2026-12-27T23:36:27Z", "air", "الضاحية الجنوبية", 33.84526, 35.50705, "3 غارات تستهدف الضاحية الجنوبية احداها بمحيط حي ماضي"), approx=2),
+       dict(_d("g", "2026-12-27T23:40:00Z", "air", "بيروت", 33.89196, 35.48672, "انفجارات في حي ماضي في ضاحية بيروت الجنوبية"), tr=1)]
+E.consolidate(_D2)
+chk("the merged Dahiyeh strike keeps a headline that names its place, so sanity() keeps it on the map (28 Dec)", len(_D2) == 1 and E.sanity(_D2[0]) is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

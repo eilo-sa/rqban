@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 42
+KEEP_H, GV = 72, 43
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -391,7 +391,7 @@ def consolidate(ev):
             if same_incident(a, b):
                 for sx in b.get("srcs", []):
                     if sx not in a["srcs"]: a["srcs"].append(sx)
-                if b.get("tr", 2) < a.get("tr", 2): a.update(title=b["title"], src=b["src"], tr=b["tr"], url=b.get("url"))
+                if b.get("tr", 2) < a.get("tr", 2) and (a["type"] == "road" or a.get("prec", 2) < 2 or _names_place(a.get("place"), b["title"])): a.update(title=b["title"], src=b["src"], tr=b["tr"], url=b.get("url"))
                 if (not _on_qada(b), b.get("prec", 2), -(b.get("approx") or 99)) > (not _on_qada(a), a.get("prec", 2), -(a.get("approx") or 99)):   # a village beats a report placed on its district's name
                     for k2 in ("lat", "lon", "place", "prec", "approx", "gov"): a[k2] = b[k2]
                     a.update(title=b["title"], src=b.get("src"), tr=b.get("tr", 2), url=b.get("url"))   # the shown text must name the place it now sits on, or sanity() drops the merged event ('place_not_in_text')
@@ -413,6 +413,10 @@ def sanity(e):
 DISP_REV = {}
 DISP_ALIASES = {}
 for _a, _b in DISP.items(): DISP_ALIASES.setdefault(_b, []).append(_a)
+DISP_ALIASES.setdefault("الضاحية الجنوبية", []).extend(["ضاحية بيروت الجنوبية", "ضاحية الجنوبية", "الضاحية"])   # 28 Dec: 'انفجارات في حي ماضي في ضاحية بيروت الجنوبية' names the Dahiyeh
+def _names_place(place, title):
+    pl, n = norm(place or ""), norm(title or "")
+    return not pl or pl in n or pl.replace(" ", "") in n.replace(" ", "") or norm(DISP_REV.get(place, place or "")) in n or any(norm(a) in n for a in DISP_ALIASES.get(place, []))
 
 def reverify(e):
     """clear-cut self-correction of a stored event against the current rules (same rules as a fresh ingest):
