@@ -446,4 +446,5 @@ _m = "إنفجار في حي ماضي بالضاحية الجنوبية... ال�
 _D5 = [_d("a", "2026-12-27T23:29:02Z", "boom", "الضاحية الجنوبية", 33.84526, 35.50705, "انفجارات في حي ماضي في ضاحية بيروت الجنوبية"), _d("m", "2026-12-28T06:03:39Z", E.kind(_m) or "x", "الضاحية الجنوبية", 33.84526, 35.50705, _m)]
 E.consolidate(_D5)
 chk("'إنفجار… ناجم عن حريق… لا عن غارات' is an explosion (not a strike) and joins the night's Dahiyeh marker 6.5 h later (28 Dec)", E.kind(_m) == "boom" and len(_D5) == 1 and _D5[0]["type"] == "boom" and E.kind("غارة إسرائيلية على بلدة عيترون") == "air")
+chk("'القنبلة التي ألقاها محتجون على قوات الأمن في الحمرا هي قنبلة حربية' identifies last night's device, not a new incident; a bomb thrown now stays unrest (28 Dec)", E.kind("قوى الأمن الداخلي اللبناني: القنبلة التي ألقاها محتجون على قوات الأمن في الحمرا هي قنبلة حربية شديدة الخطورة") is None and E.kind("قوى الأمن الداخلي اللبناني: إصابة 8 عناصر من مكافحة الشغب جراء إلقاء قنبلة من قبل المحتجين") is not None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
