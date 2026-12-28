@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 49
+KEEP_H, GV = 72, 50
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -110,7 +110,7 @@ def kind(t):
     if re.search(norm(r"(?:ال)?(?:قنبلة|قنبله|العبوة|عبوة|الصاروخ|المسيرة|المسيره|القذيفة)\s+(?:التي|الذي)\s+(?:ألقا|القا|ألقي|القي|أطلق|اطلق|استهدف|سقط|انفجر)\w*[^.:]{0,60}?\s(?:هي|هو|كانت|كان)\s"), norm(t)): return None   # 28 Dec: 'القنبلة التي ألقاها محتجون على قوات الأمن في الحمرا هي قنبلة حربية': identifies what was used in last night's incident, not a new one
     if re.search(norm(r"انفجار|إنفجار"), norm(t)) and NOT_STRIKE.search(norm(t)): return "boom"
     if NOT_STRIKE.search(norm(t)): return None   # 28 Dec: 'القناة 12 عن مصدر عسكري: لم تكن هناك غارة للجيش الإسرائيلي في منطقة بيروت' is a denial, not a strike
-    if re.search(norm(r"انفجار|إنفجار"), norm(t)) and re.search(norm(r"دون\s+تحديد\s+(?:مصدر|سبب)\w*|مجهول\w*\s+(?:المصدر|السبب)|(?:موقع|مكان)\s+(?:ال)?انفجار|(?:سيارة|سيارات)\s+مفخخ\w*"), norm(t)) and not re.search(norm(r"غارة|غارات|استهدف|قصف|اشتباك|مواجه"), norm(t)): return "boom"   # 28 Dec: 'انفجارات ضخمة بحي ماضي… دون تحديد مصدرها' / 'فيديو لانتشار الدفاع المدني… في موقع الانفجار' were 'clash'
+    if re.search(norm(r"انفجار|إنفجار"), norm(t)) and re.search(norm(r"دون\s+تحديد\s+(?:مصدر|سبب)\w*|مجهول\w*\s+(?:المصدر|السبب)|(?:موقع|مكان)\s+(?:ال)?انفجار|(?:سيارة|سيارات)\s+مفخخ\w*|بعد\s+(?:ال)?انفجار|(?:لحظة|لحظات)\s+(?:ال)?انفجار|إخماد|اخماد"), norm(t)) and not re.search(norm(r"غارة|غارات|استهدف|قصف|اشتباك|مواجه"), norm(t)): return "boom"   # 28 Dec: 'انفجارات ضخمة بحي ماضي… دون تحديد مصدرها' / 'فيديو لانتشار الدفاع المدني… في موقع الانفجار' were 'clash'
     if re.search(norm(r"سيناريو|قد\s+(?:يشمل|تشمل)|(?:يحضر|تحضر|يحضرون)\s+(?:ل|إلى|الى)"), norm(t)) and re.search(norm(r"إقفال|اقفال|قطع|إغلاق|اغلاق"), norm(t)): return None   # 28 Dec: 'حزب الله يحضر لسيناريو تصعيدي… قد يشمل العودة إلى إقفال طريق المطار' is a possibility, not a closure   # 28 Dec: 'إنفجار في حي ماضي… الموسوي: ناجم عن حريق في معمل للأحذية لا عن غارات' is the explosion, said NOT to be a strike
     if re.search(norm(r"يدحض|تدحض|ادعاءات|ادعاءاته|ادعاءاتها|لا استخدام عسكري|ليس لها أي استخدام"), norm(t)): return None   # 27 Dec: 'الجيش اللبناني: المباني التي استهدفتها اعتداءات إسرائيل… لا استخدام عسكريا لها ما يدحض ادعاءاتها': a rebuttal, not an incident
     if re.search(norm(r"(?:الاحتلال|الجيش)\s+(?:ال)?(?:إسرائيلي|اسرائيلي)\s+(?:\S+\s+){0,1}?(?:استهدف|قصف|دمر|يستهدف)\s+(?:\S+\s+){0,1}?(?:منازل|منزل|مبنى|مباني|مبان|شقة|شقق)"), norm(t)): return "air"   # 27 Dec: 'الاحتلال الإسرائيلي استهدف منازل سكنية… في النبي شيت': the air strike
