@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 46
+KEEP_H, GV = 72, 47
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -102,6 +102,7 @@ STMT_1P = re.compile(norm(r"(?:تدابير|اجراءات|إجراءات|عمل
 RETRO = re.compile(norm(r"^بعد\s+(?:\S+\s+){1,4}?(?:امس|أمس)(?![\w])"))
 TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|حلقة الليلة|الليلة في|عبر برنامج|في برنامج|ببرنامج)\s+[\x22«“]|(?:برنامج|حلقة)\s+[\x22«“][^\x22»”]{2,40}[\x22»”]\s+(?:مع|الليلة|عند|عبر)"))
 def kind(t):
+    t = re.sub(r"(?:على خلفية|في ظل|بسبب)\s+(?:أزمة|ازمة)\s+(?:إقفال|اقفال|قطع|إغلاق|اغلاق)[^.]*", " ", t)   # 28 Dec: 'مبادرة… مطار دمشق… على خلفية أزمة إقفال طريق المطار': the closure is background, not a new one
     if CALM.search(norm(t)) or PARTY_SRC.search(norm(t)): return None
     if TUNNEL_DEMO.search(norm(t)) and not re.search(norm(r"(?:مسؤول|متحدث|المتحدث)\S*\s+(?:\S+\s+){0,3}?:"), norm(t)[:60]): return "blast"   # 'الجيش الإسرائيلي: دمرنا… بنية تحتية تضم 5 أنفاق… في أودية زبقين': a demolition, not an air strike nor a document
     if OP_NOTICE.search(norm(t)) or OP_EXPLAIN.search(norm(t)): return None
@@ -349,7 +350,7 @@ def _hours(a, b): return abs((datetime.fromisoformat(a["t"].replace("Z", "+00:00
 DAHIYA = re.compile(norm(r"الضاحية|ضاحية بيروت"))
 # 28 Dec: the Dahiyeh explosions first told as '3 غارات إسرائيلية', then by every side as no strike ('ليس ناجما عن غارات',
 # 'تفاعل مواد كيميائية بمعمل', 'لحظة وقوع التفجيرات… تظهر أنها غير ناتجة عن غارة'): the merged marker shows explosions, cause not established
-NOT_STRIKE = re.compile(norm(r"(?:ليس|ليست|غير)\s+(?:ناجم\w*|ناتج\w*)\s+عن\s+(?:غار|اعتداء)|لم\s+(?:ي|ن|ت)?تعرض\w*\s+(?:ل)?(?:أي|اي)\s+غار|لا\s+(?:إصابات\s+ولا\s+قتلى\s+ولا\s+)?غارات|تفاعل\s+مواد\s+كيميائي|(?:نتج|نتجت|ناتج\w*|ناجم\w*)\s+عن\s+حريق|لا\s+عن\s+(?:غار|اعتداء)"))
+NOT_STRIKE = re.compile(norm(r"(?:ليس|ليست|غير)\s+(?:ناجم\w*|ناتج\w*)\s+عن\s+(?:غار|اعتداء)|لم\s+(?:ي|ن|ت)?تعرض\w*\s+(?:ل)?(?:أي|اي)\s+غار|لا\s+(?:إصابات\s+ولا\s+قتلى\s+ولا\s+)?غارات|تفاعل\s+مواد\s+كيميائي|(?:نتج|نتجت|ناتج\w*|ناجم\w*)\s+عن\s+حريق|لا\s+عن\s+(?:غار|اعتداء)|حريق\s+(?:نشب|اندلع)[^.]{0,80}?(?:أدى|ادى)\s+(?:إلى|الى)\s+(?:وقوع\s+)?(?:عدة\s+)?انفجار|(?:نجمت|نجم|نتجت)\s+عن\s+حريق"))
 def same_incident(a, b):
     """two stored events that report ONE incident: close in time and place, and either the same kind (as build() merges new ones)
     or worded as the same story whatever the kind"""
@@ -362,11 +363,11 @@ def same_incident(a, b):
     if a["type"] == b["type"] == "air" and a.get("place") and a["place"] == b["place"] and dt <= 24 and any(re.match(norm(r"^\s*(?:بيان\s+)?(?:ل)?الجيش\s+اللبناني\s*:"), norm(x.get("title", ""))) for x in (a, b)): return True   # 27 Dec: the Lebanese army's account, 8 h later, of the strike on the same village
     if a["type"] == b["type"] == "air" and a.get("place") and (a["place"] == b["place"] or (min(a.get("prec", 2), b.get("prec", 2)) <= 1 and (a["place"] == b.get("gov") or b["place"] == a.get("gov")))) and dt <= 24 and any(re.search(norm(r"(?:في|جراء|بسبب|حصيلة)\s+(?:ال)?(?:غارة|غارات|ضربة|استهداف|عدوان|اعتداء)\s+(?:ال)?(?:جوي\w*\s+)?(?:إسرائيلي\w*\s+|اسرائيلي\w*\s+)?(?:جوي\w*\s+)?(?:على|التي استهدفت|في)\s+(?:منطقة\s+|بلدة\s+)?") + re.escape(norm(x["place"])), norm(x.get("title", ""))) for x in (a, b)):   # 27 Dec: 'وزارة الصحة: ٣ شهداء ومصابان في الغارة الإسرائيلية على دوحة الحص' 10 h later is the toll of that strike
         return True
+    if a["place"] == b["place"] and min(a.get("prec", 2), b.get("prec", 2)) >= 2 and dt <= 24 and {a["type"], b["type"]} <= {"air", "boom"} and any(NOT_STRIKE.search(norm(x.get("title", ""))) for x in (a, b)): return True   # 28 Dec: the morning account of the night's Dahiyeh explosions ('ناجم عن حريق… لا عن غارات', 6.5 h later) is the same incident
     if dt > 12: return False
     d = km((a["lat"], a["lon"]), (b["lat"], b["lon"]))
     # 27 Dec: 'غارة إسرائيلية تستهدف الضاحية الجنوبية لبيروت' (on the Beirut point), '3 غارات تستهدف الضاحية الجنوبية احداها بمحيط حي ماضي' and
     # 'فيديو آخر من استهداف الضاحية الجنوبية' / 'من مكان الانفجارات في الضاحية الجنوبية' were four markers of one strike
-    if a["place"] == b["place"] and min(a.get("prec", 2), b.get("prec", 2)) >= 2 and dt <= 12 and {a["type"], b["type"]} <= {"air", "boom"} and any(NOT_STRIKE.search(norm(x.get("title", ""))) for x in (a, b)): return True   # 28 Dec: the morning account of the night's Dahiyeh explosions ('ناجم عن حريق… لا عن غارات', 6.5 h later) is the same incident
     if dt <= 3 and d < 8 and "air" in (a["type"], b["type"]) and {a["type"], b["type"]} <= {"air", "clash", "boom"} and all(DAHIYA.search(norm(x.get("title", "")) + " " + norm(x.get("place", ""))) for x in (a, b)): return True
     area = (a.get("prec", 2) == 1 or b.get("prec", 2) == 1) and a.get("gov") and a.get("gov") == b.get("gov")
     # 'غارة استهدفت قضاء مرجعيون' and 'غارة على بلدة الجرمق' minutes apart: a report placed on the district name itself is the same strike as the village report next to it
