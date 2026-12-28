@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 33  # geocoder version: bump to re-validate every stored event on the next run
+GV = 34  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -926,6 +926,7 @@ def kind(text):
     if re.search(r"\d+(?:[.,]\d+)?\s*%|بنسبة\s+\d", text) and re.search(r"مفوضية|الأمم المتحدة|الامم المتحدة|منظمة|تقرير|إحصائي|احصائي|مكتب تنسيق|يونيسف|اليونيسف|الصليب", text): return None   # 'مفوضية اللاجئين: تعز تستحوذ على 60% من حالات النزوح الجديدة': a statistics report, not an incident at Taiz
     if re.search(r"(?:و)?(?:عددا|عدداً|عدد)\s+من\s+(?:ال)?محافظات|(?:و)?(?:محافظات|مناطق)\s+(?:يمنية\s+)?(?:أخرى|اخرى|عدة|متفرقة)|(?:عدة|عده)\s+محافظات|(?:في\s+)?(?:مختلف|كافة|كل|جميع)\s+(?:ال)?جبهات(?!\s+(?:محافظ[ةه]\s+|مدينة\s+)?(?!القتال)\w)", text): return None   # 25 Dec: «قائد محور تعز: قواتنا تخوض المعارك… في مختلف الجبهات» names no front (the place is the speaker\'s title)   # 'مواجهات متواصلة… وغارات جوية تستهدف صنعاء وعددا من المحافظات': a country roundup, not one strike
     if re.match(r"^\s*من\s+\S+\s+(?:إلى|الى)\s+\S+", text) and len({g for g in GOVN if re.search(r"(?<![\w])(?:و|ب|في\s|من\s|إلى\s|الى\s)?" + re.escape(g) + r"(?![\w])", text)}) >= 2: return None   # 27 Dec: 'من صنعاء إلى لحج وتعز.. مواجهات مشتعلة ضد ميليشيا الحوثي': a roundup across governorates, not an incident in Sanaa
+    if re.search(r"(?:مزاعم|ادعاءات|إدعاءات|رواية)\s+(?:\S+\s+){0,4}?(?:مضلل\w*|كاذب\w*|عارية عن الصحة|لا\s+أساس|ملفق\w*)|(?:مضلل\w*|كاذب\w*)[\"»”]?\s*$", text) and re.search(r"مزاعم|ادعاءات|إدعاءات|رواية", text): return None   # 27 Dec: 'التحالف: مزاعم الحوثيين بشأن استهداف القصر الجمهوري مضللة' is a rebuttal, not a strike
     if POLICY_STMT.search(text): return None   # 'عمليات الجيش تقتصر على استهداف الوسائل القتالية…' / 'لا صحة لما تروجه الميليشيا': a statement of policy or a denial, not an incident   # 'الجيش اليمني ينشر مشاهد مصورة توثق جانباً من المعارك': footage, not a new incident
     if re.search(r"جبهات", text) and len({g for g in GOVN if re.search(r"(?<![\w])(?:و|ب|في\s)?" + re.escape(g) + r"(?![\w])", text)}) >= 4: return None   # 'مواجهات مستمرة على جبهات الجوف ومأرب وصعدة ولحج وأبين': a country-wide roundup, not one incident
     if OFFICIAL_SAYS.search(text): return None

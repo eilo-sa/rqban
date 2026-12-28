@@ -422,4 +422,12 @@ _h3 = E.locate("أعلنت قوى الأمن الداخلي اللبنانية �
 chk("'شارع بليس' (spelling of Bliss Street) is Bliss Street in Hamra, not the generic Beirut point (27 Dec)", _h3 and _h3["place"] == "شارع بليس" and abs(_h3["lat"] - 33.8998) < .01)
 _s1 = E.locate("مراسل MTV: الصوت القوي الذي سمع في بيروت ناجم عن قنبلة صوتية رميت في نفق شاتيلا")
 chk("'قنبلة صوتية رميت في نفق شاتيلا' is placed at the Shatila tunnel, not the generic Beirut point (27 Dec)", _s1 and _s1["place"] == "نفق شاتيلا" and abs(_s1["lat"] - 33.8628) < .01)
+_d = lambda id_, t, k, pl, la, lo, ti: {"id": id_, "t": t, "type": k, "place": pl, "lat": la, "lon": lo, "prec": 2, "approx": 4, "gov": "بيروت", "title": ti, "srcs": ["x"], "src": "x", "tr": 2}
+_D = [_d("a", "2026-12-27T23:29:02Z", "air", "بيروت", 33.89196, 35.48672, "مراسلة الحدث: غارة إسرائيلية تستهدف الضاحية الجنوبية لبيروت دون إنذار"),
+      _d("b", "2026-12-27T23:36:27Z", "air", "الضاحية الجنوبية", 33.84526, 35.50705, "3 غارات تستهدف الضاحية الجنوبية احداها بمحيط حي ماضي"),
+      _d("c", "2026-12-27T23:51:18Z", "clash", "بيروت", 33.89196, 35.48672, "فيديو آخر من استهداف الضاحية الجنوبية لبيروت لبنان عاجل"),
+      _d("e", "2026-12-28T00:01:40Z", "clash", "الضاحية الجنوبية", 33.84526, 35.50705, "من مكان الانفجارات في الضاحية الجنوبية"),
+      _d("f", "2026-12-27T23:40:00Z", "air", "صور", 33.27, 35.2, "غارة على صور")]
+E.consolidate(_D)
+chk("one strike on the Dahiyeh reported on the Beirut point, on 'الضاحية الجنوبية' and as footage = one air marker; a strike on Tyre stays apart (27 Dec)", len(_D) == 2 and {x["type"] for x in _D} == {"air"})
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

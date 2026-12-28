@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 41
+KEEP_H, GV = 72, 42
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -344,6 +344,7 @@ def build(items, now):
 
 _PT = []
 def _hours(a, b): return abs((datetime.fromisoformat(a["t"].replace("Z", "+00:00")) - datetime.fromisoformat(b["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
+DAHIYA = re.compile(norm(r"الضاحية|ضاحية بيروت"))
 def same_incident(a, b):
     """two stored events that report ONE incident: close in time and place, and either the same kind (as build() merges new ones)
     or worded as the same story whatever the kind"""
@@ -358,6 +359,9 @@ def same_incident(a, b):
         return True
     if dt > 12: return False
     d = km((a["lat"], a["lon"]), (b["lat"], b["lon"]))
+    # 27 Dec: 'غارة إسرائيلية تستهدف الضاحية الجنوبية لبيروت' (on the Beirut point), '3 غارات تستهدف الضاحية الجنوبية احداها بمحيط حي ماضي' and
+    # 'فيديو آخر من استهداف الضاحية الجنوبية' / 'من مكان الانفجارات في الضاحية الجنوبية' were four markers of one strike
+    if dt <= 2 and d < 8 and "air" in (a["type"], b["type"]) and {a["type"], b["type"]} <= {"air", "clash", "boom"} and all(DAHIYA.search(norm(x.get("title", "")) + " " + norm(x.get("place", ""))) for x in (a, b)): return True
     area = (a.get("prec", 2) == 1 or b.get("prec", 2) == 1) and a.get("gov") and a.get("gov") == b.get("gov")
     # 'غارة استهدفت قضاء مرجعيون' and 'غارة على بلدة الجرمق' minutes apart: a report placed on the district name itself is the same strike as the village report next to it
     if not area and a["type"] == b["type"] and dt <= 1 and d < 12 and (_on_qada(a) or _on_qada(b)): area = True
@@ -391,6 +395,7 @@ def consolidate(ev):
                 if (not _on_qada(b), b.get("prec", 2), -(b.get("approx") or 99)) > (not _on_qada(a), a.get("prec", 2), -(a.get("approx") or 99)):   # a village beats a report placed on its district's name
                     for k2 in ("lat", "lon", "place", "prec", "approx", "gov"): a[k2] = b[k2]
                     a.update(title=b["title"], src=b.get("src"), tr=b.get("tr", 2), url=b.get("url"))   # the shown text must name the place it now sits on, or sanity() drops the merged event ('place_not_in_text')
+                if b["type"] == "air" and a["type"] in ("clash", "boom"): a["type"] = "air"   # the strike report names what the explosions were
                 del ev[j]; n += 1
             else: j += 1
         i += 1
