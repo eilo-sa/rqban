@@ -435,4 +435,11 @@ _D2 = [_d("a", "2026-12-27T23:29:02Z", "air", "بيروت", 33.89196, 35.48672, 
        dict(_d("g", "2026-12-27T23:40:00Z", "air", "بيروت", 33.89196, 35.48672, "انفجارات في حي ماضي في ضاحية بيروت الجنوبية"), tr=1)]
 E.consolidate(_D2)
 chk("the merged Dahiyeh strike keeps a headline that names its place, so sanity() keeps it on the map (28 Dec)", len(_D2) == 1 and E.sanity(_D2[0]) is None)
+_D3 = [_d("a", "2026-12-27T23:29:02Z", "air", "الضاحية الجنوبية", 33.84526, 35.50705, "انفجارات في حي ماضي في ضاحية بيروت الجنوبية"),
+       _d("h", "2026-12-28T01:38:50Z", "boom", "الضاحية الجنوبية", 33.84526, 35.50705, "النائب عن حزب الله إبراهيم الموسوي: تفاعل مواد كيميائية في معمل أدى لاندلاع النيران وحصول انفجارات في الضاحية الجنوبية")]
+E.consolidate(_D3)
+chk("Dahiyeh explosions first reported as strikes, then as a chemical fire (no strike): one marker, «انفجارات — السبب غير معروف» (28 Dec)", len(_D3) == 1 and _D3[0]["type"] == "boom")
+_D4 = [_d("a", "2026-12-27T23:29:02Z", "air", "الضاحية الجنوبية", 33.84526, 35.50705, "غارة إسرائيلية تستهدف الضاحية الجنوبية"), _d("h", "2026-12-28T00:10:00Z", "boom", "الضاحية الجنوبية", 33.84526, 35.50705, "دوي انفجارات في الضاحية الجنوبية")]
+E.consolidate(_D4)
+chk("...but explosions heard after a strike report stay the strike", len(_D4) == 1 and _D4[0]["type"] == "air")
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
