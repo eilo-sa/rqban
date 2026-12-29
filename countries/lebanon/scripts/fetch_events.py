@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 50
+KEEP_H, GV = 72, 51
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -102,6 +102,7 @@ STMT_1P = re.compile(norm(r"(?:تدابير|اجراءات|إجراءات|عمل
 RETRO = re.compile(norm(r"^بعد\s+(?:\S+\s+){1,4}?(?:امس|أمس)(?![\w])"))
 TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|حلقة الليلة|الليلة في|عبر برنامج|في برنامج|ببرنامج)\s+[\x22«“]|(?:برنامج|حلقة)\s+[\x22«“][^\x22»”]{2,40}[\x22»”]\s+(?:مع|الليلة|عند|عبر)"))
 def kind(t):
+    if re.search(norm(r"(?:الذي|التي)\s+(?:يقول|تقول|قال|قالت|يزعم|تزعم)\s+(?:\S+\s+){0,3}?(?:إنه|انه|إنها|انها)\s+سبب|مقفل\w*\s+منذ\s+\d{4}"), norm(t)): return None   # 29 Dec: 'مصنع الأحذية الذي يقول حزب الله إنه سبب انفجار الضاحية مقفل منذ 2024' disputes a cause; no new incident
     if re.search(norm(r"دائرة\s+(?:ال)?تساؤلات|ملف(?:ان|ين)\s+(?:ي|ت)ضع|(?:قراءة|تحليل)\s+في\s"), norm(t)): return None   # 28 Dec: 'انفجار حي ماضي ومطار بيروت... ملفان يضعان الحزب في دائرة التساؤلات' is analysis
     t = re.sub(r"(?:على خلفية|في ظل|بسبب)\s+(?:أزمة|ازمة)\s+(?:إقفال|اقفال|قطع|إغلاق|اغلاق)[^.]*", " ", t)   # 28 Dec: 'مبادرة… مطار دمشق… على خلفية أزمة إقفال طريق المطار': the closure is background, not a new one
     if CALM.search(norm(t)) or PARTY_SRC.search(norm(t)): return None

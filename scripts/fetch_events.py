@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 34  # geocoder version: bump to re-validate every stored event on the next run
+GV = 35  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -937,6 +937,7 @@ def kind(text):
     if any(int(n) >= 10 for n in re.findall(r"(?<!\d)(\d{2,4})\s*صاروخ\w*\s+باليستي\w*\s+(?:و\s*)?(?:عددا|عدداً|عدد)\s+من\s+(?:ال)?(?:مسيرات|طائرات)", text)): return None   # 27 Dec: 'الحوثيون أطلقوا 14 صاروخا باليستيا وعددا من المسيرات الانتحارية نحو مدينة تعز': the army's day tally restated, not one attack
     if re.search(r"(?:صاروخ\w*|صواريخ|قصف صاروخي)\s+(?:\S+\s+){0,2}?(?:ت|ي)?(?:ستهدف|استهدف)\w*\s+(?:مواقع|تجمعات|تحصينات|معاقل|مواقعا)\s+(?:لل|ل)?(?:ميليشيا\s+|مليشيا\s+|جماعة\s+|ميليشيات\s+)?(?:ال)?حوثي", text) and not re.search(r"غارة|غارات|جوي|طيران|التحالف|مقاتلات|ضربات|ضربة", text): return "clash"   # 27 Dec: '5 صواريخ تستهدف مواقع للحوثيين في الجبهة الشرقية لتعز': fire ON Houthi positions at a front is ground fighting, not a Houthi missile attack
     if re.search(r"(?:مقتل|مصرع|إصابة|اصابة|سقوط)\s+\d+\s*(?:مدني\w*|أشخاص|اشخاص|قتلى|قتيل\w*|جريح\w*|جرحى|ضحايا|أطفال|اطفال|مواطن\w*)|\d+\s*(?:قتيلا|قتلى|جريحا|جرحى|ضحايا)", text) and re.search(r"خلال\s+(?:ال)?(?:24|٢٤|48)\s*(?:ساعة|الساعة)|خلال\s+(?:الساعات|الأيام|الايام|الأسبوع|الاسبوع)\s+(?:ال)?(?:24|٢٤|الماضية|الأخيرة|الاخيرة)", text): return None   # 27 Dec: 'مكتب شؤون الحصار في تعز: مقتل 5 مدنيين جراء قصف حوثي عشوائي خلال 24 ساعة': a casualty tally of a day, not one incident
+    if any(int(n) >= 20 for n in re.findall(r"(?<!\d)(\d{2,4})\s+(?:من\s+)?(?:عناصر|عنصرا|مقاتلي|مسلحي|أفراد|افراد)", text)) and re.search(r"لقوا\s+حتفهم|لقي\w*\s+حتف|قتلوا|مصرع|مقتل|أصيب|اصيب|جرحى", text): return None   # 29 Dec: 'ما لا يقل عن 260 من عناصر الحوثيين لقوا حتفهم وأصيب أكثر من 400': a casualty tally of a period, not one incident
     if heard_only(text): return "boom"
     if re.search(r"(?<![\w])(?:انفجار|انفجارات)(?![\w])", text) and not CAUSE.search(text) and not re.search(r"خزان|غاز|اسطوانة|أسطوانة|محطة وقود|حريق|ماس كهربائي", text): return "boom"   # 'انفجار بمحيط مبنى الاتصالات المركزي في مديرية الثورة بصنعاء': an explosion, cause not named (no ground front in the capital)   # explosions heard, cause not named: its own honest marker (owner, 15 Dec), absorbed later by the cause report
     if FACILITY_STRIKE.search(text) and not ARTY.search(text) and SANAA_DEEP.search(text) and not SANAA_FRONT.search(text) and not re.search(r"(?:قصف|قصفت|قصفوا)\s+(?:ال)?حوثي|حوثي\w*\s+(?:\S+\s+){0,2}?(?:يقصف|قصف)", text): return "air"   # 'مصادر من صنعاء: تجدد القصف على معسكر الخرافي': the capital has no ground front, a camp bombed there is struck from the air

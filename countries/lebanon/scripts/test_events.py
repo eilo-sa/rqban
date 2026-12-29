@@ -462,4 +462,5 @@ _D8 = [_d("r", "2026-12-28T00:17:02Z", "boom", "الضاحية الجنوبية"
 E.consolidate(_D8)
 chk("an explosion marker merged with an explosion-footage report stays «انفجار», never «اشتباكات»; an analysis piece ('ملفان يضعان الحزب في دائرة التساؤلات') is not an incident (28 Dec)", len(_D8) == 1 and _D8[0]["type"] == "boom" and E.kind("انفجار حي ماضي ومطار بيروت... ملفان يضعان الحزب في دائرة التساؤلات") is None)
 chk("'مشاهد من محاولات إخماد الحريق في الضاحية الجنوبية بعد الإنفجار' / 'لحظة الانفجار الثاني' are the explosion (re-checked every run), not «اشتباكات» (28 Dec)", E.kind("مشاهد من محاولات إخماد الحريق في الضاحية الجنوبية بعد الإنفجار") == "boom" and E.kind("لحظة الانفجار الثاني في الضاحية الجنوبية لبيروت") == "boom" and E.kind("اشتباكات بعد انفجار عبوة في بلدة كذا") != "boom")
+chk("'مصنع الأحذية الذي يقول حزب الله إنه سبب انفجار ضاحية بيروت مقفل منذ 2024' disputes the cause of an earlier blast, not a new incident (29 Dec)", E.kind("مصادر الحدث: مصنع الأحذية الذي يقول حزب الله إنه سبب انفجار ضاحية بيروت مقفل منذ 2024") is None and E.kind("انفجار في الضاحية الجنوبية لبيروت") is not None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
