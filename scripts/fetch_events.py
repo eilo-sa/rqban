@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 38  # geocoder version: bump to re-validate every stored event on the next run
+GV = 39  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -640,6 +640,8 @@ def inst_conflict(a, b):
     for kw in ("مستشفي", "جامعه"):
         ma, mb = re.search(norm(kw) + r"\s+(?:ال)?(\S+)", a), re.search(norm(kw) + r"\s+(?:ال)?(\S+)", b)
         if ma and mb and ma.group(1) != mb.group(1) and "فرع" not in (ma.group(1), mb.group(1)) and ma.group(1) != "-": return True
+    fb = re.search(r"فرع\s+(?:منطقه\s+|مدينه\s+|مديريه\s+)?(?:ال)?(\S{3,})", b)   # '…فرع منطقة الحوبان': the main campus elsewhere is not the branch
+    if fb and re.search(r"جامعه|مستشفي|كليه", a) and fb.group(1) not in a: return True
     return False
 
 def name_ok(nm, ph):
