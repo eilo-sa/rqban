@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 36  # geocoder version: bump to re-validate every stored event on the next run
+GV = 37  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -637,6 +637,9 @@ def poi_refine(text, la, lo, lv, govs):
 def name_ok(nm, ph):
     """a map answer must really be the facility asked for: it shares a distinctive word with the phrase (or the specific keyword)"""
     a, b = norm(nm), norm(ph or "")
+    for kw in ("مستشفي", "جامعه"):   # 29 Dec: 'جامعة تعز فرع الحوبان' was answered with 'جامعة الحكمة - فرع الحوبان': a named institution must carry the same name
+        ma, mb = re.search(norm(kw) + r"\s+(?:ال)?(\S+)", a), re.search(norm(kw) + r"\s+(?:ال)?(\S+)", b)
+        if ma and mb and ma.group(1) != mb.group(1) and ma.group(1) not in ("-", "فرع") and mb.group(1) not in ("فرع",): return False
     for kw in ("خفر السواحل", "مطار", "ميناء", "مصفاه", "مستشفي", "جامعه"):
         if norm(kw) in a and norm(kw) in b: return True
     gen = set(norm(w) for w in "مقر قوات قيادة قاعدة معسكر ثكنة مركز محطة قصر سجن كلية بمديرية مديرية في على من الى إلى".split())
