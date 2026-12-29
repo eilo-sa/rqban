@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 53
+KEEP_H, GV = 72, 54
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -102,6 +102,7 @@ STMT_1P = re.compile(norm(r"(?:تدابير|اجراءات|إجراءات|عمل
 RETRO = re.compile(norm(r"^بعد\s+(?:\S+\s+){1,4}?(?:امس|أمس)(?![\w])"))
 TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|حلقة الليلة|الليلة في|عبر برنامج|في برنامج|ببرنامج)\s+[\x22«“]|(?:برنامج|حلقة)\s+[\x22«“][^\x22»”]{2,40}[\x22»”]\s+(?:مع|الليلة|عند|عبر)"))
 def kind(t):
+    if re.search(norm(r"(?:مواقف|موقف|تصريحات)\s+(?:جديد\w*\s+)?(?:لل|ل|من|عن)\S*"), norm(t)) and re.match(norm(r"^\s*(?:عن|حول|بشأن)\s"), norm(t)): return None   # 29 Dec: 'عن انفجارات الضاحية وإغلاق مداخل المطار.. مواقف جديدة للكتائب' is a statement round-up
     if re.search(norm(r"(?:الشقة|الشقه|المبنى|المبني|المنزل|السيارة|السياره|الموقع)\s+(?:التي|الذي)\s+(?:استهدف|استهدفت|اغتيل|قتل|قصف)\w*\s+فيه"), norm(t)): return None   # 29 Dec: 'محمد شرف كان شارك في حفلة خطوبة قبل… توجهه إلى الشقة التي استهدف فيها في دوحة الحص' is background of an earlier strike
     if re.search(norm(r"(?:موقع|مكان|منطقة)\s+(?:ال)?انفجار|التي\s+حصل\s+فيها\s+(?:ال)?انفجار"), norm(t)) and re.search(norm(r"فوج\s+الهندسة|الخبير|خبير\s+(?:ال)?متفجرات|الكشف|لم\s+يتمكن|يمنع|منع\w*\s+(?:من\s+)?(?:الدخول|دخول)|طوق\w*\s+أمني|تحقيق"), norm(t)): return None   # 29 Dec: 'فوج الهندسة… لم يتمكن من الدخول إلى موقع الانفجار في حي ماضي' follows up the 28 Dec blast; not a new one
     if re.search(norm(r"(?:الذي|التي)\s+(?:يقول|تقول|قال|قالت|يزعم|تزعم)\s+(?:\S+\s+){0,3}?(?:إنه|انه|إنها|انها)\s+سبب|مقفل\w*\s+منذ\s+\d{4}"), norm(t)): return None   # 29 Dec: 'مصنع الأحذية الذي يقول حزب الله إنه سبب انفجار الضاحية مقفل منذ 2024' disputes a cause; no new incident
