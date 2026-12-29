@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 56
+KEEP_H, GV = 72, 57
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -102,6 +102,7 @@ STMT_1P = re.compile(norm(r"(?:تدابير|اجراءات|إجراءات|عمل
 RETRO = re.compile(norm(r"^بعد\s+(?:\S+\s+){1,4}?(?:امس|أمس)(?![\w])"))
 TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|حلقة الليلة|الليلة في|عبر برنامج|في برنامج|ببرنامج)\s+[\x22«“]|(?:برنامج|حلقة)\s+[\x22«“][^\x22»”]{2,40}[\x22»”]\s+(?:مع|الليلة|عند|عبر)"))
 def kind(t):
+    if re.search(norm(r"(?:انفجار|انفجارات)\s+(?:ال\S+|حي\s+\S+|بيروت)"), norm(t)) and re.search(norm(r"(?:نجم|نتج|ناجم|ناتج)\w*\s+عن|تسبب\w*\s+(?:ب|في)|(?:ي|ت)شتبه|يرجح|ترجح|(?:خلف|وراء)\s+(?:ال)?انفجار"), norm(t)): return None   # 29 Dec: 'مصادر إسرائيلية لقناة كان: انفجار الضاحية الجنوبية نجم عن اشتعال مواد' / 'حزب الله يشتبه بعمل تخريبي… تسبب بانفجارات حي ماضي' explain an earlier blast
     if re.search(norm(r"(?:ال)?انفجار\w*\s+(?:الذي|التي)\s+(?:وقع|وقعت|حدث|حدثت|دوى|دوت|هز|هزت)"), norm(t)): return None   # 29 Dec: 'هيئة البث الإسرائيلية: الانفجار الذي وقع في بيروت حدث داخل مصنع لإنتاج المسيرات' explains an earlier blast
     if re.search(norm(r"انفجار\w*\s+(?:\S+\s+){0,3}?(?:نجم|نتج|ناجم|ناتج)\w*\s+عن"), norm(t)) and re.search(norm(r"نقلا\s+عن|مصادر\s+استخبار|استخبارات\w*|فرضي\w*|تحقيق\w*|ترجح|يرجح"), norm(t)): return None   # 29 Dec: 'فوكس نيوز نقلا عن مصادر استخباراتية: انفجار الضاحية نجم عن خلل مرتبط بالذخائر' explains an earlier blast
     if re.search(norm(r"(?:مواقف|موقف|تصريحات)\s+(?:جديد\w*\s+)?(?:لل|ل|من|عن)\S*"), norm(t)) and re.match(norm(r"^\s*(?:عن|حول|بشأن)\s"), norm(t)): return None   # 29 Dec: 'عن انفجارات الضاحية وإغلاق مداخل المطار.. مواقف جديدة للكتائب' is a statement round-up
