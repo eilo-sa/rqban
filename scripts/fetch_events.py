@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 42  # geocoder version: bump to re-validate every stored event on the next run
+GV = 43  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -1053,9 +1053,13 @@ def weapons_differ(ta, tb):
     return {wa, wb} == {(True, False), (False, True)}
 
 
+def _front(t):
+    """the front a text names ('الجبهة الشمالية لمأرب', 'الجبهات الشمالية بمحافظة مأرب') -> (side, governorate) or None"""
+    m = re.search(r"(?:ال)?جبه(?:ة|ه|ات)\s+(?:ال)?(شمال|جنوب|شرق|غرب)\w*\s+(?:ل|ب|في\s+)?(?:محافظة\s+|مدينة\s+)?(\S+)", t)
+    return (m.group(1), re.sub(r"^(?:ال)|[.،,]$", "", m.group(2))) if m else None
 def _hoods(t):
     """the named neighbourhoods a text gives ('حي أم القرى'), not a generic 'حي سكني'"""
-    return {norm(m) for m in re.findall(r"(?<![\w])حي\s+((?:ال)?[ء-ي]{2,}(?:\s+(?:ال)?[ء-ي]{3,})?)", t) if not re.match(r"سكن|مدني|شعبي|كامل|بأكمله", m)}
+    return {norm(m) for m in re.findall(r"(?<![\w])حي\s+[\"«“']?((?:ال)?[ء-ي]{2,}(?:\s+(?:ال)?[ء-ي]{3,})?)", t) if not re.match(r"سكن|مدني|شعبي|كامل|بأكمله", m)}
 def same_incident(a, b):
     """a, b: stored events. Same kind, within 6h, located within ~50 km of each other (or the same place) and worded as the same incident"""
     if a["type"] == b["type"] == "drone" and weapons_differ(a["title"], b["title"]): return False
@@ -1070,10 +1074,12 @@ def same_incident(a, b):
     if a["place"] != b["place"] and d > 50 + wide: return False
     sc = similarity(a["title"], b["title"])
     # 30 Dec: 'تستهدف حي أم القرى وسط تعز بصاروخ باليستي' then 'إصابة 10 مدنيين… في قصف… حي أم القرى بصاروخ باليستي': the same named neighbourhood hit by the same weapon within hours = one incident
-    if (same_kind or {a["type"], b["type"]} == {"drone", "clash"}) and dt <= 3 and d <= 25 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and not (_nums(a["title"]) and _nums(b["title"]) and not _nums(a["title"]) & _nums(b["title"])):   # 'إصابة 10 مدنيين… جراء القصف الحوثي على حي أم القرى' (worded as shelling) is the same missile
+    if (same_kind or {a["type"], b["type"]} == {"drone", "clash"}) and (dt <= 3 or (dt <= 8 and any(re.search(r"ارتفاع\s+(?:عدد|حصيلة)|حصيلة", x["title"]) for x in (a, b)))) and d <= 25 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and not (_nums(a["title"]) and _nums(b["title"]) and not _nums(a["title"]) & _nums(b["title"])):   # 'إصابة 10 مدنيين… جراء القصف الحوثي على حي أم القرى' (worded as shelling) is the same missile
         if _hoods(a["title"]) & _hoods(b["title"]): return True
     # 30 Dec: 'تستهدف حي أم القرى وسط تعز بصاروخ باليستي' (12:51), then 'هجوم إرهابي حوثي بصاروخين باليستيين على مدينة تعز' and 'إصابة أكثر من 40 مدنيا في قصف حوثي بصاروخ باليستي على حي سكني' hours later: the statements and casualty tolls of one ballistic strike on the same city
     if a["type"] == b["type"] == "drone" and dt <= 4 and d <= 5 and all(re.search(r"باليستي", x["title"]) for x in (a, b)) and any(re.search(r"إصابة|اصابة|قتلى|جرحى|ضحايا|حصيلة|شهداء|إرهابي|ارهابي|أعلن|اعلن|تعلن|أدان|ادان|يدين", x["title"]) for x in (a, b)) and not (_nums(a["title"]) and _nums(b["title"]) and not _nums(a["title"]) & _nums(b["title"])) and not (_hoods(a["title"]) and _hoods(b["title"]) and not _hoods(a["title"]) & _hoods(b["title"])): return True
+    # 30 Dec: 'سلاح الطيران المسير… استهدف آليات وعناصر للحوثيين في الجبهات الشمالية بمحافظة مأرب' and 'نفذنا في الجبهة الشمالية لمأرب ضربات عبر المسيرات وأعطبنا آليات' an hour later: one drone operation told twice
+    if {a["type"], b["type"]} <= {"air", "drone"} and dt <= 3 and d <= 60 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and all(re.search(r"(?:ال)?مسير(?:ات|ة)|(?:ال)?طيران\s+(?:ال)?مسير", x["title"]) for x in (a, b)) and _front(a["title"]) == _front(b["title"]) and _front(a["title"]) and all(re.search(r"القوات|الجيش|نفذنا|استهدفنا", x["title"]) for x in (a, b)): return True
     if not same_kind: return _same_facility(a, b, dt, d, sc) or (dt <= 3 and (sc >= .65 or _story(a, b))) or (a["place"] == b["place"] and dt <= 1 and sc >= .35)   # owner decision 14 Dec: same place, within the hour, clearly the same story   # one story worded with a different kind (air / clash) by two outlets
     # 'ارتفاع عدد الغارات ... إلى 8' right after '5 غارات' on the same place = the same incident with an updated count
     from dedupe import UPDATE_RX
