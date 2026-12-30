@@ -479,4 +479,5 @@ _ev = [dict(x, srcs=list(x["srcs"])) for x in (_b1, _b2, _b3, _b4)]; E.consolida
 chk("one drone strike on a bus near Tripoli reported as 'محاولة استهداف حافلة', 'حريق في حافلة… البداوي', 'الحافلة المستهدفة بمسيرة' and 'اسرائيل تتبنى استهداف طرابلس' is one drone marker (30 Dec)", len(_ev) == 1 and _ev[0]["type"] == "drone")
 chk("a bus fire in another city stays separate (30 Dec)", not E.same_incident(_b2, dict(_b3, place="صيدا", lat=33.56, lon=35.37)))
 chk("'الاستهداف هو الأول بهذا العمق… ما يعني أن تل أبيب وسعت نطاق الاستهداف' is analysis, not an incident (30 Dec)", E.kind("مصادر MTV: الاستهداف هو الأول بهذا العمق منذ حرب 2026 ما يعني أن تل أبيب وسعت نطاق الاستهداف لخطوط تهريب السلاح من البقاع والشمال") is None and E.kind("غارة إسرائيلية على بلدة الخيام") is not None)
+chk("'مخابرات الجيش دخلت إلى موقع الانفجار في حي ماضي' follows up the 28 Dec blast; a fresh blast stays (30 Dec)", E.kind("معلومات الجديد: مخابرات الجيش دخلت إلى موقع الانفجار في حي ماضي في الضاحية الجنوبية") is None and E.kind("انفجار في الضاحية الجنوبية لبيروت") is not None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
