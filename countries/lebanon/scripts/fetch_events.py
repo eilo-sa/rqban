@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 62
+KEEP_H, GV = 72, 63
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -391,7 +391,7 @@ def same_incident(a, b):
     if a["type"] == b["type"] == "air" and dt <= 2 and d < 20 and any(re.search(norm(r"(?:(?:شمال|جنوب|شرق|غرب)ي?|قرب|بالقرب من|محيط)\s+(?:العاصمه\s+)?") + re.escape(norm(x.get("place", ""))) + r"(?![\w])", norm(x.get("title", ""))) for x in (a, b) if x.get("place")):   # 26 Dec: 'سلاح الجو استهدف… في شقة سرية جنوب بيروت' (pinned on Beirut) is the Doha al-Hoss strike 15 km away, 43 min earlier
         return True
     # 30 Dec: 'محاولة استهداف حافلة في طرابلس', 'اندلاع حريق في حافلة إثر انفجار… أوتوستراد البداوي', 'لحظة استهداف الحافلة…' and 'الحافلة المستهدفة بمسيرة…' were four markers of one drone strike on one bus
-    if dt <= 3 and d < 8 and {a["type"], b["type"]} <= {"air", "drone", "clash", "boom", "fire"} and all(VEHICLE_HIT.search(norm(x.get("title", ""))) for x in (a, b)): return True
+    if dt <= 3 and (d < 8 or (min(a.get("prec", 2), b.get("prec", 2)) <= 1 and a.get("gov") and a.get("gov") == b.get("gov"))) and {a["type"], b["type"]} <= {"air", "drone", "clash", "boom", "fire"} and all(VEHICLE_HIT.search(norm(x.get("title", ""))) for x in (a, b)): return True
     if a["place"] == b["place"] and dt <= 3 and {a["type"], b["type"]} <= {"air", "drone"} and any(re.search(norm(r"(?:تتبنى|تبنت|يتبنى|تبنى)\s+(?:ال)?(?:استهداف|غارة|غاره|ضربة|هجوم)"), norm(x.get("title", ""))) for x in (a, b)): return True   # 30 Dec: '"خطوات قبل الغارة".. اسرائيل تتبنى استهداف طرابلس' claims the bus strike already on the map
     if not (a["place"] == b["place"] or d < 3 or area): return False
     # a riot at a named place ('أتباع حزب الله يطلقون قنابل صوتية وأعيرة نارية بمحيط السراي') and the gunfire reported there later
