@@ -480,4 +480,5 @@ chk("one drone strike on a bus near Tripoli reported as 'محاولة استهد
 chk("a bus fire in another city stays separate (30 Dec)", not E.same_incident(_b2, dict(_b3, place="صيدا", lat=33.56, lon=35.37)))
 chk("'الاستهداف هو الأول بهذا العمق… ما يعني أن تل أبيب وسعت نطاق الاستهداف' is analysis, not an incident (30 Dec)", E.kind("مصادر MTV: الاستهداف هو الأول بهذا العمق منذ حرب 2026 ما يعني أن تل أبيب وسعت نطاق الاستهداف لخطوط تهريب السلاح من البقاع والشمال") is None and E.kind("غارة إسرائيلية على بلدة الخيام") is not None)
 chk("'مخابرات الجيش دخلت إلى موقع الانفجار في حي ماضي' follows up the 28 Dec blast; a fresh blast stays (30 Dec)", E.kind("معلومات الجديد: مخابرات الجيش دخلت إلى موقع الانفجار في حي ماضي في الضاحية الجنوبية") is None and E.kind("انفجار في الضاحية الجنوبية لبيروت") is not None)
+chk("'شحنة الأسلحة التي تم استهدافها شمالي لبنان نقلت بمركبة مدنية' describes the Tripoli strike, not a new one (30 Dec)", E.kind("الجيش الإسرائيلي: شحنة الأسلحة التي تم استهدافها شمالي لبنان نقلت بمركبة مدنية") is None and E.kind("مسيرة إسرائيلية تستهدف حافلة على طريق مرفأ طرابلس البداوي شمالي لبنان") is not None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
