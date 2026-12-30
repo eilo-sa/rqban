@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 63
+KEEP_H, GV = 72, 64
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -102,6 +102,7 @@ STMT_1P = re.compile(norm(r"(?:تدابير|اجراءات|إجراءات|عمل
 RETRO = re.compile(norm(r"^بعد\s+(?:\S+\s+){1,4}?(?:امس|أمس)(?![\w])"))
 TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|حلقة الليلة|الليلة في|عبر برنامج|في برنامج|ببرنامج)\s+[\x22«“]|(?:برنامج|حلقة)\s+[\x22«“][^\x22»”]{2,40}[\x22»”]\s+(?:مع|الليلة|عند|عبر)"))
 def kind(t):
+    if re.search(norm(r"(?:ال)?(?:حافلة|حافله|باص|شاحنة|شاحنه|سيارة|سياره)\s+(?:السورية\s+)?(?:ال)?مستهدف"), norm(t)) and re.search(norm(r"الكشف|كشف\s+(?:ال)?أولي|تحقيق|التحقيق|استجواب|أظهر|اظهر|تبين|لم\s+(?:ت|ي)عثر|الموقوف|موقوف|أوقف|اوقف"), norm(t)): return None   # 30 Dec: 'الكشف الأولي أظهر عدم وجود أسلحة أو ذخائر داخل الحافلة المستهدفة في طرابلس': the inquiry after a strike already on the map
     if re.search(norm(r"(?:التي|الذي)\s+(?:تم|جرى)\s+(?:استهداف|قصف)\w*"), norm(t)) and not re.search(norm(r"(?:غارة|غاره|غارات|مسيرة|مسيره)\s+(?:\S+\s+){0,2}?(?:جديد|ثاني|أخرى|اخرى)"), norm(t)): return None   # 30 Dec: 'الجيش الإسرائيلي: شحنة الأسلحة التي تم استهدافها شمالي لبنان نقلت بمركبة مدنية' describes a strike already reported
     if re.search(norm(r"(?:ال)?(?:استهداف|غارة|غاره|ضربة|ضربه|هجوم)\s+(?:هو|هي)\s+(?:ال)?(?:أول|اول|أولى|اولى)|ما\s+يعني\s+(?:أن|ان)\s"), norm(t)): return None   # 30 Dec: 'مصادر MTV: الاستهداف هو الأول بهذا العمق منذ حرب 2026 ما يعني أن تل أبيب وسعت نطاق الاستهداف…': analysis of a strike, not one
     if re.search(norm(r"(?:جميع|كل|كافة)\s+(?:ال)?(?:طرقات|طرق)\s+(?:\S+\s+){0,2}?(?:سالكة|سالكه|مفتوحة|اعيد\s+فتح|أعيد\s+فتح)|(?:اصبحت|أصبحت|باتت|عادت)\s+(?:كل|جميع)\s+(?:ال)?(?:طرقات|طرق)\s+سالك"), norm(t)) and not re.search(norm(r"باستثناء|ما\s+عدا|(?<![\w])عدا\s|إلا\s|الا\s"), norm(t)): return None   # 30 Dec: 'جميع طرقات بيروت سالكة بعد مغادرة المتظاهرين': the end of a closure, not a new incident
