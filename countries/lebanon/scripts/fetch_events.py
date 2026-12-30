@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 59
+KEEP_H, GV = 72, 60
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -102,6 +102,7 @@ STMT_1P = re.compile(norm(r"(?:تدابير|اجراءات|إجراءات|عمل
 RETRO = re.compile(norm(r"^بعد\s+(?:\S+\s+){1,4}?(?:امس|أمس)(?![\w])"))
 TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|حلقة الليلة|الليلة في|عبر برنامج|في برنامج|ببرنامج)\s+[\x22«“]|(?:برنامج|حلقة)\s+[\x22«“][^\x22»”]{2,40}[\x22»”]\s+(?:مع|الليلة|عند|عبر)"))
 def kind(t):
+    if re.search(norm(r"(?:ال)?(?:استهداف|غارة|غاره|ضربة|ضربه|هجوم)\s+(?:هو|هي)\s+(?:ال)?(?:أول|اول|أولى|اولى)|ما\s+يعني\s+(?:أن|ان)\s"), norm(t)): return None   # 30 Dec: 'مصادر MTV: الاستهداف هو الأول بهذا العمق منذ حرب 2026 ما يعني أن تل أبيب وسعت نطاق الاستهداف…': analysis of a strike, not one
     if re.search(norm(r"(?:جميع|كل|كافة)\s+(?:ال)?(?:طرقات|طرق)\s+(?:\S+\s+){0,2}?(?:سالكة|سالكه|مفتوحة|اعيد\s+فتح|أعيد\s+فتح)|(?:اصبحت|أصبحت|باتت|عادت)\s+(?:كل|جميع)\s+(?:ال)?(?:طرقات|طرق)\s+سالك"), norm(t)) and not re.search(norm(r"باستثناء|ما\s+عدا|(?<![\w])عدا\s|إلا\s|الا\s"), norm(t)): return None   # 30 Dec: 'جميع طرقات بيروت سالكة بعد مغادرة المتظاهرين': the end of a closure, not a new incident
     if re.search(norm(r"(?:انفجار|انفجارات)\s+(?:ال\S+|حي\s+\S+|بيروت)"), norm(t)) and re.search(norm(r"(?:نجم|نتج|ناجم|ناتج)\w*\s+عن|تسبب\w*\s+(?:ب|في)|(?:ي|ت)شتبه|يرجح|ترجح|(?:خلف|وراء)\s+(?:ال)?انفجار"), norm(t)): return None   # 29 Dec: 'مصادر إسرائيلية لقناة كان: انفجار الضاحية الجنوبية نجم عن اشتعال مواد' / 'حزب الله يشتبه بعمل تخريبي… تسبب بانفجارات حي ماضي' explain an earlier blast
     if re.search(norm(r"(?:ال)?انفجار\w*\s+(?:الذي|التي)\s+(?:وقع|وقعت|حدث|حدثت|دوى|دوت|هز|هزت)"), norm(t)): return None   # 29 Dec: 'هيئة البث الإسرائيلية: الانفجار الذي وقع في بيروت حدث داخل مصنع لإنتاج المسيرات' explains an earlier blast
@@ -364,6 +365,7 @@ DAHIYA = re.compile(norm(r"الضاحية|ضاحية بيروت"))
 # 28 Dec: the Dahiyeh explosions first told as '3 غارات إسرائيلية', then by every side as no strike ('ليس ناجما عن غارات',
 # 'تفاعل مواد كيميائية بمعمل', 'لحظة وقوع التفجيرات… تظهر أنها غير ناتجة عن غارة'): the merged marker shows explosions, cause not established
 NOT_STRIKE = re.compile(norm(r"(?:ليس|ليست|غير)\s+(?:ناجم\w*|ناتج\w*)\s+عن\s+(?:غار|اعتداء)|لم\s+(?:ي|ن|ت)?تعرض\w*\s+(?:ل)?(?:أي|اي)\s+غار|لا\s+(?:إصابات\s+ولا\s+قتلى\s+ولا\s+)?غارات|تفاعل\s+مواد\s+كيميائي|(?:نتج|نتجت|ناتج\w*|ناجم\w*)\s+عن\s+حريق|لا\s+عن\s+(?:غار|اعتداء)|حريق\s+(?:نشب|اندلع)[^.]{0,80}?(?:أدى|ادى)\s+(?:إلى|الى)\s+(?:وقوع\s+)?(?:عدة\s+)?انفجار|(?:نجمت|نجم|نتجت)\s+عن\s+حريق|لم\s+(?:تكن|يكن)\s+هناك\s+(?:أي\s+|اي\s+)?غار|لا\s+صحة\s+(?:لل|ل)?(?:تقارير|أنباء|انباء|ما)\s+(?:\S+\s+){0,3}?(?:غار|ضرب)|لم\s+(?:ن|ي|ت)?(?:نفذ|شن|ينفذ|يشن)\w*\s+(?:أي\s+|اي\s+)?(?:غار|ضرب|هجوم)"))
+VEHICLE_HIT = re.compile(norm(r"(?<![\w])(?:ال)?(?:حافلة|حافله|باص|بوسطة|شاحنة|شاحنه)(?![\w])"))
 def same_incident(a, b):
     """two stored events that report ONE incident: close in time and place, and either the same kind (as build() merges new ones)
     or worded as the same story whatever the kind"""
@@ -387,6 +389,9 @@ def same_incident(a, b):
     if not area and a["type"] == b["type"] and dt <= 1 and d < 12 and (_on_qada(a) or _on_qada(b)): area = True
     if a["type"] == b["type"] == "air" and dt <= 2 and d < 20 and any(re.search(norm(r"(?:(?:شمال|جنوب|شرق|غرب)ي?|قرب|بالقرب من|محيط)\s+(?:العاصمه\s+)?") + re.escape(norm(x.get("place", ""))) + r"(?![\w])", norm(x.get("title", ""))) for x in (a, b) if x.get("place")):   # 26 Dec: 'سلاح الجو استهدف… في شقة سرية جنوب بيروت' (pinned on Beirut) is the Doha al-Hoss strike 15 km away, 43 min earlier
         return True
+    # 30 Dec: 'محاولة استهداف حافلة في طرابلس', 'اندلاع حريق في حافلة إثر انفجار… أوتوستراد البداوي', 'لحظة استهداف الحافلة…' and 'الحافلة المستهدفة بمسيرة…' were four markers of one drone strike on one bus
+    if dt <= 3 and d < 8 and {a["type"], b["type"]} <= {"air", "drone", "clash", "boom", "fire"} and all(VEHICLE_HIT.search(norm(x.get("title", ""))) for x in (a, b)): return True
+    if a["place"] == b["place"] and dt <= 3 and {a["type"], b["type"]} <= {"air", "drone"} and any(re.search(norm(r"(?:تتبنى|تبنت|يتبنى|تبنى)\s+(?:ال)?(?:استهداف|غارة|غاره|ضربة|هجوم)"), norm(x.get("title", ""))) for x in (a, b)): return True   # 30 Dec: '"خطوات قبل الغارة".. اسرائيل تتبنى استهداف طرابلس' claims the bus strike already on the map
     if not (a["place"] == b["place"] or d < 3 or area): return False
     # a riot at a named place ('أتباع حزب الله يطلقون قنابل صوتية وأعيرة نارية بمحيط السراي') and the gunfire reported there later
     # ('سماع اطلاق نار مجددا في محيط السراي الحكومي') are one ongoing incident, not a riot marker plus a clash marker on the same spot
@@ -417,6 +422,7 @@ def consolidate(ev):
                     for k2 in ("lat", "lon", "place", "prec", "approx", "gov"): a[k2] = b[k2]
                     a.update(title=b["title"], src=b.get("src"), tr=b.get("tr", 2), url=b.get("url"))   # the shown text must name the place it now sits on, or sanity() drops the merged event ('place_not_in_text')
                 if b["type"] == "air" and a["type"] in ("clash", "boom"): a["type"] = "air"   # the strike report names what the explosions were
+                if b["type"] in ("drone", "air") and a["type"] in ("clash", "boom", "fire") and VEHICLE_HIT.search(norm(b.get("title", ""))): a["type"] = b["type"]   # 30 Dec: 'الحافلة المستهدفة بمسيرة' names what hit the bus first reported as 'محاولة استهداف حافلة' / 'حريق في حافلة'
                 if a["type"] == "air" and b["type"] == "boom" and NOT_STRIKE.search(norm(b.get("title", ""))): a["type"] = "boom"; nostrike.add(id(a))
                 if {a["type"], b["type"]} == {"clash", "boom"} and not any(re.search(norm(r"اشتباك|مواجه|إطلاق نار|اطلاق نار|رصاص|معارك"), norm(x.get("title", ""))) for x in (a, b)): a["type"] = "boom"   # 28 Dec: the Dahiyeh explosions showed as «اشتباكات» once the 'boom' reports merged under a footage headline
                 if id(a) in nostrike: a["type"] = "boom"   # a later strike-worded report does not undo it
