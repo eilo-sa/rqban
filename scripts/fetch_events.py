@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 40  # geocoder version: bump to re-validate every stored event on the next run
+GV = 41  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -1067,7 +1067,7 @@ def same_incident(a, b):
     if a["place"] != b["place"] and d > 50 + wide: return False
     sc = similarity(a["title"], b["title"])
     # 30 Dec: 'تستهدف حي أم القرى وسط تعز بصاروخ باليستي' then 'إصابة 10 مدنيين… في قصف… حي أم القرى بصاروخ باليستي': the same named neighbourhood hit by the same weapon within hours = one incident
-    if same_kind and dt <= 3 and d <= 25 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0):
+    if (same_kind or {a["type"], b["type"]} == {"drone", "clash"}) and dt <= 3 and d <= 25 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and not (_nums(a["title"]) and _nums(b["title"]) and not _nums(a["title"]) & _nums(b["title"])):   # 'إصابة 10 مدنيين… جراء القصف الحوثي على حي أم القرى' (worded as shelling) is the same missile
         hood = lambda t: {norm(m) for m in re.findall(r"(?<![\w])حي\s+((?:ال)?[ء-ي]{2,}(?:\s+(?:ال)?[ء-ي]{3,})?)", t) if not re.match(r"سكن|مدني|شعبي|كامل|بأكمله", m)}
         if hood(a["title"]) & hood(b["title"]): return True
     if not same_kind: return _same_facility(a, b, dt, d, sc) or (dt <= 3 and (sc >= .65 or _story(a, b))) or (a["place"] == b["place"] and dt <= 1 and sc >= .35)   # owner decision 14 Dec: same place, within the hour, clearly the same story   # one story worded with a different kind (air / clash) by two outlets

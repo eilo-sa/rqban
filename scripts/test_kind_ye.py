@@ -216,4 +216,5 @@ _m1 = {"type": "drone", "t": "2026-12-30T12:51:02Z", "place": "محيط مدين
 _m2 = {"type": "drone", "t": "2026-12-30T13:55:21Z", "place": "تعز", "lat": 13.5624, "lon": 44.047, "prec": 1, "title": "محافظة تعز: إصابة 10 مدنيين بينهم 5 أطفال في قصف مليشيا الحوثي حي أم القرى بصاروخ باليستي"}
 chk("the same named neighbourhood ('حي أم القرى') hit by a ballistic missile, reported again with casualties an hour later, is one incident (30 Dec)", F.same_incident(_m1, _m2))
 chk("two different named neighbourhoods stay separate (30 Dec)", not F.same_incident(_m1, dict(_m2, title="محافظة تعز: إصابة مدنيين في قصف مليشيا الحوثي حي الجمهوري بصاروخ باليستي")))
+chk("'إصابة 10 مدنيين… جراء القصف الحوثي على حي أم القرى' (worded as shelling) is the same missile on 'حي أم القرى' (30 Dec)", F.same_incident(_m1, dict(_m2, type="clash", t="2026-12-30T14:12:38Z", title="محافظة تعز: إصابة 10 مدنيين بينهم 5 أطفال جراء القصف الحوثي على حي أم القرى")))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
