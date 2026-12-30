@@ -212,4 +212,8 @@ chk("'القوات الحكومية تسيطر على مواقع بمديرية 
 chk("a map answer 'جامعة الحكمة - فرع الحوبان' is not 'جامعة تعز فرع الحوبان'; 'مستشفى الثورة العام' still matches 'مستشفى الثورة' (29 Dec)", not F.name_ok("جامعة الحكمة - فرع الحوبان", "جامعة تعز فرع منطقة") and F.name_ok("مستشفى الثورة العام", "مستشفى الثورة") and F.name_ok("جامعة تعز", "جامعة تعز فرع"))
 chk("the OSM POI 'جامعة الحكمة - فرع الحوبان' is not 'جامعة تعز فرع منطقة الحوبان' (29 Dec)", F.inst_conflict("جامعة الحكمة - فرع الحوبان", "غارة جوية تستهدف جامعة تعز فرع منطقة الحوبان") and not F.inst_conflict("جامعة تعز", "غارة تستهدف جامعة تعز"))
 chk("'جامعة تعز فرع منطقة الحوبان' is not the main campus 'جامعة تعز' in the city; a POI that names the branch matches (29 Dec)", F.inst_conflict("جامعة تعز", "غارة جوية تستهدف جامعة تعز فرع منطقة الحوبان") and not F.inst_conflict("جامعة تعز فرع الحوبان", "غارة جوية تستهدف جامعة تعز فرع منطقة الحوبان"))
+_m1 = {"type": "drone", "t": "2026-12-30T12:51:02Z", "place": "محيط مدينة تعز", "lat": 13.5789, "lon": 44.0178, "prec": 2, "title": "مراسل الحدث: ميليشيا الحوثي تستهدف حي أم القرى وسط تعز بصاروخ باليستي"}
+_m2 = {"type": "drone", "t": "2026-12-30T13:55:21Z", "place": "تعز", "lat": 13.5624, "lon": 44.047, "prec": 1, "title": "محافظة تعز: إصابة 10 مدنيين بينهم 5 أطفال في قصف مليشيا الحوثي حي أم القرى بصاروخ باليستي"}
+chk("the same named neighbourhood ('حي أم القرى') hit by a ballistic missile, reported again with casualties an hour later, is one incident (30 Dec)", F.same_incident(_m1, _m2))
+chk("two different named neighbourhoods stay separate (30 Dec)", not F.same_incident(_m1, dict(_m2, title="محافظة تعز: إصابة مدنيين في قصف مليشيا الحوثي حي الجمهوري بصاروخ باليستي")))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
