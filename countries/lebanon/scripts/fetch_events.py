@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 70
+KEEP_H, GV = 72, 71
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -367,7 +367,7 @@ DAHIYA = re.compile(norm(r"الضاحية|ضاحية بيروت"))
 # 28 Dec: the Dahiyeh explosions first told as '3 غارات إسرائيلية', then by every side as no strike ('ليس ناجما عن غارات',
 # 'تفاعل مواد كيميائية بمعمل', 'لحظة وقوع التفجيرات… تظهر أنها غير ناتجة عن غارة'): the merged marker shows explosions, cause not established
 NOT_STRIKE = re.compile(norm(r"(?:ليس|ليست|غير)\s+(?:ناجم\w*|ناتج\w*)\s+عن\s+(?:غار|اعتداء)|لم\s+(?:ي|ن|ت)?تعرض\w*\s+(?:ل)?(?:أي|اي)\s+غار|لا\s+(?:إصابات\s+ولا\s+قتلى\s+ولا\s+)?غارات|تفاعل\s+مواد\s+كيميائي|(?:نتج|نتجت|ناتج\w*|ناجم\w*)\s+عن\s+حريق|لا\s+عن\s+(?:غار|اعتداء)|حريق\s+(?:نشب|اندلع)[^.]{0,80}?(?:أدى|ادى)\s+(?:إلى|الى)\s+(?:وقوع\s+)?(?:عدة\s+)?انفجار|(?:نجمت|نجم|نتجت)\s+عن\s+حريق|لم\s+(?:تكن|يكن)\s+هناك\s+(?:أي\s+|اي\s+)?غار|لا\s+صحة\s+(?:لل|ل)?(?:تقارير|أنباء|انباء|ما)\s+(?:\S+\s+){0,3}?(?:غار|ضرب)|لم\s+(?:ن|ي|ت)?(?:نفذ|شن|ينفذ|يشن)\w*\s+(?:أي\s+|اي\s+)?(?:غار|ضرب|هجوم)"))
-VEHICLE_HIT = re.compile(norm(r"(?<![\w])(?:ال)?(?:حافلة|حافله|باص|بوسطة|شاحنة|شاحنه)(?![\w])"))
+VEHICLE_HIT = re.compile(norm(r"(?<![\w])(?:[وبفل])?(?:ال)?(?:حافلة|حافله|باص|بوسطة|شاحنة|شاحنه)(?![\w])"))   # also 'بحافلة', 'والباص' (31 Dec)
 def same_incident(a, b):
     """two stored events that report ONE incident: close in time and place, and either the same kind (as build() merges new ones)
     or worded as the same story whatever the kind"""
