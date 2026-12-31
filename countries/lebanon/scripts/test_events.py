@@ -490,4 +490,5 @@ _z1 = {"type": "air", "t": "2026-12-30T21:36:03Z", "place": "زبقين", "lat":
 _z2 = dict(_z1, type="clash", t="2026-12-30T22:06:19Z", srcs=["الجديد"], src="الجديد", title="الجيش الإسرائيلي: استهدفنا فتحة نفق تابعة لحزب الله بالقرب من مسجد في بلدة زبقين جنوب لبنان")
 _ev = [dict(_z1, srcs=list(_z1["srcs"])), dict(_z2, srcs=list(_z2["srcs"]))]; E.consolidate(_ev)
 chk("'الجيش الإسرائيلي: استهدفنا فتحة نفق… في بلدة زبقين' half an hour after 'غارة إسرائيلية تستهدف وادي زبقين' is one air marker; another village stays separate (30 Dec)", len(_ev) == 1 and _ev[0]["type"] == "air" and not E.same_incident(_z1, dict(_z2, place="شقرا", lat=33.19, lon=35.48)))
+chk("'الجيش الإسرائيلي بالفيديو: هذا ما استهدفناه في طرابلس' (typed clash) is the Tripoli drone strike (31 Dec)", E.same_incident(_b3, dict(_b3, type="clash", t="2026-12-30T14:57:23Z", title="الجيش الإسرائيلي بالفيديو: هذا ما استهدفناه في طرابلس")))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)
