@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 44  # geocoder version: bump to re-validate every stored event on the next run
+GV = 45  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -961,7 +961,7 @@ def kind(text):
         if k == "smg" and SMG_REASON.search(text): continue
         if rx.search(text) and (need is None or need.search(text)) and not (no and no.search(text)): return k
     if TALK.search(text): return None
-    if re.search(r"(?:القوات|الجيش|قوات|ألوية|الوية|لواء)\s+(?:\S+\s+){0,3}?(?:تسيطر|سيطرت|يسيطر|تتقدم|تقدمت|يتقدم|تحرر|حررت|يحرر|تستعيد|استعادت|يستعيد)\s+(?:\S+\s+){0,2}?(?:على\s+)?(?:مواقع|موقع|مناطق|منطقة|قرى|قرية|جبل|تبة|مديرية|في)|(?:سيطرة|تقدم|تحرير|استعادة)\s+(?:ال)?(?:قوات|القوات|الجيش)\s+(?:\S+\s+){0,3}?(?:على|في)\s+(?:\S+\s+){0,2}?(?:ال)?(?:مواقع|موقع|مناطق|منطقة|قرى|مديرية|جبل)", text) and not re.search(r"(?:عقب|بعد|إثر|اثر)\s+(?:سيطرة|تقدم|تحرير|استعادة)", text): return "clash"   # 29 Dec: 'القوات الحكومية تسيطر على مواقع بمديرية ماوية شرق تعز' / 'تقدم القوات في عدد من المواقع بمنطقة الصوالحة' are field advances (fighting), they had no marker
+    if re.search(r"(?:القوات|الجيش|قوات|ألوية|الوية|لواء)\s+(?:\S+\s+){0,3}?(?:تسيطر|سيطرت|يسيطر|تتقدم|تقدمت|يتقدم|تحرر|حررت|يحرر|تستعيد|استعادت|يستعيد)\s+(?:\S+\s+){0,2}?(?:على\s+)?(?:مواقع|موقع|مناطق|منطقة|قرى|قرية|جبل|تبة|مديرية|معسكر|معسكرات|في)|(?:سيطرة|تقدم|تحرير|استعادة)\s+(?:ال)?(?:قوات|القوات|الجيش)\s+(?:\S+\s+){0,3}?(?:على|في)\s+(?:\S+\s+){0,2}?(?:ال)?(?:مواقع|موقع|مناطق|منطقة|قرى|مديرية|جبل)", text) and not re.search(r"(?:عقب|بعد|إثر|اثر)\s+(?:سيطرة|تقدم|تحرير|استعادة)", text): return "clash"   # 29 Dec: 'القوات الحكومية تسيطر على مواقع بمديرية ماوية شرق تعز' / 'تقدم القوات في عدد من المواقع بمنطقة الصوالحة' are field advances (fighting), they had no marker
     if AD_ACTIVE.search(text): return "drone"   # 'تفعيل الدفاعات الجوية في عدن': air defences engaging an incoming drone/missile
     for k, rx, need in T:
         if k == "drone" and NOT_DRONE.search(text) and not re.search(r"صاروخ|صواريخ|باليستي", text): continue
