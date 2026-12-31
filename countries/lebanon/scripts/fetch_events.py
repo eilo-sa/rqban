@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 72
+KEEP_H, GV = 72, 73
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -397,6 +397,10 @@ def same_incident(a, b):
     if a["place"] == b["place"] and dt <= 3 and {a["type"], b["type"]} <= {"air", "drone"} and any(re.search(norm(r"(?:تتبنى|تبنت|يتبنى|تبنى)\s+(?:ال)?(?:استهداف|غارة|غاره|ضربة|هجوم)"), norm(x.get("title", ""))) for x in (a, b)): return True   # 30 Dec: '"خطوات قبل الغارة".. اسرائيل تتبنى استهداف طرابلس' claims the bus strike already on the map
     # 30 Dec: 'غارة إسرائيلية تستهدف وادي زبقين' and half an hour later 'الجيش الإسرائيلي: استهدفنا فتحة نفق تابعة لحزب الله… في بلدة زبقين' (typed clash): the striker's account of the same strike
     if a["place"] == b["place"] and min(a.get("prec", 2), b.get("prec", 2)) >= 2 and dt <= 3 and {a["type"], b["type"]} <= {"air", "drone", "clash"} and len({a["type"], b["type"]} & {"air", "drone"}) >= 1 and a["type"] != b["type"] and any(re.search(norm(r"الجيش\s+(?:ال)?إسرائيلي[^:\n]{0,20}:\s*(?:\S+\s+){0,3}?(?:استهدفنا|استهدفناه|استهدفناها|هاجمنا|هاجمناه|ضربنا|قصفنا|أغرنا|اغرنا|دمرنا)"), norm(x.get("title", ""))) for x in (a, b)): return True
+    # 31 Dec: 'إصابات بين جنود الجيش خلال تفريقهم احتجاجات… في بيروت' (city point) and 'لحظة استهداف الجيش بقنبلة في شارع الحمرا وسقوط اصابات' minutes later: one riot told at city and at street level
+    if dt <= 2 and {a["type"], b["type"]} <= {"unrest", "clash", "boom", "blast"} and a["type"] != b["type"]:
+        gen, spec = (a, b) if (a.get("approx") or 0) > (b.get("approx") or 0) else (b, a)
+        if (gen.get("approx") or 0) >= 3 and gen.get("place") and gen.get("gov") and gen["place"] == gen["gov"] and spec.get("gov") == gen["gov"] and d <= (gen.get("approx") or 0) + 1 and all(re.search(norm(r"(?:ال)?جيش|قوى\s+(?:ال)?أمن|القوى\s+الأمنية"), norm(x.get("title", ""))) for x in (a, b)) and all(re.search(norm(r"إصاب|اصاب|جرحى|جريح|قنبلة"), norm(x.get("title", ""))) for x in (a, b)): return True
     if not (a["place"] == b["place"] or d < 3 or area): return False
     # a riot at a named place ('أتباع حزب الله يطلقون قنابل صوتية وأعيرة نارية بمحيط السراي') and the gunfire reported there later
     # ('سماع اطلاق نار مجددا في محيط السراي الحكومي') are one ongoing incident, not a riot marker plus a clash marker on the same spot
