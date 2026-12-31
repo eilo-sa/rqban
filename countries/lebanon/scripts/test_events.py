@@ -491,4 +491,5 @@ _z2 = dict(_z1, type="clash", t="2026-12-30T22:06:19Z", srcs=["الجديد"], s
 _ev = [dict(_z1, srcs=list(_z1["srcs"])), dict(_z2, srcs=list(_z2["srcs"]))]; E.consolidate(_ev)
 chk("'الجيش الإسرائيلي: استهدفنا فتحة نفق… في بلدة زبقين' half an hour after 'غارة إسرائيلية تستهدف وادي زبقين' is one air marker; another village stays separate (30 Dec)", len(_ev) == 1 and _ev[0]["type"] == "air" and not E.same_incident(_z1, dict(_z2, place="شقرا", lat=33.19, lon=35.48)))
 chk("'الجيش الإسرائيلي بالفيديو: هذا ما استهدفناه في طرابلس' (typed clash) is the Tripoli drone strike (31 Dec)", E.same_incident(_b3, dict(_b3, type="clash", t="2026-12-30T14:57:23Z", title="الجيش الإسرائيلي بالفيديو: هذا ما استهدفناه في طرابلس")))
+chk("'مناصرو حزب الله يقطعون شارع الحمرا الرئيسي أمام مصرف لبنان' is a road closure; a banking file stays off the map (31 Dec)", E.kind("مراسل الجديد: مناصرو حزب الله يقطعون شارع الحمرا الرئيسي أمام مصرف لبنان") == "road" and E.kind("حاكم مصرف لبنان: الهندسة المالية لن تتكرر") is None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

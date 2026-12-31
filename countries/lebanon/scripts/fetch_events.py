@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 68
+KEEP_H, GV = 72, 69
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -137,7 +137,7 @@ def kind(t):
     m = AFTER_BG.match(t)
     if m and len(t) - m.end() >= 10: t = t[m.end():]
     raw = t; t = UNIT_NAME.sub(" ", norm(t))   # 'خبير متفجرات من وحدة الشرطة القضائية فجّر قنبلة ألقاها محتجون': a unit's name is not a report or a statement
-    if NONSEC.search(t): return None
+    if NONSEC.search(re.sub(norm(r"(?:أمام|امام|قرب|عند|محيط|بمحيط|مقابل|قبالة)\s+(?:مبنى\s+|مبني\s+|مقر\s+)?مصرف\s+لبنان"), " ", t)): return None   # 31 Dec: 'يقطعون شارع الحمرا الرئيسي أمام مصرف لبنان': the bank only names where the road was closed
     if FUT_STMT.search(t): return None   # 'آيزنكوت: لن نستعجل في سحب القوات الاسرائيلية من غزة أو لبنان': an official's stated intention, not an incident
     if VENUE_STMT.search(t) or PARTY_STMT.search(t): return None   # 'البعريني من السرايا: نؤكد…', 'الكتائب: القرار الاتهامي… خطوة': a politician / party speaking, not an incident
     if PLANNED.search(t) and not LIVE_RX.search(t): return None
