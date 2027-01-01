@@ -1544,7 +1544,7 @@ const view={x:0,y:0,k:1};
 let V0={x:0,y:0,k:1},lvT=0,lvOn=false;
 function bx(){const [a,b]=P(BOX[0],BOX[3]),[c,d]=P(BOX[2],BOX[1]);return [a,b,c,d]}
 let MR=null;function mwr(){return MR||(MR=mw.getBoundingClientRect())}addEventListener('resize',()=>{MR=null});addEventListener('orientationchange',()=>{MR=null});
-function kMin(){if(!BOX)return base*.8;const r=mwr(),[a,b,c,d]=bx(),cov=Math.max(r.width/(c-a),r.height/(d-b));return cov}
+function kMin(){if(!BOX)return base*.8;const r=mwr(),[a,b,c,d]=bx(),cov=Math.max(r.width/(c-a),r.height/(d-b));return Math.min(cov,base)}
 function clampV(){if(!BOX||!mw)return;const r=mwr();if(!r.width)return;const [a,b,c,d]=bx(),k=view.k;const ax=(lo,hi,sz,v)=>{const w=(hi-lo)*k;return w<=sz?(sz-(lo+hi)*k)/2:Math.min(-lo*k,Math.max(sz-hi*k,v))};let vh=r.height;try{if(mq.matches)vh=Math.min(r.height,viewH())}catch(e){}view.x=ax(a,c,r.width,view.x);view.y=ax(b,d,vh,view.y)}
 let LQ=0;function live(){if(LQ)return;LQ=requestAnimationFrame(()=>{LQ=0;liveNow()})}
 function liveNow(){document.documentElement.classList.add('mv');clampV();gpPos();if(!lvOn){lvOn=true;svg.style.willChange='transform';svg.style.transformOrigin='0 0'}const r=view.k/V0.k;svg.style.transform=`translate(${(view.x-r*V0.x).toFixed(2)}px,${(view.y-r*V0.y).toFixed(2)}px) scale(${r.toFixed(5)})`;const _n=performance.now();if(_n-(liveNow.t||0)>120){liveNow.t=_n;$('hudz').textContent=`ZOOM x${view.k.toFixed(2)} · GRID 1°`;sclUpd()}clearTimeout(lvT);lvT=setTimeout(commit,160)}
