@@ -755,7 +755,7 @@ function tour(){clearTimeout(TT);if(!LIVE||busy)return;const L=ranked().filter(r
  }
 function rest(){busy=false;cur=null;ping=null;$('lvc').classList.remove('on');$('lvq').textContent=waitTxt()}
 function next(){if(!LIVE)return;clearTimeout(TT);const it=Q.shift();if(!it){rest();return}
- busy=true;cur=it;ping=null;$('lvc').classList.remove('on');const R=REG[it.i];$('lvq').textContent=it.n+' · '+it.kind;try{SFX.whoosh&&SFX.whoosh()}catch(_){}
+ busy=true;cur=it;ping=null;$('lvc').classList.remove('on');const R=REG[it.i];$('lvq').textContent=it.n+' · '+it.kind;
  const onS=(()=>{const p=FP&&FP([it.lo,it.la]);return p&&p[0]>40&&p[0]<gw-40&&p[1]>90&&p[1]<gh-220})(),zz=Math.max(FV.s*Math.PI/180,zr(R)[0]*.55),fly=(cb)=>it.auto&&onS?cb():flyTo(it.lo,it.la,it.auto?FV.s*Math.PI/180:zz,1100,cb);
  fly(()=>{if(!LIVE)return;ping={lo:it.lo,la:it.la,t:performance.now(),pl:it.kind.split(' · ')[1]||''};if(it.isNew){const o=$('lvo');o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash')}try{SFX.ping&&SFX.ping()}catch(_){}card(it);
   $('lvq').textContent=Q.length?'التالي: '+Q[0].n+' · '+Q[0].kind.split(' · ')[0]:HINT;
@@ -801,14 +801,14 @@ let PT=null;
 function dayTxt(){const d=new Date(),o={timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric'};try{
  return '<b>'+d.toLocaleDateString('ar-SA-u-nu-latn-ca-gregory',{...o,weekday:'long'})+'</b> · '+d.toLocaleDateString('ar-SA-u-nu-latn-ca-islamic-umalqura',o)}catch(_){return ''}}
 function hdt(){const e=$('hdt');if(e)e.innerHTML=dayTxt()}hdt();setInterval(hdt,60000);
-function liveOn(){if(LIVE)return;LIVE=true;window.RQLIVE=true;$('mapw').classList.add('live');$('lvo').classList.add('on');RSEL=-1;clearTimeout(RTM);document.querySelectorAll('#rgd .rgc').forEach(b=>b.classList.remove('sel'));
+function liveOn(){if(LIVE)return;LIVE=true;try{AMB.stop()}catch(_){}/* owner, 2 Jan: no continuous background music in the overview; event sounds stay */window.RQLIVE=true;$('mapw').classList.add('live');$('lvo').classList.add('on');RSEL=-1;clearTimeout(RTM);document.querySelectorAll('#rgd .rgc').forEach(b=>b.classList.remove('sel'));
  gAnim=0;gAuto=false;gV=[0,0];const R0=REST();FV={lo:R0.lo,la:R0.la,s:PPD(R0.ppd)};
  dock();Q=[];cur=null;busy=false;fseq=-1;feed();
  const now=Date.now(),first=[];ranked().forEach(r=>{ACT[r.slug].ev.filter(x=>now-Date.parse(x.t)<LV_MIN*6e4).forEach(x=>first.push(evItem(r,x,false)))});
  busy=false;$('lvq').textContent=HINT;setTimeout(lvfh,50);
  PT=setInterval(()=>{refresh().then(dock);feed()},20000);try{rqTrack('live_on')}catch(_){}}
 function liveOff(){if(!LIVE)return;try{ltvClose()}catch(_){}LIVE=false;window.RQLIVE=false;clearTimeout(T1);clearTimeout(TT);clearInterval(PT);Q=[];ping=null;busy=false;gAnim=0;$('lvc').classList.remove('on');$('lvo').classList.remove('on');$('mapw').classList.remove('live');
- gRot=[-FV.lo,-12,0];gScale=0;gAuto=true;rgNone()}
+ gRot=[-FV.lo,-12,0];gScale=0;gAuto=true;rgNone();try{AMB.start()}catch(_){}}
 
 // owner, 2 Jan: an interactive overview — pinch and buttons to zoom, a preview on hover, and the live channels beside the map
 const LVZ=(f,cx,cy)=>{const s1=Math.max(PPD(2),Math.min(PPD(260),FV.s*f));if(cx!=null&&FP){const a=FP.invert([cx,cy]);FV={...FV,s:s1};FP.center([FV.lo,FV.la]).scale(FV.s).translate([gw/2,gh*.5]);const b=FP.invert([cx,cy]);if(a&&b)FV={...FV,lo:FV.lo+(a[0]-b[0]),la:Math.max(-60,Math.min(72,FV.la+(a[1]-b[1])))}}else FV={...FV,s:s1}};
