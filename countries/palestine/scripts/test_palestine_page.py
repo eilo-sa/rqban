@@ -7,14 +7,14 @@ s = open(os.path.join(ROOT, "countries/palestine/index.html"), encoding="utf-8")
 bad = []
 def chk(n, c):
     if not c: bad.append(n)
-chk("title", "<title>خرائط رقبان | فلسطين المحتلة" in s)
+chk("title", "<title>خرائط رقبان | الاحتلال الإسرائيلي" in s)
 chk("own room key", '(yemen|lebanon|iran|sudan|palestine)' in s and '||"palestine"' in s)
 chk("show2 off", "/lebanon|iran|sudan|palestine/i.test(location.pathname))return false" in s)
 chk("sides", 'hou:{n:"الاحتلال",c:"#7dd3fc"}' in s and 'gov:{n:"فلسطين (الضفة الغربية وقطاع غزة)",c:"#22c55e"}' in s)   # owner 22 Dec: Palestine green, the occupier light blue
 chk("zones on", "zones:true" in s and "السيطرة الميدانية" in s)
 chk("no houthi wording", "الحوثي" not in s and "الحكومة الشرعية" not in s)
 chk("no militia flag", "HBD=''" in s)
-chk("pixel flag", "علم فلسطين" in s and "const FLG=PXF(" in s)
+chk("pixel flag (owner, 2 Jan: the occupation flag)", "علم الاحتلال الإسرائيلي" in s and "const FLG=PXF(" in s)
 chk("no demo satellites live", "function seedDemo(){if(EMBED)return;" in s)
 chk("no sample headlines live", "if(EMBED)NEWS=[];" in s)
 chk("state count", s.count('"n":"') >= 8)

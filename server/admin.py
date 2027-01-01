@@ -689,9 +689,9 @@ try:
 except Exception:  # keeps the dashboard alive even if the module is missing
     _wp = None
 PUSH_DEF = {"on": True, "events": True, "breaking": True, "kinds": [], "per_hour": 150, "country": "yemen"}
-_CNAME = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران", "sudan": "السودان", "palestine": "فلسطين المحتلة", "iraq": "العراق"}
+_CNAME = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران", "sudan": "السودان", "palestine": "الاحتلال الإسرائيلي", "iraq": "العراق"}
 _FLAG = {"yemen": "\U0001F1FE\U0001F1EA", "lebanon": "\U0001F1F1\U0001F1E7", "iran": "\U0001F1EE\U0001F1F7", "sudan": "\U0001F1F8\U0001F1E9",
-         "palestine": "\U0001F1F5\U0001F1F8", "iraq": "\U0001F1EE\U0001F1F6"}
+         "palestine": "\U0001F1EE\U0001F1F1", "iraq": "\U0001F1EE\U0001F1F6"}
 _KIND_AR = {"air": "غارة جوية", "mis": "صاروخ", "drn": "مسيّرة", "drone": "مسيّرة", "shl": "قصف مدفعي", "clash": "اشتباكات", "cas": "ضحايا مدنيون",
             "int": "اعتراض / إسقاط", "sea": "حادث بحري", "naval": "حادث بحري", "seize": "احتجاز أو صعود على سفينة", "evac": "إنذار إخلاء", "gnss": "تشويش على الملاحة", "strike": "ضربة جوية أو صاروخية", "intercept": "اعتراض / دفاع جوي",
             "blast": "انفجار", "fire": "حريق", "protest": "احتجاج", "security": "حدث أمني", "outage": "انقطاع خدمات", "mov": "تحرك عسكري", "hum": "مساعدات وإغاثة", "wat": "مياه وخدمات", "boom": "دوي انفجارات — السبب غير معروف", "gen": "حدث"}

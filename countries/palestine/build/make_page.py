@@ -27,13 +27,14 @@ def line(prefix, new): rex(r"(?m)^" + re.escape(prefix) + r".*$", new, flags=0)
 
 # ---------------------------------------------------------------- head / header
 DESC = "خريطة فلسطين المحتلة التفاعلية من خرائط رقبان: غزة والضفة الغربية والداخل المحتل، انتشار جيش الاحتلال في غزة والأحداث الميدانية من مصادر إعلامية موثوقة، على مدار الساعة."
-rep("<title>خرائط رقبان | اليمن · RQBAN MAPS</title>", "<title>خرائط رقبان | فلسطين المحتلة · RQBAN MAPS</title>")
+rep("<title>خرائط رقبان | اليمن · RQBAN MAPS</title>", "<title>خرائط رقبان | الاحتلال الإسرائيلي · RQBAN MAPS</title>")
 _i, _j = s.index("<!--seo-->"), s.index("<!--/seo-->") + len("<!--/seo-->\n")
 s = s[:_i] + ('<!--seo-->\n<meta name="description" content="%s">\n<link rel="canonical" href="https://rqban.app/palestine/">\n<meta property="og:type" content="website">\n<meta property="og:site_name" content="خرائط رقبان">\n<meta property="og:locale" content="ar_SA">\n<meta property="og:title" content="خرائط رقبان | إيران">\n<meta property="og:description" content="%s">\n<meta property="og:url" content="https://rqban.app/palestine/">\n<meta property="og:image" content="https://rqban.app/icon-512-v2.png">\n<meta name="twitter:card" content="summary">\n<meta name="twitter:title" content="خرائط رقبان | إيران">\n<meta name="twitter:description" content="%s">\n<!--/seo-->\n' % (DESC, DESC, DESC)) + s[_j:]
 line('<meta name="claude:search"', '<meta name="claude:search" content="RQBAN MAPS: dark operations map of occupied Palestine: Gaza, the West Bank and the 1948 lands, the occupation army deployment in Gaza, events from trusted sources.">')
 rep("var pg=/\\/yemen(\\/|$)/.test(location.pathname)?'yemen':'home';", "var pg=/\\/palestine(\\/|$)/.test(location.pathname)?'palestine':'home';")
 rep("// YEMEN THEATER", "// PALESTINE THEATER")
-rep("<h1>غرفة عمليات اليمن</h1>", "<h1>غرفة عمليات فلسطين</h1>")
+rep("<h1>غرفة عمليات اليمن</h1>", "<h1><span class=\"h1p\">غرفة عمليات </span>الاحتلال الإسرائيلي</h1>")
+rep("</head>", "<style>@media(max-width:480px){header .ttl h1 .h1p{display:none}}</style></head>")  # the longer room name fits on a phone
 rep('<span><i></i>ADS-B</span><span><i></i>AIS</span>', '')
 rex(r' <button class="sbtn shwb" id="shwb".*?</button>\n', "\n")
 rep('aria-label="خريطة اليمن ومناطق السيطرة"', 'aria-label="خريطة فلسطين المحتلة"')
@@ -90,7 +91,7 @@ rep("const GR=[['من الفضاء',['hires','nlight','tcolor']],['الميدا�
 
 # ---------------------------------------------------------------- two sides: the army (gov) and the RSF militia (hou), with zones
 line("const FAC=", 'const FAC={hou:{n:"الاحتلال",c:"#7dd3fc"},gov:{n:"فلسطين (الضفة الغربية وقطاع غزة)",c:"#22c55e"},stc:{n:"",c:"#f59e0b"},aq:{n:"",c:"#a855f7"},con:{n:"",c:"url(#hatch)"}};')
-rep("const FLG=PXF((x,y)=>y<2?'#e11d2e':y<4?'#f1f5f3':'#3b403e','علم اليمن'),", "const FLG=PXF((x,y)=>x<=[0,1,3,3,1,0][y]?'#ce1126':y<2?'#3b403e':y<4?'#f1f5f3':'#007a3d','علم فلسطين'),")
+rep("const FLG=PXF((x,y)=>y<2?'#e11d2e':y<4?'#f1f5f3':'#3b403e','علم اليمن'),", "const FLG=PXF((x,y)=>(y===1||y===6)?'#0038b8':((y===2||y===5)&&x===5)||((y===3||y===4)&&x>=3&&x<=7&&!(x===5&&false))?'#0038b8':'#f1f5f3','علم الاحتلال الإسرائيلي',11,8),")
 rep("h+=lgSec('◩','السيطرة الميدانية',lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'حسب الخريطة المرجعية المعتمدة','zones','.cz')", "h+=lgSec('◩','السيطرة الميدانية',lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'"+G["zsrc"]+"','zones','.cz')")
 rex(r'<div class="mod"><h3>السيطرة حسب المحافظة <span class="tag rl">الخريطة المرجعية</span></h3>',
     '<div class="mod"><h3>المناطق <span class="tag rl">غزة: الخريطة المرجعية</span></h3>')
