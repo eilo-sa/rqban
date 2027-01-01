@@ -65,7 +65,7 @@ G = [
 PFX = r"(?<![\w])(?:و|ف)?(?:ب|ل|لل|ك)?"
 G = [(re.compile(PFX + "(?:" + p + r")(?![\w])"), n, la, lo, lv) for p, n, la, lo, lv in G]
 
-ATTACK = r"هجوم|هجمات|استهداف|استهدف|يستهدف|تستهدف|اعتراض|اعترض|إصابة|أصيبت|انفجار|حادث|حادثة|اختطاف|احتجاز|قرصنة|ضربة|إطلاق|أطلق"
+ATTACK = r"تدمير|دمرت|دمر|إغراق|أغرقت|هجوم|هجمات|استهداف|استهدف|يستهدف|تستهدف|اعتراض|اعترض|إصابة|أصيبت|انفجار|حادث|حادثة|اختطاف|احتجاز|قرصنة|ضربة|إطلاق|أطلق"
 T = [
  ("sea",   re.compile(r"(?:سفينة|سفن|ناقلة|ناقلات|زورق|زوارق|قارب|قوارب|خفر السواحل|بحارة|طاقم|ملاحة)"), re.compile(ATTACK)),
  ("drone", re.compile(r"مسيّرة|مسيرة|مسيرات|مسيّرات|مسيرتان|مسيرتين|مسيّرتان|مسيّرتين|صاروخان|صاروخين|طائرة بدون طيار|صاروخ|صواريخ|باليستي|بالستي|مقذوف"), None),
@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 53  # geocoder version: bump to re-validate every stored event on the next run
+GV = 54  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
