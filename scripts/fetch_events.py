@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 50  # geocoder version: bump to re-validate every stored event on the next run
+GV = 51  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -1063,7 +1063,9 @@ def _front(t):
     return (m.group(1), re.sub(r"^(?:ال)|[.،,]$", "", m.group(2))) if m else None
 def _named_site(t):
     """a named mosque / school / hospital the text gives ('مسجد عقبة بن نافع' = 'جامع عقبة بن نافع')"""
-    return {norm(m) for m in re.findall(r"(?<![\w])(?:ال)?(?:مسجد|جامع|مدرسة|مدرسه|مستشفى|مستشفي)\s+[\"«“']?((?:ال)?[ء-ي]{3,}(?:\s+(?:بن|ابن|أبو|ابو)\s+[ء-ي]{3,})?)", t) if not re.match(r"(?:ال)?(?:مدين|منطق|حي|قري|بلد)", m)}
+    s = {norm(m) for m in re.findall(r"(?<![\w])(?:ال)?(?:مسجد|جامع|مدرسة|مدرسه|مستشفى|مستشفي)\s+[\"«“']?((?:ال)?[ء-ي]{3,}(?:\s+(?:بن|ابن|أبو|ابو)\s+[ء-ي]{3,})?)", t) if not re.match(r"(?:ال)?(?:مدين|منطق|حي|قري|بلد)", m)}
+    if re.search(r"(?:ال)?مصلين|صلاة\s+الجمعة", t): s.add("__prayer__")   # 1 Jan: 'استهدفت مصلين في تعز' is the strike on the mosque 'أثناء صلاة الجمعة'
+    return s
 def _hoods(t):
     """the named neighbourhoods a text gives ('حي أم القرى'), not a generic 'حي سكني'"""
     return {norm(m) for m in re.findall(r"(?<![\w])حي\s+[\"«“']?((?:ال)?[ء-ي]{2,}(?:\s+(?:ال)?[ء-ي]{3,})?)", t) if not re.match(r"سكن|مدني|شعبي|كامل|بأكمله", m)}

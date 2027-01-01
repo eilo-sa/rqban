@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 78
+KEEP_H, GV = 72, 79
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -102,6 +102,7 @@ STMT_1P = re.compile(norm(r"(?:تدابير|اجراءات|إجراءات|عمل
 RETRO = re.compile(norm(r"^بعد\s+(?:\S+\s+){1,4}?(?:امس|أمس)(?![\w])"))
 TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|حلقة الليلة|الليلة في|عبر برنامج|في برنامج|ببرنامج)\s+[\x22«“]|(?:برنامج|حلقة)\s+[\x22«“][^\x22»”]{2,40}[\x22»”]\s+(?:مع|الليلة|عند|عبر)"))
 def kind(t):
+    if re.search(norm(r"(?:يتوعد|تتوعد|توعد|يهدد|تهدد|هدد|يلوح|تلوح)\s+(?:\S+\s+){0,2}?(?:ب)?(?:استمرار|مواصلة|تصعيد|المزيد)"), norm(t)): return None   # 1 Jan: 'حزب الله يتوعد باستمرار الاحتجاجات خلال عام 2027': a threat, not an incident
     if re.search(norm(r"(?:\.{2,}|…)\s*و?\s*(?:ال)?(?:جيش|حكومة|رئيس|وزير|قيادة)\S*(?:\s+\S+){0,2}?\s+(?:يحذر|تحذر|يتوعد|تتوعد|يؤكد|تؤكد|يعلق|تعلق|يرد|ترد|يدين|تدين)"), norm(t)): return None   # 1 Jan: 'إصابة 24 عسكريا باحتجاجات بيروت.. والجيش اللبناني يحذر': a recap headline, not a new incident
     if re.search(norm(r"(?<![\w])(?:ب)?(?:أمس|امس|الأمس|الامس)(?![\w])|الليلة\s+الماضية|ليل(?:ة)?\s+(?:أمس|امس|رأس\s+السنة)"), norm(t)) and re.search(norm(r"(?:ال)?احتجاجات|(?:ال)?تظاهرات|أعمال\s+(?:ال)?شغب|اعمال\s+(?:ال)?شغب"), norm(t)) and not re.search(norm(r"(?<![\w])(?:الآن|الان|حاليا|حالياً|اليوم)(?![\w])"), norm(t)): return None   # 1 Jan: 'الجيش اللبناني: الاحتجاجات تصاعدت أمس وشملت قطع طرقات… وامتدت إلى طريق المطار' / 'إصابة 24 جنديا… خلال الاحتجاجات في بيروت أمس': a review of last night's protests, already on the map
     if re.search(norm(r"(?:الذين|اللذين|الذي|التي)\s+(?:أصيبوا|اصيبوا|أصيب|اصيب|جرحوا|سقطوا|قتلوا|قضوا)\s+(?:خلال|في|جراء|أثناء|اثناء)\s+(?:ال)?(?:احتجاج|اشتباك|مواجه|شغب|غار|قصف|انفجار)|^\s*بعد\s+(?:ال)?(?:احتجاجات|اشتباكات|مواجهات|أحداث|احداث)\s+\S+\s*(?:\.{2,}|…)"), norm(t)): return None   # 1 Jan: 'بعد احتجاجات بلس.. وزير الصحة… الأوضاع الصحية للعسكريين الذين أصيبوا خلال الاحتجاجات': a follow-up of last night's riot
@@ -407,7 +408,7 @@ def same_incident(a, b):
     if not (a["place"] == b["place"] or d < 3 or area): return False
     # a riot at a named place ('أتباع حزب الله يطلقون قنابل صوتية وأعيرة نارية بمحيط السراي') and the gunfire reported there later
     # ('سماع اطلاق نار مجددا في محيط السراي الحكومي') are one ongoing incident, not a riot marker plus a clash marker on the same spot
-    if a["place"] == b["place"] and min(a.get("prec", 2), b.get("prec", 2)) >= 2 and dt < 6 and {a["type"], b["type"]} in ({"unrest", "clash"}, {"unrest", "boom"}): return True
+    if (a["place"] == b["place"] or d < .5) and min(a.get("prec", 2), b.get("prec", 2)) >= 2 and dt < 6 and {a["type"], b["type"]} in ({"unrest", "clash"}, {"unrest", "boom"}): return True   # 1 Jan: 'الحمرا' and 'شارع الحمرا' are two spellings 100 m apart
     if {a["type"], b["type"]} == {"unrest", "fire"} and d < 3 and dt < 6 and min(a.get("prec", 2), b.get("prec", 2)) >= 2:   # 'مناصرو حزب الله يحرقون شجرة الميلاد وسط بيروت' and 'مشاهد… اشتعال النيران في شجرة الميلاد بساحة الشهداء': one act, one marker
         from dedupe import tokens
         if len((tokens(a["title"]) & tokens(b["title"])) - tokens(a["place"]) - tokens(b["place"])) >= 3: return True
