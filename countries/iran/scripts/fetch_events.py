@@ -22,6 +22,27 @@ def merge_runs(ev):
                     if s_ and s_ not in o["srcs"]: o["srcs"].append(s_)
                 break
         else: out.append(e)
+    # «دوي انفجار في بندر عباس» then «مشاهد للحظة الانفجار في بندر عباس» 19 min later: the sound is explained by the blast / strike / sea report at the same place (1 Jan)
+    for b in [e for e in out if e["type"] == "boom"]:
+        for o in out:
+            if o is not b and o["type"] in ("blast", "strike", "naval", "fire", "intercept") and o["place"] == b["place"] and abs((_ts(o) - _ts(b)).total_seconds()) <= 7200:
+                for s_ in b.get("srcs") or []:
+                    if s_ and s_ not in o["srcs"]: o["srcs"].append(s_)
+                if _ts(b) < _ts(o): o["t"] = b["t"]
+                out.remove(b); break
+    # 1 Jan: the navy's «حرائق في ناقلتي نفط… إثر اصطدامهما بألغام… شرقي مضيق هرمز» and two hours later the IRGC's «حرائق بناقلتي نفط إثر اصطدامهما بألغام
+    # شرقي مضيق هرمز وشمال جزيرة أم الغنم» were one mine incident on two pins 25 km apart
+    i = 0
+    while i < len(out):
+        a = out[i]; j = i + 1
+        while j < len(out):
+            b = out[j]
+            if a["type"] == b["type"] == "naval" and abs((_ts(a) - _ts(b)).total_seconds()) < DUP_H * 3600 and abs(a["lat"] - b["lat"]) < .5 and abs(a["lon"] - b["lon"]) < .5 and all(re.search(r"لغم|ألغام|الغام|بلغم|بألغام|بالغام", x.get("title", "")) for x in (a, b)):
+                for s_ in b.get("srcs") or []:
+                    if s_ and s_ not in a["srcs"]: a["srcs"].append(s_)
+                del out[j]
+            else: j += 1
+        i += 1
     return out
 # page icon types (the page's TYP): the rules' neutral kinds
 TYPE = {"strike": "strike", "intercept": "intercept", "blast": "blast", "fire": "fire", "protest": "protest", "security": "security", "outage": "outage", "naval": "naval", "seize": "seize", "gnss": "gnss", "mov": "mov", "boom": "boom"}
