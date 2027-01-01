@@ -25,5 +25,8 @@ chk("deployment", K("قيادة قوات الشرطة الاتحادية في ا
 chk("threat is not an event", K("كتائب حزب الله في العراق تهدد ب عواقب وخيمة إذا تعرضت عناصرها للضرر") is None)
 chk("two tankers targeted off basra", K("مكتب القائد العام للقوات المسلحة العراقية: استهداف ناقلتي نفط بالمياه الإقليمية العراقية جنوب ميناء البصرة") == "naval")
 chk("committee on ship attacks is not an event", K("بيان حكومي عراقي: تشكيل لجنة برئاسة مستشار الأمن القومي للتحقيق في الجهات التي تستهدف السفن العراقية") is None)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
+import iq_common as IC
+chk("ticker: «قائمة» is not the town «القائم»; «القائم» and «العراقية» still are Iraq (1 Jan)", not IC.KEY.search(IC._nz('صحيفة "واشنطن بوست" عن مسؤولين أميركيين: "منشأة جبل الفأس" ضمن قائمة الأهداف الأميركية في إيران.')) and IC.KEY.search(IC._nz("قصف قرب مدينة القائم غرب الأنبار")) and IC.KEY.search(IC._nz("الحكومة العراقية تعلن")))
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")
