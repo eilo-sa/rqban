@@ -30,6 +30,14 @@ def merge_runs(ev):
                     if s_ and s_ not in o["srcs"]: o["srcs"].append(s_)
                 if _ts(b) < _ts(o): o["t"] = b["t"]
                 out.remove(b); break
+    # 1 Jan: «صورة متداولة للانفجارات في مدينة مشهد» then «مقاتلة استهدفت مبنى… في مشهد»: the explosions seen are the strike at the same place
+    for b in [e for e in out if e["type"] == "blast"]:
+        for o in out:
+            if o is not b and o["type"] == "strike" and o["place"] == b["place"] and abs((_ts(o) - _ts(b)).total_seconds()) <= 7200:
+                for s_ in b.get("srcs") or []:
+                    if s_ and s_ not in o["srcs"]: o["srcs"].append(s_)
+                if _ts(b) < _ts(o): o["t"] = b["t"]
+                out.remove(b); break
     # 1 Jan: the navy's «حرائق في ناقلتي نفط… إثر اصطدامهما بألغام… شرقي مضيق هرمز» and two hours later the IRGC's «حرائق بناقلتي نفط إثر اصطدامهما بألغام
     # شرقي مضيق هرمز وشمال جزيرة أم الغنم» were one mine incident on two pins 25 km apart
     i = 0

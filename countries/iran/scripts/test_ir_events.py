@@ -87,5 +87,9 @@ chk("two reports of one mine incident 25 km apart = one pin; a different ship hi
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
 import ir_common as IRC
 chk("ticker: Pakistan's «بلوشستان» is not Iran; «سيستان وبلوشستان» and «قم» still are (1 Jan)", not IRC.KEY.search(IRC._nz("الجيش الباكستاني: مقتل 45 مسلحا و23 جنديا في اشتباكين منفصلين في إقليمي بلوشستان وخيبر بختون خوا")) and IRC.KEY.search(IRC._nz("هجوم مسلح في محافظة سيستان وبلوشستان")) and IRC.KEY.search(IRC._nz("انفجار في مدينة قم")) and not IRC.KEY.search(IRC._nz("قمة الدوحة تبحث الأمن الإقليمي")))
+chk("a fighter jet hitting a building / a residential area hit with fires is a strike (1 Jan)", K("إعلام إيراني: مقاتلة استهدفت مبنى في شارع طبرسي في مشهد") == "strike" and K("التلفزيون الإيراني: استهداف منطقة سكنية في مدينة مشهد ونشوب حرائق في 3 مبان") == "strike")
+chk("«الضربة في مشهد كانت محاولة اغتيال» says what a strike was, not a new one (1 Jan)", K("أكسيوس عن مصدرين: الضربة في مشهد كانت محاولة اغتيال نفذتها إسرائيل ضد قيادي إيراني رفيع") is None and K("غارات جوية تستهدف موقعا قرب أصفهان") == "strike")
+_m = F.merge_runs([_b("1", "2027-01-01T22:28:00Z", "blast", "مشهد", 36.3, 59.6, "صورة متداولة للانفجارات في مدينة مشهد"), _b("2", "2027-01-01T22:41:00Z", "strike", "مشهد", 36.3, 59.6, "مقاتلة استهدفت مبنى في مشهد")])
+chk("the explosions seen then the strike at the same place = one pin (1 Jan)", len(_m) == 1 and _m[0]["type"] == "strike" and _m[0]["t"].startswith("2027-01-01T22:28"))
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")
