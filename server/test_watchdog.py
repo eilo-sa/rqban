@@ -37,6 +37,10 @@ open(wk + "/audit.json", "w").write(stamp(60)); open(wk + "/lebanon/audit.json",
 check(not any(k.startswith("audit:") for k in w2.problems()), "fresh audits: no problem")
 open(wk + "/audit.json", "w").write(stamp(76 * 60))
 pr = w2.problems(); check("audit:yemen" in pr and "audit:lebanon" not in pr, "Yemen audit stalled 76 min: flagged")
+open(wk + "/lebanon/audit.json", "w").write(stamp(11 * 60)); check("audit:lebanon" in w2.problems(), "a room without its interval: the default 10-min limit")
+w3 = W.Watchdog(dict(c2, audit_every=lambda sl: 600 if sl == "lebanon" else 120), send=lambda m: None, now=lambda: T[0], fetch=fetch)
+check("audit:lebanon" not in w3.problems(), "1 Jan: a room auditing every 10 min is not stalled at 11 min (no needless platform restart)")
+open(wk + "/lebanon/audit.json", "w").write(stamp(23 * 60)); check("audit:lebanon" in w3.problems(), "the same room stalled 23 min (two intervals missed): flagged")
 os.remove(wk + "/lebanon/audit.json"); check("audit:lebanon" in w2.problems(), "missing audit: flagged")
 # the second reader (Claude Haiku): only watched when a key is set; an error code or a stale summary is a problem
 os.environ.pop("ANTHROPIC_API_KEY", None)

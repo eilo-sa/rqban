@@ -144,7 +144,12 @@ class Watchdog:
                     up = json.load(open(os.path.join(c["work"], rel), encoding="utf-8")).get("updated", "")
                     age = (t - (time.mktime(time.strptime(up, "%Y-%m-%dT%H:%M:%SZ")) - time.timezone)) / 60
                 except Exception: age = None
-                if age is None or age > (AUDIT_MAX if slug == "yemen" else ROOM_AUDIT_MAX): out["audit:" + slug] = "مدقق خريطة %s متوقف%s" % (slug, "" if age is None else " منذ %d دقيقة" % age) + self.cause("audit_map.py" if slug == "yemen" else slug + "/audit_map.py")
+                # 1 Jan 2027: Lebanon audits every 10 min (its lane), so a fixed 10-min limit flagged it — and restarted the whole platform — several times a day.
+                # A room's limit is two of its own audit intervals plus 2 min, never below the default
+                try: every = float((c.get("audit_every") or (lambda s: 0))(slug) or 0)
+                except Exception: every = 0
+                mx = AUDIT_MAX if slug == "yemen" else max(ROOM_AUDIT_MAX, 2 * every / 60 + 2)
+                if age is None or age > mx: out["audit:" + slug] = "مدقق خريطة %s متوقف%s" % (slug, "" if age is None else " منذ %d دقيقة" % age) + self.cause("audit_map.py" if slug == "yemen" else slug + "/audit_map.py")
         if c.get("work") and t - started > grace and os.environ.get("ANTHROPIC_API_KEY"):   # the second reader (Claude Haiku) must keep reading
             ERR = {"auth": "مفتاح Anthropic غير صالح أو انتهت صلاحيته", "credit": "نفد رصيد Anthropic (اشحن من console.anthropic.com)",
                    "permission": "مفتاح Anthropic لا يملك الصلاحية", "sdk": "مكتبة Anthropic غير مثبتة على السيرفر"}

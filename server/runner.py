@@ -605,6 +605,7 @@ if __name__ == "__main__":
         import watchdog as _wd
         WD = _wd.start({"lanes": lambda: list(LANES) + [slug + "-" + n for slug, c in NEW_COUNTRIES.items() for n in c["lanes"]],
                    "last_ok": lambda: LAST_OK, "started": time.time(), "feed_on": enabled, "countries": lambda: list(NEW_COUNTRIES),
+                   "audit_every": lambda sl: next((iv for sc, iv, _ in ((NEW_COUNTRIES.get(sl) or {}).get("lanes") or {}).get("audit") or [] if sc == "audit_map.py"), 0),
                    "country_on": country_on, "country_feed_on": country_feed_on, "www": WWW, "work": WORK, "restart": lambda: os._exit(0), "revive": start_lane, "last_err": lambda: LAST_ERR,
                    "pages": lambda: ["index.html"] + [slug + "/index.html" for slug in list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)]],
                    "data": lambda: [slug + "/data/breaking.json" for slug in list(COUNTRIES) + [s for s in NEW_COUNTRIES if country_on(s)]]})
