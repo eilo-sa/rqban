@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 51  # geocoder version: bump to re-validate every stored event on the next run
+GV = 52  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -932,6 +932,7 @@ ARMY_FOOTAGE = re.compile(r"(?:الجيش|القوات|المقاومة|الإع
 PARTY_FOOTAGE = re.compile(r"(?:مشاهد|لقطات|فيديو|مقطع|صور)\S*\s+(?:\S+\s+){0,3}?(?:نشر|نشره|نشرها|نشرته|بث|بثه|بثها|بثته|يبث|تبث|ينشر|تنشر)\s+(?:ال)?(?:مركز الإعلامي|المركز الاعلامي|الإعلام الحربي|الاعلام الحربي)")
 def kind(text):
     if SUMMARY.search(text): return None
+    if re.search(r"(?:خلال|طوال|على مدار)\s+(?:شهر\s+)?(?:يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|اكتوبر|نوفمبر|ديسمبر|كانون|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين|الشهر\s+الماضي|العام\s+الماضي)", text): return None   # 1 Jan: 'محافظ تعز: المحافظة تعرضت خلال ديسمبر لتصعيد… إغلاق منفذ الضباب…': a month's review, not an incident
     if re.search(r"(?<![\w])(?:ب)?(?:الأمس|الامس)(?![\w])|(?:يوم|مساء|صباح|ظهر)\s+(?:أمس|امس)(?![\w])", text) and re.search(r"ضحايا|قتلى|قتيل|جرحى|جريح|مصاب|إصابة|اصابة|شهداء", text) and not re.search(r"ارتفاع\s+(?:عدد|حصيلة)|حصيلة\s+جديدة|(?<![\w])اليوم(?![\w])", text): return None   # 31 Dec: 'محافظ تعز: 16 طفلا و 8 نساء ضمن ضحايا القصف الحوثي على حي "أم القرى" بالأمس': the toll of yesterday's strike already on the map
     if re.search(r"(?:انتقلت|انتقل|دخلت|دخل)\s+(?:إلى|الى)\s+مرحلة\s+(?:جديدة|أخطر|اخطر)|مرحلة\s+جديدة\s+من\s+(?:ال)?(?:حصار|تصعيد|استهداف)", text): return None   # 31 Dec: 'محافظ تعز: ميليشيا الحوثي انتقلت إلى مرحلة جديدة من الحصار والاستهدافات': an assessment, not one incident
     if re.match(r"\s*(?:استمرار|تواصل|تتواصل|تستمر)\s+(?:ال)?(?:مواجهات|معارك|اشتباكات|المعارك|المواجهات)\s+(?:في|ب)\s*\S+\s*(?:\.{2,}|…)", text): return None   # 31 Dec: 'استمرار المواجهات في تعز.. ومشاهد لألغام حوثية بالبحر الأحمر': a news-bulletin title joining two topics, not one incident
