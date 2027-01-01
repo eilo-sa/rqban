@@ -65,5 +65,6 @@ chk("X في Y: the town, not its city", e and e["place"] and e["place"]["ar"] ==
 chk("two separate towns stay unplaced", E.place("غارة على رفح وأخرى في خان يونس") is None)
 chk("settlers «من قبل مستوطنين»", K("الهلال الأحمر الفلسطيني: إصابة طفلين بالاختناق إثر رشهما بالغاز من قبل مستوطنين قرب حاجز صرة غرب نابلس") == "cas")
 chk("«انتهى دون إطلاق أي صاروخ» says nothing was fired; a rocket launch stays", K("إعلام إسرائيلي نقلا عن كوشنير: عام 2026 انتهى دون إطلاق أي صاروخ من قطاع غزة باتجاه إسرائيل") is None and K("إطلاق صاروخ من قطاع غزة باتجاه مستوطنات الغلاف") == "mis")
+chk("the army's day summary «في غارات على مدار اليوم» is not one strike; a single strike stays (1 Jan)", K("المتحدث باسم الجيش الإسرائيلي: قضينا على أكثر من 5 عناصر بحركة حماس في غارات على مدار اليوم بقطاع غزة") is None and K("غارة إسرائيلية على منزل في حي الزيتون بمدينة غزة") == "air")
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")
