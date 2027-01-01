@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 49  # geocoder version: bump to re-validate every stored event on the next run
+GV = 50  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -1061,6 +1061,9 @@ def _front(t):
     """the front a text names ('الجبهة الشمالية لمأرب', 'الجبهات الشمالية بمحافظة مأرب') -> (side, governorate) or None"""
     m = re.search(r"(?:ال)?جبه(?:ة|ه|ات)\s+(?:ال)?(شمال|جنوب|شرق|غرب)\w*\s+(?:ل|ب|في\s+)?(?:محافظة\s+|مدينة\s+)?(\S+)", t)
     return (m.group(1), re.sub(r"^(?:ال)|[.،,]$", "", m.group(2))) if m else None
+def _named_site(t):
+    """a named mosque / school / hospital the text gives ('مسجد عقبة بن نافع' = 'جامع عقبة بن نافع')"""
+    return {norm(m) for m in re.findall(r"(?<![\w])(?:ال)?(?:مسجد|جامع|مدرسة|مدرسه|مستشفى|مستشفي)\s+[\"«“']?((?:ال)?[ء-ي]{3,}(?:\s+(?:بن|ابن|أبو|ابو)\s+[ء-ي]{3,})?)", t) if not re.match(r"(?:ال)?(?:مدين|منطق|حي|قري|بلد)", m)}
 def _hoods(t):
     """the named neighbourhoods a text gives ('حي أم القرى'), not a generic 'حي سكني'"""
     return {norm(m) for m in re.findall(r"(?<![\w])حي\s+[\"«“']?((?:ال)?[ء-ي]{2,}(?:\s+(?:ال)?[ء-ي]{3,})?)", t) if not re.match(r"سكن|مدني|شعبي|كامل|بأكمله", m)}
@@ -1084,6 +1087,8 @@ def same_incident(a, b):
     if a["type"] == b["type"] == "drone" and dt <= 4 and d <= 5 and all(re.search(r"باليستي", x["title"]) for x in (a, b)) and any(re.search(r"إصابة|اصابة|قتلى|جرحى|ضحايا|حصيلة|شهداء|إرهابي|ارهابي|أعلن|اعلن|تعلن|أدان|ادان|يدين", x["title"]) for x in (a, b)) and not (_nums(a["title"]) and _nums(b["title"]) and not _nums(a["title"]) & _nums(b["title"])) and not (_hoods(a["title"]) and _hoods(b["title"]) and not _hoods(a["title"]) & _hoods(b["title"])): return True
     # 30 Dec: 'سلاح الطيران المسير… استهدف آليات وعناصر للحوثيين في الجبهات الشمالية بمحافظة مأرب' and 'نفذنا في الجبهة الشمالية لمأرب ضربات عبر المسيرات وأعطبنا آليات' an hour later: one drone operation told twice
     if {a["type"], b["type"]} <= {"air", "drone"} and dt <= 3 and d <= 60 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and all(re.search(r"(?:ال)?مسير(?:ات|ة)|(?:ال)?طيران\s+(?:ال)?مسير", x["title"]) for x in (a, b)) and _front(a["title"]) == _front(b["title"]) and _front(a["title"]) and all(re.search(r"القوات|الجيش|نفذنا|استهدفنا", x["title"]) for x in (a, b)): return True
+    # 1 Jan: 'قصف مليشيا الحوثي جامع عقبة بن نافع… أثناء صلاة الجمعة', 'جرحى في قصف… مسجد عقبة بن نافع في حي الجحملية' and 'أطلقت 3 مقذوفات… باتجاه مسجد عقبة بن نافع': one strike on one named mosque
+    if dt <= 6 and {a["type"], b["type"]} <= {"clash", "drone", "air"} and d <= 30 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and _named_site(a["title"]) & _named_site(b["title"]): return True
     if not same_kind: return _same_facility(a, b, dt, d, sc) or (dt <= 3 and (sc >= .65 or _story(a, b))) or (a["place"] == b["place"] and dt <= 1 and sc >= .35)   # owner decision 14 Dec: same place, within the hour, clearly the same story   # one story worded with a different kind (air / clash) by two outlets
     # 'ارتفاع عدد الغارات ... إلى 8' right after '5 غارات' on the same place = the same incident with an updated count
     from dedupe import UPDATE_RX
