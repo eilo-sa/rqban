@@ -266,7 +266,7 @@ def run(country):
     from ksa import in_ksa
     R = load_reviews(); items = R.setdefault("items", {}); st = R.setdefault("stats", {})
     cut = now() - timedelta(hours=WINDOW_H)
-    todo = [e for e in ev.get("items", []) if (ts(e.get("t")) or now()) > cut and e.get("type") not in SKIP_TYPES and items.get(e["id"], {}).get("h") != th(e.get("title"))]
+    todo = [e for e in ev.get("items", []) if (ts(e.get("t")) or now()) > cut and e.get("type") not in SKIP_TYPES and not e.get("multi") and items.get(e["id"], {}).get("h") != th(e.get("title"))]
     todo.sort(key=lambda e: e.get("t", ""), reverse=True)   # newest first: a new event is corrected within the next run
     n = 0
     for e in todo[:PER_RUN]:

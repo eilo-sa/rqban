@@ -1,129 +1,222 @@
 {
- "_": "Gazetteer of Iran for the event rules. k: city / airport / province / facility / water. acc: 1 = exact site, 2 = within a few km, 3 = city / area level only.",
+ "_": "Gazetteer of Iran for the event rules. k: city / airport / province / facility / water. acc: 1 = exact site, 2 = within a few km, 3 = city / area level only. Provinces carry their centre and a radius in km (r): used only when the text names the province and no town in it.",
  "provinces": [
   {
    "ar": "أذربيجان الغربية",
-   "en": "West Azerbaijan"
+   "en": "West Azerbaijan",
+   "lat": 37.727,
+   "lon": 45.257,
+   "r": 110
   },
   {
    "ar": "أذربيجان الشرقية",
-   "en": "East Azerbaijan"
+   "en": "East Azerbaijan",
+   "lat": 37.921,
+   "lon": 46.566,
+   "r": 120
   },
   {
    "ar": "أردبيل",
-   "en": "Ardabil"
+   "en": "Ardabil",
+   "lat": 38.52,
+   "lon": 47.92,
+   "r": 80
   },
   {
    "ar": "جيلان",
-   "en": "Gilan"
+   "en": "Gilan",
+   "lat": 37.282,
+   "lon": 49.458,
+   "r": 70
   },
   {
    "ar": "كردستان",
-   "en": "Kurdistan"
+   "en": "Kurdistan",
+   "lat": 35.719,
+   "lon": 46.955,
+   "r": 95
   },
   {
    "ar": "كرمانشاه",
-   "en": "Kermanshah"
+   "en": "Kermanshah",
+   "lat": 34.455,
+   "lon": 46.611,
+   "r": 85
   },
   {
    "ar": "إيلام",
-   "en": "Ilam"
+   "en": "Ilam",
+   "lat": 33.175,
+   "lon": 46.833,
+   "r": 75
   },
   {
    "ar": "خوزستان",
-   "en": "Khuzestan"
+   "en": "Khuzestan",
+   "lat": 31.497,
+   "lon": 48.959,
+   "r": 145
   },
   {
    "ar": "خراسان الشمالية",
-   "en": "North Khorasan"
+   "en": "North Khorasan",
+   "lat": 37.404,
+   "lon": 57.032,
+   "r": 90
   },
   {
    "ar": "غلستان",
-   "en": "Golestan"
+   "en": "Golestan",
+   "lat": 37.295,
+   "lon": 55.058,
+   "r": 80
   },
   {
    "ar": "خراسان رضوي",
-   "en": "Razavi Khorasan"
+   "en": "Razavi Khorasan",
+   "lat": 35.488,
+   "lon": 58.87,
+   "r": 210
   },
   {
    "ar": "خراسان جنوبي",
-   "en": "South Khorasan"
+   "en": "South Khorasan",
+   "lat": 32.357,
+   "lon": 59.606,
+   "r": 165
   },
   {
    "ar": "سيستان وبلوشستان",
-   "en": "Sistan and Baluchestan"
+   "en": "Sistan and Baluchestan",
+   "lat": 27.802,
+   "lon": 60.671,
+   "r": 235
   },
   {
    "ar": "بوشهر",
-   "en": "Bushehr"
+   "en": "Bushehr",
+   "lat": 28.844,
+   "lon": 51.386,
+   "r": 85
   },
   {
    "ar": "هرمزغان",
-   "en": "Hormozgan"
+   "en": "Hormozgan",
+   "lat": 27.119,
+   "lon": 56.243,
+   "r": 145
   },
   {
    "ar": "مازندران",
-   "en": "Mazandaran"
+   "en": "Mazandaran",
+   "lat": 36.379,
+   "lon": 52.365,
+   "r": 90
   },
   {
    "ar": "سمنان",
-   "en": "Semnan"
+   "en": "Semnan",
+   "lat": 35.471,
+   "lon": 54.655,
+   "r": 170
   },
   {
    "ar": "زنجان",
-   "en": "Zanjan"
+   "en": "Zanjan",
+   "lat": 36.524,
+   "lon": 48.36,
+   "r": 85
   },
   {
    "ar": "قزوين",
-   "en": "Qazvin"
+   "en": "Qazvin",
+   "lat": 36.092,
+   "lon": 49.726,
+   "r": 70
   },
   {
    "ar": "مركزي",
-   "en": "Markazi"
+   "en": "Markazi",
+   "lat": 34.568,
+   "lon": 49.931,
+   "r": 95
   },
   {
    "ar": "أصفهان",
-   "en": "Isfahan"
+   "en": "Isfahan",
+   "lat": 33.182,
+   "lon": 52.466,
+   "r": 190
   },
   {
    "ar": "تشهارمحال وبختياري",
-   "en": "Chaharmahal and Bakhtiari"
+   "en": "Chaharmahal and Bakhtiari",
+   "lat": 31.946,
+   "lon": 50.649,
+   "r": 70
   },
   {
    "ar": "كهكيلويه وبوير أحمد",
-   "en": "Kohgiluyeh and Boyer-Ahmad"
+   "en": "Kohgiluyeh and Boyer-Ahmad",
+   "lat": 30.816,
+   "lon": 50.734,
+   "r": 65
   },
   {
    "ar": "فارس",
-   "en": "Fars"
+   "en": "Fars",
+   "lat": 29.297,
+   "lon": 53.185,
+   "r": 200
   },
   {
    "ar": "كرمان",
-   "en": "Kerman"
+   "en": "Kerman",
+   "lat": 29.577,
+   "lon": 57.277,
+   "r": 245
   },
   {
    "ar": "همدان",
-   "en": "Hamadan"
+   "en": "Hamadan",
+   "lat": 34.871,
+   "lon": 48.552,
+   "r": 80
   },
   {
    "ar": "لرستان",
-   "en": "Lorestan"
+   "en": "Lorestan",
+   "lat": 33.486,
+   "lon": 48.407,
+   "r": 95
   },
   {
    "ar": "يزد",
-   "en": "Yazd"
+   "en": "Yazd",
+   "lat": 32.565,
+   "lon": 55.603,
+   "r": 200
   },
   {
    "ar": "قم",
-   "en": "Qom"
+   "en": "Qom",
+   "lat": 34.697,
+   "lon": 50.983,
+   "r": 60
   },
   {
    "ar": "طهران",
-   "en": "Tehran"
+   "en": "Tehran",
+   "lat": 35.568,
+   "lon": 51.829,
+   "r": 70
   },
   {
    "ar": "ألبرز",
-   "en": "Alborz"
+   "en": "Alborz",
+   "lat": 35.972,
+   "lon": 50.777,
+   "r": 40
   }
  ],
  "places": [
@@ -1139,6 +1232,86 @@
    "acc": 3,
    "approx": true,
    "foreign": true
+  },
+  {
+   "ar": "أنديمشك",
+   "lat": 32.46,
+   "lon": 48.35,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "مامونية",
+   "lat": 35.31,
+   "lon": 50.5,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "آبدانان",
+   "lat": 32.99,
+   "lon": 47.42,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "خمين",
+   "lat": 33.64,
+   "lon": 50.08,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كنارك",
+   "lat": 25.43,
+   "lon": 60.4,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كيش",
+   "lat": 26.53,
+   "lon": 53.98,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "إسلام شهر",
+   "lat": 35.55,
+   "lon": 51.23,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بندر ماهشهر",
+   "lat": 30.56,
+   "lon": 49.19,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "أميدية",
+   "lat": 30.75,
+   "lon": 49.66,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "جسر كلانتري (بحيرة أرومية)",
+   "en": "Kalantari (Lake Urmia) bridge",
+   "lat": 37.79,
+   "lon": 45.37,
+   "k": "facility",
+   "acc": 2
+  },
+  {
+   "ar": "جزيرة فارسي",
+   "en": "Farsi Island",
+   "type": "island",
+   "lat": 27.99,
+   "lon": 50.17,
+   "k": "facility",
+   "acc": 2
   }
  ]
 }

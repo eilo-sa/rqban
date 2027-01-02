@@ -1032,7 +1032,16 @@ EVR.unshift([/./,'ord',['ord']]);
 EVR.unshift([/./,'evc',['evac']]);
 const EVCIV=/مدني|مدنيين|امرأة|نساء|طفل|أطفال|طفلين|مواطن/;
 const EXT={};async function kindsLoad(){try{const r=await fetch('data/eventkinds.json?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();(j.kinds||[]).forEach(k=>{if(k.key&&k.on!==false&&/^[a-z0-9_]{2,12}$/.test(k.key)&&EVSH[k.shape||'ci']){EVK[k.key]={n:k.name,c:/^#[0-9a-f]{6}$/i.test(k.color)?k.color:'#94a3b8',s:k.shape||'ci',d:k.desc||'',g:String(k.glyph||'').replace(/<(?!\/?(g|path|circle|rect|line|polyline|polygon|ellipse)\b)[^>]*>/gi,'')};EXT[k.key]=1}})}catch(_){}}
-function evKind(e){if(EXT[e.t])return e.t;const t=e.title||'';for(const [re,k,ts] of EVR){if(ts&&ts.indexOf(e.t)<0)continue;if(k==='cas'&&!EVCIV.test(t))continue;if(re.test(t)&&!(k==='drn'&&e.t==='air'&&!/مسير|درون/.test(t)))return k}
+// the neutral kinds of the Iran and Iraq rooms (strike, blast…) had no icon of their own and all fell to the grey «general» mark (2 Jan 2027)
+Object.assign(EVK,{strike:{...EVK.air,n:'ضربة جوية أو صاروخية',d:'غارة أو ضربة صاروخية'},
+ blast:{...EVK.shl,n:'انفجار',c:'#ff8a3d',d:'انفجار مؤكد أو دخان متصاعد'},
+ fire:{n:'حريق أو حادث صناعي',c:'#ffb020',s:'dm',d:'حريق أو حادث في منشأة',g:'<path fill="#fff" d="M12.500 2c.6 3.800 5.500 6 5.500 11.600A6 6 0 0 1 12 20a6 6 0 0 1-6-6.200c0-2.600 1.400-4 2.400-5.600.5 1.400 1 2 1.800 2.400C10 7.600 10.800 4.400 12.500 2z"/>'},
+ security:{n:'إجراء أمني',c:'#8fb3d9',s:'sh',d:'اعتقال أو اغتيال أو اشتباك مسلح',g:'<path fill="#fff" d="M12 3l7 2.800v5.400c0 4.600-3 7.800-7 9.800-4-2-7-5.200-7-9.800V5.800z"/>'},
+ protest:{n:'احتجاج',c:'#b48cff',s:'sq',d:'مظاهرات أو إضراب',g:'<path fill="#fff" d="M4 9.500v5h3.500L15 19V5L7.500 9.500z"/><path d="M18 8.500c1.800 2 1.800 5 0 7" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>'},
+ outage:{n:'انقطاع',c:'#6ee0b0',s:'sq',d:'كهرباء أو إنترنت أو مياه',g:'<path fill="#fff" d="M13.500 2L5 13.500h5.500L9.500 22 19 10h-6z"/>'},
+ mov:{n:'تحرك عسكري',c:'#d0d0d0',s:'tr',d:'حشد أو نشر قوات وسفن',g:'<path d="M5 17l7-5 7 5M5 11.500l7-5 7 5" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>'}});
+const EVN={strike:'strike',blast:'blast',fire:'fire',security:'security',protest:'protest',outage:'outage',mov:'mov',intercept:'int'};
+function evKind(e){if(EXT[e.t])return e.t;if(EVN[e.t])return EVN[e.t];const t=e.title||'';for(const [re,k,ts] of EVR){if(ts&&ts.indexOf(e.t)<0)continue;if(k==='cas'&&!EVCIV.test(t))continue;if(re.test(t)&&!(k==='drn'&&e.t==='air'&&!/مسير|درون/.test(t)))return k}
  return EVK[e.t]?e.t:(e.t==='drone'?'drn':'gen')}
 const EVSH={oc:'M12.5 5.2L5.2 12.5-5.2 12.5-12.5 5.2-12.5-5.2-5.2-12.5 5.2-12.5 12.5-5.2z',tr:'M0-14.5L14.5 11.5H-14.5z',hx:'M13 0L6.5 11.3-6.5 11.3-13 0-6.5-11.3 6.5-11.3z',sq:'M-9-12h18a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3h-18a3 3 0 0 1-3-3v-18a3 3 0 0 1 3-3z',dm:'M0-15L15 0 0 15-15 0z',sh:'M0-14.5L12 -9.5V1C12 9 6 13 0 15.5-6 13-12 9-12 1V-9.5z',ci:'M-13 0a13 13 0 1 0 26 0a13 13 0 1 0-26 0'};
 function evIcon(k,sel){const K=EVK[k]||EVK.gen;return `<path class="bd" d="${EVSH[K.s]}" stroke="${K.c}"/><path class="bf" d="${EVSH[K.s]}" fill="${K.c}" opacity=".22" stroke="none"/><g transform="translate(-7.8 -7.8) scale(.65)">${K.g}</g>`}

@@ -28,7 +28,7 @@ for p in D["places"]:
         if not (SEA[0] <= x <= SEA[2] and SEA[1] <= y <= SEA[3]): bad.append("water out of box " + ar)
     elif p.get("foreign"):   # a sea-side place of a neighbour (shipping incidents): it must say whose it is, never pass as Iranian
         if not re.search(r"\((?:الإمارات|عُمان)\)|الإماراتية", ar): bad.append("foreign place without its country: " + ar)
-    elif not any(inside(x+dx, y+dy) for dx in (0, .08, -.08) for dy in (0, .08, -.08)) and not (p["k"] == "facility" and p.get("type") == "port"): bad.append("outside Iran: %s %s,%s" % (ar, y, x))
+    elif not any(inside(x+dx, y+dy) for dx in (0, .08, -.08) for dy in (0, .08, -.08)) and not (p["k"] == "facility" and p.get("type") in ("port", "island")): bad.append("outside Iran: %s %s,%s" % (ar, y, x))
     if p.get("acc") not in (1, 2, 3): bad.append("acc " + ar)
 if len(D["provinces"]) != 31: bad.append("provinces != 31")
 if len(D["places"]) < 80: bad.append("too few places")

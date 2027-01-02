@@ -44,7 +44,7 @@ for e in items:
         k = E.kind(t)
         if k is None: bad("med", "icons", "the current rules no longer treat this text as an incident", ref)
         elif k != e.get("type"): bad("med", "icons", "icon type %s differs from the current rules (%s)" % (e.get("type"), k), ref)
-        p = E.place(t)
+        L = E.places(t, k); p = min(L, key=lambda q: km((la, lo), (q["lat"], q["lon"]))) if L else None   # a report naming several towns has a pin in each
         if not p: bad("med", "location", "the place can no longer be resolved from the text", ref)
         else:
             d = km((la, lo), (p["lat"], p["lon"]))
