@@ -151,4 +151,6 @@ r = fe.resolve("سيطرة الحوثيين على صبر الموادم", "clas
 # 26 Dec: 'العاصمة اليمنية صنعاء' / 'مصادر من صنعاء: … في أنحاء متفرقة من المدينة' are the capital, not pooled Houthi ground of the governorate
 for _t, _k in [("وسائل إعلام تابعة لأنصار الله الحوثيين: غارات تستهدف القصر الجمهوري ومواقع أخرى في العاصمة اليمنية صنعاء", "air"), ("مصادر من صنعاء: 8 مسيرات انقضاضية استهدفت الليلة مواقع حوثية في أنحاء متفرقة من المدينة", "drone")]:
     r = fe.resolve(_t, _k)[0]; check(r and abs(r[2] - 44.207) < .03, "capital Sanaa, got %r" % (r,))
+_th = [p for p in d["places"] if p.get("name") == "ثعبات"]
+check(len(_th) == 1 and abs(_th[0]["lat"] - 13.5615) < .01 and abs(_th[0]["lon"] - 44.0296) < .01 and _th[0]["gov"] == "تعز" and _th[0].get("sources"), "2 Jan 2027: Tha'bat (east Taiz front, OSM 13.5615, 44.0296) is a curated place with its source")
 print("places tests: %d ok, %d failed" % (ok, bad)); sys.exit(1 if bad else 0)
