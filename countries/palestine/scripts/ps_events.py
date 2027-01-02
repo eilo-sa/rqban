@@ -90,6 +90,7 @@ def kind(text):
     if SOLIDARITY.search(t) or SYRIA.search(t): return None
     if ON_OTHER.search(t): return None   # 1 Jan: «الولايات المتحدة وإسرائيل تستأنفان ضرباتهما على إيران… تل أبيب»: strikes on another room's country   # 1 Jan: «مسيرة في مدينة اسطنبول التركية تضامنا مع… غزة» (a march, not a drone); «إعلام سوري: القوات الإسرائيلية تتوغل… بريف القنيطرة» (Syria)
     if FACTION_TALK.search(t): return None
+    if re.search(r"(?:تحذير|تحذيرات|انذار مبكر)\s+من\s+(?:هجوم|هجمات|اطلاق|رشقه|رشقات)\s+(?:\S+\s+){0,1}?(?:صاروخي|صاروخيه|صواريخ|الصواريخ)", t) and not re.search(r"صفار|دوي|سقوط|اعتراض|انفجار|اصاب", t): return None   # 2 Jan 2027: «الجبهة الداخلية: تحذير من هجوم صاروخي إيراني ثان خلال دقائق يستهدف منطقة تل أبيب»: a warning of fire to come, nothing hit yet (sirens, impacts and interceptions are their own reports)
     if NO_FIRE.search(t): return None   # 1 Jan: «كوشنير: عام 2026 انتهى دون إطلاق أي صاروخ من قطاع غزة»: says nothing was fired   # 1 Jan: «حماس: غارات الاحتلال على الأحياء السكنية… تصعيد عدواني خطير وجرائم جديدة»: a faction's statement
     if TALK.search(t) and not LIVE.search(t): return None
     if heard_only(text): return "boom"
