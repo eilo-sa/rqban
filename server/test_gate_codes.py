@@ -34,4 +34,23 @@ A.gate_edit("gate_del", {"id": "main"}, "o"); chk("deleted", not A.gate_check(t0
 chk("forged token", not A.gate_check("x.y") and not A.gate_check("") and not A.gate_check(A._sign({"k": "gate", "h": "", "exp": time.time() + 99})))
 for p in (A._codes_p(), A._glog_p()): chk("private file", stat.S_IMODE(os.stat(p).st_mode) == 0o600)
 pub = json.dumps(A.gate_view(), ensure_ascii=False) + open(os.path.join(A.adir(), "overrides.json")).read() + json.dumps(A.load_overrides()); chk("no code in the view", "new777" not in pub and "6.6.6.6" not in open(A._glog_p()).read())
+# who is inside now (owner, 2 Jan 2027)
+IP = {"User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 19_2 like Mac OS X) AppleWebKit/605 Version/19.2 Mobile/15E Safari/604.1", "CF-IPCountry": "SA", "CF-IPCity": "Jeddah", "CF-Connecting-IP": "9.9.9.9"}
+AN = {"User-Agent": "Mozilla/5.0 (Linux; Android 16; SM-S938B Build/X) AppleWebKit/537.36 Chrome/140.0 Mobile Safari/537.36", "CF-IPCountry": "YE"}
+tk = A.gate_login("new777", "9.9.9.9", "devZ", "SA", "mobile"); tk2 = A.gate_login("new777", "9.9.9.8", "devY", "YE", "mobile")
+B = lambda t, p="yemen", h=IP, **k: A.gate_beat(dict({"tok": t, "p": p, "z": "Asia/Riyadh", "g": "ar", "w": "402×874"}, **k), h)
+chk("present", B(tk) == {"ok": True} and B(tk2, "front", AN) == {"ok": True}); L = {x["cc"]: x for x in A.devs_view()}; z = L["SA"]
+chk("what is known", z["on"] and z["p"] == "yemen" and z["os"] == "iOS 19.2" and z["md"] == "iPhone" and z["br"] == "Safari" and z["city"] == "Jeddah" and L["YE"]["md"] == "SM-S938B" and L["YE"]["br"] == "Chrome")
+chk("only our own tokens count", not B("x.y")["ok"] and not B(tk, "nowhere")["ok"] and "9.9.9.9" not in open(A._devs_p()).read() and stat.S_IMODE(os.stat(A._devs_p()).st_mode) == 0o600)
+chk("no markup from a browser", "<" not in json.dumps((B(tk, m="<img src=x>", z="<b>"), A.devs_view())))
+A.dev_edit("dev_name", {"id": z["d"], "name": "جوال أحمد"}, "o"); B(tk); chk("named", [x["name"] for x in A.devs_view() if x["d"] == z["d"]] == ["جوال أحمد"])
+A.dev_edit("dev_kick", {"id": z["d"]}, "o"); chk("put out, the others stay", B(tk).get("out") and not A.gate_check(tk) and A.gate_check(tk2) and B(tk2, "front", AN)["ok"] and not [x for x in A.devs_view() if x["d"] == z["d"]][0]["on"])
+tk = A.gate_login("new777", "9.9.9.9", "devZ", "SA", "mobile"); chk("comes back with the code", A.gate_check(tk) and B(tk)["ok"])
+A.dev_edit("dev_block", {"id": z["d"], "on": True}, "o"); chk("blocked", B(tk).get("out") and no(A.gate_login, "new777", "9.9.9.9", "devZ") and A.gate_check(tk2))
+A.dev_edit("dev_block", {"id": z["d"], "on": False}, "o"); chk("unblocked", A.gate_check(A.gate_login("new777", "9.9.9.9", "devZ")))
+for q in A._PRES.values(): q["l"] -= 80
+chk("gone after a minute", not any(x["on"] for x in A.devs_view())); A.dev_edit("dev_del", {"id": z["d"]}, "o"); chk("deleted with its log", z["d"] not in json.dumps(A.gate_view()))
+root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); import glob, re as _re
+W = {(_re.search(r"<script>/\* who is inside.*?</script>", open(p, encoding="utf-8").read(), _re.S) or [""])[0] for p in [os.path.join(root, "index.html")] + glob.glob(os.path.join(root, "countries", "*", "index.html"))}
+chk("same code in every page", len(W) == 1 and "" not in W); chk("said in the privacy page and at the door", "متصل الآن" in open(os.path.join(root, "legal", "index.html"), encoding="utf-8").read() and "يرى مدير المنصة جهازك" in open(os.path.join(root, "index.html"), encoding="utf-8").read())
 print("gate code checks: ok", ok, "fail", fail); sys.exit(1 if fail else 0)

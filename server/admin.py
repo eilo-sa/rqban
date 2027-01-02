@@ -259,12 +259,90 @@ def _pin_on(): return bool((load_overrides().get("site") or {}).get("pin_on", Tr
 def _glog_p(): return os.path.join(adir(), "gate_log.json")
 def gate_log(): return _read(_glog_p(), []) or []
 def _gate_note(row):
-    with _glock: _gate_write(_glog_p(), (gate_log() + [row])[-3000:])
+    with _glock: _gate_write(_glog_p(), [r for r in gate_log() if r.get("t", 0) >= time.time() - 120 * 86400][-2999:] + [row])   # 120 days at most, as /legal/ says
+
+# Who is inside now (owner, 2 Jan 2027): each device that entered with a code says every 30 s which page it has open. What is kept is what the browser
+# itself announces (device, system, browser, language, time zone, screen) and the country/city the network provider adds; never the address, never an exact
+# position. Said in /legal/ and on the entry page. A device can be named, put out (the code is asked again), blocked or deleted.
+_PRES = {}; _DEVS = {"d": None, "w": 0}; _beat = {}; DEV_KEEP = 120 * 86400
+def _devs_p(): return os.path.join(adir(), "gate_devices.json")
+def _devs():
+    if _DEVS["d"] is None or _DEVS.get("p") != _devs_p(): _DEVS.update(d=_read(_devs_p(), {}) or {}, p=_devs_p())
+    return _DEVS["d"]
+def _devs_save(force=False):
+    now = time.time()
+    if not force and now - _DEVS["w"] < 60: return
+    D = _devs(); old = now - DEV_KEEP
+    for k in [k for k, v in D.items() if v.get("l", 0) < old and not v.get("block")]: D.pop(k)
+    for k in sorted((k for k in D if not D[k].get("block")), key=lambda k: D[k].get("l", 0))[:max(0, len(D) - 2000)]: D.pop(k)
+    _gate_write(_devs_p(), D); _DEVS["w"] = now
+def _dv(dev, ip=""): return hmac.new(_secret(), ("gate|" + (_s(dev, 40) or ip)).encode(), hashlib.sha256).hexdigest()[:8]   # which device, not who: a keyed hash, the address itself is never kept
+def ua_info(ua):
+    """system and browser as the browser names them; the model only where it is given (Android), never guessed"""
+    ua = ua or ""; m = lambda rx: (re.search(rx, ua) or [None, ""])[1].replace("_", ".")
+    if "iPhone" in ua: os_, md = "iOS " + m(r"iPhone OS ([\d_]+)"), "iPhone"
+    elif "iPad" in ua: os_, md = "iPadOS " + m(r"CPU OS ([\d_]+)"), "iPad"
+    elif "Android" in ua: os_, md = "Android " + m(r"Android ([\d.]+)"), re.sub(r"\s*Build/.*", "", m(r"Android [\d.]+; ([^;)]+)"))
+    elif "Windows" in ua: os_, md = "Windows", "حاسوب"
+    elif "Macintosh" in ua: os_, md = "macOS", "Mac"
+    elif "CrOS" in ua: os_, md = "ChromeOS", "حاسوب"
+    elif "Linux" in ua: os_, md = "Linux", "حاسوب"
+    else: os_, md = "", ""
+    br = next((n for k, n in (("SamsungBrowser/", "Samsung Internet"), ("Edg", "Edge"), ("OPR/", "Opera"), ("CriOS/", "Chrome"), ("FxiOS/", "Firefox"), ("Firefox/", "Firefox"), ("Chrome/", "Chrome"), ("Safari/", "Safari")) if k in ua), "")
+    return {"os": os_.strip(), "md": "" if md in ("K", "Mobile") else _s(md, 40), "br": br}
+def _hdr(h, k):
+    v = h.get(k) or ""
+    try: v = v.encode("latin-1").decode("utf-8")
+    except Exception: pass
+    return _s(re.sub(r"[<>\x00-\x1f]", "", v), 60)
+def _dev_ok(d, iat=0):
+    v = _devs().get(d) or {}; return not v.get("block") and not (v.get("kick") and v["kick"] >= iat)
+def gate_beat(body, h):
+    """out: this device was put out or blocked; otherwise it is noted as present. Only a device holding a token this server signed is ever noted."""
+    p = _unsign(_s(body.get("tok"), 400), late=2 * 86400)
+    if not p or p.get("k") != "gate" or not p.get("h"): return {"ok": False}
+    c = next((c for c in gate_codes() if c["hash"][:12] == p["h"] and c["id"] == p.get("c", c["id"])), None)
+    d = p.get("d") or (_dv(body.get("d")) if _s(body.get("d"), 40) else "")
+    if not d: return {"ok": False}
+    if not _dev_ok(d, p.get("iat", 0)):
+        _PRES.pop(d, None); return {"ok": False, "out": 1}
+    pg = body.get("p")
+    if not c or pg not in ("home", "front", "yemen") + tuple(_countries()): return {"ok": False}
+    now = time.time(); r = [t for t in _beat.get(d, []) if now - t < 60]
+    if len(r) >= 20: return {"ok": True}
+    _beat[d] = r + [now]; u = ua_info(h.get("User-Agent")); cc = (h.get("CF-IPCountry") or "")[:2].upper()
+    clean = lambda k, n: re.sub(r"[<>\"'&\x00-\x1f]", "", _s(body.get(k), n))
+    row = {"c": c["id"], "os": u["os"], "br": u["br"], "md": clean("m", 40) or u["md"], "cc": cc if re.match(r"^[A-Z]{2}$", cc) else "??", "city": _hdr(h, "CF-IPCity"), "rg": _hdr(h, "CF-Region"),
+           "tz": clean("z", 40), "lg": clean("g", 12), "sc": clean("w", 12), "l": int(now)}
+    with _glock:
+        D = _devs(); v = D.get(d); new = v is None; v = D.setdefault(d, {"f": int(now)}); v.update(row); q = _PRES.get(d)
+        _PRES[d] = {"l": now, "f": q["f"] if q and now - q["l"] <= ON_SEC else now, "p": pg}; _devs_save(new)
+    return {"ok": True}
+ON_SEC = 75
+def devs_view():
+    now = time.time(); out = []
+    for d, v in _devs().items():
+        q = _PRES.get(d); on = bool(q and now - q["l"] <= ON_SEC)
+        out.append({k: v.get(k) or "" for k in ("name", "c", "os", "br", "md", "cc", "city", "rg", "tz", "lg", "sc")} | {"d": d, "f": v.get("f"), "l": v.get("l"), "block": bool(v.get("block")),
+                    "on": on, "p": q["p"] if on else "", "since": int(q["f"]) if on else 0})
+    return sorted(out, key=lambda x: (not x["on"], -(x["l"] or 0)))[:300]
+def dev_edit(a, b, who):
+    d = _s(b.get("id"), 12)
+    with _glock:
+        D = _devs(); v = D.get(d)
+        if v is None: raise ValueError("الجهاز غير موجود")
+        nm = v.get("name") or d
+        if a == "dev_name": v["name"] = re.sub(r"[<>]", "", _s(b.get("name"), 40)); nm = v["name"] or d; msg = "حُفظ الاسم"
+        elif a == "dev_kick": v["kick"] = time.time(); _PRES.pop(d, None); msg = "أُخرج الجهاز، ويُطلب منه الرمز من جديد خلال نصف دقيقة"
+        elif a == "dev_block": v["block"] = bool(b.get("on")); v["kick"] = time.time(); _PRES.pop(d, None) if v["block"] else None; msg = "حُظر الجهاز" if v["block"] else "رُفع الحظر"
+        else: D.pop(d); _PRES.pop(d, None); _gate_write(_glog_p(), [r for r in gate_log() if r.get("d") != d]); msg = "حُذفت بيانات الجهاز"
+        _devs_save(True)
+    audit(who, a, nm); return {"ok": True, "msg": msg}
 
 def gate_login(pin, ip, dev=None, cc="??", kind="desktop"):
     now = time.time(); f = [t for t in _gate_fail.get(ip, []) if now - t < 900]
     if len(f) >= 6: raise ValueError("محاولات كثيرة. حاول بعد 15 دقيقة")
-    dv = hmac.new(_secret(), ("gate|" + (_s(dev, 40) or ip)).encode(), hashlib.sha256).hexdigest()[:8]   # which device, not who: a keyed hash, the address itself is never kept
+    dv = _dv(dev, ip)
     row = {"t": int(now), "d": dv, "cc": cc if re.match(r"^[A-Z]{2}$", cc or "") else "??", "k": kind}
     if not _pin_on(): return _sign({"k": "gate", "h": "", "exp": int(now + _GATE_TTL)})
     h = _gh(pin); hit = None
@@ -277,12 +355,13 @@ def gate_login(pin, ip, dev=None, cc="??", kind="desktop"):
     if not hit or not _code_live(hit):
         f.append(now); _gate_fail[ip] = f; _gate_note(dict(row, c=hit["id"] if hit else "", ok=0)); time.sleep(0.6)
         raise ValueError("رمز غير صحيح" if not hit else "هذا الرمز موقوف أو منتهي")
+    if (_devs().get(dv) or {}).get("block"): _gate_note(dict(row, c=hit["id"], ok=0)); raise ValueError("هذا الجهاز محظور من الدخول")
     _gate_note(dict(row, c=hit["id"], ok=1)); _gate_seen[hit["id"]] = now
-    return _sign({"k": "gate", "h": h[:12], "c": hit["id"], "exp": int(now + _GATE_TTL)})
+    return _sign({"k": "gate", "h": h[:12], "c": hit["id"], "d": dv, "iat": now, "exp": int(now + _GATE_TTL)})
 def gate_check(tok):
     if not _pin_on(): return True
     p = _unsign(_s(tok, 400))
-    if not p or p.get("k") != "gate" or not p.get("h"): return False
+    if not p or p.get("k") != "gate" or not p.get("h") or (p.get("d") and not _dev_ok(p["d"], p.get("iat", 0))): return False
     for c in gate_codes():   # a code that was paused, deleted, expired or changed stops every token it gave
         if c["hash"][:12] == p["h"] and c["id"] == p.get("c", c["id"]) and _code_live(c): _gate_seen[c["id"]] = time.time(); return True
     return False
@@ -294,7 +373,7 @@ def gate_view():
         R = [r for r in G if r.get("c") == c["id"] and r.get("ok")]
         out.append({k: c.get(k) for k in ("id", "name", "on", "until", "created")} | {"known": bool(c.get("code")), "live": _code_live(c), "n": len(R), "n7": sum(1 for r in R if r["t"] >= wk),
                     "devices": len({r["d"] for r in R}), "last": max([R[-1]["t"] if R else 0, int(_gate_seen.get(c["id"], 0))])})
-    return {"codes": out, "log": G[-150:][::-1], "fails24": sum(1 for r in G if not r.get("ok") and r["t"] >= time.time() - 86400)}
+    return {"codes": out, "devs": devs_view(), "log": G[-150:][::-1], "fails24": sum(1 for r in G if not r.get("ok") and r["t"] >= time.time() - 86400)}
 
 def gate_edit(a, b, who):
     cid, name, code, until = _s(b.get("id"), 20), _s(b.get("name"), 40), _s(b.get("code"), 32), _s(b.get("until"), 10)
@@ -327,12 +406,12 @@ def _sign(payload):
     b = base64.urlsafe_b64encode(json.dumps(payload, separators=(",", ":")).encode()).decode().rstrip("=")
     return b + "." + hmac.new(_secret(), b.encode(), hashlib.sha256).hexdigest()
 
-def _unsign(tok):
+def _unsign(tok, late=0):
     try:
         b, sig = tok.rsplit(".", 1)
         if not hmac.compare_digest(sig, hmac.new(_secret(), b.encode(), hashlib.sha256).hexdigest()): return None
         p = json.loads(base64.urlsafe_b64decode(b + "=" * (-len(b) % 4)))
-        return p if p.get("exp", 0) > time.time() and p.get("sid") not in _revoked else None
+        return p if p.get("exp", 0) + late > time.time() and p.get("sid") not in _revoked else None
     except Exception: return None
 
 def verify_google(credential):
@@ -1254,6 +1333,9 @@ class H(BaseHTTPRequestHandler):
         if p == "/api/admin/gate/login":
             try: return self._send(200, {"ok": True, "tok": gate_login(body.get("pin"), self._ip(), body.get("d"), (self.headers.get("CF-IPCountry") or "")[:2].upper(), "mobile" if "Mobi" in (self.headers.get("User-Agent") or "") else "desktop"), "ttl": _GATE_TTL})
             except ValueError as e: return self._send(403, {"error": str(e)})
+        if p == "/api/admin/gate/beat":
+            try: return self._send(200, gate_beat(body, self.headers))
+            except Exception as e: return self._send(500, {"error": type(e).__name__})
         if p == "/api/admin/gate/check": return self._send(200, {"ok": gate_check(body.get("tok"))})
         if p == "/api/admin/push/selftest":
             try: return self._send(200, {"ok": True, "st": push_selftest(body, self._ip())})
@@ -1354,6 +1436,7 @@ def _action(b, who):
         audit(who, a, arg); return {"ok": True, "msg": msg}
     if a in ("ev_edit", "ev_unedit"): return event_edit(a, b, who)
     if a in ("gate_add", "gate_edit", "gate_del", "gate_on", "gate_reveal"): return gate_edit(a, b, who)
+    if a in ("dev_name", "dev_kick", "dev_block", "dev_del"): return dev_edit(a, b, who)
     if a == "push_pair": return {"ok": True, "code": push_pair_new(who), "ttl": 600}
     if a == "push_test": n = push_test(who); return {"ok": True, "msg": "أُرسل الإشعار التجريبي إلى %d جهاز" % n}
     if a == "push_remove": push_remove(arg, who); return {"ok": True, "msg": "أُزيل الجهاز"}

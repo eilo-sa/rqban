@@ -881,7 +881,14 @@ var s=sessionStorage.rq_s;if(!s){s=Math.random().toString(36).slice(2,12);sessio
 var pg=/\/lebanon(\/|$)/.test(location.pathname)?'lebanon':'home';
 function send(e){try{var r='';try{r=document.referrer?new URL(document.referrer).hostname:''}catch(_){}var b=JSON.stringify({v:v,s:s,p:pg,e:e||'hb',n:n,w:innerWidth,r:r});if(e==='pv')n=0;
 if(navigator.sendBeacon)navigator.sendBeacon('/api/admin/hit',new Blob([b],{type:'text/plain'}));else fetch('/api/admin/hit',{method:'POST',body:b,keepalive:true,headers:{'Content-Type':'text/plain'}})}catch(_){}}
-send('pv');setInterval(function(){if(!document.hidden)send('hb')},30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)send('hb')});window.rqTrack=function(e){send(String(e).slice(0,30))}}catch(_){}})();</script></head>
+send('pv');setInterval(function(){if(!document.hidden)send('hb')},30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)send('hb')});window.rqTrack=function(e){send(String(e).slice(0,30))}}catch(_){}})();</script>
+<script>/* who is inside (owner, 2 Jan 2027): a device that entered with a code says which page it has open; described in /legal/. Identical in every page */
+(function(){try{var R=(location.pathname.match(/\/(yemen|lebanon|iran|sudan|palestine|iraq)\//)||[])[1],M='';
+try{var U=navigator.userAgentData;if(U&&U.getHighEntropyValues)U.getHighEntropyValues(['model']).then(function(h){M=h.model||''}).catch(function(){})}catch(_){}
+function beat(){try{if(document.hidden)return;var b=document.getElementById('boot');if(!R&&b&&!b.classList.contains('out'))return;var t=localStorage.getItem('rq_tok');if(!t)return;var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(_){}
+fetch('/api/admin/gate/beat',{method:'POST',headers:{'Content-Type':'application/json','X-RQ-Admin':'1'},body:JSON.stringify({tok:t,d:localStorage.getItem('rq_gd')||'',p:R||(window.RQFRONT?'front':'home'),m:M,z:z,g:navigator.language||'',w:screen.width+'×'+screen.height})}).then(function(r){return r.json()}).then(function(j){
+if(j&&j.out){try{localStorage.removeItem('rq_tok');sessionStorage.removeItem('rq_in')}catch(_){}location.replace('/')}}).catch(function(){})}catch(_){}}
+setTimeout(beat,1500);setInterval(beat,30000);document.addEventListener('visibilitychange',function(){if(!document.hidden)beat()});window.rqBeat=beat}catch(_){}})();</script></head>
 <body>
 <div id="app">
 <div class="osint" data-nosnippet>RQBAN MAPS <span>// خرائط رقبان //</span> TACTICAL INTELLIGENCE DISPLAY <span class="x">// LEBANON THEATER</span></div>
