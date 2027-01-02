@@ -2048,6 +2048,11 @@ document.addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('i
  if(h){e.preventDefault();uiT=Date.now()}});
 mw.addEventListener('contextmenu',e=>{if(e.target.closest('#map'))e.preventDefault()});
 mw.addEventListener('dblclick',e=>e.preventDefault());
+/* owner, 2 Jan: a satellite tile cut short on a phone was drawn with a grey block. Each tile is fetched whole (size checked against what the server
+   announced) before it is given to the map, 8 at a time; a short or failed one counts as an error, is dropped and asked for again a minute later */
+const HIQ={q:[],n:0};function hiLoad(im,key){HIQ.q.push([im,key]);hiPump()}
+function hiPump(){while(HIQ.n<8&&HIQ.q.length){const [im,key]=HIQ.q.shift();HIQ.n++;let u='';const end=()=>{HIQ.n--;hiPump()};
+ fetch(HI.src+key+'.jpg',{cache:'force-cache'}).then(r=>{if(!r.ok)throw 0;const n=+r.headers.get('content-length')||0;return r.blob().then(b=>{if(b.size<600||n&&b.size<n)throw 0;return b})}).then(b=>{u=URL.createObjectURL(b);const fr=()=>setTimeout(()=>URL.revokeObjectURL(u),60000);im.addEventListener('load',fr,{once:true});im.addEventListener('error',fr,{once:true});im.setAttribute('href',u);end()}).catch(()=>{im.dispatchEvent(new Event('error'));end()})}}
 function hiUpd(){clearTimeout(hiT);hiT=setTimeout(hiDo,60)}
 let HIBB=null;function hiYe(lo,la,sz){if(!HIBB){HIBB=[];for(const f of GEO.ye){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const w=q=>{if(typeof q[0]==='number'){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]}else q.forEach(w)};w(f.c);HIBB.push([x0,x1,y0,y1])}}for(const b of HIBB)if(lo<b[1]&&lo+sz>b[0]&&la>b[2]&&la-sz<b[3])return true;return false}
 function hiDo(){const g=$('hires');if(!g)return;g.setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`);let sh=0;try{sh=SHOW.on}catch(e){}const on=lay.hires&&!sh&&view.k/base>=HI.K&&hist<0;svg.classList.toggle('hi',on);const hm=$('hmask');if(hm){hm.style.display=on?'':'none';if(on){hm.setAttribute('transform',g.getAttribute('transform'));const hp=$('hmp');if(hp&&!hp.getAttribute('d'))hp.setAttribute('d','M-100000 -100000H100000V100000H-100000Z'+GEO.ye.map(path).join(''))}}g.style.display=on?'':'none';if(!on)return;
@@ -2059,7 +2064,7 @@ function hiDo(){const g=$('hires');if(!g)return;g.setAttribute('transform',`tran
   const im=document.createElementNS(NS,'image'),lonA=cc*sz-180,latA=90-rr*sz,x=(lonA-X0)*S,y=(Y1-latA)*S/LAT0,w=sz*S,h=sz*S/LAT0;
   im.setAttribute('x',x.toFixed(4));im.setAttribute('y',y.toFixed(4));im.setAttribute('width',(w*1.003).toFixed(4));im.setAttribute('height',(h*1.003).toFixed(4));im.setAttribute('preserveAspectRatio','none');
   pend++;const done=()=>{if(--pend<=0)reveal()};im.addEventListener('load',()=>{im.dataset.ld=1;done()},{once:true});im.addEventListener('error',()=>{im.remove();if(HI.tiles.get(key)===im)HI.tiles.delete(key);HI.bad.set(key,Date.now());done()},{once:true});/* owner, 2 Jan: a satellite tile that fails to load is dropped (iPhone drew a broken-image «?» on the map), and not asked for again for a minute */
-  im.setAttribute('href',HI.src+key+'.jpg');g.appendChild(im);HI.tiles.set(key,im)}
+  hiLoad(im,key);g.appendChild(im);HI.tiles.set(key,im)}
  if(!pend)reveal();HI.z=z}
 const DSP={on:false,wl:null},isIOS=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone===true;
 const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement,canFS=()=>{const e=document.documentElement;return !!(e.requestFullscreen||e.webkitRequestFullscreen)&&document.fullscreenEnabled!==false};
