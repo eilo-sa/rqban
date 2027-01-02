@@ -39,6 +39,7 @@ def actors(t):
     t = norm(t); return [a for a, rx in ACTORS if rx.search(t)]
 
 RECAP = R(r"(?:علي|على)\s+مدار\s+(?:ال)?(?:يوم|ساعات|ليل|الليل)|طوال\s+(?:ال)?يوم|منذ\s+(?:فجر|صباح|بدايه|مطلع)\s+(?:اليوم|العام|عام|الصباح|20\d\d)|منذ\s+الفجر|موجه\s+(?:من\s+)?(?:ال)?غارات|(?:استهل|تستهل|يستهل)\s+(?:\S+\s+){0,3}?العام|في\s+(?:بدايه|مطلع)\s+(?:ال)?عام\s+(?:ال)?جديد")
+TEASER = R(r"تفاصيل\s+(?:اوفي|اكثر|اوسع)\s+(?:مع|في)|(?:بيانات|معطيات|ارقام)\s+(?:\S+\s+)?(?:ترصد|تكشف|تظهر)")   # 2 Jan 2027: «بيانات إسرائيلية ترصد إطلاق عشرات الصواريخ… تفاصيل أوفى مع مراسل الشرق»: a summary teaser
 RECAP_LEAD = R(r"^(?:[^:]{0,70}:\s*)?(?:ارتفاع|ترتفع)\s+(?:عدد|حصيله)")
 SOLIDARITY = R(r"(?:مسيره|مسيرات|وقفه|وقفات|تظاهره|تظاهرات|مظاهره|مظاهرات)\s+(?:\S+\s+){0,6}?تضامن|تضامنا\s+مع")
 ON_OTHER = R(r"(?:ضربات|ضرباتها|ضرباتهما|غارات|غاراتها|هجمات|هجماتها|هجوم|عمليه|عمليات)\s+(?:\S+\s+){0,2}?(?:علي|ضد)\s+(?:ايران|طهران|لبنان|اليمن|الحوثيين|سوريا|العراق)")
@@ -66,7 +67,7 @@ def kind(text):
     if re.search(r"متاثر\w*\s+(?:ب)?(?:اصاب|جراح)", t) and re.search(r"سابق|سابقه|قبل\s+(?:ايام|اسابيع|اشهر)", t): return None   # died of an earlier strike
     if OTHER.search(t) and not place(text): return None   # another arena, no place here: that room's event
     if any(int(n) >= 20 for n in TALLY.findall(text or "")): return None
-    if RECAP.search(t) or RECAP_LEAD.search(t): return None   # 1 Jan: «مصادر في مستشفيات غزة: 17 شهيدا… منذ فجر اليوم», «استهل قطاع غزة العام الجديد بموجة غارات…»: a running toll / day's recap, the strikes themselves are on the map
+    if RECAP.search(t) or RECAP_LEAD.search(t) or TEASER.search(t): return None   # 1 Jan: «مصادر في مستشفيات غزة: 17 شهيدا… منذ فجر اليوم», «استهل قطاع غزة العام الجديد بموجة غارات…»: a running toll / day's recap, the strikes themselves are on the map
     if SOLIDARITY.search(t) or SYRIA.search(t): return None
     if ON_OTHER.search(t): return None   # 1 Jan: «الولايات المتحدة وإسرائيل تستأنفان ضرباتهما على إيران… تل أبيب»: strikes on another room's country   # 1 Jan: «مسيرة في مدينة اسطنبول التركية تضامنا مع… غزة» (a march, not a drone); «إعلام سوري: القوات الإسرائيلية تتوغل… بريف القنيطرة» (Syria)
     if FACTION_TALK.search(t): return None
