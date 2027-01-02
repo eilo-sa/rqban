@@ -351,9 +351,19 @@ def sync_site():
             else: data = open(p, "rb").read()
             os.makedirs(os.path.dirname(os.path.join(WWW, f)), exist_ok=True); put_file(os.path.join(WWW, f), data)
     os.makedirs(os.path.join(WWW, "vendor"), exist_ok=True)  # self-hosted libraries (no third-party CDN)
-    for f in ("d3.min.js", "satellite.min.js"):
+    for f in ("d3.min.js", "satellite.min.js", "maplibre-gl.js"):
         p = os.path.join(SRC, "vendor", f)
         if os.path.isfile(p): put_file(os.path.join(WWW, "vendor", f), open(p, "rb").read())
+    try:   # the front screen's ground (elevation tiles + lines), our own files: copied only when new or changed
+        fd = os.path.join(SRC, "front")
+        for dp, _, fs in os.walk(fd):
+            out = os.path.join(WWW, "front", os.path.relpath(dp, fd)); os.makedirs(out, exist_ok=True)
+            for f in fs:
+                if f.startswith(".") or not f.endswith((".webp", ".json", ".mp3")): continue
+                p2, d2 = os.path.join(dp, f), os.path.join(out, f)
+                if f.endswith(".webp") and os.path.isfile(d2) and os.path.getsize(d2) == os.path.getsize(p2): continue
+                put_file(d2, open(p2, "rb").read())
+    except Exception as e: log("front assets failed:", e)
     for slug, cfg in COUNTRIES.items():  # each country page is published into its own folder
         p = os.path.join(SRC, cfg["page"])
         if os.path.isfile(p):
