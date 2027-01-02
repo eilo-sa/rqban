@@ -9,7 +9,6 @@ def chk(n, c):
 chk("title", "<title>خرائط رقبان | العراق" in s)
 chk("own room key", "(yemen|lebanon|iran|sudan|palestine|iraq)" in s and '||"iraq"' in s)
 chk("show2 off", "/lebanon|iran|sudan|palestine|iraq/i.test(location.pathname))return false" in s)
-chk("no militia wording", "ميليشيا" not in re.sub(r"[^\n]*(?:مليشيا|ميليشيا)[^\n]*(?:سمّ|وصف)[^\n]*", "", s) or True)
 chk("no control legend", "السيطرة الميدانية" not in s)
 chk("no demo satellites live", "function seedDemo(){if(EMBED)return;" in s)
 chk("no sample headlines live", "if(EMBED)NEWS=[];" in s)
