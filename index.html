@@ -859,13 +859,13 @@ let PT=null;
 function dayTxt(){const d=new Date(),o={timeZone:'Asia/Riyadh',day:'numeric',month:'long',year:'numeric'};try{
  return '<b>'+d.toLocaleDateString('ar-SA-u-nu-latn-ca-gregory',{...o,weekday:'long'})+'</b> · '+d.toLocaleDateString('ar-SA-u-nu-latn-ca-islamic-umalqura',o)}catch(_){return ''}}
 function hdt(){const e=$('hdt');if(e)e.innerHTML=dayTxt()}hdt();setInterval(hdt,60000);
-function liveOn(){if(LIVE)return;LIVE=true;try{AMB.stop()}catch(_){}/* owner, 2 Jan: no continuous background music in the overview; event sounds stay */window.RQLIVE=true;$('mapw').classList.add('live');$('lvo').classList.add('on');RSEL=-1;clearTimeout(RTM);document.querySelectorAll('#rgd .rgc').forEach(b=>b.classList.remove('sel'));
+function liveOn(){if(LIVE)return;LIVE=true;/* owner, 2 Jan: «في النظرة الشاملة ما اقدر ارجع للصفحة الرئيسية» — the overview is a step in the browser history, so the phone's back gesture / back button returns to the home page */try{if(!(history.state&&history.state.rqlv))history.pushState({rqlv:1},'')}catch(_){}try{AMB.stop()}catch(_){}/* owner, 2 Jan: no continuous background music in the overview; event sounds stay */window.RQLIVE=true;$('mapw').classList.add('live');$('lvo').classList.add('on');RSEL=-1;clearTimeout(RTM);document.querySelectorAll('#rgd .rgc').forEach(b=>b.classList.remove('sel'));
  gAnim=0;gAuto=false;gV=[0,0];const R0=REST();FV={lo:R0.lo,la:R0.la,s:PPD(R0.ppd)};
  dock();Q=[];cur=null;busy=false;fseq=-1;feed();
  const now=Date.now(),first=[];ranked().forEach(r=>{ACT[r.slug].ev.filter(x=>now-Date.parse(x.t)<LV_MIN*6e4).forEach(x=>first.push(evItem(r,x,false)))});
  busy=false;$('lvq').textContent=HINT;setTimeout(lvfh,50);
  PT=setInterval(()=>{refresh().then(dock);feed()},20000);try{rqTrack('live_on')}catch(_){}}
-function liveOff(){if(!LIVE)return;try{if(window.RQFRONT)frontOff()}catch(_){}try{ltvClose()}catch(_){}LIVE=false;window.RQLIVE=false;clearTimeout(T1);clearTimeout(TT);clearInterval(PT);Q=[];ping=null;busy=false;gAnim=0;$('lvc').classList.remove('on');$('lvo').classList.remove('on');$('mapw').classList.remove('live');
+function liveOff(fromPop){if(!LIVE)return;if(fromPop!==true&&history.state&&history.state.rqlv){try{history.back()}catch(_){}}try{if(window.RQFRONT)frontOff()}catch(_){}try{ltvClose()}catch(_){}LIVE=false;window.RQLIVE=false;clearTimeout(T1);clearTimeout(TT);clearInterval(PT);Q=[];ping=null;busy=false;gAnim=0;$('lvc').classList.remove('on');$('lvo').classList.remove('on');$('mapw').classList.remove('live');
  gRot=[-FV.lo,-12,0];gScale=0;gAuto=true;rgNone();try{AMB.start()}catch(_){}}
 
 // owner, 2 Jan: an interactive overview — pinch and buttons to zoom, a preview on hover, and the live channels beside the map
@@ -932,7 +932,7 @@ function ltvClose(){if(!$('tvp').hidden)tvClose();$('lvtv').classList.remove('on
 $('lvtv').onclick=e=>{e.stopPropagation();if($('tvp').hidden){tvOpen(TV[TVS.ch]&&TV[TVS.ch].id?TVS.ch:0);$('lvtv').classList.add('on')}else ltvClose()};
 $('tvx').addEventListener('click',()=>$('lvtv').classList.remove('on'));
 $('lvhm').onclick=e=>{e.stopPropagation();clearTimeout(T1);$('lvc').classList.remove('on');busy=false;cur=null;ping=null;const R=REST();flyTo(R.lo,R.la,R.ppd,1000);$('lvq').textContent=HINT};
-$('lvbt').onclick=liveOn;$('lvcl').onclick=liveOff;
+$('lvbt').onclick=liveOn;$('lvcl').onclick=liveOff;addEventListener('popstate',()=>{if(LIVE)liveOff(true)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){if(LIVE)liveOff();$('acs').classList.remove('on')}});
 // home globe: activity halos around the open rooms
 window.rqHalo=c=>{if(LIVE)return;const t=performance.now(),C=[-gRot[0],-gRot[1]];
