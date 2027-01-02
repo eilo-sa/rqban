@@ -1,7 +1,7 @@
 """Alerts of the countries around the front («إنذارات دول المنطقة», owner 2 Jan 2027: «الدول اللي تتعرض لتهديدات نظهر الإنذارات… بطريقة احترافية ولا تهز هيبة الدول»).
 Rules only, no network. A post becomes an alert when it says that a country of the region sounded an alert, that its air defence is engaging or has
 intercepted, that the danger has passed, or that its airspace is restricted. What the attacker claims («الحرس الثوري: استهدفنا قاعدة …») is never an alert
-of that country, and strikes inside Iraq stay in the Iraq room. Kinds: warn (alert), def (air defence), clear (danger passed / no damage), air (airspace), snd (sounds heard)."""
+of that country, and strikes inside Iraq stay in the Iraq room. Kinds: warn (alert), def (air defence), clear (danger passed), hit (attack reported, no damage), air (airspace), snd (sounds heard)."""
 import re
 C = {"SA": ("السعودية", 24.7, 46.7), "KW": ("الكويت", 29.33, 47.8), "BH": ("البحرين", 26.07, 50.55), "QA": ("قطر", 25.3, 51.35), "AE": ("الإمارات", 24.2, 54.5),
      "OM": ("عُمان", 22.9, 57.6), "JO": ("الأردن", 31.5, 36.4), "IQ": ("العراق", 33.1, 43.9)}
@@ -19,7 +19,9 @@ PL = {"SA": {"الخرج": (24.15, 47.31), "السليل": (20.46, 45.58), "حف
       "JO": {"عمان": (31.95, 35.93), "إربد": (32.55, 35.85), "الزرقاء": (32.07, 36.09), "العقبة": (29.53, 35.0), "الأزرق": (31.83, 36.82), "المفرق": (32.34, 36.21)},
       "AE": {"أبوظبي": (24.45, 54.38), "أبو ظبي": (24.45, 54.38), "دبي": (25.2, 55.27), "الفجيرة": (25.12, 56.33), "الشارقة": (25.35, 55.42)}, "QA": {"الدوحة": (25.29, 51.53)}, "BH": {"المنامة": (26.22, 50.58)},
       "KW": {"مدينة الكويت": (29.37, 47.98)}, "OM": {"مسقط": (23.59, 58.38), "صلالة": (17.02, 54.09), "الدقم": (19.66, 57.7)}, "IQ": {"بغداد": (33.31, 44.36), "أربيل": (36.19, 44.01), "البصرة": (30.51, 47.78)}}
-CLEAR = re.compile(r"زال\s*الخطر|زوال\s*الخطر|انتهاء\s*(?:حالة\s*)?(?:الخطر|ال[إا]نذار|التهديد)|انتهى\s*الخطر|عودة\s*(?:الوضع|الحياة)|لم (?:يسفر|تسفر|ينتج|تسجل|تُسجل|تُسجّل)[^.]{0,40}(?:أضرار|إصابات)|دون (?:وقوع )?(?:أضرار|إصابات)|الوضع آمن")
+# «زال الخطر» is a safety message: only an explicit all-clear says it. «لا يزال الخطر» is its opposite, and an attack without casualties is an attack
+CLEAR = re.compile(r"(?<![\u0600-\u06FF])(?<!ما )(?<!ولا )(?<!لا )زال\s*الخطر|زوال\s*الخطر|انتهاء\s*(?:حالة\s*)?(?:الخطر|ال[إا]نذار|التهديد)|انتهى\s*الخطر|عودة\s*(?:الوضع|الحياة)|الوضع آمن")
+NODMG = re.compile(r"لم (?:يسفر|تسفر|ينتج|تسجل|تُسجل|تُسجّل)[^.]{0,40}(?:أضرار|إصابات)|دون (?:وقوع )?(?:أضرار|إصابات)")
 DEF = re.compile(r"اعتراض|اعترض|(?:ن|ت|ي)تصدى|تصد[تيّ]|التصدي|تدمير[^.]{0,20}(?:صاروخ|صواريخ|مسي|أهداف)|إسقاط[^.]{0,20}(?:صاروخ|صواريخ|مسي)|(?:التعامل|تعاملنا|نتعامل)[^.]{0,20}(?:صاروخ|صواريخ|مسي|أهداف)|الدفاعات? الجوية?[^.]{0,20}(?:تتعامل|يتعامل)")
 WARN = re.compile(r"(?:إطلاق|انطلاق|دوت|دوي|تفعيل|تشغيل|سماع)[^.]{0,20}(?:صفارات|صافرات)|(?:صفارات|صافرات) (?:ال)?[إا]نذار|[إا]نذار مبكر|إطلاق [إا]نذار|رصد[تن]?\s+(?:الدفاع[^.]{0,20})?(?:تهديد|صواريخ|أهداف)|رصد تهديد|البقاء في (?:مكان|أماكن) آمن")
 AIR = re.compile(r"(?:إغلاق|أغلق|تعليق|تقييد|إعادة فتح|فتح|استئناف)[^.]{0,40}(?:المجال الجوي|الأجواء|الرحلات|حركة الطيران|الملاحة الجوية|أجواء)")
@@ -33,6 +35,7 @@ def kind(h):
     if WARN.search(h): return "warn"
     if AIR.search(h): return "air"
     if SND.search(h): return "snd"
+    if NODMG.search(h): return "hit"
 def places(cc, h): return [n for n in PL.get(cc, {}) if re.search(_L + n + _E, h)]
 def alerts(h, official=None):
     """[{c, k, place, lat, lon}] for one post; official = the country whose own authority runs the channel"""
@@ -44,7 +47,7 @@ def alerts(h, official=None):
     if not official:
         if "OM" not in cs and AMMAN.search(h) and "JO" not in cs: cs.append("JO")
         if FAR.search(h) or not cs or len(cs) > 3: return []
-        if "IQ" in cs and (k in ("snd", "clear") or re.search(r"الحشد|قصف استهدف|غارة|ضربة", h)): cs.remove("IQ")   # the Iraq room maps these
+        if "IQ" in cs and (k in ("snd", "clear", "hit") or re.search(r"الحشد|قصف استهدف|غارة|ضربة", h)): cs.remove("IQ")   # the Iraq room maps these
         if len(cs) > 1 and len(h) > 170: return []                                                                     # a round-up, not an alert
     out = []
     for c in cs:

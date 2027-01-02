@@ -1282,12 +1282,12 @@ let FRB={palestine:[],iran:[],t:0};
 // and what the attacker claims is never shown here as an alert. Data: iran/data/region.json (countries/iran/scripts/region_alerts.py).
 let FRR=[];
 const FRC={SA:['السعودية',45.2,23.6],KW:['الكويت',47.6,29.3],BH:['البحرين',50.55,26.05],QA:['قطر',51.2,25.3],AE:['الإمارات',54.3,23.9],OM:['عُمان',56.6,21.6],JO:['الأردن',36.6,31.2],IQ:['العراق',43.7,33.0]};
-const FRRK={warn:'إنذار مبكر',def:'الدفاع الجوي يتصدى',clear:'زال الخطر',air:'إجراء احترازي في الأجواء',snd:'أصوات سُمعت'};
+const FRRK={warn:'إنذار مبكر',def:'الدفاع الجوي يتصدى',clear:'زال الخطر',air:'إجراء احترازي في الأجواء',hit:'بلاغ عن هجوم',snd:'أصوات سُمعت'};
 function frRegion(){const n=frNow(),key=Math.floor(n/5000)+'|'+FRB.t+'|'+FRR.length;if(frRegion.k===key)return frRegion.v;frRegion.k=key;const M={};
  FRR.forEach(x=>{if(x.ts<=n+1000&&n-x.ts<864e5)(M[x.c]=M[x.c]||[]).push(x)});
  return frRegion.v=Object.entries(M).map(([c,L])=>{L.sort((a,b)=>b.ts-a.ts);const l=L[0],same=L.filter(x=>x.k===l.k&&l.ts-x.ts<9e5),pl=[...new Set(same.map(x=>x.place).filter(Boolean))],on=(l.k==='warn'||l.k==='def')&&n-l.ts<18e5;
   return {c,n:FRC[c][0],L,l,on,pl,col:on?(l.k==='warn'?'#fbbf24':'#38bdf8'):l.k==='clear'?'#4ade80':'#9fc4d6',
-   tx:(on||l.k==='clear'||l.k==='air'||l.k==='snd'?FRRK[l.k]:l.k==='def'?'الدفاع الجوي تصدّى':'آخر إنذار')+(pl.length&&pl.length<4?(l.k==='clear'?' عن ':' في ')+pl.join(' و'):'')}}).sort((a,b)=>b.on-a.on||b.l.ts-a.l.ts)}
+   tx:(on||l.k==='clear'||l.k==='air'||l.k==='hit'||l.k==='snd'?FRRK[l.k]:l.k==='def'?'الدفاع الجوي تصدّى':'آخر إنذار')+(pl.length&&pl.length<4?(l.k==='clear'?' عن ':' في ')+pl.join(' و'):'')}}).sort((a,b)=>b.on-a.on||b.l.ts-a.l.ts)}
 const FRSH=new Path2D('M0-9.500 7.800-6v5.600c0 4.900-3.400 8.200-7.800 9.700-4.400-1.500-7.800-4.800-7.800-9.700V-6z');
 function frRegDraw(c){const ppd=FV.s*Math.PI/180,T=performance.now(),n=frNow(),D=[];frRegion().forEach(R=>{const P=new Map();R.L.forEach(x=>{const k=x.place||'';if(!P.has(k))P.set(k,x)});
   // a clear for the whole country closes its towns too; the country's own shield stands aside when towns are named at the same time
@@ -1408,7 +1408,7 @@ const FRV_G=/الفجيرة|جبل علي|(?:^|\s)[بلو]?دبي|أبوظبي|�
 function frWho(side,h){const i=h.indexOf(':'),a=i>0&&i<75?h.slice(0,i):/^(?:أعلن|قال|أكد)/.test(h)?h.slice(0,60):'';if(!a)return '';
  if(/الحرس الثوري|الجيش الإيراني|خاتم الأنبياء/.test(a)||side==='il'&&/إيران/.test(a))return 'إيران';if(side==='il')return '';if(/الجيش الإسرائيلي|نتنياهو|كاتس|الدفاع الإسرائيلي/.test(a))return 'إسرائيل';if(/البنتاغون|القيادة المركزية|الجيش الأمريكي|ترامب|ترمب|البيت الأبيض|الدفاع الأمريكي|الحرب الأمريكي/.test(a))return 'واشنطن';return ''}
 // one report read for one sector: 'd' damaged, 's' stopped, 'o' running again, or nothing
-function frVitOne(side,k,h,room){const V=FRV[k],m=V.re.exec(h);if(!m||V.no.test(h)||FRV_N.test(h)||FRV_G.test(h))return '';
+function frVitOne(side,k,h,room){h=frBare(h);const V=FRV[k],m=V.re.exec(h);if(!m||V.no.test(h)||FRV_N.test(h)||FRV_G.test(h))return '';
  if(side==='ir'?room!=='iran'&&!FRV_IR.test(h)||FRV_IL.test(h)||FR_ATK.test(h):!FRV_IL.test(h)||FRV_IR.test(h))return '';
  if(side==='ir'&&/إيران (?:[تي](?:صعد|شن|هاجم|ستهدف|واصل|هدد)|هي من)|هجماتها|الهجمات الإيرانية|الهجوم الإيراني/.test(h))return '';   // Iran is the attacker here
  const w=h.slice(Math.max(0,m.index-75),m.index+m[0].length+90);if(/(?:قرب|بالقرب من|محيط|باتجاه)\s*$/.test(h.slice(0,m.index+1)))return '';
@@ -1434,10 +1434,12 @@ const FRX={lead:{l:'القيادة',i:'lead',i0:'lead1',def:'ما نقلته م�
  cyb:{l:'التشويش والهجمات السيبرانية',n:'التشويش والسيبراني',i:'cyb',def:'التشويش على الملاحة والهجمات السيبرانية كما نقلتها مصادرنا خلال 24 ساعة.'}};
 const FRX_RK=new RegExp(FRX_K+'(?![\u0621-\u064A])'+FRX_GAP+FRX_T),FRX_RV=/(?:مجتبى خامنئي|نتنياهو|كاتس|زامير)[^.،:]{0,25}(?:ق[ُ]?تل|لقي حتفه)/,FRX_RA=new RegExp('(?:محاولة|حاول[تن]?ا?) (?:اغتيال|استهداف|تصفية)'+FRX_GAP+FRX_T+'|(?:استهدف|استهدفت|استهداف)'+FRX_GAP+'(?:مجتبى خامنئي|المرشد|نتنياهو|مسؤولا? (?:إيراني|رفيع|كبير))'),
  FRX_Q=/اعتقاد|[تي]عتقد|ترجيح|[تي]رجح|تقدير|إذا كان|احتمال|مؤشرات|التحقق|لم [تي]تأكد|لا معلومات|تقارير غير|أنباء عن/,FRX_AS='(?:منظوم[^ ]*|أنظمة|ترسانة|منصات|منصة|بطاري[^ ]*|مخازن|مخزون|مستودعات|مجموعة|قواعد|مواقع|مدن|مدينة)',FRX_MI=new RegExp('(?:استهد|ضرب|غار[ةا]|قصف|تدمير|دمر)[^.:]{0,45}(?:'+FRX_AS+' (?:(?:ال)?(?:إطلاق|تخزين|إنتاج) )?(?:ال|لل)?(?:صواريخ|صاروخ|باليستي|دفاع)|الدفاعات الجوية|القبة الحديدية)');
+const FRX_NEG=/(?:^|[^\u0621-\u064A])[وف]?(?:لا|لم|لن|ليس|ليست|دون|بدون|عدم|غير|نفى|نفت|نفي|ينفي|تنفي|انعدام|خلو|طبيعية|استبعد|تستبعد|يستبعد)(?![\u0621-\u064A])/;
 // one report read for one of them: {st, v, who} or nothing
-function frXOne(side,k,h,room){const ir=side==='ir',IL=FRV_IL.test(h),IR=FRV_IR.test(h),a=h.indexOf(':')>0&&h.indexOf(':')<75?h.slice(0,h.indexOf(':')):'';
+const frBare=h=>String(h||'').replace(/[\u0610-\u061A\u064B-\u065F\u0670\u0640]/g,'');   // «لم يُرصد» is read like «لم يرصد»: a vowel mark once hid a denial and turned it into its opposite (2 Jan 2027)
+function frXOne(side,k,h,room){h=frBare(h);const ir=side==='ir',IL=FRV_IL.test(h),IR=FRV_IR.test(h),a=h.indexOf(':')>0&&h.indexOf(':')<75?h.slice(0,h.indexOf(':')):'';
  if(/العام الماضي|ذكرى|قبل (?:عام|سنوات|أشهر)|مناور|تدريب/.test(h))return null;
- if(k==='lead'){if(/مخطط|تشييع|جنازة|خلفا|بعد مقتل|منذ مقتل|عقب (?:مقتل|اغتيال)|ثأر|انتقام|حماس|حزب الله|حوثي|فلسطيني|غزة|لبنان/.test(h))return null;
+ if(k==='lead'){if(/مخطط|مؤامر|[يت]دبر|تدبير|تشييع|جنازة|خلفا|بعد مقتل|منذ مقتل|عقب (?:مقتل|اغتيال)|ثأر|انتقام|حماس|حزب الله|حوثي|فلسطيني|غزة|لبنان/.test(h))return null;
   const m=FRX_RK.exec(h)||FRX_RV.exec(h)||FRX_RA.exec(h);if(!m)return null;const w=h.slice(Math.max(0,m.index-20),m.index+m[0].length+55);
   if(ir?!/خامنئي|إيران|طهران|الحرس الثوري|المرشد/.test(h)||/نتنياهو|كاتس|زامير/.test(m[0])||/(?:مسؤول|قائد|وزير|رئيس|قادة)[^ ]* (?:أمير?كي|إسرائيلي)/.test(w)||/ترمب|ترامب/.test(m[0]):!/نتنياهو|كاتس|زامير|(?:وزير|رئيس|قائد|جنرال|مسؤول|قادة)[^.:]{0,25}إسرائيل/.test(w.slice(w.indexOf(m[0]))))return null;
   const nm=/خامنئي/.test(w)?'خامنئي':/نتنياهو/.test(w)?'نتنياهو':'مسؤول';if(/نفى|نفت|نفي|[تي]نفي|لا صحة|بخير|نجا(?![\u0621-\u064A])|على قيد الحياة/.test(h))return {st:'n',v:'نفي مقتل '+nm,who:''};
@@ -1445,10 +1447,10 @@ function frXOne(side,k,h,room){const ir=side==='ir',IL=FRV_IL.test(h),IR=FRV_IR.
   if(!dead||plan)return {st:'q',v:'محاولة اغتيال '+nm,who:''};if(FRX_Q.test(h))return {st:'e',v:/إسرائيل|تل أبيب/.test(h)?'إسرائيل: ترجّح مقتل '+nm:'ترجيح مقتل '+nm,who:''};
   const by=frWho(side,h);return by&&by!==(ir?'إيران':'إسرائيل')?{st:'e',v:by+': مقتل '+nm,who:by}:{st:'d',v:'مقتل '+(/مجلس الأمن|المجلس الأعلى|الأمن القومي|المرشد|وزير|رئيس الأركان|قائد (?:الحرس|الجيش|سلاح|القوة)|جنرال/.test(w)&&nm==='مسؤول'?'مسؤول كبير':nm),who:''}}
  if(k==='rad'){if(!/إشعاع|مشع(?:ة)?(?![\u0621-\u064A])/.test(h)||(ir?/ديمونا|سوريك/.test(h):!/ديمونا|سوريك|في إسرائيل/.test(h)))return null;
-  const by=/الدولية للطاقة|الطاقة الذرية الدولية|غروسي/.test(h)?'الوكالة الدولية':/السعودي/.test(a)?'السعودية':/الكويت/.test(a)?'الكويت':/قطر/.test(a)?'قطر':/البحرين/.test(a)?'البحرين':/الإمارات/.test(a)?'الإمارات':/العراق/.test(a)?'العراق':/الأردن/.test(a)?'الأردن':/إيران/.test(a)?'إيران':/إسرائيل/.test(a)?'إسرائيل':'';const L=by?by+': ':'';
-  if(/لا (?:خطر|تسرب|تلوث|ارتفاع|زيادة|مؤشر|يوجد|توجد|مخاطر|تغي)|لم (?:[يت]سجل|[يت]رصد|نسجل|نرصد|[يت]حدث)|دون (?:أي )?(?:تسرب|تلوث)|عدم (?:وجود|تسجيل|رصد|حدوث)|مستويات[^.]{0,45}طبيعية|ضمن (?:الحدود|المستويات|المعدلات)/.test(h))return {st:'o',v:L+(by?'لا خطر':'لا تسرب'),who:by};
-  if(/خطر|مخاطر|تحذ|[يت]?حذ[ّ]?ر|مخاوف|احتمال|(?:^|\s)قد |إذا|[يت]هدد|تهديد/.test(h))return {st:'w',v:'تحذير من تسرب',who:by};
-  return /(?:تسجيل|رصد|سجلت|رصدت|حدوث|وقوع|ارتفاع|زيادة)[^.:]{0,40}(?:تسرب|إشعاع|تلوث|مشع)/.test(h)?{st:'d',v:L+'رصد تسرب',who:by}:null}
+  const by=/الدولية للطاقة|الطاقة الذرية الدولية|غروسي|(?:^|\s)الوكالة الذرية/.test(h)?'الوكالة الدولية':/السعودي/.test(a)?'السعودية':/الكويت/.test(a)?'الكويت':/قطر/.test(a)?'قطر':/البحرين/.test(a)?'البحرين':/الإمارات/.test(a)?'الإمارات':/العراق/.test(a)?'العراق':/الأردن/.test(a)?'الأردن':/إيران/.test(a)?'إيران':/إسرائيل/.test(a)?'إسرائيل':'';const L=by?by+': ':'';
+  if(FRX_NEG.test(h))return {st:'o',v:L+(/لا (?:يوجد |توجد )?(?:أي )?(?:خطر|مخاطر)/.test(h)?'لا خطر':/لا (?:يوجد |توجد )?(?:أي )?مخاوف/.test(h)?'لا مخاوف':/ارتفاع|زيادة|مستويات/.test(h)?'لا ارتفاع':'لا تسرب'),who:by};
+  if(!by||/خطر|مخاطر|تحذ|[يت]?حذر|مخاوف|احتمال|(?:^|\s)قد |إذا|[يت]هدد|تهديد|سيناريو|في حال/.test(h))return /تحذ|[يت]?حذر/.test(h)&&by?{st:'w',v:L+'تحذير',who:by}:null;
+  return /(?:تسجيل|رصد|رصدنا|سجلت|رصدت|حدوث|وقوع|ارتفاع|زيادة)[^.:]{0,40}(?:تسرب|إشعاع|تلوث|مشع)/.test(h)?{st:'d',v:L+(/تسرب/.test(h)?'تسرب':'ارتفاع الإشعاع'),who:by}:null}
  if(k==='miss'){if(/اعتراض|اعترض|تصد|تفعيل|سنستهدف|سنضرب|سندمر|تهديد|أمير?كي(?:ة)?(?: |$)[^.]{0,20}(?:في|ب)|لبنان|حزب الله|حوثي|غزة/.test(h.replace(/الأمير?كية الإسرائيلية|الأمير?كية - الإسرائيلية/g,''))||!FRX_MI.test(h))return null;
   const by=frWho(side,h);if(ir?!/إيران/.test(h)||IL||by==='إيران':!/إسرائيل|القبة الحديدية/.test(h)||IR||/إسرائيل|واشنطن/.test(frWho('ir',h)))return null;return {st:by?'q':'d',v:by?by+': استُهدفت':'ضُربت',who:by}}
  if(ir?room!=='iran'&&!IR&&!/الإيرانية|الإيراني/.test(a):!/إسرائيل/.test(h)||IR)return null;
@@ -1461,7 +1463,7 @@ function frXOne(side,k,h,room){const ir=side==='ir',IL=FRV_IL.test(h),IR=FRV_IR.
  return null}
 function frX(side,k){const X=FRX[k],L=[];frPool(FRVR).forEach(x=>{const r=frXOne(side,k,x.h,x.r);if(r)L.push({...x,...r})});L.sort((a,b)=>a.t-b.t);const last=t=>L.filter(x=>t.includes(x.st)).pop();let p=null;
  if(k==='lead'){const e=last('e'),n=last('n');p=L.filter(x=>x.st==='d'&&x.v!=='مقتل مسؤول').pop()||last('d')||(e&&!(n&&n.t>e.t)?e:null)||n||last('q')}
- else if(k==='rad'){const d=last('d'),o=last('o'),w=last('w');p=d&&!(o&&o.t>d.t&&o.who&&o.who!==(side==='ir'?'إيران':'إسرائيل'))?d:o&&w?(o.t>w.t?o:w):o||w}
+ else if(k==='rad')p=L.filter(x=>x.who).pop()||L[L.length-1]||null;   // always the latest word
  else if(k==='miss')p=last('d')||last('q');else{p=L[L.length-1]||null;if(p&&p.st==='o')p=null}
  const v=p?p.v:'',C={d:'#ff6b5e',q:'#fb923c',e:'#fb923c',n:'#fbbf24',s:'#fbbf24',w:'#fb923c',o:'#4ade80'};
  return {side,k:v?X.i:X.i0||X.i,w:1,no0:k==='res'&&side==='ir',c:v?C[p.st]:'#8fa79c',l:X.l,n:X.n||X.l,v,t:p?p.t:0,sub:v?v+' · '+frT(p.t/1e3):'لا بلاغات خلال 24 ساعة',def:X.def,items:L.slice().reverse().map(x=>({t:x.t,b:x.v||'عودة للعمل',h:x.h,s:x.s,lo:x.lo,la:x.la}))}}

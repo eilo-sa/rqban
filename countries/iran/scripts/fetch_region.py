@@ -69,6 +69,9 @@ if __name__ == "__main__":
     if state.get("max:vk") != 2:   # first run with the vital sectors: the last 24 hours are read again, once
         state = {"raw": state.get("raw", []), "vit": state.get("vit", []), "max:vk": 2}
     dirty = [0]; vit = {x["id"]: x for x in state.get("vit", []) if x.get("s") in {c["name"] for c in ir_channels()}}; by = {x["id"]: x for x in state.get("raw", [])}; ok = 0
+    import region_alerts as _ra
+    for x in by.values():   # an all-clear kept from an older reading is read again
+        if x.get("k") == "clear" and not _ra.CLEAR.search(re.sub(r"[ً-ِْٰـ]", "", x.get("h", ""))): x["k"] = _ra.kind(x.get("h", "")) or "hit"; dirty[0] = 1
     def first(ch):
         try: return page(ch)
         except Exception as e: return e
