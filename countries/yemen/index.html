@@ -2116,6 +2116,20 @@ async function dspSet(on,quiet){DSP.on=on;DSP.auto=false;try{localStorage.setIte
 $('dsp').addEventListener('click',()=>{SFX.ping&&SFX.ping();dspSet(!DSP.on)});
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,dspUI));
 try{const v=localStorage.getItem('rq_dsp');if(v||(v===null&&standalone)){DSP.on=true;if(!v)DSP.auto=true;wlGet();['pointerdown','touchend','click'].forEach(e=>addEventListener(e,()=>{if(DSP.on&&!DSP.wl&&!(NS.v&&!NS.v.paused))wlGet()},{passive:true}));setInterval(()=>{if(DSP.on&&document.visibilityState==='visible'&&!DSP.wl&&!(NS.v&&!NS.v.paused))wlGet()},15000);addEventListener('pageshow',()=>{if(DSP.on)wlGet()})}}catch(_){}
+const AWKVID=NSVID;
+/* owner, 2 Jan 2027: «الشاشة تدخل في حالة السكون… اكتشف أسبابه وامنع حدوثه». Cause: the screen was kept awake only while «وضع العرض» was on
+   (rooms) and never on the overview, and a wake lock the system released (tab switch, lock, low power) was not always taken back.
+   Now every page holds a screen wake lock whenever it is open and visible, takes it back after every release, and where the Wake Lock API
+   is missing or refused (older iPhone Safari) a hidden muted looping video keeps the screen on instead. */
+const AWK={wl:null,v:null,busy:false};
+function awkVid(on){if(on){if(!document.body)return;if(!AWK.v){const v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.setAttribute('aria-hidden','true');v.muted=true;v.loop=true;v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.02;pointer-events:none;z-index:-1';v.src=AWKVID;document.body.appendChild(v);AWK.v=v}const r=AWK.v.play();if(r&&r.catch)r.catch(()=>{})}
+ else if(AWK.v){try{AWK.v.pause()}catch(_){}AWK.v.remove();AWK.v=null}}
+async function awake(){if(document.visibilityState!=='visible'||AWK.busy)return;if(AWK.wl&&!AWK.wl.released)return awkVid(false);AWK.busy=true;AWK.wl=null;
+ if('wakeLock' in navigator){try{const l=await navigator.wakeLock.request('screen');AWK.wl=l;l.addEventListener('release',()=>{if(AWK.wl===l)AWK.wl=null;setTimeout(awake,400)})}catch(_){}}
+ AWK.busy=false;awkVid(!AWK.wl)}
+document.addEventListener('visibilitychange',awake);addEventListener('pageshow',awake);addEventListener('focus',awake);
+['pointerdown','touchend','click','keydown'].forEach(e=>addEventListener(e,()=>{if(!AWK.wl||AWK.wl.released){awkVid(true);awake()}else if(AWK.v&&AWK.v.paused)awkVid(true)},{passive:true,capture:true}));
+setInterval(awake,15000);awake();
 let hidAt=0,VER=null;
 const tvOn=()=>{const t=$('tvp');return !!t&&!t.hidden};
 function refreshAll(){try{newsLoad()}catch(_){}try{evLoad()}catch(_){}try{ukLoad()}catch(_){}try{cdPoll(0)}catch(_){}try{coalPoll(0)}catch(_){}try{fltLoad()}catch(_){}try{netLoad()}catch(_){}try{fireLoad()}catch(_){}try{shipLoad()}catch(_){}try{render()}catch(_){}}
