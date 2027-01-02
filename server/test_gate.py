@@ -96,4 +96,8 @@ chk("server check skips the full suite by default", calls == [False])
 G.isolated_check = real_iso
 shutil.rmtree(root, ignore_errors=True)
 
+# the light deploy check (no test suite) must not run at the lowest priority: on the busy server it took 15-17 min instead of seconds
+lp = gate.low_prio(light=True)
+chk("light check not at lowest CPU priority", "19" not in lp and "-c" not in lp)
+chk("full suite still at lowest priority", "19" in gate.low_prio() or not gate.shutil.which("nice"))
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

@@ -128,8 +128,12 @@ def check_commit(src, sha, **kw):
     finally: shutil.rmtree(d, ignore_errors=True)
 
 CHECK_MAX = 2 * 3600   # a check that runs longer than this is reported (overridable from Telegram), never left hanging
-def low_prio():
-    """the check must never slow the live platform: lowest CPU priority and idle disk priority (Linux), when available"""
+def low_prio(light=False):
+    """the check must never slow the live platform: lowest CPU priority and idle disk priority (Linux), when available.
+    light=True (compiles, JSON, page syntax; no test suite): about a second of work, so it runs at near-normal priority. At the lowest priority,
+    on a server whose fetchers keep the CPU busy all the time, that one second took 15-17 minutes and every update reached the site that late
+    (owner, 2 Jan: «كيف نعطي أولوية للتحديثات إنها تظهر في المنصة بسرعة»). The full test suite (opt-in) keeps the lowest priority."""
+    if light: return ["nice", "-n", "5"] if shutil.which("nice") else []
     pre = []
     if shutil.which("nice"): pre += ["nice", "-n", "19"]
     # best-effort class at its lowest level, not the "idle" class (-c 3): on a busy disk (the fetchers write all the time) "idle" starved
@@ -142,7 +146,7 @@ def isolated_check(d, run_tests=True, **kw):
     code = ("import sys,json;sys.path.insert(0,%r);import gate;print('RQGATE'+json.dumps(gate.check_tree(%r,run_tests=%r),ensure_ascii=False))"
             % (os.path.dirname(os.path.abspath(__file__)), d, bool(run_tests)))
     try:
-        r = subprocess.run(low_prio() + ["python3", "-c", code], capture_output=True, text=True, timeout=CHECK_MAX)
+        r = subprocess.run(low_prio(light=not run_tests) + ["python3", "-c", code], capture_output=True, text=True, timeout=CHECK_MAX)
     except subprocess.TimeoutExpired:
         return ["الاختبار الكامل تجاوز المهلة (%d دقيقة) على السيرفر" % (CHECK_MAX // 60)]
     line = next((l for l in r.stdout.splitlines()[::-1] if l.startswith("RQGATE")), None)
