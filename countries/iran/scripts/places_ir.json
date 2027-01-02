@@ -962,6 +962,16 @@
    "approx": true
   },
   {
+   "ar": "معبر الشلامجة",
+   "en": "Shalamcheh border crossing",
+   "lat": 30.5021,
+   "lon": 48.0462,
+   "k": "facility",
+   "type": "border",
+   "acc": 2,
+   "src": "OpenStreetMap Nominatim, 2 Jan 2027"
+  },
+  {
    "ar": "مطار الإمام الخميني الدولي",
    "en": "Imam Khomeini Intl",
    "lat": 35.4161,
