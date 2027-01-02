@@ -6,6 +6,7 @@ An event is placed only when the text names ONE place from places_iq.json; an am
 import json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
 from boom import heard_only
+import multiplace
 HERE = os.path.dirname(os.path.abspath(__file__))
 _N = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_N)
@@ -92,9 +93,15 @@ def place(text):
     if len(uniq) != 1: return None   # none, or several different places: skipped, never guessed
     return pts[0][1]
 
+MANY = {"boom", "strike", "blast", "intercept", "fire", "outage", "protest"}   # a report of these may list several towns, each one an incident of its own (scripts/multiplace.py)
+def places(text, k=None):
+    p = place(text)
+    return [p] if p else multiplace.listed(text, sys.modules[__name__]) if k in MANY else []
+
 def event(text):
     """{'kind','label','actors','place':{ar,lat,lon,acc}|None} or None. Unplaced events are counted, not drawn."""
     k = kind(text)
     if not k: return None
-    p = place(text)
-    return {"kind": k, "label": LABEL[k], "actors": actors(text), "place": ({"ar": p["ar"], "lat": p["lat"], "lon": p["lon"], "acc": p.get("acc", 3)} if p else None)}
+    L = places(text, k); p = L[0] if L else None
+    return {"kind": k, "label": LABEL[k], "actors": actors(text), "places": [{"ar": q["ar"], "lat": q["lat"], "lon": q["lon"], "acc": q.get("acc", 3)} for q in L],
+            "place": ({"ar": p["ar"], "lat": p["lat"], "lon": p["lon"], "acc": p.get("acc", 3)} if p else None)}

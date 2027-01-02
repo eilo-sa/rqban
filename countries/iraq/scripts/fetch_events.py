@@ -39,16 +39,16 @@ def build(items, now):
         h = x.get("h", ""); ev = E.event(h)
         if not ev: nokind += 1; skipped.append({"t": x["t"], "s": x.get("s"), "h": h[:140], "why": "no_kind"}); continue
         if not ev["place"]: unplaced += 1; skipped.append({"t": x["t"], "s": x.get("s"), "h": h[:140], "why": "no_place", "kind": ev["kind"]}); continue
-        p = ev["place"]
-        e = {"id": x["id"], "t": x["t"], "type": TYPE[ev["kind"]], "lat": p["lat"], "lon": p["lon"], "place": p["ar"], "prec": 1 if p["acc"] == 1 else 2,
-             "role": None, "side": None, "gv": 1, "title": h, "src": x.get("s"), "tr": x.get("tr", 2), "srcs": [x.get("s")], "url": x.get("url"),
-             "approx": RADIUS.get(p["acc"], 25), "gov": None, "actors": ev["actors"]}
-        for o in out:   # the same incident from several outlets = ONE event (same kind, same place, within 6 h)
-            dt = abs((datetime.fromisoformat(e["t"].replace("Z", "+00:00")) - datetime.fromisoformat(o["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
-            if o["type"] == e["type"] and o["place"] == e["place"] and dt < DUP_H:
-                if e["src"] not in o["srcs"]: o["srcs"].append(e["src"])
-                break
-        else: out.append(e)
+        for n, p in enumerate(ev["places"]):   # one pin per town listed
+            e = {"id": x["id"] + ("~%d" % n if n else ""), "multi": len(ev["places"]) if len(ev["places"]) > 1 else 0, "t": x["t"], "type": TYPE[ev["kind"]], "lat": p["lat"], "lon": p["lon"], "place": p["ar"], "prec": 1 if p["acc"] == 1 else 2,
+                 "role": None, "side": None, "gv": 1, "title": h, "src": x.get("s"), "tr": x.get("tr", 2), "srcs": [x.get("s")], "url": x.get("url"),
+                 "approx": RADIUS.get(p["acc"], 25), "gov": None, "actors": ev["actors"]}
+            for o in out:   # the same incident from several outlets = ONE event (same kind, same place, within 6 h)
+                dt = abs((datetime.fromisoformat(e["t"].replace("Z", "+00:00")) - datetime.fromisoformat(o["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
+                if o["type"] == e["type"] and o["place"] == e["place"] and dt < DUP_H:
+                    if e["src"] not in o["srcs"]: o["srcs"].append(e["src"])
+                    break
+            else: out.append(e)
     return out, unplaced, nokind, skipped
 
 def main():
@@ -65,6 +65,9 @@ def main():
         if e["id"] in have or age >= KEEP_H: continue
         n = E.event(e.get("title", ""))
         if not n: continue
+        if "~" in e["id"] or len(n["places"]) > 1:   # one town of a list keeps its own place while the text still names it
+            n["place"] = next((q for q in n["places"] if q["ar"] == e.get("place")), None)
+            if not n["place"]: continue
         if n["place"]:   # re-read with today's rules: a better kind or a more exact place replaces the old one
             p = n["place"]; e.update({"type": TYPE[n["kind"]], "place": p["ar"], "lat": p["lat"], "lon": p["lon"], "prec": 1 if p["acc"] == 1 else 2, "approx": RADIUS.get(p["acc"], 25)})
         ev.append(e)

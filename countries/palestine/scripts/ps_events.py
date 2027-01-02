@@ -7,6 +7,7 @@ Kinds use the page's icon keys (EVK): air, drn, mis, shl, clash, cas, int, hum, 
 import json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
 from boom import heard_only
+import multiplace
 HERE = os.path.dirname(os.path.abspath(__file__))
 _N = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x or "").translate(_N)
@@ -143,9 +144,15 @@ def side_at(lon, lat):
     """inside Gaza: 'hou' = where the occupation army is deployed, 'gov' = the rest of the Strip; elsewhere None"""
     return "hou" if inside(lon, lat, _C["hou"]) else "gov" if inside(lon, lat, _C["gov"]) else None
 
+MANY = {"boom", "int", "mis", "air", "drn", "shl"}   # a report of these may list several towns, each one an incident of its own (scripts/multiplace.py)
+def places(text, k=None):
+    p = place(text)
+    return [p] if p else multiplace.listed(text, sys.modules[__name__]) if k in MANY else []
+
 def event(text):
     k = kind(text)
     if not k: return None
-    p = place(text)
+    L = places(text, k); p = L[0] if L else None
     return {"kind": k, "label": LABEL[k], "actors": actors(text),
+            "places": [{"ar": q["ar"], "lat": q["lat"], "lon": q["lon"], "acc": q.get("acc", 3)} for q in L],
             "place": ({"ar": p["ar"], "lat": p["lat"], "lon": p["lon"], "acc": p.get("acc", 3)} if p else None)}
