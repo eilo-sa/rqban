@@ -1421,38 +1421,24 @@ function frZoneTick(){if(!window.RQFRONT||!LIVE||busy||frFly)return;const A=frSi
  const z=Z[FRZ.i],v=frFit(z.P.map(p=>[p[2],p[1]]),260);flyTo(v.lo,v.la,Math.max(60,v.ppd),1500);FRZ.z={i:FRZ.i,n:Z.length,top:frTop(z.P)}}
 
 function frView(){const lo0=33,lo1=61,la0=24,la1=38.5;if(gw>=900)return {lo:(lo0+lo1)/2+1,la:31.6,ppd:Math.max(6,Math.min((gw-640)/(lo1-lo0+.5),(gh*.72)/(la1-la0)))};return {lo:(lo0+lo1)/2,la:(la0+la1)/2,ppd:Math.max(3,Math.min(gw/(lo1-lo0+4),(gh*.62)/(la1-la0+3)))}}
-// ---- the front's background music (owner, 2 Jan: «صوت حماسي كذا كباك جراوند يكون خفيف… أكشن»): a light action loop made in the browser,
-// no audio files — a soft kick and snare, a running bass in eighths, a dark pad on i–VI–III–VII in D minor and a quiet sixteenth pulse.
-// Only while the front is open, only when the sound button is on (the same SND the alerts obey), quiet under the alerts (a siren ducks it),
-// and silent when the page is hidden. The overview itself keeps no background sound (owner, earlier).
-const FRM={g:null,t:0,i:0,next:0,nb:null,duck:0};
-const FRM_BPM=104,FRM_VOL=.05,FRM_CH=[[146.83,174.61,220],[116.54,146.83,174.61],[174.61,220,261.63],[130.81,164.81,196]],FRM_BS=[73.42,58.27,87.31,65.41];
-function frmNoise(){if(FRM.nb)return FRM.nb;const b=AC.createBuffer(1,AC.sampleRate,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return FRM.nb=b}
-function frmEnv(g,t,a,d,v){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
-function frmOsc(type,f,t,a,d,v,lp,f1){const o=AC.createOscillator(),g=AC.createGain(),fl=AC.createBiquadFilter();o.type=type;o.frequency.setValueAtTime(f,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+a+d*.6);
- fl.type='lowpass';fl.frequency.value=lp||2000;frmEnv(g,t,a,d,v);o.connect(fl).connect(g).connect(FRM.g);o.start(t);o.stop(t+a+d+.05)}
-function frmHit(t,ty,f,d,v){const s=AC.createBufferSource(),fl=AC.createBiquadFilter(),g=AC.createGain();s.buffer=frmNoise();fl.type=ty;fl.frequency.value=f;fl.Q.value=.8;frmEnv(g,t,.002,d,v);s.connect(fl).connect(g).connect(FRM.g);s.start(t,Math.random()*.5);s.stop(t+d+.05)}
-function frmStep(i,t){const st=i%16,bar=(i>>4)%4,ch=FRM_CH[bar],bs=FRM_BS[bar],e=60/FRM_BPM/4;
- if(st===0||st===8||st===10&&bar%2)frmOsc('sine',140,t,.004,.32,.9,400,42);                         // kick
- if(st===4||st===12)frmHit(t,'bandpass',1800,.16,.32);                                               // snare
- if(st%2===0)frmHit(t,'highpass',7000,.03,st%4===2?.10:.05);                                         // hat
- if(st%2===0)frmOsc('sawtooth',bs*(st===6||st===14?2:1),t,.005,e*1.7,.34,420);                       // running bass
- frmOsc('triangle',ch[(st>>1)%3]*2*(st%4===3?2:1),t,.003,e*.9,.045,2600);                            // pulse
- if(st===0)ch.forEach((f,j)=>{frmOsc('sawtooth',f,t,1.1,e*16-.6,.05,900);frmOsc('sawtooth',f*1.006,t,1.2,e*16-.6,.035,800)}); // pad
- if(st===0&&bar===3)frmHit(t+e*12,'lowpass',500,1.2,.18)}                                            // swell into the next round
-let MUS=true;try{MUS=localStorage.getItem('rq-mus')!=='0'}catch(_){}
+// ---- the front's background beat (owner, 2 Jan 2027: «الأول كان جيد لكن الصوت البشري…» then «ركبه»): «Dark Trap Beat» by Adi Rambo, CC BY 3.0
+// (credited in /legal/), with the voice removed. It repeats itself exactly every 64 bars at 168 bpm, so the loop has no seam wherever it is cut.
+// Only while the front is open, only when the sound button is on, quiet under the alerts (a siren ducks it), silent when the page is hidden
+// and during the live broadcast. The overview itself keeps no background sound (owner, earlier). Loaded only when it is to be played.
+const FRM={g:null,t:0,src:null,buf:null,ld:0,pos:0,at:0,duck:0};
+const FRM_VOL=.3,FRM_L0=4,FRM_LEN=64*4*60/168;
+async function frmLoad(){if(FRM.buf||FRM.ld)return;FRM.ld=1;try{const r=await fetch('/front/beat-v1.mp3');if(!r.ok)throw 0;const d=await r.arrayBuffer();FRM.buf=await new Promise((ok,no)=>{const p=AC.decodeAudioData(d,ok,no);if(p&&p.catch)p.catch(no)})}catch(_){setTimeout(()=>{FRM.ld=0},20000)}}
+let MUS=true;try{MUS=localStorage.getItem('rq-mus2')!=='0'}catch(_){}
 // the music has its own switch (♪), and gives way at once to the live broadcast (owner, 2 Jan)
-// owner, 2 Jan 2027: «أوقف موسيقى الجبهة الآن» — no background music until he picks a track; true brings the music and its ♪ button back
-const FRM_ON=false;if(!FRM_ON)$('frmu').style.setProperty('display','none','important');
-const frmOk=()=>FRM_ON&&window.RQFRONT&&SND&&MUS&&AC&&!document.hidden&&$('tvp').hidden;
+const frmOk=()=>window.RQFRONT&&SND&&MUS&&AC&&!document.hidden&&$('tvp').hidden;
 function frmIco(){const b=$('frmu');if(!b)return;const tv=!$('tvp').hidden,on=MUS&&SND&&!tv;b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on?'true':'false');const t=!MUS?'تشغيل الموسيقى':tv?'الموسيقى متوقفة أثناء البث المباشر':!SND?'الصوت مكتوم من زر الصوت':'إيقاف الموسيقى';b.title=t;b.setAttribute('aria-label',t)}
-$('frmu').onclick=e=>{e.stopPropagation();MUS=!MUS;try{localStorage.setItem('rq-mus',MUS?'1':'0')}catch(_){}frMusic(MUS&&frmOk());frmIco()};
+$('frmu').onclick=e=>{e.stopPropagation();MUS=!MUS;try{localStorage.setItem('rq-mus2',MUS?'1':'0')}catch(_){}frMusic(MUS&&frmOk());frmIco()};
 try{new MutationObserver(()=>{if(!$('tvp').hidden)frMusic(false);else if(frmOk())frMusic(true);frmIco()}).observe($('tvp'),{attributes:true,attributeFilter:['hidden']})}catch(_){}
-function frmTick(){if(!frmOk()){frMusic(false);return}if(AC.state!=='running')return;
- const e=60/FRM_BPM/4,now=AC.currentTime;if(FRM.next<now)FRM.next=now+.05;while(FRM.next<now+.45){frmStep(FRM.i++,FRM.next);FRM.next+=e}
- const v=Date.now()<FRM.duck?FRM_VOL*.35:FRM_VOL;FRM.g.gain.setTargetAtTime(v,now,.4)}
-function frMusic(on){if(on){if(FRM.t||!frmOk())return;FRM.g=AC.createGain();FRM.g.gain.value=0;FRM.g.connect(MG||AC.destination);FRM.i=0;FRM.next=0;FRM.t=setInterval(frmTick,120);frmTick();return}
- if(!FRM.t)return;clearInterval(FRM.t);FRM.t=0;const g=FRM.g;FRM.g=null;try{g.gain.setTargetAtTime(0,AC.currentTime,.3);setTimeout(()=>{try{g.disconnect()}catch(_){}},1800)}catch(_){}}
+function frmTick(){if(!frmOk()){frMusic(false);return}if(AC.state!=='running')return;FRM.g.gain.setTargetAtTime(Date.now()<FRM.duck?FRM_VOL*.2:FRM_VOL,AC.currentTime,Date.now()<FRM.duck?.12:.5)}
+function frMusic(on){if(on){if(FRM.t||!frmOk()||AC.state!=='running')return;if(!FRM.buf){frmLoad().then(()=>{if(FRM.buf)frMusic(true)});return}
+  const g=FRM.g=AC.createGain(),o=FRM.src=AC.createBufferSource();g.gain.value=0;g.connect(MG||AC.destination);o.buffer=FRM.buf;o.loop=true;o.loopStart=FRM_L0;o.loopEnd=FRM_L0+FRM_LEN;o.connect(g);o.start(0,FRM.pos);FRM.at=AC.currentTime-FRM.pos;FRM.t=setInterval(frmTick,250);frmTick();return}
+ if(!FRM.t)return;clearInterval(FRM.t);FRM.t=0;const g=FRM.g,o=FRM.src;FRM.g=FRM.src=null;let p=AC.currentTime-FRM.at;if(p>FRM_L0+FRM_LEN)p=FRM_L0+(p-FRM_L0)%FRM_LEN;FRM.pos=p;   // it goes on from where it stopped
+ try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setTargetAtTime(0,AC.currentTime,.12);o.stop(AC.currentTime+.8);setTimeout(()=>{try{g.disconnect()}catch(_){}},1200)}catch(_){}}
 setInterval(()=>{if(window.RQFRONT)frmIco();if(!FRM.t&&frmOk())frMusic(true)},1500);   // starts after the first tap unlocks the audio, and again after the sound button or a hidden page
 // ---- the front's timeline (owner, 2 Jan: the rooms strip under the map replaced by something better): the last 24 hours as one bar —
 // each launch a red bar as tall as the ground it covered, the early warnings amber, the announced interceptions blue, the strikes in Iran
