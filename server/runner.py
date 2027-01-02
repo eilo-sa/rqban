@@ -477,6 +477,12 @@ def write_status():
         wl = read_json(os.path.join(WORK, "watchdog_log.json"), None) or []
         st["alerts"] = [{"at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(x["at"])), "text": x.get("text", "")} for x in wl if time.time() - x.get("at", 0) < 48 * 3600][-40:]
     except Exception: st["alerts"] = []
+    try:   # the deploy gate: what is being checked, how long the last check took, the last rejection (commit ids and reasons only)
+        if gate:
+            gs = gate.load_state(WORK); ck = gs.get("checking") or {}; lr = gs.get("last_reject") or {}
+            st["gate"] = {"checking": {"sha": ck.get("sha", "")[:7], "for_s": int(time.time() - ck.get("at", time.time()))} if ck else None,
+                          "last_check": gs.get("last_check"), "last_reject": {"sha": lr.get("sha", "")[:7], "problems": (lr.get("problems") or [])[:2]} if lr else None}
+    except Exception: pass
     p = os.path.join(WORK, "status.json")
     json.dump(st, open(p, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     publish("status.json")

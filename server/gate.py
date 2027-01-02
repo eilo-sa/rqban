@@ -132,7 +132,9 @@ def low_prio():
     """the check must never slow the live platform: lowest CPU priority and idle disk priority (Linux), when available"""
     pre = []
     if shutil.which("nice"): pre += ["nice", "-n", "19"]
-    if shutil.which("ionice"): pre += ["ionice", "-c", "3"]
+    # best-effort class at its lowest level, not the "idle" class (-c 3): on a busy disk (the fetchers write all the time) "idle" starved
+    # the check for 20-30 minutes, so a pushed fix reached the site that much later (owner, 2 Jan: «لماذا لم تنشر»)
+    if shutil.which("ionice"): pre += ["ionice", "-c", "2", "-n", "7"]
     return pre
 def isolated_check(d, run_tests=True, **kw):
     """run check_tree in its OWN process at the lowest priority: the platform's fetchers (threads of the runner) keep the CPU,
@@ -165,9 +167,11 @@ def pull(src, work, log=print, send=None, healthy=None, check=check_commit, send
     kw = {} if (check is not check_commit or ctl.get("gate_tests", False) is True) else {"run_tests": False}
     log("gate: checking", tgt[:7], "" if gate_on else "(gate switched off in control.json)")
     st["checking"] = {"sha": tgt, "at": int(time.time())}; save_state(work, st)   # the watchdog holds off restarts meanwhile
+    t_chk = time.time()
     try: probs = check(src, tgt, **kw) if gate_on else []
     finally:
-        st = load_state(work); st.pop("checking", None); save_state(work, st)
+        st = load_state(work); st.pop("checking", None)
+        st["last_check"] = {"sha": tgt[:7], "secs": int(time.time() - t_chk), "at": int(time.time())}; save_state(work, st)
     if probs:
         # a failure the running version also has comes from the server environment, not from this commit: it must not block deploys
         base = st.get("baseline") or {}
