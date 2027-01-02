@@ -511,4 +511,5 @@ chk("'اللواء عبدالله يتفقد الضباط والعناصر ال�
 _zr = E.locate('أنصار "حزب الله" يقطعون اوتوستراد زياد الرحباني') or {}
 chk("'يقطعون اوتوستراد زياد الرحباني' is the airport road (its new name), not unplaced (1 Jan)", E.kind('أنصار "حزب الله" يقطعون اوتوستراد زياد الرحباني') == "road" and abs(_zr.get("lat", 0) - 33.854) < .01 and E.DISP.get(_zr.get("place"), _zr.get("place")) == "طريق المطار")
 chk("'جسر الرينغ هو الطريق الوحيد الذي يقطعه أتباع حزب الله حاليا' is a closure on the Ring bridge (1 Jan)", E.kind("مراسلة الحدث: جسر الرينغ هو الطريق الوحيد الذي يقطعه أتباع حزب الله في بيروت حاليا") == "road" and (E.locate("مراسلة الحدث: جسر الرينغ هو الطريق الوحيد الذي يقطعه أتباع حزب الله في بيروت حاليا") or {}).get("place") == "جسر الرينغ")
+chk("'قوى الأمن: سنفجر قنبلة يدوية داخل نفق' is a controlled detonation announced, not a blast; a real explosion stays (2 Jan 2027)", E.kind('"قوى الأمن" بالصور: سنفجر قنبلة يدوية داخل نفق في بيروت') is None and E.kind("وفاة احد مناصري حزب الله بانفجار رمانة يدوية في يده") is not None)
 print("ok", ok, "fail", bad); sys.exit(1 if bad else 0)

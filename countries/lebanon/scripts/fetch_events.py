@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 83
+KEEP_H, GV = 72, 84
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -103,6 +103,7 @@ STMT_1P = re.compile(norm(r"(?:تدابير|اجراءات|إجراءات|عمل
 RETRO = re.compile(norm(r"^بعد\s+(?:\S+\s+){1,4}?(?:امس|أمس)(?![\w])"))
 TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|حلقة الليلة|الليلة في|عبر برنامج|في برنامج|ببرنامج)\s+[\x22«“]|(?:برنامج|حلقة)\s+[\x22«“][^\x22»”]{2,40}[\x22»”]\s+(?:مع|الليلة|عند|عبر)"))
 def kind(t):
+    if re.search(norm(r"(?<![\w])(?:سنفجر|سنقوم\s+بتفجير|سيتم\s+تفجير|سيجري\s+تفجير|ستفجر|سيفجر)|تفجير\s+(?:\S+\s+){0,3}?(?:مضبوط|تحت\s+السيطره|تحت\s+السيطرة)"), norm(t)): return None   # 2 Jan 2027: '"قوى الأمن" بالصور: سنفجر قنبلة يدوية داخل نفق في بيروت': a controlled detonation announced in advance, not an explosion incident
     if re.search(norm(r"(?:يتفقد|تتفقد|تفقد|يزور|تزور|زار|زارت|يعود|عاد|يطمئن|اطمأن)\s+(?:\S+\s+){0,5}?(?:ال)?(?:مصابين|جرحى|جريح|المصابين|الجرحى)"), norm(t)): return None   # 1 Jan: 'اللواء عبدالله يتفقد الضباط والعناصر المصابين خلال احتجاجات بيروت ويطمئن إلى صحتهم': a visit to the wounded, not an incident
     if re.search(norm(r"(?:يعلن|تعلن|أعلن|اعلن|أعلنت|اعلنت)\s+(?:عن\s+)?(?:إصابة|اصابة|حصيلة|مقتل)\s+\d+\s+(?:من\s+)?(?:عناصر|جنود|عسكري)\S*(?:\s+\S+){0,8}?\s+(?:خلال|في|جراء|أثناء|اثناء)\s+(?:ال)?(?:احتجاجات|تظاهرات|مظاهرات|أعمال\s+(?:ال)?شغب|اعمال\s+(?:ال)?شغب|أحداث|احداث)"), norm(t)): return None   # 1 Jan: 'الجيش اللبناني يعلن إصابة 24 من عناصره وعناصر القوى الأمنية خلال احتجاجات بيروت': the army's tally of last night's riots, already on the map, not a new incident
     if re.search(norm(r"(?:يتوعد|تتوعد|توعد|يهدد|تهدد|هدد|يلوح|تلوح)\s+(?:\S+\s+){0,2}?(?:ب)?(?:استمرار|مواصلة|تصعيد|المزيد)"), norm(t)): return None   # 1 Jan: 'حزب الله يتوعد باستمرار الاحتجاجات خلال عام 2027': a threat, not an incident
