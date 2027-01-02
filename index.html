@@ -266,7 +266,7 @@ function convB(b){var r=conv(b),g=/(?:^|[;{\s])background(?:-color|-image)?\s*:(
  var L=g[1].match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)/g);if(!L)return r;for(var i=0;i<L.length;i++){var c=lightOf(L[i]),h=hsl(c[0],c[1],c[2]);if(c[3]<.75||h[3]<.16||lum(c)>.3)return r}
  var k=lightOf(t[1]);if(!k||lum(k)<.6)return r;for(i=0;i<L.length;i++)r=r.replace(conv(':'+L[i]).slice(1),L[i]);return r.replace(/((?:^|[;{\s])color\s*:)[^;}]*/,'$1'+t[1])}
 window.rqDay=conv;
-var SAVE=new Map(),XCSS='html[data-theme=day] header .logo,html[data-theme=day] .logo,html[data-theme=day] #blogo{filter:invert(.88) sepia(.4) hue-rotate(95deg) saturate(1.6)!important}'+
+var TW=new Map(),XCSS='html[data-theme=day] header .logo,html[data-theme=day] .logo,html[data-theme=day] #blogo{filter:invert(.88) sepia(.4) hue-rotate(95deg) saturate(1.6)!important}'+
  'html[data-theme=day] #terr{filter:invert(1) hue-rotate(180deg) sepia('+(P[1]>.1?.42:.12)+') saturate('+(P[1]>.1?.75:.45)+') brightness('+(P[2]+.15).toFixed(2)+') contrast(.92)}'+
  'html[data-theme=day] .osint *{opacity:1!important}'+
  'html[data-theme=day] #hires{filter:saturate(.85) brightness(1.08)}html[data-theme=day] #mapw::after{opacity:.3}';
@@ -276,18 +276,28 @@ function fix(el){if(el.nodeType!==1||(el.closest&&el.closest('.flg')))return;   
  var r=rec&&rec[at];if(r&&v===(DAY?r.w:r.o))continue;RX.lastIndex=0;if(!RX.test(v)){continue}RX.lastIndex=0;
  if(!rec){rec={};INL.set(el,rec)}if(DAY){var w=conv(v);rec[at]={o:v,w:w};if(w!==v)el.setAttribute(at,w)}else if(r&&v===r.w){el.setAttribute(at,r.o);delete rec[at]}}}
 function walk(n){fix(n);if(n.querySelectorAll){var L=n.querySelectorAll('[style],[fill],[stroke],[stop-color],[color]');for(var i=0;i<L.length;i++)fix(L[i])}}
-function observe(on){if(OBS){OBS.disconnect();OBS=null}if(!on)return;OBS=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes')fix(m.target);else for(var j=0;j<m.addedNodes.length;j++){var nd=m.addedNodes[j];if(nd.tagName==='STYLE'&&!nd.dataset.nod&&!SAVE.has(nd)){SAVE.set(nd,nd.textContent);nd.textContent=nd.textContent.replace(/\{[^{}]*\}/g,convB)}else walk(nd)}}});
+// The page's own style sheets are never rewritten (2 Jan 2027: a sheet still arriving was copied half-way, and the half copy was written back at every switch —
+// the page lost its layout). Each sheet gets a day twin right after it; switching the theme only turns the twins on or off. A sheet that was still arriving is read again.
+function twin(st){if(!st||st.dataset.nod||!st.parentNode)return;var src=st.textContent,T=TW.get(st);if(!T&&!DAY)return;
+ if(!T){T={s:null,e:document.createElement('style')};T.e.dataset.nod='1';T.e.dataset.day='1';TW.set(st,T)}
+ if(DAY&&T.s!==src){T.s=src;T.e.textContent=src.replace(/@font-face\s*\{[^{}]*\}/g,'').replace(/\{[^{}]*\}/g,convB)}
+ T.e.media=DAY?(st.media||'all'):'not all';if(T.e.previousSibling!==st)st.parentNode.insertBefore(T.e,st.nextSibling)}
+function twins(){document.querySelectorAll('style:not([data-nod])').forEach(twin)}
+function observe(on){if(OBS){OBS.disconnect();OBS=null}if(!on)return;OBS=new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var m=ms[i];if(m.type==='attributes'){fix(m.target);continue}if(m.target.tagName==='STYLE'){twin(m.target);continue}
+  for(var j=0;j<m.addedNodes.length;j++){var nd=m.addedNodes[j];if(nd.tagName==='STYLE')twin(nd);else walk(nd)}for(j=0;j<m.removedNodes.length;j++){var T=TW.get(m.removedNodes[j]);if(T&&!m.removedNodes[j].parentNode){T.e.remove();TW.delete(m.removedNodes[j])}}}
+  if(document.readyState==='loading'){var L=document.querySelectorAll('style:not([data-nod])');twin(L[L.length-1])}});
  OBS.observe(D,{subtree:true,childList:true,attributes:true,attributeFilter:ATTR})}
 function apply(t){DAY=t==='day';D.setAttribute('data-theme',DAY?'day':'night');
  var x=document.getElementById('rqdayx');if(!x){x=document.createElement('style');x.id='rqdayx';x.dataset.nod='1';x.textContent=XCSS;document.head.appendChild(x)}
  observe(DAY);if(document.body)walk(document.body);else document.addEventListener('DOMContentLoaded',function(){walk(document.body)},{once:true});
- document.querySelectorAll('style').forEach(function(st){if(st.dataset.nod)return;if(!SAVE.has(st))SAVE.set(st,st.textContent);st.textContent=t==='day'?SAVE.get(st).replace(/\{[^{}]*\}/g,convB):SAVE.get(st)});
+ twins();
  var mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=t==='day'?'#f4efe4':'#000000'}
 // canvases (globe, boot screen) follow the theme at draw time; a canvas marked data-keep (flags, shared brief image) is never touched
 try{var CP=CanvasRenderingContext2D.prototype;['fillStyle','strokeStyle','shadowColor'].forEach(function(k){var d=Object.getOwnPropertyDescriptor(CP,k);if(!d||!d.set)return;
  Object.defineProperty(CP,k,{configurable:true,get:d.get,set:function(v){d.set.call(this,DAY&&typeof v==='string'&&!(this.canvas&&this.canvas.dataset&&this.canvas.dataset.keep)?conv(' '+v).slice(1):v)}})});
  var GA=CanvasGradient.prototype.addColorStop;CanvasGradient.prototype.addColorStop=function(o,c){return GA.call(this,o,DAY&&typeof c==='string'?conv(' '+c).slice(1):c)}}catch(e){}
 window.rqTheme=function(t){if(!t)t=D.getAttribute('data-theme')==='day'?'night':'day';try{localStorage.setItem(K,t)}catch(e){}apply(t);document.dispatchEvent(new CustomEvent('rq-theme',{detail:t}))};
+document.addEventListener('DOMContentLoaded',function(){twins();if(document.body&&DAY)walk(document.body)});
 if(want()==='day')apply('day');
 })();</script>
 <script>/* anonymous visit counter: random id in this browser, no personal data, no third party */
@@ -1082,7 +1092,7 @@ const FGP={night:{sea:['#01070a','#03161c','#062630'],land:['#0c1f18','#14301f',
 const frGlPal=()=>FGP[document.documentElement.getAttribute('data-theme')==='day'?'day':'night'];
 const frRamp=q=>['interpolate',['linear'],['elevation'],-4000,q.sea[0],-1000,q.sea[1],0,q.sea[2],1,q.land[0],250,q.land[1],900,q.land[2],1700,q.land[3],2900,q.land[4],4200,q.land[5]];
 function frGlStyle(){const q=frGlPal(),L=(id,k,paint,lay)=>({id,type:lay||'line',source:'g',filter:['==',['get','k'],k],paint,...(lay?{}:{layout:{'line-join':'round','line-cap':'round'}})});
- return {version:8,sources:{d:{type:'raster-dem',tiles:['rqdem://{z}/{x}/{y}'],tileSize:256,encoding:'terrarium',minzoom:3,maxzoom:9},h:{type:'raster-dem',tiles:['rqdem://{z}/{x}/{y}'],tileSize:256,encoding:'terrarium',minzoom:3,maxzoom:9},s:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,minzoom:6,maxzoom:14},g:{type:'geojson',data:'front/geo.json'}},
+ return {version:8,transition:{duration:0,delay:0},sources:{d:{type:'raster-dem',tiles:['rqdem://{z}/{x}/{y}'],tileSize:256,encoding:'terrarium',minzoom:3,maxzoom:9},h:{type:'raster-dem',tiles:['rqdem://{z}/{x}/{y}'],tileSize:256,encoding:'terrarium',minzoom:3,maxzoom:9},s:{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,minzoom:6,maxzoom:14},g:{type:'geojson',data:'front/geo.json'}},
   ...(FR3D?{terrain:{source:'d',exaggeration:2.2}}:{}),
   layers:[{id:'bg',type:'background',paint:{'background-color':q.sea[1]}},{id:'rel',type:'color-relief',source:'h',paint:{'color-relief-color':frRamp(q)}},
    {id:'hs',type:'hillshade',source:'h',paint:{'hillshade-shadow-color':q.sh,'hillshade-highlight-color':q.hi,'hillshade-accent-color':q.ac,'hillshade-exaggeration':q.ex,'hillshade-illumination-direction':320}},
@@ -1091,7 +1101,7 @@ function frGlStyle(){const q=frGlPal(),L=(id,k,paint,lay)=>({id,type:lay||'line'
    L('bord','bord',{'line-color':q.bord,'line-width':1,'line-dasharray':[3,2.5]}),L('prov','prov',{'line-color':q.prov,'line-width':['interpolate',['linear'],['zoom'],4,.6,8,1.3]}),
    L('irg','irm',{'line-color':q.ir,'line-width':9,'line-blur':9,'line-opacity':.5}),L('irl','ir',{'line-color':q.ir,'line-width':1.7}),
    L('hog','hou',{'line-color':q.hl,'line-width':8,'line-blur':8,'line-opacity':.45}),L('hol','hou',{'line-color':q.hl,'line-width':1.3}),L('gol','gov',{'line-color':q.gl,'line-width':1.2})]}}
-function frGlPaint(){const m=FGL.m;if(!m)return;const S=frGlStyle();S.layers.forEach(l=>{Object.entries(l.paint).forEach(([k,v])=>{try{m.setPaintProperty(l.id,k,v)}catch(_){}})})}
+function frGlPaint(){const m=FGL.m;if(!m)return;const S=frGlStyle();S.layers.forEach(l=>{Object.entries(l.paint).forEach(([k,v])=>{try{m.setPaintProperty(l.id,k,v)}catch(_){}})});FGL.cam='';m.triggerRepaint()}   // at once: a colour fade froze half-way between day and night when the camera was still
 document.addEventListener('rq-theme',()=>setTimeout(frGlPaint,0));
 async function frGlInit(){if(FGL.st)return;FGL.st=1;try{
  const t=document.createElement('canvas');if(!(t.getContext('webgl2')))throw 0;
