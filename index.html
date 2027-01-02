@@ -1011,7 +1011,10 @@ function frSalvos(){const A=(SIR.alerts||[]).filter(a=>Date.now()/1e3-a.ts<86400
  return S.reverse()}
 const frT=ts=>RYT(new Date(ts*1e3).toISOString()),frDur=s=>{const m=Math.round(s/60);return m<1?'أقل من دقيقة':m+' د'};
 const frTop=L=>{const n=L.map(p=>p[0].replace(/\s*-\s*.*$/,''));return [...new Set(n)]};
-function frBanner(){const b=$('frb');if(!b)return;const A=frSirActive();if(!A.length||!window.RQFRONT){b.hidden=true;return}
+function frBanner(){const b=$('frb');if(!b)return;const A=frSirActive();
+ if(!A.length&&window.RQFRONT){const P=(SIR.pre||[]).filter(a=>Date.now()/1e3-a.ts<600);if(P.length){const pl={};P.forEach(a=>(a.places||[]).forEach(p=>pl[p[0]]=p));const L=Object.values(pl),top=frTop(L);
+  b.hidden=false;b.innerHTML=`<i class="frsi"></i><b>إنذار مبكر</b><span class="frbk">رصد إطلاق · صفارات متوقعة خلال دقائق</span><span class="frbp">${esc(top.slice(0,3).join('، '))}${top.length>3?' <em>+'+(top.length-3)+' منطقة</em>':''}</span>`;return}}
+ if(!A.length||!window.RQFRONT){b.hidden=true;return}
  const t0=Math.min(...A.map(a=>a.ts)),t1=Math.max(...A.map(a=>a.ts)),pl={};A.forEach(a=>(a.places||[]).forEach(p=>pl[p[0]]=p));const L=Object.values(pl),top=frTop(L),kinds=[...new Set(A.map(a=>a.kname))].join(' · '),el=Math.max(0,Math.round(Date.now()/1e3-t0));
  b.hidden=false;b.innerHTML=`<i class="frsi"></i><b>صفارات إنذار</b><span class="frbk">${esc(kinds)}</span><span class="frbp">${esc(top.slice(0,3).join('، '))}${top.length>3?' <em>+'+(top.length-3)+' منطقة</em>':''}</span><span class="frbt">${String(el/60|0).padStart(2,'0')}:${String(el%60).padStart(2,'0')}</span>`;
  const o=frOrigin(t0,t1,L),z=FRZ.on&&FRZ.z&&FRZ.z.n>1?' · بؤرة '+(FRZ.z.i+1)+' من '+FRZ.z.n+': '+FRZ.z.top.slice(0,2).join('، '):'';
@@ -1059,8 +1062,9 @@ function frLog(){const S=frSalvos(),A=frAttacks().sort((a,b)=>a.m-b.m),I=[];
  I.sort((a,b)=>b.t-a.t);$('lvlh').querySelector('span').innerHTML='سجل الجبهة · 24 ساعة'+(I.length?' <b>'+I.length+'</b>':'');
  $('lvl').innerHTML=I.length?I.map(q=>q.h).join(''):'<p class="lv0">لا هجمات ولا صفارات إنذار خلال 24 ساعة</p>';frKpi()}
 async function frLoad(){try{await frNews()}catch(_){}try{const r=await fetch('palestine/data/sirens.json?'+Date.now(),{cache:'no-store'});if(!r.ok){frLog();return}const j=await r.json();if(!j||!Array.isArray(j.alerts))return;
-  const old=SIRSEEN;SIR=j;SIR.ld=1;SIRSEEN=new Set(j.alerts.map(a=>a.k));
-  if(old&&window.RQFRONT){const nw=j.alerts.filter(a=>!old.has(a.k)&&Date.now()/1e3-a.ts<300);if(nw.length){try{SFX.siren()}catch(_){}const P=[];nw.forEach(a=>(a.places||[]).forEach(q=>{if(q[1]!=null)P.push([+q[2],+q[1]])}));if(P.length){FRZ.t=0;FRZ.on=false;FRUI=0;frZoneTick()}}}
+  // the Home Front Command's early warnings («alerts expected in the coming minutes» = a launch detected) and all-clears are not sirens
+  const old=SIRSEEN;SIR=j;SIR.ld=1;SIR.pre=j.alerts.filter(a=>a.kind==='pre');SIR.alerts=j.alerts.filter(a=>a.kind!=='pre'&&a.kind!=='end');SIRSEEN=new Set(SIR.alerts.map(a=>a.k));
+  if(old&&window.RQFRONT){const nw=SIR.alerts.filter(a=>!old.has(a.k)&&Date.now()/1e3-a.ts<300);if(nw.length){try{SFX.siren()}catch(_){}const P=[];nw.forEach(a=>(a.places||[]).forEach(q=>{if(q[1]!=null)P.push([+q[2],+q[1]])}));if(P.length){FRZ.t=0;FRZ.on=false;FRUI=0;frZoneTick()}}}
   frBanner();frLog()}catch(_){}}
 // the front camera (owner, 2 Jan: «حركة الكاميرا مع الأحداث»): between events it rests on the whole front; a new siren wave is framed as a whole
 // and held 25 s; an attack is filmed as it happened — both ends in frame while the missile flies the arc, then in on the impact, then back to the front
