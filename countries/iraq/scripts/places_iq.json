@@ -943,6 +943,15 @@
    "k": "town",
    "acc": 2,
    "approx": true
+  },
+  {
+   "ar": "الخالص",
+   "en": "Al-Khalis",
+   "lat": 33.8566,
+   "lon": 44.5167,
+   "k": "town",
+   "acc": 2,
+   "src": "OpenStreetMap Nominatim, 2 Jan 2027"
   }
  ]
 }
