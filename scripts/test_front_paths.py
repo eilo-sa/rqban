@@ -23,5 +23,7 @@ if "${t?' lit':''}" not in mk or 'filter(x=>x.h&&x.t' not in mk or 'q.v' in mk: 
 g = body('frGuide') if 'function frGuide(' in S else ''
 if 'frIconImg(' not in g or 'FRI.iran.EVK' not in g or 'FRI.palestine.EVK' not in g: bad.append('the map key no longer follows the icons of the map')
 if S.count('class="frgd') < 2: bad.append('the map key has no button')
+# the entry page says who may enter, above the code field (owner, 2 Jan 2027)
+if not 0 < S.find('<b>الدخول للمصرح لهم فقط</b>') < S.find('id="gpw"'): bad.append('the entry page no longer says that entry is for authorised people only')
 print('FAIL ' + '; '.join(bad) if bad else 'ok')
 sys.exit(1 if bad else 0)
