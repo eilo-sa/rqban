@@ -44,9 +44,26 @@ for n, lo, la, al in EXTRA:
     if n in irc: irc[n][3] = sorted(set(irc[n][3] + al))
     else: irc[n] = [n, lo, la, al]
 FRG["irc"] = list(irc.values())
+# the Iran room's towns are named on the front too as the camera closes in (the room's list first, then the towns the news names)
+have = {c[0] for c in FRG["cities"]}
+main = {c[0] for c in ir["CITIES"]}
+for n, lo, la, al in FRG["irc"]:
+    if n not in have: FRG["cities"].append([n, lo, la, 2 if n in main else 3]); have.add(n)
 FRG["irp"] = [ir["AR"].get(f["n"], f["n"]) for f in ir["GEO"]["ye"]]
 js = "const FRG=" + json.dumps(FRG, ensure_ascii=False, separators=(",", ":")) + ";"
 p = os.path.join(ROOT, "index.html"); s = open(p, encoding="utf-8").read()
 s, n = re.subn(r"(?m)^const FRG=.*;$", lambda _: js, s)
 if not n: s = s.replace("// ---- «جبهة إيران – الاحتلال»", js + "\n// ---- «جبهة إيران – الاحتلال»", 1)
 open(p, "w", encoding="utf-8").write(s); print("FRG", len(js), "bytes")
+
+# the rooms' event icons (owner, 2 Jan: «الأيقونة الأحداث على الخرائط مشابهة للغرف»): the kinds, shapes, glyphs and the title->kind rules are
+# copied from each room's built page as they are, so the front shows an event with the same icon its room shows, and follows the template when it changes
+def room_icons(slug):
+    t = open(os.path.join(ROOT, "countries", slug, "index.html"), encoding="utf-8").read()   # the built room page: its own kinds and rules
+    i, j = t.index("const EVK="), t.index("function ukIcon")
+    return "(()=>{" + t[i:j].strip().replace("\n", " ") + " return {EVK,EVSH,evKind}})()"
+fri = "const FRI={iran:" + room_icons("iran") + ",palestine:" + room_icons("palestine") + "};"
+s = open(p, encoding="utf-8").read()
+s, n = re.subn(r"(?m)^const FRI=.*;$", lambda _: fri, s)
+if not n: s = re.sub(r"(?m)^(const FRG=.*;)$", lambda m: m.group(1) + "\n" + fri, s, count=1)
+open(p, "w", encoding="utf-8").write(s); print("FRI", len(fri), "bytes")
