@@ -73,7 +73,7 @@ rex(r"let BGZ=null;\nconst BHOME=\[47\.6,15\.6\],BXG2=\[.*?\];", "let BGZ=null;\
 rep("sea=g.n==='باب المندب'||/^(البحر|بحر|خليج|الربع)/.test(g.n)", "sea=g.n==='مضيق هرمز'||/^(البحر|بحر|خليج|الخليج)/.test(g.n)")
 
 # ---------------------------------------------------------------- features that do not apply are switched off, not deleted
-rep("const EMBED=!/claude|frame/.test(location.hostname);", "const EMBED=!/claude|frame/.test(location.hostname);\nconst FEAT={coal:0,show:0,cd:0,ships:0,uk:1,flights:0,airports:0,trn:1};")
+rep("const EMBED=!/claude|frame/.test(location.hostname);", "const EMBED=!/claude|frame/.test(location.hostname);\nconst FEAT={coal:0,show:0,cd:1,ships:0,uk:1,flights:0,airports:0,trn:1};")
 for fn, k in [("async function coalPoll(first){", "coal"), ("async function cdPoll(first){", "cd"), ("function cdStart(){", "cd"), ("async function ukLoad(){", "uk"),
               ("async function fltLoad(){", "flights"), ("async function apLoad(){", "airports"), ("async function trnLoad(){", "trn"),
               ("async function shipLoad(){", "ships"), ("async function showRun(){", "show"), ("function showPre(){", "show")]:
