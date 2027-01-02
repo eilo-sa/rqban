@@ -8,7 +8,21 @@ from ir_common import ir_channels, TG, iso, banned
 from fetch_civil import regions, CLEAR as SA_CLEAR
 from backfill import walk_back
 import region_alerts as R
-OUT = "region.json"; ST = "region.state"
+OUT = "region.json"; ST = "region.state"; VOUT = "vital.json"
+# the front's vital sectors (owner, 2 Jan 2027): nuclear sites, oil and gas, ports, power and water, bridges and railways, aviation, shipping. The rooms' tickers hold
+# only their newest 80 items — six hours on a busy day — so a closed airport or a destroyed bridge was forgotten and the board said «لا بلاغات». Kept here for the full
+# 24 hours, from the same approved channels and the same pages; the page itself judges what each report means (frVitOne)
+VITAL = re.compile(r"نفط|مصفا[ةه]|مصافي|(?<![\u0621-\u064A])(?:ال|لل|و|ب)*غاز(?![\u0621-\u064A])|بتروكيماو|وقود|ميناء|موانئ|مرفأ|كهرباء|الكهربائي|تحلية|محط(?:ة|ات) (?:ال)?(?:مياه|توليد)|جسر|جسور|سكك|قطار|هرمز(?!غان)|ناقل[ةتا]|سفين|سفن|الملاحة|المجال الجوي|الأجواء|أجواء|مطار|الرحلات|حركة الطائرات|نووي|مفاعل|تخصيب|فوردو|نطنز|[أآا]راك(?![\u0621-\u064A])|خنداب|بارتشين|بارشين|خارك|عسلوية|بارس الجنوبي|بازان|ليفياثان|ديمونا|سوريك")
+VSIDE = re.compile(r"إيران|طهران|إسرائيل|الاحتلال|تل أبيب|بن غوريون|حيفا|أسدود|إيلات|عسقلان|الخضيرة|ديمونا|سوريك|هرمز|ناقل|الخليج|الحرس الثوري|فوردو|نطنز|أصفهان|بوشهر|تبريز|أورومية|مشهد|شيراز|الأهواز|عبادان|بندر عباس|خوزستان|كرمانشاه|خارك|عسلوية|مهرآباد")
+try:
+    from content_type import classify, ticker_rules, strip_decor
+    from promo import is_promo
+    INC = ticker_rules("iran")[0]
+except Exception as _e: classify = None; print("vital rules:", type(_e).__name__)
+def vital(name, post, t, raw):
+    h = text(raw)
+    if not classify or len(h) < 20 or not VITAL.search(h) or not VSIDE.search(h) or banned(h) or is_promo(h) or classify(h, INC)[0] != "news": return None
+    return {"id": hashlib.sha1(post.encode()).hexdigest()[:12], "t": t, "s": name, "h": strip_decor(h)[:600], "url": "https://t.me/" + post}
 OFF = {"SaudiDCD": ("الدفاع المدني السعودي", "SA"), "QatarNewsAgency": ("وكالة الأنباء القطرية", "QA")}
 def page(ch, before=None):
     u = "https://t.me/s/" + ch + ("?before=%d" % before if before else "")
@@ -50,7 +64,9 @@ if __name__ == "__main__":
     except Exception: old = {}
     try: state = json.load(open(ST, encoding="utf-8"))
     except Exception: state = {}
-    dirty = [0]; by = {x["id"]: x for x in state.get("raw", [])}; ok = 0
+    if "vit" not in state:   # first run with the vital sectors: the last 24 hours are read again, once
+        state = {"raw": state.get("raw", [])}
+    dirty = [0]; vit = {x["id"]: x for x in state.get("vit", []) if x.get("s") in {c["name"] for c in ir_channels()}}; by = {x["id"]: x for x in state.get("raw", [])}; ok = 0
     def first(ch):
         try: return page(ch)
         except Exception as e: return e
@@ -66,10 +82,15 @@ if __name__ == "__main__":
             t = iso(x["time"])
             if x["text"].strip() and t:
                 for r in rows(ch, name, off, x["post"], t, x["text"]): fresh[r["id"]] = r
+                v = None if ch in OFF else vital(name, x["post"], t, x["text"])
+                if v: vit[v["id"]] = v
     if not ok: print("all channels failed; keep old"); sys.exit(0)
     by.update(fresh); lim = (now - timedelta(hours=24)).strftime("%Y-%m-%dT%H:%M:%SZ")
     raw = sorted((x for x in by.values() if x["t"] >= lim), key=lambda x: (x["t"], x["id"]))
-    if dirty[0] or raw != state.get("raw"): state["raw"] = raw; json.dump(state, open(ST + ".tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace(ST + ".tmp", ST)
+    vl = sorted((x for x in vit.values() if x["t"] >= lim), key=lambda x: (x["t"], x["id"]))[-400:]
+    if vl != state.get("vit") or not os.path.exists(VOUT):
+        json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": [{k: x[k] for k in ("id", "t", "s", "h", "url")} for x in vl[::-1]]}, open(VOUT + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); os.replace(VOUT + ".tmp", VOUT)
+    if dirty[0] or raw != state.get("raw") or vl != state.get("vit"): state["raw"] = raw; state["vit"] = vl; json.dump(state, open(ST + ".tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace(ST + ".tmp", ST)
     items = merge(raw)[::-1][:150]
     if items == old.get("items"): print("no change"); sys.exit(0)
     json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}, open(OUT + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":")); os.replace(OUT + ".tmp", OUT)
