@@ -150,7 +150,7 @@ rep("const YE_BB=[41.8,12,54.6,19.1];", "const YE_BB=[35.0,33.0,36.7,34.75];")
 rep("const EMBED=!/claude|frame/.test(location.hostname);",
     "const EMBED=!/claude|frame/.test(location.hostname);\n"
     "/* Lebanon: features that do not apply here are switched off, not deleted, so they can be enabled later */\n"
-    "const FEAT={coal:0,show:0,cd:1,ships:0,uk:0,flights:1,airports:1,trn:0};")
+    "const FEAT={coal:0,show:0,cd:0,ships:0,uk:0,flights:1,airports:1,trn:0};")
 for fn, k in [("async function coalPoll(first){", "coal"), ("async function cdPoll(first){", "cd"), ("function cdStart(){", "cd"),
               ("async function ukLoad(){", "uk"), ("async function fltLoad(){", "flights"), ("async function apLoad(){", "airports"),
               ("async function trnLoad(){", "trn"), ("async function shipLoad(){", "ships"), ("async function showRun(){", "show"), ("function showPre(){", "show")]:
