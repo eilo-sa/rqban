@@ -170,16 +170,12 @@ def validate(body):
     if "site" in body:
         s = body["site"] or {}; site = {}
         site["pin_on"] = bool(s.get("pin_on", True))
-        pin = _s(s.get("pin_new"), 32)
-        if pin:
-            if len(pin) < 4: raise ValueError("الرمز لا يقل عن 4 خانات")
-            site["pin_hash"] = hashlib.sha256(pin.encode("utf-8")).hexdigest()
-        elif s.get("pin_hash_keep"): site["pin_hash"] = _s(s.get("pin_hash_keep"), 64)
-        site["show_on"] = bool(s.get("show_on", True))
+        site["show_on"] = bool(s.get("show_on", True)); site["front_on"] = bool(s.get("front_on", True))
         b = s.get("banner") or {}
         lv = _s(b.get("level"), 8); lv = lv if lv in ("info", "warn", "alert") else "info"
         site["banner"] = {"on": bool(b.get("on")), "text": _s(b.get("text"), 240), "level": lv}
         ov["site"] = site
+    if "review" in body: ov["review"] = {k: bool((body["review"] or {}).get(k)) for k in ("on", "apply", "apply_kind")}
     return ov
 
 def merge_save(patch, who):
@@ -217,13 +213,14 @@ def effective_control(base):
         if key in ov: np[key] = list(dict.fromkeys(list(np.get(key) or []) + ov[key]))
     if (ov.get("budget") or {}).get("fr24_monthly_credits"):
         c.setdefault("budget", {})["fr24_monthly_credits"] = ov["budget"]["fr24_monthly_credits"]
+    if ov.get("review"): c["review"] = dict(c.get("review") or {}, **ov["review"])
     c["_intervals"] = ov.get("intervals") or {}
     return c
 
 def site_public(ov=None):
     ov = ov if ov is not None else load_overrides(); s = ov.get("site") or {}; m = ov.get("maintenance") or {}
     return {"pin_on": s.get("pin_on", True),   # the PIN hash is NEVER published: it is verified on the server only (see gate_login)
-            "show_on": s.get("show_on", True), "banner": s.get("banner") or {"on": False},
+            "show_on": s.get("show_on", True), "front_on": s.get("front_on", True), "banner": s.get("banner") or {"on": False},
             "maint": {"on": bool(m.get("on")), "title": m.get("title", ""), "message": m.get("message", ""), "eta": m.get("eta", "")}}
 
 def maint_html(m):
@@ -241,24 +238,91 @@ def maint_html(m):
             '<div class="b"></div></div></body></html>')
 
 # ---------------------------------------------------------------- site gate (entry PIN, verified server-side)
-_DEF_PIN_HASH = "86be9aea253bb2e37bb965031ce8b18f870ebdf05f071cee6a8f54c9f789a859"   # the pre-dashboard default; used only while no PIN was set in the dashboard
-_GATE_TTL = 6 * 3600; _gate_fail = {}
-def _gate_hash():
-    s = (load_overrides().get("site") or {}); return (s.get("pin_hash") or _DEF_PIN_HASH), bool(s.get("pin_on", True))
-def gate_login(pin, ip):
+_DEF_PIN_HASH = "86be9aea253bb2e37bb965031ce8b18f870ebdf05f071cee6a8f54c9f789a859"   # the pre-dashboard default; used only while no PIN was ever set
+# Entry codes (owner, 2 Jan 2027): as many as he wants, each with a name, so he knows who came in with which code, and he can read, pause or delete
+# any of them in the dashboard. They live in their own private file (0600), never in overrides.json, its history, a backup, the site or a log.
+_GATE_TTL = 6 * 3600; _gate_fail = {}; _glock = threading.RLock(); _gate_seen = {}
+def _gh(x): return hashlib.sha256(_s(x, 64).encode("utf-8")).hexdigest()
+def _codes_p(): return os.path.join(adir(), "gate_codes.json")
+def _gate_write(path, d):
+    fd = os.open(path + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f: json.dump(d, f, ensure_ascii=False)
+    os.replace(path + ".tmp", path)
+def gate_codes():
+    if os.path.isfile(_codes_p()):   # an unreadable file must fail closed, never fall back to the default code
+        with open(_codes_p(), encoding="utf-8") as f: return json.load(f)
+    s = load_overrides().get("site") or {}   # first run: the single code used until now goes on working, under its own name
+    L = [{"id": "main", "name": "الرمز السابق", "code": "", "hash": s.get("pin_hash") or _DEF_PIN_HASH, "on": True, "until": "", "created": time.strftime("%Y-%m-%d")}]
+    _gate_write(_codes_p(), L); return L
+def _code_live(c): return bool(c.get("on")) and (not c.get("until") or c["until"] >= _day())
+def _pin_on(): return bool((load_overrides().get("site") or {}).get("pin_on", True))
+def _glog_p(): return os.path.join(adir(), "gate_log.json")
+def gate_log(): return _read(_glog_p(), []) or []
+def _gate_note(row):
+    with _glock: _gate_write(_glog_p(), (gate_log() + [row])[-3000:])
+
+def gate_login(pin, ip, dev=None, cc="??", kind="desktop"):
     now = time.time(); f = [t for t in _gate_fail.get(ip, []) if now - t < 900]
     if len(f) >= 6: raise ValueError("محاولات كثيرة. حاول بعد 15 دقيقة")
-    h, on = _gate_hash()
-    if on and not hmac.compare_digest(hashlib.sha256(_s(pin, 64).encode("utf-8")).hexdigest(), h):
-        f.append(now); _gate_fail[ip] = f; time.sleep(0.6); raise ValueError("رمز غير صحيح")
-    return _sign({"k": "gate", "h": h[:12], "exp": int(now + _GATE_TTL)})
+    dv = hmac.new(_secret(), ("gate|" + (_s(dev, 40) or ip)).encode(), hashlib.sha256).hexdigest()[:8]   # which device, not who: a keyed hash, the address itself is never kept
+    row = {"t": int(now), "d": dv, "cc": cc if re.match(r"^[A-Z]{2}$", cc or "") else "??", "k": kind}
+    if not _pin_on(): return _sign({"k": "gate", "h": "", "exp": int(now + _GATE_TTL)})
+    h = _gh(pin); hit = None
+    with _glock:
+        L = gate_codes()
+        for c in L:
+            if hmac.compare_digest(c["hash"], h): hit = c
+        if hit and _code_live(hit) and not hit.get("code"):   # the earlier code was kept only as a hash: it becomes readable to the owner once it is used
+            hit["code"] = _s(pin, 64); _gate_write(_codes_p(), L)
+    if not hit or not _code_live(hit):
+        f.append(now); _gate_fail[ip] = f; _gate_note(dict(row, c=hit["id"] if hit else "", ok=0)); time.sleep(0.6)
+        raise ValueError("رمز غير صحيح" if not hit else "هذا الرمز موقوف أو منتهي")
+    _gate_note(dict(row, c=hit["id"], ok=1)); _gate_seen[hit["id"]] = now
+    return _sign({"k": "gate", "h": h[:12], "c": hit["id"], "exp": int(now + _GATE_TTL)})
 def gate_check(tok):
-    h, on = _gate_hash()
-    if not on: return True
+    if not _pin_on(): return True
     p = _unsign(_s(tok, 400))
-    return bool(p and p.get("k") == "gate" and p.get("h") == h[:12])   # changing the PIN in the dashboard invalidates every issued token
+    if not p or p.get("k") != "gate" or not p.get("h"): return False
+    for c in gate_codes():   # a code that was paused, deleted, expired or changed stops every token it gave
+        if c["hash"][:12] == p["h"] and c["id"] == p.get("c", c["id"]) and _code_live(c): _gate_seen[c["id"]] = time.time(); return True
+    return False
 
-# ---------------------------------------------------------------- auth
+def gate_view():
+    """what the dashboard lists: never the code itself (gate_reveal gives one, and is audited)"""
+    G = gate_log(); wk = time.time() - 7 * 86400; out = []
+    for c in gate_codes():
+        R = [r for r in G if r.get("c") == c["id"] and r.get("ok")]
+        out.append({k: c.get(k) for k in ("id", "name", "on", "until", "created")} | {"known": bool(c.get("code")), "live": _code_live(c), "n": len(R), "n7": sum(1 for r in R if r["t"] >= wk),
+                    "devices": len({r["d"] for r in R}), "last": max([R[-1]["t"] if R else 0, int(_gate_seen.get(c["id"], 0))])})
+    return {"codes": out, "log": G[-150:][::-1], "fails24": sum(1 for r in G if not r.get("ok") and r["t"] >= time.time() - 86400)}
+
+def gate_edit(a, b, who):
+    cid, name, code, until = _s(b.get("id"), 20), _s(b.get("name"), 40), _s(b.get("code"), 32), _s(b.get("until"), 10)
+    if until and not re.match(r"^\d{4}-\d{2}-\d{2}$", until): raise ValueError("تاريخ الانتهاء غير صالح")
+    with _glock:
+        L = gate_codes(); c = next((x for x in L if x["id"] == cid), None)
+        if a != "gate_add" and not c: raise ValueError("الرمز غير موجود")
+        if a == "gate_reveal":
+            if not c.get("code"): raise ValueError("هذا الرمز محفوظ من قبل بشكل مشفّر. يظهر هنا بعد أول دخول به، أو اكتب رمزاً جديداً من «تعديل»")
+            audit(who, a, c["name"]); return {"ok": True, "code": c["code"]}
+        if a == "gate_del": L.remove(c)
+        elif a == "gate_on": c["on"] = bool(b.get("on"))
+        else:
+            if not name: raise ValueError("اكتب اسم صاحب الرمز")
+            if a == "gate_add" or code:
+                if len(code) < 4: raise ValueError("الرمز لا يقل عن 4 خانات")
+                if any(x is not c and x["hash"] == _gh(code) for x in L): raise ValueError("هذا الرمز مستعمل باسم آخر")
+            if any(x is not c and x["name"] == name for x in L): raise ValueError("الاسم مستعمل لرمز آخر")
+            if a == "gate_add":
+                if len(L) >= 200: raise ValueError("الحد الأقصى 200 رمز")
+                c = {"id": secrets.token_hex(4), "on": True, "created": _day()}; L.append(c)
+            c.update(name=name, until=until)
+            if code: c.update(code=code, hash=_gh(code))
+        if _pin_on() and not any(_code_live(x) for x in L): raise ValueError("لازم يبقى رمز واحد مفعّل على الأقل، وإلا ما يقدر أحد يدخل. لفتح المنصة للجميع أوقف «طلب الرمز»")
+        _gate_write(_codes_p(), L)
+    audit(who, a, c["name"] + ((" · " + ("تفعيل" if c["on"] else "إيقاف")) if a == "gate_on" else ""))
+    return {"ok": True, "msg": {"gate_add": "أُضيف الرمز", "gate_edit": "حُفظ التعديل", "gate_del": "حُذف الرمز، ومن دخل به يُطلب منه رمز آخر", "gate_on": "فُعّل الرمز" if c["on"] else "أُوقف الرمز"}[a]}
+
 def _sign(payload):
     b = base64.urlsafe_b64encode(json.dumps(payload, separators=(",", ":")).encode()).decode().rstrip("=")
     return b + "." + hmac.new(_secret(), b.encode(), hashlib.sha256).hexdigest()
@@ -288,10 +352,9 @@ def verify_google(credential):
 def _extra_state(work):
     """read-only data for the accuracy / map / early-warning / AI-review tabs (everything comes from files the runner already keeps)"""
     out = {}
-    au = _read(os.path.join(work, "audit.json"), None) or {}
-    out["accuracy"] = {k: au.get(k) for k in ("updated", "ok", "counts", "checked", "history", "issues")}
+    out["accuracy"] = _accuracy(work)
     ev = _read(os.path.join(work, "events.json"), {}) or {}
-    out["events"] = [{k: e.get(k) for k in ("id", "t", "type", "place", "title", "lat", "lon", "approx", "side", "src", "srcs", "gv", "url")} for e in (ev.get("items") or [])[:120]]
+    out["events"] = [{k: e.get(k) for k in ("id", "t", "type", "place", "title", "lat", "lon", "approx", "gov", "side", "src", "srcs", "url")} for e in (ev.get("items") or [])[:150]]
     out["events_meta"] = {"updated": ev.get("updated"), "geocoder": (ev.get("audit") or {}).get("geocoder"), "merged": len(ev.get("merged") or {})}
     cv = _read(os.path.join(work, "civil.json"), {}) or {}
     out["civil"] = (cv.get("items") or [])[:25]
@@ -605,6 +668,11 @@ def roads_public():
 
 def kinds_path_c(slug): return os.path.join(adir(), "kinds_%s.json" % slug)
 
+def _seed_p(slug): return os.path.join(os.environ.get("RQ_SRC", "/opt/rqban"), "countries", slug, "scripts", "eventkinds.json")
+def _accuracy(wd):
+    au = _read(os.path.join(wd, "audit.json"), None) or {}
+    return dict({k: au.get(k) for k in ("updated", "ok", "counts", "checked")}, history=(au.get("history") or [])[-200:], issues=(au.get("issues") or [])[:60])
+
 def _country_state(work, eff, chans):
     out = {}; ov = load_overrides()
     for slug, c in _countries().items():
@@ -612,15 +680,15 @@ def _country_state(work, eff, chans):
         files = c.get("files") or {}
         fk = sorted(set((c.get("feeds") or {}).values()))
         cfg = (ov.get("countries") or {}).get(slug) or {}
-        seed = _read(os.path.join(os.environ.get("RQ_SRC", "/opt/rqban"), "countries", slug, "scripts", "eventkinds.json"), {"kinds": []})
+        seed = _read(_seed_p(slug), {"kinds": []})
         out[slug] = {"name": c.get("name") or slug, "on": bool((eff.get("feeds") or {}).get("country." + slug, False)),
                      "feeds": fk, "updated": ev.get("updated"), "files": {f: _feed_info(wd, files.get(f) or (f + ".json")) for f in fk},
                      "scripts": {k: v for k, v in _country_scripts().items() if v["slug"] == slug},
-                     "audit": ev.get("audit") or {},
+                     "audit": ev.get("audit") or {}, "merged": len(ev.get("merged") or {}), "accuracy": _accuracy(wd), "kinds_edit": "extra" if os.path.isfile(_seed_p(slug)) else "",
                      "cfg": {"channels": _no_banned(cfg.get("channels")) if "channels" in cfg else [dict(x) for x in chans if x.get("ch") not in (c.get("exclude_channels") or [])] + [dict(e, enabled=True) for e in (c.get("extra_channels") or []) if e.get("ch") not in {x.get("ch") for x in chans}],
                              "ban_phrases_extra": cfg.get("ban_phrases_extra", []), "reject_sources_extra": cfg.get("reject_sources_extra", [])},
                      "kinds": _read(kinds_path_c(slug), None) or seed,
-                     "events": [{k: e.get(k) for k in ("id", "t", "type", "place", "title", "approx", "src", "srcs", "gv", "url")} for e in (ev.get("items") or [])[:120]]}
+                     "events": [{k: e.get(k) for k in ("id", "t", "type", "place", "title", "lat", "lon", "approx", "gov", "src", "srcs", "url")} for e in (ev.get("items") or [])[:150]]}
     return out
 
 def write_country_controls(base):
@@ -655,6 +723,61 @@ def pipeline_view(country, hours):
     except Exception: out.setdefault("lanes", {})
     return out
 
+def _approved():
+    try:
+        d = os.path.join(os.environ.get("RQ_SRC", "/opt/rqban"), "scripts"); ns = {}
+        exec(compile(open(os.path.join(d, "approved_sources.py"), encoding="utf-8").read(), "approved_sources", "exec"), ns)
+        return {"shared": ns["SHARED"], "lebanon": ns["LEBANON"], "alerts": ns["ALERTS"]}
+    except Exception: return {"shared": {}, "lebanon": {}, "alerts": {}}
+
+def _edits(work):
+    try:
+        import takedown as _td
+        return _td.edits(work)
+    except Exception: return []
+
+def front_view(work):
+    """the front screen: its alert sources (approved by name) and the files it is drawn from"""
+    f = lambda c, n, k="items": dict(_feed_info(os.path.join(work, c), n), n=len((_read(os.path.join(work, c, n), {}) or {}).get(k) or []))
+    R = (_read(os.path.join(work, "iran", "region.json"), {}) or {}).get("items") or []
+    S = _read(os.path.join(work, "palestine", "sirens.json"), {}) or {}
+    return {"approved": _approved(), "region": dict(f("iran", "region.json"), last=[{k: x.get(k) for k in ("t", "c", "k", "place", "s", "h", "url")} for x in R[:60]]),
+            "vital": f("iran", "vital.json"), "sirens": dict(f("palestine", "sirens.json", "alerts"), ok=S.get("ok"), last_ok=S.get("last_ok"), source=S.get("source"))}
+
+_KN = {}
+def kind_names():
+    """name + colour of every event type, read from the room pages themselves (so a type added to a map is known to the dashboard at once), then the types added from the dashboard"""
+    v = _ctx["version"]() if _ctx.get("version") else ""
+    if _KN.get("v") != v or "k" not in _KN:
+        K = {k: {"n": n, "c": "#94a3b8"} for k, n in _KIND_AR.items()}
+        for slug in ["yemen"] + list(_countries()):
+            try: t = open(os.path.join(os.environ.get("RQ_SRC", "/opt/rqban"), "countries", slug, "index.html"), encoding="utf-8").read()
+            except OSError: continue
+            for k, n, c in re.findall(r"(?<![\w])([a-z][a-z0-9_]{1,11}):\{n:['\"]([^'\"]{2,50})['\"],c:['\"](#[0-9a-fA-F]{6})['\"]", t):
+                if k in K and K[k]["c"] != "#94a3b8" or k in ("mil", "com", "gov", "civ"): continue   # the last four are satellite owners
+                K[k] = {"n": K.get(k, {}).get("n") or n, "c": c}
+        _KN.update(v=v, k=K)
+    K = dict(_KN["k"])
+    for p in [kinds_path()] + [kinds_path_c(s) for s in _countries()]:
+        for e in (_read(p, {}) or {}).get("kinds") or []: K[e["key"]] = {"n": e.get("name") or e["key"], "c": e.get("color") or "#94a3b8"}
+    return K
+
+_DEP = {}
+def deploys_view(work):
+    """every change published to the platform, newest first (the deployed git history itself), and what the deploy gate is doing"""
+    import subprocess
+    v = _ctx["version"]()
+    if _DEP.get("v") != v or "log" not in _DEP:
+        L = []
+        try:
+            r = subprocess.run(["git", "-C", os.environ.get("RQ_SRC", "/opt/rqban"), "log", "-60", "--format=%h%x1f%ct%x1f%s"], capture_output=True, text=True, timeout=15)
+            for x in r.stdout.splitlines():
+                h, t, m = (x.split("\x1f") + ["", ""])[:3]; L.append({"sha": h, "t": int(t or 0), "m": m[:300]})
+        except Exception: pass
+        _DEP.update(v=v, log=L)
+    g = _read(os.path.join(work, ".gate.json"), {}) or {}
+    return {"log": _DEP["log"], "gate": {k: g.get(k) for k in ("checking", "last_check", "last_reject", "last_rollback", "deploy", "last_good")}}
+
 def build_state():
     ov = load_overrides(); ctx = _ctx; ctx["write_status"]()
     st = _read(os.path.join(ctx["work"], "status.json"), {}) or {}
@@ -671,7 +794,7 @@ def build_state():
         "ban_phrases_repo": (base.get("news_policy") or {}).get("ban_phrases_extra", []),
         "budget": {"fr24_monthly_credits": (eff.get("budget") or {}).get("fr24_monthly_credits") or int(os.environ.get("FR24_MONTHLY_CREDITS") or 0)},
         "maintenance": ov.get("maintenance") or {"on": False, "title": "", "message": "", "eta": ""},
-        "site": {"pin_on": site.get("pin_on", True), "pin_set": bool(site.get("pin_hash")), "show_on": site.get("show_on", True),
+        "site": {"pin_on": site.get("pin_on", True), "show_on": site.get("show_on", True), "front_on": site.get("front_on", True),
                  "banner": site.get("banner") or {"on": False, "text": "", "level": "info"}},
         "version": ctx["version"](), "uptime": int(time.time() - ctx["started"]), "now": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "audit": audit_tail(), "log": list(ctx["logs"]())[-120:],
@@ -680,7 +803,9 @@ def build_state():
                  **{s: ((_read(os.path.join(ctx["work"], s, "breaking.json"), {}) or {}).get("held") or [])[:40] for s in _countries()}},
         "history": sorted(os.listdir(os.path.join(adir(), "history")))[::-1][:30], "backups": backups_list(),
         "countries": _country_state(ctx["work"], eff, chans), "extra": _extra_state(ctx["work"]), "show": show_load(), "kinds": kinds_load(), "visits": dict(_SUM), "push": push_state_view(),
-        "promo": {"yemen": (_read(os.path.join(ctx["work"], "breaking.json"), {}) or {}).get("promo") or [], "lebanon": (_read(os.path.join(ctx["work"], "lebanon", "breaking.json"), {}) or {}).get("promo") or []},
+        "promo": {r: (_read(os.path.join(ctx["work"], "" if r == "yemen" else r, "breaking.json"), {}) or {}).get("promo") or [] for r in ["yemen"] + list(_countries())},
+        "rooms": [["yemen", _CNAME["yemen"]]] + [[k, c.get("name") or k] for k, c in _countries().items()], "gate": gate_view(), "front": front_view(ctx["work"]),
+        "review": {k: bool((eff.get("review") or {}).get(k)) for k in ("on", "apply", "apply_kind")}, "deploys": deploys_view(ctx["work"]), "kind_names": kind_names(), "edits": _edits(ctx["work"]), "takedowns": _read(os.path.join(adir(), "takedown.json"), []) or [],
     }
 
 # ---------------------------------------------------------------- mobile push (web app notifications)
@@ -1127,7 +1252,7 @@ class H(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(n) or b"{}")
         except Exception: return self._send(400, {"error": "json"})
         if p == "/api/admin/gate/login":
-            try: return self._send(200, {"ok": True, "tok": gate_login(body.get("pin"), self._ip()), "ttl": _GATE_TTL})
+            try: return self._send(200, {"ok": True, "tok": gate_login(body.get("pin"), self._ip(), body.get("d"), (self.headers.get("CF-IPCountry") or "")[:2].upper(), "mobile" if "Mobi" in (self.headers.get("User-Agent") or "") else "desktop"), "ttl": _GATE_TTL})
             except ValueError as e: return self._send(403, {"error": str(e)})
         if p == "/api/admin/gate/check": return self._send(200, {"ok": gate_check(body.get("tok"))})
         if p == "/api/admin/push/selftest":
@@ -1177,6 +1302,31 @@ class H(BaseHTTPRequestHandler):
         except Exception as e: return self._send(500, {"error": "خطأ داخلي: " + type(e).__name__})
         self._send(404, {"error": "nf"})
 
+def event_edit(a, b, who):
+    """correct an event already on the map: its type and/or its place. The news text and its source are never changed here."""
+    import takedown as _td
+    slug, eid = _s(b.get("slug"), 20), _s(b.get("id"), 40)
+    if slug != "yemen" and slug not in _countries(): raise ValueError("غرفة غير معروفة")
+    if not eid: raise ValueError("حدث غير معروف")
+    if a == "ev_unedit": _td.edit_event(_ctx["work"], slug, {"id": eid}, who, drop=True); audit(who, a, eid); return {"ok": True, "msg": "أُلغي التصحيح ورجع الحدث كما كان"}
+    wd = _ctx["work"] if slug == "yemen" else os.path.join(_ctx["work"], slug)
+    ev = next((x for x in (_read(os.path.join(wd, "events.json"), {}) or {}).get("items") or [] if str(x.get("id")) == eid), None)
+    if not ev: raise ValueError("الحدث لم يعد على الخريطة")
+    st = {}; ty, pl = _s(b.get("type"), 12), _s(b.get("place"), 60)
+    if ty and ty != ev.get("type"):
+        if ty not in kind_names(): raise ValueError("نوع غير معروف")
+        st["type"] = ty
+    if pl and pl != ev.get("place"): st["place"] = pl
+    if b.get("lat") not in (None, "") or b.get("lon") not in (None, ""):
+        try: la, lo = float(b["lat"]), float(b["lon"])
+        except Exception: raise ValueError("اكتب خط العرض وخط الطول رقمين")
+        if not (8 <= la <= 43 and 20 <= lo <= 66): raise ValueError("الإحداثيات خارج المنطقة")
+        if (round(la, 4), round(lo, 4)) != (round(float(ev.get("lat") or 0), 4), round(float(ev.get("lon") or 0), 4)): st.update(lat=round(la, 5), lon=round(lo, 5), approx=None)
+    if "place" in st and "lat" not in st: raise ValueError("غيّرت اسم المكان: اكتب إحداثياته أيضاً حتى تنتقل النقطة معه")
+    if not st: raise ValueError("لم يتغير شيء")
+    _td.edit_event(_ctx["work"], slug, {"id": eid, "h": _s(ev.get("title"), 200), "set": st}, who)
+    audit(who, a, slug + " · " + _s(ev.get("title"), 80) + " · " + json.dumps(st, ensure_ascii=False)); return {"ok": True, "msg": "صُحّح الحدث ويظهر على الخريطة خلال ثوانٍ"}
+
 def _action(b, who):
     a, arg = _s(b.get("action"), 30), _s(b.get("arg"), 80)
     c = _ctx
@@ -1202,6 +1352,8 @@ def _action(b, who):
             n, msg = _td.takedown(c["work"], c.get("www") or os.environ.get("RQ_WWW", "/srv/rqban/www"), c["slugs"]() if c.get("slugs") else ["yemen", "lebanon"], arg, who)
         else: msg = _td.undo(c["work"], arg, who)
         audit(who, a, arg); return {"ok": True, "msg": msg}
+    if a in ("ev_edit", "ev_unedit"): return event_edit(a, b, who)
+    if a in ("gate_add", "gate_edit", "gate_del", "gate_on", "gate_reveal"): return gate_edit(a, b, who)
     if a == "push_pair": return {"ok": True, "code": push_pair_new(who), "ttl": 600}
     if a == "push_test": n = push_test(who); return {"ok": True, "msg": "أُرسل الإشعار التجريبي إلى %d جهاز" % n}
     if a == "push_remove": push_remove(arg, who); return {"ok": True, "msg": "أُزيل الجهاز"}

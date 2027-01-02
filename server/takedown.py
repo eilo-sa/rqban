@@ -56,13 +56,46 @@ def filter_data(d, entries):
     if n: d = dict(d, items=keep)
     return d, n
 
+# ---- the owner's own corrections of an event (type / place), from the dashboard: applied to every copy that is published, kept as long as a takedown
+def _ed_path(work): return os.path.join(work, "admin", "event_edits.json")
+def edits(work):
+    try: E = json.load(open(_ed_path(work), encoding="utf-8"))
+    except Exception: return []
+    cut = time.time() - KEEP_H * 3600
+    return [x for x in E if x.get("at", 0) >= cut]
+
+def apply_edits(d, E):
+    """-> (data, number of events changed)"""
+    if not E or not isinstance(d, dict) or not isinstance(d.get("items"), list): return d, 0
+    n = 0; out = []
+    for x in d["items"]:
+        e = next((e for e in E if isinstance(x, dict) and ((e.get("id") and e["id"] == x.get("id")) or (e.get("url") and e["url"] == _norm_link(x.get("url", ""))))), None)
+        if e: x = dict(x, **{k: v for k, v in e["set"].items()}); n += 1
+        out.append(x)
+    return (dict(d, items=out) if n else d), n
+
+def _touch(work, slug):
+    """the runner publishes a file again when its time changes: the correction shows within a cycle, not with the next news"""
+    try: os.utime(os.path.join(work if slug == "yemen" else os.path.join(work, slug), "events.json"))
+    except OSError: pass
+
+def edit_event(work, slug, ent, who, drop=False):
+    with _lock:
+        E = [x for x in edits(work) if x.get("id") != ent["id"]]
+        if not drop: E.append(dict(ent, slug=slug, at=int(time.time()), by=who))
+        p = _ed_path(work); os.makedirs(os.path.dirname(p), exist_ok=True)
+        json.dump(E, open(p + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(p + ".tmp", p)
+    _touch(work, slug)
+
 def copy_filtered(src, dst, work):
     """copy a feed file for publishing, taken-down items removed (a plain copy when nothing is taken down)"""
     import shutil
     e = load(work); name = os.path.basename(dst).lstrip(".").replace(".tmp", "")
-    if e and name in FILES:
+    ed = edits(work) if name == "events.json" else []
+    if (e or ed) and name in FILES:
         try:
             d, n = filter_data(json.load(open(src, encoding="utf-8")), e)
+            d, n2 = apply_edits(d, ed); n += n2
             if n:
                 json.dump(d, open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1); return n
         except Exception: pass

@@ -3,523 +3,420 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,nofollow">
-<title>رقبان · لوحة التحكم</title>
+<title>لوحة تحكم رقبان</title><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#020604;--p:#06130d;--p2:#0a1d14;--ln:rgba(61,255,154,.18);--ui:#3dff9a;--tx:#d7ffe8;--mu:#7fb99c;--rd:#ff4d6a;--yl:#ffd24a;--bl:#4db8ff}
-*{box-sizing:border-box}[hidden]{display:none!important}html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.7 system-ui,Tahoma,"Segoe UI",sans-serif}
-body{min-height:100vh;background:radial-gradient(900px 500px at 80% -10%,#06251b,transparent),var(--bg)}
+:root{color-scheme:dark;--bg:#030605;--p:#07110d;--p2:#0b1a14;--p3:#0f231a;--ln:rgba(61,255,154,.14);--ln2:rgba(61,255,154,.28);--ui:#3dff9a;--ui2:#22d07a;--tx:#dff5ea;--mu:#7fa592;--dim:#4f6f60;--rd:#ff4d6a;--yl:#ffc93d;--bl:#4db8ff;--vi:#b18cff;--or:#ff8a3d;--r:14px;--sb:264px;--mono:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "IBM Plex Sans Arabic",Tahoma,system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
-header{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;padding:10px 14px;background:rgba(2,6,4,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
-.logo{font:700 18px monospace;letter-spacing:4px;color:var(--ui);text-shadow:0 0 14px rgba(61,255,154,.45)}
-.sp{flex:1}.me{font-size:12px;color:var(--mu);direction:ltr}
-.btn{background:var(--p2);border:1px solid var(--ln);color:var(--tx);border-radius:9px;padding:7px 14px;cursor:pointer}
-.btn:hover{border-color:var(--ui)}.btn.pri{background:rgba(61,255,154,.14);border-color:var(--ui);color:#eafff3}
-.btn.dng{border-color:rgba(255,77,106,.5);color:#ffb4c0}.btn.dng:hover{background:rgba(255,77,106,.15);border-color:var(--rd)}
-.btn.sm{padding:3px 10px;font-size:13px}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;border-bottom:1px solid var(--ln);scrollbar-width:none}
-nav button{white-space:nowrap;background:transparent;border:1px solid transparent;color:var(--mu);padding:7px 14px;border-radius:9px;cursor:pointer}
-nav button.on{color:#eafff3;border-color:var(--ui);background:rgba(61,255,154,.1)}
-main{max-width:1000px;margin:0 auto;padding:14px 14px 110px}
-.card{background:linear-gradient(180deg,var(--p),#040d09);border:1px solid var(--ln);border-radius:14px;padding:14px 16px;margin:0 0 14px}
-.card h3{margin:0 0 10px;font-size:16px;color:var(--ui)}.card p.h{margin:0 0 10px;color:var(--mu);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.k{background:var(--p2);border:1px solid var(--ln);border-radius:11px;padding:10px 12px}.k b{display:block;font-size:20px;color:#eafff3}.k span{font-size:12px;color:var(--mu)}
-table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid rgba(61,255,154,.08);text-align:right;vertical-align:middle}
-th{color:var(--mu);font-weight:500;font-size:12px}
-input[type=text],input[type=number],input[type=password],select,textarea{background:#010302;border:1px solid var(--ln);border-radius:8px;padding:7px 10px;width:100%}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ui)}textarea{min-height:90px;direction:ltr;font-family:monospace;font-size:13px}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}.row>label{min-width:110px;color:var(--mu);font-size:13px}.row>.f{flex:1;min-width:160px}
-.sw{position:relative;display:inline-block;width:46px;height:26px;flex:none}.sw input{display:none}
-.sw i{position:absolute;inset:0;background:#10241b;border:1px solid var(--ln);border-radius:20px;cursor:pointer;transition:.2s}
-.sw i:after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#5c8a74;transition:.2s}
-.sw input:checked+i{background:rgba(61,255,154,.25);border-color:var(--ui)}.sw input:checked+i:after{right:23px;background:var(--ui)}
-.tag{display:inline-block;padding:1px 9px;border-radius:20px;font-size:12px;border:1px solid var(--ln);color:var(--mu)}
-.ok{color:var(--ui);border-color:rgba(61,255,154,.5)}.bad{color:#ffb4c0;border-color:rgba(255,77,106,.5)}.wr{color:var(--yl);border-color:rgba(255,210,74,.5)}
-.bar{position:fixed;bottom:0;right:0;left:0;z-index:30;display:none;gap:10px;align-items:center;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(4,13,9,.96);border-top:1px solid var(--ui);backdrop-filter:blur(8px)}
-.bar.on{display:flex}.bar span{flex:1;color:var(--yl)}
-.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);z-index:50;background:#06251b;border:1px solid var(--ui);padding:9px 18px;border-radius:10px;display:none;max-width:90vw}
-.toast.er{background:#2a0a12;border-color:var(--rd)}.toast.on{display:block}
-#login{min-height:80vh;display:grid;place-items:center;text-align:center;padding:20px}#login .c{max-width:440px}
-pre{background:#010302;border:1px solid var(--ln);border-radius:10px;padding:10px;overflow:auto;max-height:260px;font-size:12px;direction:ltr;text-align:left;margin:0;white-space:pre-wrap}
-.maint{border-color:rgba(255,210,74,.6);background:linear-gradient(180deg,#1d1604,#0d0a02)}
-ol{padding-right:20px;color:var(--mu)}code{background:#010302;padding:1px 6px;border-radius:5px;direction:ltr;display:inline-block}
-.hp{display:none;margin:8px 0;padding:8px 12px;border-radius:9px;background:rgba(77,184,255,.08);border:1px dashed rgba(77,184,255,.45);color:#bfe6ff;font-size:13px}
-body.help .hp{display:block}
-nav{flex-wrap:wrap;overflow:visible}nav .grp{display:flex;gap:4px;align-items:center;padding:0 6px;border-inline-start:1px solid var(--ln)}nav .grp small{color:var(--mu);font-size:11px;margin-inline-end:4px}
-nav button i{font-style:normal;margin-inline-end:5px}
-.vcard{display:grid;grid-template-columns:200px 1fr;gap:12px}.vcard video{width:100%;border-radius:10px;background:#000;max-height:200px}
-.vcard.off{opacity:.55}.vcard .ord{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-.prog{height:8px;background:#10241b;border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--ui);transition:width .2s}
-.lg{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.lg .it{background:var(--p2);border:1px solid var(--ln);border-radius:11px;padding:10px 12px}.lg .it b{display:block;font-size:15px;color:#eafff3}.lg .it span{font-size:13px;color:var(--mu)}
-.dow{display:flex;gap:6px;flex-wrap:wrap}.dow label{border:1px solid var(--ln);border-radius:8px;padding:3px 10px;cursor:pointer;color:var(--mu);font-size:13px}.dow input{display:none}.dow input:checked+span{color:var(--ui)}
-@media(max-width:640px){nav{flex-wrap:nowrap;overflow-x:auto}nav .grp{flex:none;flex-wrap:nowrap;border:0;padding:0}nav .grp small{display:none}th.h1,td.h1{display:none}.vcard{grid-template-columns:1fr}}
+button{cursor:pointer}
+a{color:var(--ui);text-decoration:none}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mono{font-family:var(--mono);direction:ltr;unicode-bidi:isolate}
+:focus-visible{outline:2px solid var(--ui);outline-offset:2px;border-radius:8px}
+/* shell */
+.app{display:grid;grid-template-columns:var(--sb) minmax(0,1fr);min-height:100%}
+aside.sb{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;background:linear-gradient(180deg,#06120d,#030806);border-inline-start:1px solid var(--ln);padding:14px 12px;gap:6px;overflow-y:auto;scrollbar-width:thin}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 14px}
+.brand b{font-size:19px;letter-spacing:.5px}.brand small{display:block;color:var(--mu);font-size:12px;margin-top:-3px}
+.logo{width:36px;height:36px;border-radius:10px;background:radial-gradient(circle at 50% 50%,rgba(61,255,154,.35),transparent 70%),#06140e;border:1px solid var(--ln2);display:grid;place-items:center;color:var(--ui)}
+.scope{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#040b08;border:1px solid var(--ln);border-radius:12px;padding:4px;margin-bottom:8px}
+.scope button{border:0;background:transparent;color:var(--mu);border-radius:9px;padding:7px 4px;font-size:13px;font-weight:600}
+.scope button.on{background:var(--p3);color:var(--tx);box-shadow:inset 0 0 0 1px var(--ln2)}
+.navh{font-size:12px;color:var(--dim);padding:10px 10px 4px}
+.nv{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:var(--mu);padding:10px 11px;border-radius:11px;text-align:start;font-weight:500;position:relative}
+.nv:hover{background:#0a1712;color:var(--tx)}
+.nv.on{background:linear-gradient(90deg,transparent,rgba(61,255,154,.09));color:#effff6;box-shadow:inset 0 0 0 1px var(--ln)}
+.nv.on::before{content:"";position:absolute;inset-inline-start:-12px;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--ui);box-shadow:0 0 10px var(--ui)}
+.nv .bd{margin-inline-start:auto;font:600 11px var(--mono);padding:1px 7px;border-radius:20px;background:rgba(255,201,61,.14);color:var(--yl)}
+.nv .bd.r{background:rgba(255,77,106,.15);color:#ff8ea1}
+.sbf{margin-top:auto;padding:10px;border-radius:12px;background:#050d09;border:1px solid var(--ln);font-size:12.5px;color:var(--mu);display:grid;gap:6px}
+.sbf .row{display:flex;justify-content:space-between;gap:8px}
+/* top bar */
+main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:10px clamp(14px,2.4vw,28px);background:rgba(3,6,5,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--ln)}
+.menu{display:none;border:1px solid var(--ln);background:var(--p);border-radius:10px;width:42px;height:42px;place-items:center;color:var(--tx)}
+.srch{flex:1;max-width:560px;display:flex;align-items:center;gap:9px;border:1px solid var(--ln);background:#050c09;border-radius:12px;padding:0 12px;height:42px;color:var(--mu)}
+.srch span{flex:1;text-align:start;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srch kbd{font:11px var(--mono);border:1px solid var(--ln2);border-radius:6px;padding:1px 6px;color:var(--mu)}
+.live{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mu);border:1px solid var(--ln);border-radius:12px;padding:0 12px;height:42px;background:#050c09}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ui);box-shadow:0 0 0 0 rgba(61,255,154,.6);animation:pl 2s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 8px rgba(61,255,154,0)}100%{box-shadow:0 0 0 0 rgba(61,255,154,0)}}
+.av{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--p3);border:1px solid var(--ln2);font-weight:700;color:var(--ui)}
+/* page */
+.pg{padding:clamp(16px,2.4vw,28px);padding-bottom:120px;display:grid;gap:18px;max-width:1400px;width:100%}
+.crumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mu);flex-wrap:wrap}
+.crumb button{border:0;background:none;color:var(--mu);padding:0}
+.crumb button:hover{color:var(--ui)}
+.ph{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.ph h1{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.1;font-weight:700}
+.ph p{margin:6px 0 0;color:var(--mu);max-width:70ch}
+.ph .act{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--ln);overflow-x:auto;scrollbar-width:none}
+.tabs button{border:0;background:none;color:var(--mu);padding:10px 14px;border-bottom:2px solid transparent;white-space:nowrap;font-weight:500;display:flex;align-items:center;gap:7px}
+.tabs button.on{color:var(--tx);border-color:var(--ui)}
+.tabs .c{font:600 11px var(--mono);color:var(--dim)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ln2);background:var(--p2);color:var(--tx);border-radius:11px;padding:0 14px;min-height:40px;font-weight:500;white-space:nowrap}
+.btn:hover{border-color:var(--ui)}
+.btn.pri{background:var(--ui);color:#022213;border-color:var(--ui);font-weight:700}
+.btn.pri:hover{background:#7dffbd}
+.btn.gh{background:transparent}
+.btn.dg{border-color:rgba(255,77,106,.45);color:#ff9fb0;background:transparent}
+.btn.sm{min-height:32px;padding:0 10px;font-size:13px;border-radius:9px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.card{background:linear-gradient(180deg,var(--p),#050d0a);border:1px solid var(--ln);border-radius:var(--r);padding:16px;display:flex;flex-direction:column;gap:12px}
+.card h3{margin:0;font-size:15px;font-weight:600;display:flex;align-items:center;gap:9px}
+.card h3 .more{margin-inline-start:auto;font-size:13px;font-weight:500;color:var(--ui);border:0;background:none;display:flex;align-items:center;gap:4px}
+.card .sub{color:var(--mu);font-size:13px;margin-top:-8px}
+.kpi{position:relative;overflow:hidden;cursor:pointer;text-align:start;border:1px solid var(--ln);color:var(--tx)}
+.kpi:hover{border-color:var(--ln2)}
+.kpi .lb{color:var(--mu);font-size:13px;display:flex;align-items:center;gap:7px}
+.kpi .v{font:600 34px/1 var(--mono);letter-spacing:-1px}
+.kpi .d{font-size:12.5px;color:var(--mu)}
+.kpi .d b{font-weight:600}
+.up{color:var(--ui)}.dn{color:var(--rd)}
+.kpi svg.sp{position:absolute;inset-inline:0;bottom:0;width:100%;height:46px;opacity:.55}
+/* feed health strip */
+.hs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.hf{display:flex;align-items:center;gap:9px;border:1px solid var(--ln);background:#050d09;border-radius:11px;padding:9px 11px;text-align:start;color:var(--tx)}
+.hf:hover{border-color:var(--ln2)}
+.hf .st{width:9px;height:9px;border-radius:50%;flex:none}
+.hf b{font-size:13.5px;font-weight:600;display:block}
+.hf small{color:var(--mu);font-size:12px}
+.ok{background:var(--ui);box-shadow:0 0 8px rgba(61,255,154,.7)}.wn{background:var(--yl);box-shadow:0 0 8px rgba(255,201,61,.6)}.er{background:var(--rd);box-shadow:0 0 8px rgba(255,77,106,.7)}.off{background:#36473f}
+/* lists */
+.list{display:flex;flex-direction:column}
+.it{display:flex;gap:12px;align-items:flex-start;padding:12px 4px;border-top:1px solid rgba(61,255,154,.07)}
+.it:first-child{border-top:0}
+.it .tx{flex:1;display:grid;gap:3px}
+.it .tx b{font-weight:600;font-size:14.5px}
+.it .tx small{color:var(--mu);font-size:12.5px}
+.ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex:none;border:1px solid}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:2px 9px;border-radius:20px;border:1px solid var(--ln2);color:var(--mu);white-space:nowrap}
+.chip.y{color:var(--yl);border-color:rgba(255,201,61,.35)}.chip.r{color:#ff8ea1;border-color:rgba(255,77,106,.4)}.chip.g{color:var(--ui);border-color:var(--ln2)}.chip.b{color:var(--bl);border-color:rgba(77,184,255,.35)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+/* table */
+.tw{overflow-x:auto;border:1px solid var(--ln);border-radius:var(--r)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--mu);font-size:12.5px;text-align:start;padding:10px 12px;background:#06100c;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid rgba(61,255,154,.07);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}tbody tr:hover td{background:rgba(61,255,154,.035)}
+tr.sel td{background:rgba(61,255,154,.07)}
+.kd{display:inline-flex;align-items:center;gap:7px;font-weight:500}
+.kd i{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-style:normal}
+/* toolbar */
+.tb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fld{display:flex;align-items:center;gap:8px;border:1px solid var(--ln);background:#050c09;border-radius:11px;padding:0 11px;min-height:40px;color:var(--mu)}
+.fld input,.fld select{border:0;background:transparent;outline:0;color:var(--tx);font-size:16px;min-height:38px;width:100%}
+select option{background:#07110d}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:11px;padding:3px;background:#050c09;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--mu);padding:6px 11px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:6px}
+.seg button.on{background:var(--p3);color:var(--tx)}
+/* switch */
+.sw{position:relative;width:46px;height:26px;flex:none;border-radius:20px;border:1px solid var(--ln2);background:#0a1511;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:18px;height:18px;border-radius:50%;background:#4c6b5d;transition:.2s}
+.sw[aria-checked=true]{background:rgba(61,255,154,.22);border-color:var(--ui)}
+.sw[aria-checked=true]::after{inset-inline-start:23px;background:var(--ui);box-shadow:0 0 8px var(--ui)}
+.sw.lk{opacity:.5;cursor:not-allowed}
+/* settings rows */
+.set{display:flex;align-items:center;gap:14px;padding:13px 2px;border-top:1px solid rgba(61,255,154,.07)}
+.set:first-child{border-top:0}
+.set .tx{flex:1;display:grid;gap:2px}.set .tx b{font-weight:600}.set .tx small{color:var(--mu);font-size:13px}
+.dirty{box-shadow:inset 3px 0 0 var(--yl)}
+/* bars */
+.bars{display:grid;gap:9px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:13.5px}
+.bar .t{height:10px;border-radius:6px;background:#0b1913;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:6px}
+.bar .n{font:600 13px var(--mono);text-align:end}
+/* timeline */
+.tl{display:grid;gap:0}
+.tl .e{display:grid;grid-template-columns:52px 18px minmax(0,1fr);gap:10px;align-items:start;padding:7px 0}
+.tl .e time{font:12px var(--mono);color:var(--mu);padding-top:2px;text-align:end}
+.tl .e .p{width:10px;height:10px;border-radius:50%;margin:6px auto 0;position:relative}
+.tl .e .p::after{content:"";position:absolute;top:12px;left:4px;width:2px;height:34px;background:rgba(61,255,154,.12)}
+.tl .e:last-child .p::after{display:none}
+.tl .e div{font-size:13.5px}.tl .e div small{display:block;color:var(--mu);font-size:12.5px}
+/* related */
+.rel{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-top:4px}
+.rel span{color:var(--dim);font-size:13px;margin-inline-end:4px}
+.rl{display:inline-flex;align-items:center;gap:7px;border:1px dashed var(--ln2);border-radius:10px;padding:6px 11px;background:transparent;color:var(--mu);font-size:13px}
+.rl:hover{color:var(--ui);border-style:solid}
+/* drawer */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:60;opacity:0;pointer-events:none;transition:.2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(460px,100%);background:#06100c;border-inline-start:1px solid var(--ln2);z-index:61;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+[dir=rtl] .dr{transform:translateX(-102%)}
+.dr.on{transform:none}
+.drh{display:flex;align-items:center;gap:10px;padding:16px 18px;border-bottom:1px solid var(--ln)}
+.drh h2{margin:0;font-size:18px;flex:1}
+.drb{padding:18px;overflow-y:auto;display:grid;gap:16px;align-content:start}
+.drf{padding:14px 18px;border-top:1px solid var(--ln);display:flex;gap:8px;flex-wrap:wrap}
+.x{border:1px solid var(--ln);background:transparent;color:var(--mu);border-radius:10px;width:40px;height:40px;display:grid;place-items:center}
+.lbl{font-size:12.5px;color:var(--mu);margin-bottom:6px;display:block}
+.kgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.kopt{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--ln);background:#050c09;border-radius:11px;padding:10px 4px;font-size:12.5px;color:var(--mu)}
+.kopt.on{border-color:var(--ui);color:var(--tx);background:rgba(61,255,154,.07)}
+.mini{height:150px;border-radius:12px;border:1px solid var(--ln);background:radial-gradient(circle at 60% 40%,rgba(61,255,154,.08),transparent 60%),#040a07;position:relative;overflow:hidden}
+.mini svg{position:absolute;inset:0;width:100%;height:100%}
+.quote{border-inline-start:3px solid var(--ln2);padding:4px 12px;color:var(--tx);font-size:14.5px;background:#050c09;border-radius:0 10px 10px 0}
+/* save bar + toast */
+.save{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:min(640px,calc(100% - 28px));z-index:50;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:16px;background:#0d1d16;border:1px solid var(--yl);box-shadow:0 20px 50px rgba(0,0,0,.6);transform:translateY(calc(100% + 110px));opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.save.on{transform:none;opacity:1;pointer-events:auto}
+.save .tx{flex:1;font-size:14px}.save .tx small{display:block;color:var(--mu);font-size:12.5px}
+.prog{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mu)}
+.prog i{width:8px;height:8px;border-radius:50%;background:#26372f}
+.prog i.d{background:var(--ui)}
+.toast{position:fixed;top:72px;inset-inline-end:20px;z-index:70;display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:13px;background:#0b1d15;border:1px solid var(--ui);box-shadow:0 18px 40px rgba(0,0,0,.55);transform:translateY(-20px);opacity:0;pointer-events:none;transition:.25s;max-width:calc(100% - 40px)}
+.toast.on{transform:none;opacity:1;pointer-events:auto}
+/* palette */
+.pal{position:fixed;inset:0;z-index:80;display:grid;place-items:start center;padding-top:12vh;background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
+.palb{width:min(640px,calc(100% - 28px));background:#06100c;border:1px solid var(--ln2);border-radius:16px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.7)}
+.palb .fld{border:0;border-bottom:1px solid var(--ln);border-radius:0;min-height:54px;background:transparent}
+.pr{max-height:52vh;overflow-y:auto;padding:6px}
+.pr h4{margin:8px 10px 4px;font-size:12px;color:var(--dim);font-weight:500}
+.po{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;color:var(--tx);padding:10px;border-radius:10px;text-align:start}
+.po small{color:var(--mu);margin-inline-start:auto;font-size:12px}
+.po.on,.po:hover{background:var(--p3)}
+/* misc */
+.note{font-size:12.5px;color:var(--dim)}
+.empty{color:var(--mu);text-align:center;padding:26px}
+.lock{display:inline-flex;align-items:center;gap:5px;color:#ff8ea1;font-size:12.5px}
+.chart{width:100%;height:170px;display:block}
+.score{display:flex;align-items:center;gap:16px}
+.ring{width:92px;height:92px;flex:none}
+.bnav{display:none}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.c21{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ aside.sb{position:fixed;inset-block:0;inset-inline-start:0;width:min(300px,86%);z-index:62;transform:translateX(102%);transition:transform .28s}
+ aside.sb.on{transform:none}
+ .menu{display:grid}
+ .live .lt{display:none}
+ .srch kbd{display:none}
+ .g3,.g2{grid-template-columns:minmax(0,1fr)}
+ .bnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;bottom:0;inset-inline:0;z-index:40;background:rgba(4,9,7,.95);backdrop-filter:blur(10px);border-top:1px solid var(--ln);padding:6px 6px max(6px,env(safe-area-inset-bottom))}
+ .bnav button{border:0;background:none;color:var(--mu);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;padding:6px 0;min-height:48px}
+ .bnav button.on{color:var(--ui)}
+ .save{bottom:76px}
+ .bar{grid-template-columns:90px minmax(0,1fr) 40px}
+}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid rgba(61,255,154,.08)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--mu);font-size:12px;white-space:normal}.stack td:empty{display:none}.g4{gap:10px}.kpi .v{font-size:28px}.ph .act{width:100%}}
+.stk{display:flex;height:16px;border-radius:9px;overflow:hidden;background:#0b1913;gap:2px}.stk i{display:block;height:100%}
+.lgd{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mu);margin-top:8px}.lgd span{display:flex;align-items:center;gap:6px}.lgd i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.chn{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.chn .s{border:1px solid var(--ln);border-radius:12px;background:#050d09;padding:11px 12px;display:grid;gap:3px}.chn .s b{font-size:13.5px}.chn .s .tm{font:600 20px var(--mono);color:var(--ui)}.chn .s small{color:var(--mu);font-size:12px}
+.lay{display:grid;gap:10px;border:1px solid var(--ln);border-radius:16px;padding:14px;background:linear-gradient(180deg,#06100c,#040a07)}.lay>h4{margin:0;display:flex;align-items:center;gap:10px;font-size:15.5px}.lay>h4 .no{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--p3);border:1px solid var(--ln2);font:700 13px var(--mono);color:var(--ui)}.lay>p{margin:0;color:var(--mu);font-size:13.5px}
+.nd{border:1px solid var(--ln);border-radius:12px;background:#050d09;padding:11px 12px;display:grid;gap:6px;align-content:start}.nd b{font-size:14px}.nd p{margin:0;color:var(--mu);font-size:12.8px;line-height:1.6}.nd .mt{display:flex;gap:5px;flex-wrap:wrap}
+.dwn{display:grid;place-items:center;color:var(--dim);height:22px}
+.mini{display:flex;height:8px;border-radius:5px;overflow:hidden;gap:1px;min-width:110px;background:#0b1913;margin-top:4px}.mini i{display:block}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.scope.rs{display:grid;grid-template-columns:1fr 1fr;gap:3px}.scope.rs button{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rooms{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.rooms button{flex:none;border:1px solid var(--ln);background:#050c09;color:var(--mu);border-radius:11px;padding:0 15px;min-height:42px;font-weight:500}.rooms button.on{background:var(--p3);color:var(--tx);border-color:var(--ui)}
+#nav{overflow-y:auto;flex:1 1 auto;min-height:0}.kpi .v{overflow-wrap:anywhere}.kpi .v,.card.kpi{min-width:0}@media(max-width:600px){.stack td.mono{direction:rtl;font-family:inherit}}@media(min-width:1101px){.rooms{display:none}}button:disabled{opacity:.5;cursor:wait}input[type=color]{padding:0;height:34px}input[type=date]{color-scheme:dark}select{color:var(--tx)}.fld select{background:#050c09}
 </style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
-<header><span class="logo">RQBAN</span><span style="color:var(--mu);font-size:13px">لوحة التحكم</span><button class="btn sm" id="back" hidden onclick="setScope('')">← الخرائط</button><b id="scn" style="margin-inline-start:8px"></b><span class="sp"></span><button class="btn sm" id="hlp" title="يظهر تحت كل قسم شرح مفصّل لما يفعله كل خيار وكل أيقونة">ⓘ وضع الشرح</button><span class="me" id="me"></span><button class="btn sm" id="out" hidden>خروج</button></header>
-<div class="toast" id="toast"></div>
-
-<div id="login" hidden><div class="c">
-  <div class="logo" style="font-size:30px">RQBAN</div>
-  <h2>دخول المشرف</h2>
-  <p style="color:var(--mu)">الدخول بحساب جوجل المصرّح له فقط.</p>
-  <div id="gbtn" style="display:flex;justify-content:center;margin:18px 0"></div>
-  <p id="lerr" style="color:#ffb4c0"></p>
-  <div id="setup" class="card" hidden style="text-align:right">
-    <h3>الإعداد الأول</h3>
-    <ol>
-      <li>افتح <b>Google Cloud Console ← APIs &amp; Services ← Credentials</b> وأنشئ <b>OAuth client ID</b> من نوع <b>Web application</b>.</li>
-      <li>في <b>Authorized JavaScript origins</b> أضف: <code>https://rqban.app</code></li>
-      <li>انسخ الـ Client ID (ينتهي بـ <code>.apps.googleusercontent.com</code>).</li>
-      <li>على السيرفر نفّذ: <code>sudo bash /opt/rqban/server/admin_setup.sh</code> وأدخل بريدك والـ Client ID.</li>
-    </ol>
+<div class="app">
+ <aside class="sb" id="sb" aria-label="الأقسام">
+  <div class="brand"><div class="logo"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5V7M12 17v3.5M3.5 12H7M17 12h3.5"/></svg></div><div><b>رقبان</b><small>لوحة التحكم</small></div></div>
+  <div class="scope rs" id="scope" aria-label="الغرف"></div>
+  <nav id="nav"></nav>
+  <div class="sbf" id="sbf"></div>
+ </aside>
+ <main>
+  <div class="top">
+   <button class="menu" id="menu" aria-label="القائمة"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+   <button class="srch" id="srch" aria-label="بحث"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>ابحث أو انتقل إلى أي شيء…</span><kbd>Ctrl K</kbd></button>
+   <div class="live"><i class="dot"></i><span class="lt" id="lt">—</span><span class="mono" id="ver">—</span></div>
+   <div class="av" title="المشرف">م</div>
   </div>
-</div></div>
-
-<div id="app" hidden>
-<nav id="nav"></nav>
-<main id="main"></main>
+  <div class="pg" id="pg"></div>
+ </main>
 </div>
-<div class="bar" id="bar"><span id="barmsg">لديك تغييرات غير محفوظة</span><button class="btn" id="discard">تراجع</button><button class="btn pri" id="save">حفظ وتطبيق</button></div>
+<div class="bnav" id="bnav"></div>
+<div class="scrim" id="scrim"></div>
+<div class="dr" id="dr" role="dialog" aria-modal="true" aria-labelledby="drt"><div class="drh"><h2 id="drt"></h2><button class="x" id="drx" aria-label="إغلاق"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="drb" id="drb"></div><div class="drf" id="drf"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="pal" id="pal" hidden><div class="palb"><label class="fld"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="pq" placeholder="اكتب: مصدر، حدث، نوع، إعداد، صفحة…" autocomplete="off"></label><div class="pr" id="pr"></div></div></div>
 
 <script>
-const $=id=>document.getElementById(id);
-const el=(t,a={},...k)=>{const e=document.createElement(t);for(const[x,v]of Object.entries(a)){if(x==='class')e.className=v;else if(x.startsWith('on'))e.addEventListener(x.slice(2),v);else if(v===true)e.setAttribute(x,'');else if(v!==false&&v!=null)e.setAttribute(x,v)}for(const c of k.flat())if(c!=null)e.append(c.nodeType?c:document.createTextNode(c));return e};
-const FN={breaking:'الأخبار العاجلة (تيليجرام)',news:'شريط الأخبار (تيليجرام)',events:'الأحداث',coalition:'التحالف (واس)',civil:'الدفاع المدني',flights:'الطيران (FR24)',airports:'المطارات',ships:'السفن',ukmto:'UKMTO',net:'اتصال الإنترنت',fires:'الحرائق (FIRMS)',sats:'الأقمار',transits:'العبور',gibs:'صور الأقمار'};
-const fname=k=>FN[k]||k;
-let S=null,M=null,dirty=new Set(),tab='home',poll=null,scope=sessionStorage.getItem('rq_scope')||'';
-const api=async(p,body)=>{const o=body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-RQ-Admin':'1'},body:JSON.stringify(body)};const r=await fetch('/api/admin/'+p,o);let j={};try{j=await r.json()}catch(_){}if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.code=r.status;throw e}return j};
-const toast=(m,er)=>{const t=$('toast');t.textContent=m;t.className='toast on'+(er?' er':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='toast',er?5000:2600)};
-
-/* ---------- auth ---------- */
-async function boot(){
-  let cfg;try{cfg=await api('config')}catch(_){return showLogin('تعذّر الاتصال بالخادم')}
-  try{await load();show()}catch(e){if(e.code===401||e.code===403)showLogin('',cfg);else showLogin('تعذّر الاتصال بالخادم',cfg)}
-}
-function showLogin(msg,cfg){
-  $('app').hidden=true;$('login').hidden=false;$('out').hidden=true;$('me').textContent='';$('lerr').textContent=msg||'';
-  if(!cfg){api('config').then(c=>showLogin(msg,c)).catch(()=>{});return}
-  if(!cfg.configured){$('setup').hidden=false;$('gbtn').textContent='';return}
-  const init=()=>{google.accounts.id.initialize({client_id:cfg.client_id,callback:async r=>{try{await api('login',{credential:r.credential});await load();show()}catch(e){$('lerr').textContent=e.message}}});google.accounts.id.renderButton($('gbtn'),{theme:'filled_black',size:'large',text:'signin_with',shape:'pill'})};
-  if(window.google&&google.accounts)return init();
-  const s=el('script',{src:'https://accounts.google.com/gsi/client',async:true,defer:true,onload:init});document.head.append(s);
-}
-async function load(){S=await api('state');M=JSON.parse(JSON.stringify(S));dirty.clear()}
-function show(){$('login').hidden=true;$('app').hidden=false;$('out').hidden=false;$('me').textContent=S.me;top_();nav();render();clearInterval(poll);poll=setInterval(async()=>{if(dirty.size||document.hidden)return;try{await load();render()}catch(e){if(e.code===401)boot()}},20000)}
-$('out').onclick=async()=>{try{await api('logout',{})}catch(_){}clearInterval(poll);showLogin('')};
-
-/* ---------- helpers ---------- */
-const sw=(on,fn)=>{const i=el('input',{type:'checkbox'});i.checked=!!on;i.onchange=()=>fn(i.checked);return el('label',{class:'sw'},i,el('i'))};
-const mark=s=>{dirty.add(s);$('bar').classList.add('on')};
-const ago=m=>m==null?'—':m<1?'الآن':m<60?m+' د':m<1440?Math.floor(m/60)+' س':Math.floor(m/1440)+' يوم';
-const up=s=>s<3600?Math.floor(s/60)+' د':s<86400?Math.floor(s/3600)+' س':Math.floor(s/86400)+' يوم';
-const TIPS={};const hp=t=>el('div',{class:'hp'},'ⓘ '+t);
-const card=(t,h,...k)=>el('div',{class:'card'},t?el('h3',{},t):null,h?el('p',{class:'h'},h):null,TIPS[t]?hp(TIPS[t]):null,...k);
-const row=(l,f)=>el('div',{class:'row'},el('label',{},l),el('div',{class:'f'},f));
-const txt=(v,fn,ph,ty)=>{const i=el('input',{type:ty||'text',placeholder:ph||''});i.value=v||'';i.oninput=()=>fn(i.value);return i};
-async function act(action,arg,conf){if(conf&&!confirm(conf))return;try{const r=await api('action',{action,arg});toast(r.msg||'تم');if(action!=='restart'){await load();render()}else setTimeout(()=>location.reload(),9000)}catch(e){toast(e.message,1)}}
-
-TIPS['الحالة']='🟢 يعمل = المنصة ظاهرة للزوار. ⏸ موقوف = الجلب متوقف لكن الموقع يعمل. «إصدار الكود» هو رقم آخر تحديث سحبه السيرفر من GitHub. «مدة التشغيل» منذ آخر إعادة تشغيل للخدمة.';
-TIPS['المصادر']='كل صف مصدر بيانات حي. «يعمل/موقوف» حسب مفتاح التشغيل. «العناصر» عدد ما في آخر تحديث. «آخر تحديث» عمر الملف: الأخضر المعتاد أقل من 30 دقيقة، وإن طال فقد تكون المصدر معطلاً أو لا جديد.';
-TIPS['تحكم سريع']='أزرار للطوارئ: تفعيل الصيانة يحجب المنصة عن الزوار فوراً ويعرض لهم صفحة الصيانة.';
-TIPS['إيقاف / تشغيل المصادر']='المفتاح يوقف الجلب لهذا المصدر. «الفاصل» عدد الثواني بين كل جلب (رقم أصغر = أحدث لكن أثقل). «تفريغ» يمسح بياناته المنشورة الآن.';
-TIPS['🛠 وضع الصيانة']='عند التفعيل يرى الزوار صفحة صيانة بعنوان ورسالة تكتبها أنت، وتبقى لوحة التحكم متاحة. «العودة المتوقعة» نص حر يظهر للزائر.';
-TIPS['🔐 بوابة الدخول (الرمز)']='الرمز مطلوب عند الدخول للمنصة من الصفحة الرئيسية. أطفئه لفتحها للعامة. الرمز مخزّن مشفّراً (SHA-256) ولا يُعرض.';
-TIPS['📢 شريط إعلان']='شريط يظهر أعلى المنصة لكل الزوار: «معلومة» (أزرق) و«تنبيه» (أصفر) و«عاجل» (أحمر).';
-TIPS['مصادر الأخبار (قنوات تيليجرام)']='قائمة مغلقة: لا خبر يدخل المنصة إلا من هذه القنوات. «الثقة» 1 الأعلى. «عاجل فقط» يستخدم القناة للعاجل ولا يضيفها للشريط.';
-TIPS['فلاتر إضافية']='عبارات (regex) تُرفض إن ظهرت في العنوان، فوق الفلاتر الثابتة ضد الصياغة المعادية. لا تُضعف الأساسية.';
-/* ---------- save ---------- */
-$('save').onclick=async()=>{
-  const b={};
-  if(dirty.has('feeds')){b.feeds=M.effective_feeds;b.paused=M.paused;b.intervals=M.overrides.intervals||{}}
-  if(dirty.has('lcfg')){const c=LC();b.country_cfg={slug:'lebanon',channels:c.channels,ban_phrases_extra:c.ban_phrases_extra,reject_sources_extra:c.reject_sources_extra}}
-  if(dirty.has('lkinds')){try{await api('kinds',{country:'lebanon',kinds:LK().kinds})}catch(e){return toast(e.message,1)}}
-  if(dirty.has('roads'))b.lebanon_roads=M.overrides.lebanon_roads||[];
-  if(dirty.has('occ'))b.lebanon_occ=M.overrides.lebanon_occ||[];
-  if(dirty.has('channels'))b.channels=M.channels;
-  if(dirty.has('filters')){b.ban_phrases_extra=M.ban_phrases_extra;b.reject_sources_extra=M.reject_sources_extra}
-  if(dirty.has('budget'))b.budget=M.budget;
-  if(dirty.has('kinds')){try{await api('kinds',{kinds:M.kinds.kinds})}catch(e){return toast(e.message,1)}}
-  if(dirty.has('show')){try{await api('show',{settings:M.show.settings,items:M.show.items})}catch(e){return toast(e.message,1)}}
-  if(dirty.has('maintenance'))b.maintenance=M.maintenance;
-  if(dirty.has('site'))b.site=Object.assign({},M.site,{pin_new:M.site.pin_new||''});
-  if(dirty.has('maintenance')&&M.maintenance.on&&!S.maintenance.on&&!confirm('تفعيل وضع الصيانة: سيرى كل الزوار صفحة الصيانة بدل المنصة. متأكد؟'))return;
-  try{await api('save',b);toast('تم الحفظ والتطبيق ✓');await load();$('bar').classList.remove('on');render()}catch(e){toast(e.message,1)}
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const P={
+ home:'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="4.5" rx="1.5"/><rect x="13.5" y="11" width="7" height="9.5" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/>',
+ map:'<path d="M9 4.5l-5 2v13l5-2 6 2 5-2v-13l-5 2z"/><path d="M9 4.5v13M15 6.5v13"/>',
+ news:'<path d="M5 19a2 2 0 0 1-2-2V6h14v11a2 2 0 0 0 2 2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M6.5 9.5h7M6.5 13h7M6.5 16.5h4"/>',
+ target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>',
+ bell:'<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+ globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 3.5 5.5 3.5 8.5s-1 5.9-3.5 8.5c-2.5-2.6-3.5-5.5-3.5-8.5s1-5.9 3.5-8.5z"/>',
+ cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
+ chev:'<path d="M14.5 6l-6 6 6 6"/>',
+ arrow:'<path d="M19 12H5M11 6l-6 6 6 6"/>',
+ ext:'<path d="M14 4h6v6M20 4l-8 8M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',
+ play:'<path d="M8 5.5v13l10.5-6.5z"/>',
+ refresh:'<path d="M20 11a8 8 0 0 0-14.6-4.5M4 13a8 8 0 0 0 14.6 4.5"/><path d="M5 3v4h4M19 21v-4h-4"/>',
+ edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+ eye:'<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+ lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>',
+ undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ pin:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+ link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+ shield:'<path d="M12 3l7.5 3v5.5c0 4.5-3.2 8-7.5 9.5-4.3-1.5-7.5-5-7.5-9.5V6z"/>',
+ clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+ users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.5-3.5 3-5.5 6.5-5.5s6 2 6.5 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>',
+ phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+ wrench:'<path d="M14.5 6.5a4.5 4.5 0 0 0 5.6 5.6L13 19.2a2.3 2.3 0 0 1-3.2-3.2l7.1-7.1zM4 20l3.5-3.5"/>',
+ box:'<path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5z"/><path d="M3.5 7.5L12 12l8.5-4.5M12 12v9"/>',
+ film:'<rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9h17M3.5 15h17M8 5v14M16 5v14"/>',
+ megaphone:'<path d="M4 10v4h3l8 4V6L7 10z"/><path d="M18 9.5a3.5 3.5 0 0 1 0 5"/>',
+ wallet:'<rect x="3.5" y="6" width="17" height="13" rx="2"/><path d="M16 12.5h4.5M3.5 9h17"/>',
+ log:'<path d="M6 3.5h9l4 4v13H6z"/><path d="M15 3.5v4h4M9 12h7M9 15.5h7M9 9h3"/>',
+ book:'<path d="M4 5.5A2 2 0 0 1 6 3.5h13v15H6a2 2 0 0 0-2 2z"/><path d="M4 20.5a2 2 0 0 1 2-2h13"/>',
+ layers:'<path d="M12 3.5l9 5-9 5-9-5z"/><path d="M3 13.5l9 5 9-5"/>',
+ shapes:'<circle cx="7.5" cy="7.5" r="4"/><rect x="13" y="13" width="7.5" height="7.5" rx="1.5"/><path d="M16.75 3.5l4 6.5h-8z"/>',
+ road:'<path d="M7 3.5L4 20.5M17 3.5l3 17M12 4.5v3M12 10.5v3M12 16.5v3"/>',
+ filter:'<path d="M4 5h16l-6.5 7.5v6l-3 1.5v-7.5z"/>',
+ ban:'<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>',
+ radio:'<circle cx="12" cy="12" r="2"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.4 18.6a9.4 9.4 0 0 1 0-13.2M18.6 5.4a9.4 9.4 0 0 1 0 13.2"/>',
+ brain:'<path d="M9 4.5a3 3 0 0 0-3 3 3 3 0 0 0-2 5.2A3 3 0 0 0 7 17.5a2.5 2.5 0 0 0 5 .5V6a1.5 1.5 0 0 0-3-1.5zM15 4.5a3 3 0 0 1 3 3 3 3 0 0 1 2 5.2 3 3 0 0 1-3 4.8 2.5 2.5 0 0 1-5 .5"/>',
+ siren:'<path d="M6 18v-5a6 6 0 0 1 12 0v5M4 18h16v2.5H4zM12 3v2M4.5 6l1.5 1.5M19.5 6L18 7.5"/>',
+ dots:'<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',
+ plane:'<path d="M10.5 3.5c0-.8.7-1.5 1.5-1.5s1.5.7 1.5 1.5v5.5l7.5 4.5v2l-7.5-2.3v4.8l2 1.5V21L12 20l-3.5 1v-1.5l2-1.5v-4.8L3 15.5v-2L10.5 9z"/>',
+ trash:'<path d="M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l1 14h9l1-14"/>',
+ merge:'<path d="M6 3.5v4a5 5 0 0 0 5 5h2a5 5 0 0 1 5 5v3M18 3.5v4a5 5 0 0 1-5 5"/>',
+ key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8.5-8.5M16 7l2.5 2.5"/>',
+ activity:'<path d="M3 12h4l2.5-6 5 12 2.5-6h4"/>'
 };
-$('discard').onclick=()=>{M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar').classList.remove('on');render()};
+const ic=(k,s)=>`<svg class="i" viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:''}>${P[k]||''}</svg>`;
 
-/* ---------- tabs ---------- */
-const SCOPES={
- yemen:{name:'اليمن',ic:'🇾🇪',d:'غرفة عمليات اليمن: الأحداث والأخبار والمصادر والعرض',grp:[['العمليات',[['home','نظرة عامة','🏠'],['yvs','الزوار','👥'],['acc','الدقة والتدقيق','🎯'],['evs','الأحداث والخريطة','📍'],['kn','أيقونات الأحداث','🧩'],['civ','الإنذار المبكر','🚨'],['rev','مراجعات الذكاء','🧠']]],['المحتوى',[['shw','العرض والفيديوهات','🎬'],['news','الأخبار والفلاتر','📰'],['feeds','المصادر والجلب','📡']]]]},
- lebanon:{name:'لبنان',ic:'🇱🇧',d:'غرفة عمليات لبنان (مسار مستقل، تجريبي)',grp:[['العمليات',[['lhome','نظرة عامة','🏠'],['lvs','الزوار','👥'],['lacc','الدقة والتدقيق','🎯'],['levs','الأحداث والخريطة','📍'],['lkn','أيقونات الأحداث','🧩']]],['المحتوى',[['lnews','الأخبار والفلاتر','📰'],['lfeeds','المصادر والجلب','📡']]],['الميدان',[['locc','مواقع الاحتلال','🔷'],['lroads','حالة الطرق','🚧']]]]},
- platform:{name:'المنصة',ic:'🛠',d:'ما يخص المنصة كاملة: الصيانة والبوابة والإعلان والزوار والميزانية والسجل',grp:[['المنصة',[['phome','نظرة عامة','🏠'],['push','إشعارات الجوال','🔔'],['site','الموقع والصيانة','🛠'],['vs','الزوار والاستخدام','👥'],['budget','الميزانية','💳'],['ops','العمليات والسجل','📜'],['gd','دليل المنصة والأيقونات','📖']]]]}};
-if(scope&&SCOPES[scope])tab=SCOPES[scope].grp[0][1][0][0];else scope='';
-function setScope(k){if(dirty.size&&!confirm('لديك تغييرات غير محفوظة، تجاهلها؟'))return;M=JSON.parse(JSON.stringify(S));dirty.clear();$('bar').classList.remove('on');scope=k;if(k)sessionStorage.setItem('rq_scope',k);else sessionStorage.removeItem('rq_scope');tab=k?SCOPES[k].grp[0][1][0][0]:'';top_();nav();render();scrollTo(0,0)}
-function top_(){const b=$('back'),t=$('scn');b.hidden=!scope;t.textContent=scope?SCOPES[scope].ic+' '+SCOPES[scope].name:''}
-function nav(){const n=$('nav');n.textContent='';n.hidden=!scope;if(!scope)return;for(const[g,L]of SCOPES[scope].grp){const d=el('div',{class:'grp'},el('small',{},g));for(const[k,l,ic]of L)d.append(el('button',{class:k===tab?'on':'',title:l,onclick:()=>{tab=k;nav();render();scrollTo(0,0)}},el('i',{},ic),l));n.append(d)}}
-function render(){const m=$('main');m.textContent='';if(!scope||!SCOPES[scope]){scope='';m.append(...picker().filter(Boolean));return}const f=({push:pushTab,home,yvs,phome,lhome,lvs,lacc,levs,lkn,lnews,locc,lroads,lfeeds,vs,acc,evs,kn,civ,rev,shw,gd,feeds,news,site:siteTab,budget,ops})[tab]||home;m.append(...f());if(tab==='news')m.append(promoCard('yemen'));if(tab==='lnews')m.append(promoCard('lebanon'))}
-function promoCard(slug){const L=((S.promo||{})[slug])||[];return card('إعلانات مستبعدة من شريط الأخبار','منشورات ترويجية من القنوات (التفاصيل في النشرة بعد قليل، بث مباشر، ضيف الحلقة…) ليست أخباراً فلا تظهر في الشريط. هذه آخرها خلال 24 ساعة لمراجعتها.'+(L.length?'':' لا شيء مستبعد حالياً.'),L.length?el('table',{},el('tr',{},el('th',{},'المنشور'),el('th',{class:'h1'},'المصدر'),el('th',{},'الوقت')),...L.map(x=>el('tr',{},el('td',{},x.h||''),el('td',{class:'h1'},x.s||''),el('td',{},(x.t||'').slice(11,16)+' UTC')))):null)}
+/* ================= لوحة التحكم =================
+   قاعدة دائمة (المالك، 2 يناير 2027): كل تغيير على المنصة ينعكس هنا في نفس التحديث.
+   الغرف والمصادر والمهام وأنواع الأحداث وسجل التحديثات تُقرأ من الخادم نفسه ولا تُكتب هنا،
+   و server/test_panel.py يمنع النشر إذا أضيف شيء للمنصة ولا تعرفه اللوحة. لا بيانات تجريبية في هذه الصفحة. */
+let SD={},LASTLOAD=0,POLL=null,touched=false;
+const S={room:'yemen',sec:'cmd',page:'overview',q:'',kf:'all',cf:'all'};
+try{const r=localStorage.getItem('rq_adm_room');if(r)S.room=r}catch(_){}
+const api2=async(p,body)=>{const o=body===undefined?{credentials:'same-origin'}:{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json','X-RQ-Admin':'1'},body:JSON.stringify(body)};const r=await fetch('/api/admin/'+p,o);let j={};try{j=await r.json()}catch(_){}if(!r.ok){const e=new Error(j.error||('HTTP '+r.status));e.code=r.status;throw e}return j};
+const clone=x=>JSON.parse(JSON.stringify(x??null));
+const TZ={timeZone:'Asia/Riyadh'};
+const hm=iso=>{if(!iso)return '—';const d=new Date(iso);return isNaN(d)?'—':d.toLocaleTimeString('en-GB',{hour12:false,hour:'2-digit',minute:'2-digit',...TZ})};
+const dt=x=>{if(!x)return '—';const d=new Date(typeof x==='number'?x*1000:x);if(isNaN(d))return '—';const k=z=>z.toLocaleDateString('en-CA',TZ);const t=hm(d.toISOString());return k(d)===k(new Date())?'اليوم '+t:k(d).slice(5).split('-').reverse().join('/')+' '+t};
+const agoAr=m=>m==null?'—':m<1?'الآن':m<60?'قبل '+Math.floor(m)+' د':m<1440?'قبل '+Math.floor(m/60)+' س':'قبل '+Math.floor(m/1440)+' يوم';
+const agoT=t=>t?agoAr((Date.now()/1000-t)/60):'لم يُستعمل';
+const up=s=>s==null?'—':s<3600?Math.floor(s/60)+' د':s<86400?Math.floor(s/3600)+' س':Math.floor(s/86400)+' يوم';
+const dur=s=>s==null?'—':s<60?Math.round(s)+' ث':s<3600?Math.floor(s/60)+' د':Math.floor(s/3600)+' س '+Math.round(s%3600/60)+' د';
+const mb=b=>b>1048576?(b/1048576).toFixed(1)+' م.ب':Math.round(b/1024)+' ك.ب';
+/* أسماء مصادر البيانات: test_panel.py يتأكد أن كل مصدر في الخادم له اسم هنا */
+const FEEDN={breaking:'الأخبار العاجلة',news:'شريط الأخبار القديم',events:'الأحداث على الخريطة',coalition:'بيانات التحالف (واس)',civil:'الدفاع المدني السعودي',flights:'الطيران',airports:'المطارات',ships:'السفن',ukmto:'الحوادث البحرية UKMTO',net:'الإنترنت',fires:'النقاط الحرارية',sats:'الأقمار الصناعية',transits:'مرور الأقمار',gibs:'صور ناسا اليومية',review:'القارئ الثاني',roads:'شبكة الطرق',region:'الجبهة وإنذارات الجوار',sea:'الملاحة ومضيق هرمز',sirens:'صفارات الجبهة الداخلية'};
+/* أسماء مهام الجلب: يحرسها test_panel.py أيضاً */
+const TASKN={'fetch_civil.py':'إنذارات الدفاع المدني','fetch_breaking.py':'الأخبار العاجلة','fetch_news.py':'بيانات التحالف','fetch_ticker.py':'شريط الأخبار','fetch_events.py':'بناء الأحداث','build_geo_index.py':'فهرس الأماكن','fetch_gazetteer.py':'معجم الأماكن','fetch_overture.py':'أماكن Overture','fetch_ocha.py':'أماكن OCHA','fetch_roads.py':'شبكة الطرق','fetch_ais.py':'السفن (AIS)','fetch_flights.py':'الطائرات','fetch_airports.py':'المطارات','fetch_mst.py':'السفن (MST)','audit_map.py':'تدقيق الخريطة','review_events.py':'القارئ الثاني','fetch_ukmto.py':'بلاغات UKMTO','fetch_net.py':'حالة الإنترنت','fetch_fires.py':'النقاط الحرارية','fetch_sats.py':'مدارات الأقمار','fetch_transits.py':'مواعيد المرور','fetch_gibs.py':'صور ناسا','fetch_region.py':'إنذارات الجوار','fetch_hormuz.py':'مضيق هرمز','fetch_sea.py':'الملاحة','fetch_sirens.py':'صفارات إسرائيل'};
+const task=s=>TASKN[s.split('/').pop()]||s;
+const ACT={login:'دخول اللوحة',logout:'خروج',login_denied:'محاولة دخول مرفوضة',save:'حفظ إعدادات',kinds_save:'حفظ أنواع الأحداث',show_save:'حفظ العرض',show_upload:'رفع ملف للعرض',backup:'إنشاء نسخة احتياطية',backup_download:'تنزيل نسخة',restart:'إعادة تشغيل الخدمة',pull:'سحب آخر تحديث',runnow:'تشغيل مهمة الآن',clear:'تفريغ بيانات',reset:'تصفير إعدادات اللوحة',reset_overrides:'تصفير إعدادات اللوحة',restore:'استعادة إعدادات',takedown:'حذف خبر من الموقع',untakedown:'إلغاء حذف خبر',push_cfg:'إعدادات الإشعارات',push_pair:'رمز ربط جوال',push_test:'إشعار تجريبي',push_remove:'إزالة جهاز',gate_add:'إضافة رمز دخول',gate_edit:'تعديل رمز دخول',gate_del:'حذف رمز دخول',gate_on:'تشغيل أو إيقاف رمز',gate_reveal:'عرض رمز دخول',ev_edit:'تصحيح حدث',ev_unedit:'إلغاء تصحيح حدث'};
+const SECT={feeds:'المصادر',paused:'إيقاف الجلب',intervals:'فواصل الجلب',channels:'قنوات الأخبار',countries:'مصادر غرفة',ban_phrases_extra:'العبارات المرفوضة',reject_sources_extra:'المصادر المرفوضة',budget:'الميزانية',maintenance:'الصيانة',site:'إعدادات الموقع',review:'القارئ الثاني',lebanon_occ:'مواقع الاحتلال',lebanon_roads:'حالة الطرق'};
+const actD=a=>a.a==='save'?String(a.d||'').split(',').map(x=>SECT[x]||x).join('، '):a.d;
+const CCN={SA:'السعودية',YE:'اليمن',AE:'الإمارات',EG:'مصر',KW:'الكويت',QA:'قطر',BH:'البحرين',OM:'عُمان',JO:'الأردن',IQ:'العراق',LB:'لبنان',SD:'السودان',SY:'سوريا',PS:'فلسطين',IR:'إيران',IL:'إسرائيل',MA:'المغرب',DZ:'الجزائر',TN:'تونس',LY:'ليبيا',US:'أمريكا',GB:'بريطانيا',DE:'ألمانيا',FR:'فرنسا',TR:'تركيا','??':'غير معروف'};
+const cn=c=>CCN[c]||c;
+const DEV={mobile:'جوال',desktop:'حاسوب'};
+const SEV={high:['عالية','r'],med:['متوسطة','y'],low:['منخفضة','']};
 
-function home(){
-  const mt=S.maintenance.on;const st=S.status||{};
-  const g=el('div',{class:'grid'},
-    el('div',{class:'k'},el('b',{},mt?'🛠 صيانة':'🟢 يعمل'),el('span',{},'حالة المنصة للزوار')),
-    el('div',{class:'k'},el('b',{},S.paused?'⏸ موقوف':'▶ يعمل'),el('span',{},'جلب البيانات')),
-    el('div',{class:'k'},el('b',{},S.version||'—'),el('span',{},'إصدار الكود')),
-    el('div',{class:'k'},el('b',{},up(S.uptime)),el('span',{},'مدة تشغيل الخدمة')));
-  const rows=S.feeds.map(k=>{const f=(st.feeds||{})[k]||{};const on=S.effective_feeds[k]!==false&&!S.paused;
-    return el('tr',{},el('td',{},fname(k)),el('td',{},el('span',{class:'tag '+(on?'ok':'bad')},on?'يعمل':'موقوف')),el('td',{class:'h1'},f.items==null?'—':f.items),el('td',{},ago(f.age_min)))});
-  return[
-    (mt||S.paused)?el('div',{class:'card'},el('p',{},(mt?'🛠 المنصة في وضع الصيانة. ':'')+(S.paused?'⏸ الجلب موقوف على مستوى المنصة. ':'')+'التحكم في قسم «المنصة».')):null,
-    card('الحالة',null,g),
-    card('المصادر',null,el('table',{},el('tr',{},el('th',{},'المصدر'),el('th',{},'الحالة'),el('th',{class:'h1'},'العناصر'),el('th',{},'آخر تحديث')),...rows))];
-}
+/* ---------- كل غرفة بنفس الشكل، اليمن وغيرها ---------- */
+const ROOMS=()=>SD.rooms||[['yemen','اليمن']];
+const rname=s=>(ROOMS().find(r=>r[0]===s)||[s,s])[1];
+function room(s=S.room){const un=((SD.unmapped||{})[s]||{}),x=SD.extra||{};
+ const base={slug:s,name:rname(s),unmapped:un.rows||[],unAt:un.at,held:(SD.held||{})[s]||[],promo:(SD.promo||{})[s]||[],visits:((SD.visits||{}).pages||{})[s]};
+ if(s==='yemen')return {...base,on:true,feeds:(SD.feeds||[]).map(k=>({k,key:k,f:((SD.status||{}).feeds||{})[k]||{}})),scripts:SD.scripts||{},events:x.events||[],merged:(x.events_meta||{}).merged,updated:(x.events_meta||{}).updated,acc:x.accuracy||{},channels:SD.channels||[],ban:SD.ban_phrases_extra||[],rej:SD.reject_sources_extra||[],kinds:(SD.kinds||{}).kinds||[],kindsEdit:true};
+ const c=(SD.countries||{})[s]||{};const cf=c.cfg||{};
+ return {...base,on:!!c.on,feeds:(c.feeds||[]).map(k=>({k,key:s+'.'+k,f:(c.files||{})[k]||{}})),scripts:c.scripts||{},events:c.events||[],merged:c.merged,updated:c.updated,acc:c.accuracy||{},channels:cf.channels||[],ban:cf.ban_phrases_extra||[],rej:cf.reject_sources_extra||[],kinds:(c.kinds||{}).kinds||[],kindsEdit:!!c.kinds_edit,audit:c.audit||{}}}
+const KN=k=>(SD.kind_names||{})[k]||{n:k||'حدث',c:'#94a3b8'};
+const kd=(k,n)=>{const K=KN(k);return `<span class="kd"><i style="background:${esc(K.c)}22;border:1px solid ${esc(K.c)}88"><span style="width:8px;height:8px;border-radius:50%;background:${esc(K.c)}"></span></i>${esc(K.n)}${n!=null?` <b class="mono">${n}</b>`:''}</span>`};
+const feedOn=f=>!SD.paused&&(SD.effective_feeds||{})[f.key]!==false;
+const scriptsOf=(R,k)=>Object.entries(R.scripts).filter(([,v])=>v.feed===k);
+function fstat(R,f){if(!R.on||!feedOn(f))return 'off';const age=f.f.last_ok_min??f.f.age_min;const iv=Math.min(...scriptsOf(R,f.k).map(([,v])=>v.every),1e9);if(age==null)return 'wn';if(f.f.last_ok_min==null&&!['breaking','events'].includes(f.k))return 'ok';const s=age*60;return s>Math.max(iv*12,7200)?'er':s>Math.max(iv*4,1800)?'wn':'ok'}
+const STN={ok:'يعمل',wn:'هادئ أو متأخر',er:'متوقف',off:'مطفأ'};
+const everyS=e=>e==null?'—':e<=1?'متتابع':e<60?'كل '+e+' ث':e<3600?'كل '+Math.round(e/60)+' د':'كل '+Math.round(e/3600)+' س';
 
-function picker(){
-  const mt=S.maintenance.on;
-  const c=(k,extra)=>el('button',{class:'card pk',onclick:()=>setScope(k),style:'text-align:right;cursor:pointer;display:block;width:100%;color:inherit;font:inherit'},el('h3',{},SCOPES[k].ic+' '+SCOPES[k].name),el('p',{class:'h'},SCOPES[k].d),extra||null);
-  const lb=(S.countries||{}).lebanon;
-  return[el('div',{class:'card'},el('h3',{},'اختر الخريطة'),el('p',{class:'h'},'لكل خريطة لوحتها المستقلة. إعدادات المنصة كاملة (الصيانة والبوابة والإعلان) في بطاقة «المنصة» وحدها.')),
-    c('yemen',el('span',{class:'tag ok'},'تعمل')),
-    lb?c('lebanon',el('span',{class:'tag '+(lb.on?'ok':'bad')},lb.on?'مفعّلة':'مطفأة (محاكاة)')):null,
-    c('platform',mt?el('span',{class:'tag bad'},'الصيانة مفعّلة'):el('span',{class:'tag ok'},'المنصة تعمل'))];
-}
-function phome(){
-  const mt=S.maintenance.on;
-  const g=el('div',{class:'grid'},
-    el('div',{class:'k'},el('b',{},mt?'🛠 صيانة':'🟢 يعمل'),el('span',{},'حالة المنصة للزوار')),
-    el('div',{class:'k'},el('b',{},S.paused?'⏸ موقوف':'▶ يعمل'),el('span',{},'الجلب (كل الخرائط)')),
-    el('div',{class:'k'},el('b',{},S.version||'—'),el('span',{},'إصدار الكود')),
-    el('div',{class:'k'},el('b',{},up(S.uptime)),el('span',{},'مدة تشغيل الخدمة')));
-  return[
-    mt?card('⚠ وضع الصيانة مفعّل','الزوار يرون صفحة الصيانة الآن.',el('button',{class:'btn pri',onclick:()=>{M.maintenance.on=false;mark('maintenance');document.getElementById('save').click()}},'إعادة المنصة للعمل')):
-       card('تحكم سريع',null,el('div',{class:'row'},el('button',{class:'btn dng',onclick:()=>{M.maintenance={...M.maintenance,on:true};mark('maintenance');$('save').click()}},'🛠 تفعيل وضع الصيانة'),el('button',{class:'btn',onclick:()=>{M.paused=!M.paused;mark('feeds');$('save').click()}},S.paused?'▶ استئناف الجلب':'⏸ إيقاف الجلب (كل الخرائط)'))),
-    card('الحالة',null,g)];
-}
-function levs(){
-  const c=(S.countries||{}).lebanon;const L=(c&&c.events)||[];
-  if(!L.length)return[card('أحداث لبنان',null,el('p',{class:'h'},c&&c.on?'لا أحداث حالياً.':'الخريطة مطفأة، لا أحداث.'))];
-  return[card('أحداث لبنان','آخر '+L.length+' حدثاً (تقريبية الموقع حسب عمود الدقة)',el('table',{},el('tr',{},el('th',{},'المكان'),el('th',{},'الحدث'),el('th',{class:'h1'},'المصدر')),...L.map(e=>el('tr',{},el('td',{},e.place||'—'),el('td',{},e.title||''),el('td',{class:'h1'},(e.srcs||[e.src]).filter(Boolean).join('، '))))))];
-}
-const LC=()=>M.countries.lebanon.cfg, LK=()=>M.countries.lebanon.kinds;
-const LFN={breaking:'الأخبار العاجلة',events:'الأحداث على الخريطة',roads:'شبكة الطرق (OpenStreetMap)',net:'الإنترنت (IODA)',fires:'الرصد الحراري (NASA FIRMS)',sats:'الأقمار الصناعية (CelesTrak)',gibs:'صور NASA اليومية'};
-function lhome(){
-  const c=(S.countries||{}).lebanon;if(!c)return[card('لبنان',null,el('p',{},'المسار غير مسجّل على الخادم.'))];
-  const on=M.effective_feeds['country.lebanon']===true;
-  const rows=c.feeds.map(k=>{const f=(c.files||{})[k]||{};const fon=M.effective_feeds['lebanon.'+k]!==false&&on&&!S.paused;
-    return el('tr',{},el('td',{},LFN[k]||k),el('td',{},el('span',{class:'tag '+(fon?'ok':'bad')},fon?'يعمل':'موقوف')),el('td',{class:'h1'},f.items==null?'—':f.items),el('td',{},ago(f.age_min)))});
-  return[
-    card('تشغيل خريطة لبنان','مطفأة افتراضياً: لا يُجلب شيء ولا تُنشر صفحتها حتى تُفعَّل هنا. لا تأثير على اليمن. بعد التفعيل اضغط «حفظ وتطبيق».',el('div',{class:'row'},sw(on,v=>{M.effective_feeds['country.lebanon']=v;mark('feeds')}),el('span',{},on?' مفعّلة':' مطفأة'))),
-    card('الحالة',null,el('div',{class:'grid'},
-      el('div',{class:'k'},el('b',{},on&&!S.paused?'▶ تعمل':'⏸ متوقفة'),el('span',{},'مسار لبنان')),
-      el('div',{class:'k'},el('b',{},(c.events||[]).length),el('span',{},'أحداث على الخريطة')),
-      el('div',{class:'k'},el('b',{},c.updated?c.updated.slice(11,16)+'Z':'—'),el('span',{},'آخر تحديث للأحداث')),
-      el('div',{class:'k'},el('b',{},S.version||'—'),el('span',{},'إصدار الكود')))),
-    card('المصادر',null,el('table',{},el('tr',{},el('th',{},'المصدر'),el('th',{},'الحالة'),el('th',{class:'h1'},'العناصر'),el('th',{},'آخر تحديث')),...rows)),
-    card('تنبيه المصداقية',null,el('p',{class:'h'},'لا يوجد مصدر موحّد لمناطق ميليشيا حزب الله أو لمواقع الاحتلال؛ الخريطة مبنية على مصادر متفرقة وتُذكر بوضوح، ولا يُرسم موقع بلا مصدر.'))];
-}
-function lvs(){const P=((S.visits||{}).pages||{}).lebanon;if(!P)return[card('👥 زوار لبنان','لا توجد بيانات بعد. يبدأ العدّ بعد وصول التحديث إلى الموقع ثم أول زيارة لصفحة لبنان.')];return vs({day:S.visits.day,today:P.today,series:P.series,now:{all:P.now||0}},'غرفة لبنان')}
-const PGN={home:'الصفحة الرئيسية',yemen:'غرفة اليمن',lebanon:'غرفة لبنان'};
-function pagesCard(V){const P=(V&&V.pages)||{};const ks=Object.keys(PGN).filter(k=>P[k]);if(!ks.length)return null;return card('📊 الزوار حسب الصفحة (اليوم)','كل صفحة بأرقامها المنفصلة؛ التفصيل الكامل في لوحة كل غرفة تحت «الزوار». التقسيم يبدأ من تفعيله، وما قبله يظهر في إجمالي المنصة فقط.',el('div',{style:'overflow-x:auto'},el('table',{},el('tr',{},...['الصفحة','الآن','زوار','جلسات','مشاهدات','متوسط البقاء'].map(h=>el('th',{},h))),...ks.map(k=>{const t=P[k].today;return el('tr',{},el('td',{},PGN[k]),el('td',{},String(P[k].now||0)),el('td',{},String(t.visitors)),el('td',{},String(t.sessions)),el('td',{},String(t.pv)),el('td',{},dur(t.avg)))}))))}
-function yvs(){const P=((S.visits||{}).pages||{}).yemen;if(!P)return[card('👥 زوار اليمن','لا توجد بيانات بعد. يبدأ العدّ بعد وصول التحديث إلى الموقع ثم أول زيارة لغرفة اليمن.')];return vs({day:S.visits.day,today:P.today,series:P.series,now:{all:P.now||0}},'غرفة اليمن')}
-function lacc(){
-  const c=(S.countries||{}).lebanon;if(!c)return[];const a=c.audit||{};const why={no_kind:'خبر عام/سياسي، ليس حدثاً ميدانياً',no_place:'حدث ميداني لكن المكان غير معروف أو غامض'};
-  const sk=a.skipped||[];
-  return[card('الدقة والتدقيق','الخريطة لا تضع حدثاً إلا إذا سمّى النص مكاناً معروفاً داخل لبنان، ولا يُخمَّن مكان غامض. هنا ما حدث لآخر الأخبار.',el('div',{class:'grid'},
-      el('div',{class:'k'},el('b',{},a.input??'—'),el('span',{},'أخبار عاجلة مدخلة')),
-      el('div',{class:'k'},el('b',{},(c.events||[]).length),el('span',{},'وُضعت على الخريطة')),
-      el('div',{class:'k'},el('b',{},a.no_kind??'—'),el('span',{},'ليست حدثاً ميدانياً')),
-      el('div',{class:'k'},el('b',{},a.unplaced??'—'),el('span',{},'بلا مكان معروف')),
-      el('div',{class:'k'},el('b',{},a.places??'—'),el('span',{},'أماكن في القاموس')))),
-    card('آخر الأخبار التي لم تُوضع على الخريطة',sk.length?null:'لا شيء مستبعد حالياً.',sk.length?el('table',{},el('tr',{},el('th',{},'الخبر'),el('th',{class:'h1'},'المصدر'),el('th',{},'السبب')),...sk.map(x=>el('tr',{},el('td',{},x.h),el('td',{class:'h1'},x.s),el('td',{},why[x.why]||x.why)))):null)];
-}
-function lfeeds(){
-  const c=(S.countries||{}).lebanon;if(!c)return[];
-  const rows=c.feeds.map(k=>{const sc=Object.entries(c.scripts||{}).filter(([,v])=>v.feed===k);
-    const iv=sc.map(([s,v])=>{const cur=(M.overrides.intervals||{})[s]??v.every;const i=txt(cur,x=>{M.overrides.intervals=M.overrides.intervals||{};const n=parseInt(x);if(n>0)M.overrides.intervals[s]=n;mark('feeds')},'','number');i.style.width='88px';return el('div',{style:'display:flex;gap:6px;align-items:center;margin:2px 0'},i,el('span',{style:'font-size:12px;color:var(--mu)'},'ث'),el('button',{class:'btn sm',title:s,onclick:()=>act('runnow',s)},'شغّل الآن'))});
-    const f=(c.files||{})[k]||{};
-    return el('tr',{},el('td',{},LFN[k]||k),el('td',{},sw(M.effective_feeds['lebanon.'+k]!==false,v=>{M.effective_feeds['lebanon.'+k]=v;mark('feeds')})),el('td',{},iv.length?iv:'—'),el('td',{class:'h1'},f.items==null?'—':f.items+' · '+ago(f.age_min)),
-      el('td',{},['breaking','events'].includes(k)?el('button',{class:'btn sm dng',onclick:()=>act('clear','lebanon.'+k,'تفريغ بيانات «'+(LFN[k]||k)+'» الآن؟')},'تفريغ'):''))});
-  return[card('إيقاف / تشغيل مصادر لبنان','المصدر الموقوف لا يُجلب. «الفاصل» بالثواني بين كل جلب. «شغّل الآن» يطلب جلباً فورياً. يلزم تفعيل خريطة لبنان من «نظرة عامة» أولاً.',
-    el('div',{style:'overflow-x:auto'},el('table',{},el('tr',{},el('th',{},'المصدر'),el('th',{},'تشغيل'),el('th',{},'فاصل الجلب'),el('th',{class:'h1'},'العناصر · العمر'),el('th',{},'')),...rows)))];
-}
-function lkn(){
-  const K=LK().kinds;
-  const core=card('الأنواع الأساسية (ثابتة)','هذه الأيقونات مدمجة في المنصة ولا تُحذف.',hp('كل خبر يُصنَّف تلقائياً حسب كلماته: «غارة»، «صاروخ»، «مسيّرة»… ثم يأخذ الأيقونة المناسبة. هذه الأنواع الأساسية؛ أما الأنواع الإضافية في الأسفل فأنت تنشئها.'),
-    el('div',{class:'lg'},...CORE.map(c=>el('div',{class:'it',style:'display:flex;gap:10px;align-items:center'},(()=>{const d=el('div',{style:'width:44px;height:44px;border-radius:50%;border:2px solid '+c[2]+';flex:none;background:'+c[2]+'33'});return d})(),el('div',{},el('b',{},c[1]),el('span',{},c[4]))))));
-  const cards=K.map((k,i)=>{
-    const prev=el('div',{});const draw=()=>{prev.textContent='';prev.append(badge(k.shape,k.color,k.glyph,64))};draw();
-    const sh=el('select',{},...Object.keys(SHP).map(x=>el('option',{value:x},SHN[x])));sh.value=k.shape;sh.onchange=()=>{k.shape=sh.value;mark('lkinds');draw()};
-    const gl=el('select',{},el('option',{value:''},'— اختر رمزاً —'),...Object.keys(GL).map(x=>el('option',{value:x},x)));gl.onchange=()=>{if(gl.value){k.glyph=GL[gl.value];mark('lkinds');draw()}};
-    const col=el('input',{type:'color'});col.value=k.color;col.oninput=()=>{k.color=col.value;mark('lkinds');draw()};
-    const tst=txt('',()=>{},'جرّب عنواناً هنا لترى هل يُصنَّف بهذا النوع'),res=el('span',{class:'tag'},'—');
-    tst.oninput=()=>{let m=false;try{const t=tst.value;m=!!t&&new RegExp(k.rx).test(t)&&(!k.need||new RegExp(k.need).test(t))&&!(k.not&&new RegExp(k.not).test(t))}catch(_){}res.textContent=m?'✓ يطابق':'لا يطابق';res.className='tag '+(m?'ok':'')};
-    return el('div',{class:'card vcard'+(k.on?'':' off'),style:'grid-template-columns:90px 1fr'},el('div',{},prev,el('button',{class:'btn sm dng',style:'margin-top:8px',onclick:()=>{if(confirm('حذف نوع «'+k.name+'»؟')){K.splice(i,1);mark('lkinds');render()}}},'🗑 حذف')),
-      el('div',{},row('مفعّل',sw(k.on,v=>{k.on=v;mark('lkinds');render()})),row('الاسم',txt(k.name,v=>{k.name=v;mark('lkinds')})),row('الوصف',txt(k.desc,v=>{k.desc=v;mark('lkinds')})),
-        row('الشكل واللون',el('div',{class:'row',style:'margin:0'},sh,col,gl)),
-        row('كلمات التصنيف',txt(k.rx,v=>{k.rx=v;mark('lkinds')},'كلمة|كلمة أخرى')),row('وشرط وجود',txt(k.need,v=>{k.need=v;mark('lkinds')},'اختياري')),row('واستثناء',txt(k.not,v=>{k.not=v;mark('lkinds')},'اختياري')),
-        row('اختبار',el('div',{class:'row',style:'margin:0'},tst,res)),
-        hp('«كلمات التصنيف»: إن وُجدت أي كلمة منها في عنوان الخبر يأخذ هذه الأيقونة (افصل بينها بـ |). «شرط وجود»: لا يُصنَّف إلا إن وُجدت أيضاً إحدى هذه الكلمات (مثلاً للمناشدة: جهة أممية + فعل مناشدة). «استثناء»: كلمات تمنع التصنيف. الشكل يميّز الفئة والرمز يدل على المعنى واللون على الهوية. الأنواع الإضافية تُفحص قبل الأساسية، وتظهر في دليل الخريطة تلقائياً.')))});
-  const add=card('➕ إنشاء نوع جديد','يظهر في الخريطة ودليلها فور الحفظ.',hp('اختر الاسم والكلمات والرمز والشكل واللون. الخبر الجديد لا يُعرض على الخريطة إلا إذا عُرف مكانه بدقة، فالنوع لا يضع أيقونة في مكان مجهول.'),
-    el('button',{class:'btn pri',onclick:()=>{let n=1;while(K.some(x=>x.key==='k'+n))n++;K.unshift({key:'k'+n,name:'نوع جديد',desc:'',color:'#38bdf8',shape:'ci',glyph:GL['عين / مراقبة'],rx:'',need:'',not:'',on:true});mark('lkinds');render()}},'➕ نوع جديد'));
-  return[add,...cards,core];
-}
-function lnews(){
-  const rows=LC().channels.map((c,i)=>el('tr',{},
-    el('td',{},sw(c.enabled!==false,v=>{c.enabled=v;mark('lcfg')})),
-    el('td',{style:'direction:ltr;text-align:left'},'@'+c.ch),
-    el('td',{},txt(c.name,v=>{c.name=v;mark('lcfg')})),
-    el('td',{},(()=>{const s=el('select',{},...[1,2,3].map(n=>el('option',{value:n},n)));s.value=c.tier||2;s.onchange=()=>{c.tier=+s.value;mark('lcfg')};return s})()),
-    el('td',{},sw(c.breaking_only,v=>{c.breaking_only=v;mark('lcfg')})),
-    el('td',{},el('button',{class:'btn sm dng',onclick:()=>{if(confirm('حذف المصدر @'+c.ch+'؟')){LC().channels.splice(i,1);mark('lcfg');render()}}},'حذف'))));
-  const nch=txt('',()=>{},'معرّف القناة بدون @ مثل AlArabiya'),nnm=txt('',()=>{},'الاسم المعروض');
-  return[card('مصادر الأخبار (قنوات تيليجرام)','هذه القائمة المغلقة هي المصدر الوحيد للأخبار. الفلاتر الأساسية ضد الصياغة المعادية تبقى فعّالة دائماً مهما أضفت.',
-    el('table',{},el('tr',{},el('th',{},'مفعّل'),el('th',{},'القناة'),el('th',{},'الاسم'),el('th',{},'الثقة'),el('th',{},'عاجل فقط'),el('th',{},'')),...rows)),
-    card('إضافة مصدر',null,row('القناة',nch),row('الاسم',nnm),el('button',{class:'btn pri',onclick:()=>{const ch=nch.value.trim().replace(/^@/,'');const nm=nnm.value.trim();if(!/^[A-Za-z0-9_]{4,64}$/.test(ch))return toast('معرّف القناة غير صالح',1);if(!nm)return toast('اكتب الاسم',1);if(LC().channels.some(c=>c.ch.toLowerCase()===ch.toLowerCase()))return toast('موجود مسبقاً',1);LC().channels.push({ch,name:nm,tier:2,breaking_only:false,enabled:true});mark('lcfg');render()}},'إضافة')),
-    card('فلاتر إضافية','تعبيرات نمطية (regex)، واحد في كل سطر. تُضاف فوق الفلاتر الثابتة ولا تُضعفها.',
-      row('عبارات تُرفض في العنوان',(()=>{const t=el('textarea');t.value=LC().ban_phrases_extra.join('\n');t.oninput=()=>{LC().ban_phrases_extra=t.value.split('\n').map(x=>x.trim()).filter(Boolean);mark('lcfg')};return t})()),
-      row('مصادر تُرفض بالاسم',(()=>{const t=el('textarea');t.value=LC().reject_sources_extra.join('\n');t.oninput=()=>{LC().reject_sources_extra=t.value.split('\n').map(x=>x.trim()).filter(Boolean);mark('lcfg')};return t})()),
-      null)];
-}
-function locc(){
-  const L=M.overrides.lebanon_occ=M.overrides.lebanon_occ||[];
-  const inp=(e,k,ph,ty,w)=>{const i=txt(e[k],v=>{e[k]=ty==='number'?v:v;mark('occ')},ph,ty==='date'?'date':'text');if(w)i.style.width=w;return i};
-  const rows=L.map((e,ix)=>el('div',{class:'card',style:'margin:6px 0'},
-    el('div',{class:'row'},inp(e,'n','اسم الموقع / البلدة'),inp(e,'lat','خط العرض (مثال 33.1)'),inp(e,'lon','خط الطول (مثال 35.5)')),
-    el('div',{class:'row'},inp(e,'s','المصدر (إلزامي): اسم الجهة/الخبر'),inp(e,'u','رابط المصدر (اختياري)')),
-    el('div',{class:'row'},el('span',{class:'h'},'التاريخ'),inp(e,'d','','date'),el('span',{class:'h'},'ينتهي (اختياري)'),inp(e,'until','','date'),el('button',{class:'btn sm dng',onclick:()=>{L.splice(ix,1);mark('occ');render()}},'حذف'))));
-  return[card('مواقع جيش الاحتلال الإسرائيلي','لا يُرسم أي موقع بلا مصدر مسمّى وتاريخ. المصادر تختلف في تحديد المواقع، فأدخل ما ذكرته جهة موثوقة فقط. يظهر الاسم والتاريخ والمصدر عند الضغط على الموقع في الخريطة، ولا يُنشر إلا حين تكون خريطة لبنان مفعّلة.',
-    ...rows,el('button',{class:'btn pri',onclick:()=>{L.push({n:'',lat:'',lon:'',d:new Date().toISOString().slice(0,10),s:'',u:'',until:''});mark('occ');render()}},'+ إضافة موقع'))];
-}
-function lroads(){
-  const L=M.overrides.lebanon_roads=M.overrides.lebanon_roads||[];
-  const inp=(e,k,ph,ty)=>txt(e[k],v=>{e[k]=v;mark('roads')},ph,ty||'text');
-  const rows=L.map((e,ix)=>{const sel=el('select',{},...[['closed','🔴 مقطوع'],['slow','🟠 حركة بطيئة'],['open','🟢 أُعيد فتحه']].map(([v,l])=>{const o=el('option',{value:v},l);if(e.st===v)o.selected=true;return o}));sel.onchange=()=>{e.st=sel.value;mark('roads')};
-    return el('div',{class:'card',style:'margin:6px 0'},
-    el('div',{class:'row'},inp(e,'n','اسم الطريق / التقاطع'),sel),
-    el('div',{class:'row'},inp(e,'lat','خط العرض (مثال 33.89)'),inp(e,'lon','خط الطول (مثال 35.50)')),
-    el('div',{class:'row'},inp(e,'s','المصدر (إلزامي)'),inp(e,'u','رابط المصدر (اختياري)')),
-    el('div',{class:'row'},el('span',{class:'h'},'التاريخ'),inp(e,'d','','date'),el('span',{class:'h'},'ينتهي (اختياري)'),inp(e,'until','','date'),el('button',{class:'btn sm dng',onclick:()=>{L.splice(ix,1);mark('roads');render()}},'حذف')))});
-  return[card('حالة الطرق','مقطوع / بطيء / أُعيد فتحه. لكل طريق مصدر مسمّى وتاريخ، ويظهر ذلك عند الضغط عليه في الخريطة. عند إعادة فتح الطريق غيّر حالته إلى «أُعيد فتحه» أو احذفه. لا سحب آلي من أي موقع لا يسمح بذلك.',
-    ...rows,el('button',{class:'btn pri',onclick:()=>{L.push({n:'',st:'closed',lat:'',lon:'',d:new Date().toISOString().slice(0,10),s:'',u:'',until:''});mark('roads');render()}},'+ إضافة طريق'))];
-}
+/* ---------- الأقسام ---------- */
+const NAV=[
+ {k:'cmd',n:'مركز القيادة',i:'home',pages:[['overview','نظرة عامة']]},
+ {k:'map',n:'الخريطة والأحداث',i:'map',r:1,pages:[['events','الأحداث'],['kinds','الأنواع والأيقونات'],['occ','مواقع الاحتلال','lebanon'],['roads','حالة الطرق','lebanon']]},
+ {k:'src',n:'الأخبار والمصادر',i:'news',r:1,pages:[['sources','مصادر الأخبار'],['filters','الفلاتر والكلمات'],['schedule','الجلب والطبقات']]},
+ {k:'qa',n:'الدقة والجودة',i:'target',r:1,pages:[['unmapped','أخبار لم تُضف'],['score','التدقيق'],['held','المستبعد من الشريط']]},
+ {k:'fix',n:'القرارات اليدوية',i:'edit',pages:[['hidden','المحذوف والمصحَّح'],['ai','القارئ الثاني'],['banned','المحظور والمعتمد']]},
+ {k:'front',n:'الجبهة والإنذارات',i:'siren',pages:[['front','شاشة الجبهة'],['civil','الدفاع المدني'],['push','إشعارات الجوال']]},
+ {k:'site',n:'الدخول والزوار',i:'key',pages:[['gate','رموز الدخول'],['entries','سجل الدخول'],['visitors','الزوار']]},
+ {k:'pub',n:'الموقع والمحتوى',i:'globe',pages:[['maint','الصيانة والإعلان'],['show','العرض والفيديوهات']]},
+ {k:'flow',n:'مسار المعالجة',i:'activity',pages:[['pipeline','زمن الوصول'],['trace','تتبّع المنشورات'],['arch','هيكلة المنصة']]},
+ {k:'sys',n:'النظام',i:'cpu',pages:[['updates','سجل التحديثات'],['health','الخدمات والنشر'],['log','سجل العمليات'],['backup','النسخ الاحتياطية'],['budget','الميزانية'],['guide','دليل اللوحة']]}];
+const REL={overview:[['qa','unmapped'],['site','gate'],['sys','updates']],events:[['qa','unmapped'],['fix','hidden'],['map','kinds']],sources:[['fix','banned'],['src','schedule'],['front','front']],schedule:[['sys','health'],['flow','pipeline']],unmapped:[['map','events'],['qa','held']],held:[['src','filters'],['qa','unmapped']],gate:[['site','entries'],['site','visitors']],entries:[['site','gate']],visitors:[['site','entries']],front:[['front','civil'],['fix','banned']],civil:[['front','front'],['front','push']],push:[['front','civil']],updates:[['sys','health'],['sys','log']],health:[['sys','updates'],['src','schedule']],log:[['sys','backup']],hidden:[['map','events']],banned:[['src','sources']]};
+const secOf=pg=>NAV.find(s=>s.pages.some(p=>p[0]===pg));
+const pagesOf=s=>s.pages.filter(p=>!p[2]||p[2]===S.room);
+const pname=pg=>{const s=secOf(pg);return s?s.pages.find(p=>p[0]===pg)[1]:''};
+const scoped=()=>!!secOf(S.page)?.r||['pipeline','trace'].includes(S.page);
 
-function feeds(){
-  const rows=S.feeds.map(k=>{const sc=Object.entries(S.scripts).filter(([,v])=>v.feed===k);
-    const iv=sc.map(([s,v])=>{const cur=(M.overrides.intervals||{})[s]??v.every;const i=txt(cur,x=>{M.overrides.intervals=M.overrides.intervals||{};const n=parseInt(x);if(n>0)M.overrides.intervals[s]=n;mark('feeds')},'','number');i.style.width='88px';return el('div',{style:'display:flex;gap:6px;align-items:center;margin:2px 0'},i,el('span',{style:'font-size:12px;color:var(--mu)'},'ث'),el('button',{class:'btn sm',title:s,onclick:()=>act('runnow',s)},'شغّل الآن'))});
-    return el('tr',{},el('td',{},fname(k)),el('td',{},sw(M.effective_feeds[k]!==false,v=>{M.effective_feeds[k]=v;mark('feeds')})),el('td',{},iv.length?iv:'—'),el('td',{},el('button',{class:'btn sm dng',onclick:()=>act('clear',k,'تفريغ بيانات «'+fname(k)+'» الآن؟')},'تفريغ')))});
-  return[card('إيقاف / تشغيل المصادر','المصدر الموقوف لا يُجلب، وبيانات الأخبار الموقوفة تُفرَّغ تلقائياً. الفاصل بالثواني (الطيران والمطارات يتحكم بهما أيضاً رصيد النقاط).',
-    el('table',{},el('tr',{},el('th',{},'المصدر'),el('th',{},'تشغيل'),el('th',{},'فاصل الجلب'),el('th',{},'')),...rows)),
-    card('الجلب العام',null,el('div',{class:'row'},el('label',{},'إيقاف كل الجلب'),sw(M.paused,v=>{M.paused=v;mark('feeds')}),el('span',{style:'color:var(--mu);font-size:13px'},'يوقف كل المصادر دفعة واحدة (الموقع يبقى يعمل بآخر البيانات).')))];
-}
+/* ---------- أدوات الرسم ---------- */
+const card=(t,body,more,sub)=>`<section class="card"><h3>${t}${more?`<button class="more" data-go="${more[0]}:${more[1]}">${more[2]||'عرض الكل'} ${ic('chev',14)}</button>`:''}</h3>${sub?`<div class="sub">${sub}</div>`:''}${body}</section>`;
+const kpi=(l,v,d='',go='')=>`<${go?'button':'div'} class="card kpi"${go?` data-go="${go}"`:' style="cursor:default"'}><span class="lb">${l}</span><span class="v">${v}</span>${d?`<span class="d">${d}</span>`:''}</${go?'button':'div'}>`;
+const sw=(a,on,dis)=>`<button class="sw" role="switch" aria-checked="${!!on}" data-a="${a}"${dis?' disabled':''} aria-label="تشغيل أو إيقاف"></button>`;
+const btn=(a,t,i,c='')=>`<button class="btn ${c}" data-a="${a}">${i?ic(i,c.includes('sm')?14:18):''}${t}</button>`;
+const set=(t,d,ctl)=>`<div class="set"><div class="tx"><b>${t}</b>${d?`<small>${d}</small>`:''}</div>${ctl}</div>`;
+const fld=(l,inp)=>`<div><span class="lbl">${l}</span><label class="fld">${inp}</label></div>`;
+const inp=(id,v='',ph='',ty='text',x='')=>`<input id="${id}" type="${ty}" value="${esc(v)}" placeholder="${esc(ph)}" ${x}>`;
+const sel=(id,L,v,x='')=>`<select id="${id}" ${x}>${L.map(([k,n])=>`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(n)}</option>`).join('')}</select>`;
+const row=(b,s='',ctl='',lead='')=>`<div class="it">${lead}<div class="tx"><b>${b}</b>${s?`<small>${s}</small>`:''}</div>${ctl}</div>`;
+const list=(L,empty='لا شيء')=>`<div class="list">${L.join('')||`<div class="empty">${empty}</div>`}</div>`;
+const tbl=(H,R,empty='لا بيانات')=>`<div class="tw"><table class="stack"><thead><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${R.join('')||`<tr><td colspan="${H.length}" class="empty">${empty}</td></tr>`}</tbody></table></div>`;
+const note=t=>`<div class="note">${t}</div>`;
+const chip=(t,c='')=>`<span class="chip ${c}">${t}</span>`;
+const link=(u,t='المصدر')=>/^https?:\/\//.test(u||'')?`<a class="btn sm gh" href="${esc(u)}" target="_blank" rel="noopener">${ic('ext',14)}${t}</a>`:'';
+const bar=(l,n,mx,c='var(--ui)')=>`<div class="bar"><span>${l}</span><span class="t"><i style="width:${Math.round(n*100/(mx||1))}%;background:${c}"></i></span><span class="n">${n}</span></div>`;
+const related=()=>REL[S.page]?`<div class="rel"><span>مرتبط:</span>${REL[S.page].map(([s,p])=>`<button class="rl" data-go="${s}:${p}">${ic(NAV.find(x=>x.k===s).i,15)}${pname(p)}</button>`).join('')}</div>`:'';
+const header=(t,d,act='')=>{const s=secOf(S.page),P=pagesOf(s);
+ return `<div class="ph"><div><h1>${t}</h1>${d?`<p>${d}</p>`:''}</div><div class="act">${act}</div></div>${scoped()?`<div class="rooms" role="tablist" aria-label="الغرفة">${ROOMS().map(([k,n])=>`<button role="tab" aria-selected="${k===S.room}" class="${k===S.room?'on':''}" data-room="${k}">${esc(n)}</button>`).join('')}</div>`:''}${P.length>1?`<div class="tabs" role="tablist">${P.map(p=>`<button role="tab" aria-selected="${p[0]===S.page}" class="${p[0]===S.page?'on':''}" data-go="${s.k}:${p[0]}">${p[1]}</button>`).join('')}</div>`:''}`};
+function chart(L,c='#3dff9a',lab=[]){const w=620,h=150,p=22,mx=Math.max(1,...L);const x=i=>p+i*(w-2*p)/Math.max(1,L.length-1),y=v=>h-p-v/mx*(h-2*p);const pts=L.map((v,i)=>x(i)+','+y(v)).join(' ');
+ return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;direction:ltr" role="img" aria-label="${esc(L.join(', '))}"><line x1="${p}" x2="${w-p}" y1="${h-p}" y2="${h-p}" stroke="rgba(61,255,154,.15)"/><polygon points="${p},${h-p} ${pts} ${w-p},${h-p}" fill="${c}" opacity=".12"/><polyline points="${pts}" fill="none" stroke="${c}" stroke-width="2"/>${L.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="${c}"><title>${esc(lab[i]||'')} ${v}</title></circle>`).join('')}<text x="${w-p}" y="${Math.max(12,y(L[L.length-1]||0)-8)}" fill="#dff5ea" font-size="13" text-anchor="end">${L[L.length-1]??''}</text><text x="${p}" y="${h-5}" fill="#7fa592" font-size="11">${esc(lab[0]||'')}</text><text x="${w-p}" y="${h-5}" fill="#7fa592" font-size="11" text-anchor="end">${esc(lab[lab.length-1]||'')}</text></svg>`}
+let tt;function toast(m,bad){const t=$('#toast');t.innerHTML=`${ic(bad?'ban':'check')}<span><b>${esc(m)}</b></span>`;t.style.borderColor=bad?'var(--rd)':'';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),bad?7000:3500)}
+function openDr(t,b,f=''){$('#drt').textContent=t;$('#drb').innerHTML=b;$('#drf').innerHTML=f;$('#dr').classList.add('on');$('#scrim').classList.add('on')}
+function closeDr(){$('#dr').classList.remove('on');$('#scrim').classList.remove('on')}
+function closeSb(){$('#sb').classList.remove('on');if(!$('#dr').classList.contains('on'))$('#scrim').classList.remove('on')}
+const V=id=>{const e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:e.value.trim()):''};
 
-function news(){
-  const rows=M.channels.map((c,i)=>el('tr',{},
-    el('td',{},sw(c.enabled!==false,v=>{c.enabled=v;mark('channels')})),
-    el('td',{style:'direction:ltr;text-align:left'},'@'+c.ch),
-    el('td',{},txt(c.name,v=>{c.name=v;mark('channels')})),
-    el('td',{},(()=>{const s=el('select',{},...[1,2,3].map(n=>el('option',{value:n},n)));s.value=c.tier||2;s.onchange=()=>{c.tier=+s.value;mark('channels')};return s})()),
-    el('td',{},sw(c.breaking_only,v=>{c.breaking_only=v;mark('channels')})),
-    el('td',{},el('button',{class:'btn sm dng',onclick:()=>{if(confirm('حذف المصدر @'+c.ch+'؟')){M.channels.splice(i,1);mark('channels');render()}}},'حذف'))));
-  const nch=txt('',()=>{},'معرّف القناة بدون @ مثل AlArabiya'),nnm=txt('',()=>{},'الاسم المعروض');
-  return[card('مصادر الأخبار (قنوات تيليجرام)','هذه القائمة المغلقة هي المصدر الوحيد للأخبار. الفلاتر الأساسية ضد الصياغة المعادية تبقى فعّالة دائماً مهما أضفت.',
-    el('table',{},el('tr',{},el('th',{},'مفعّل'),el('th',{},'القناة'),el('th',{},'الاسم'),el('th',{},'الثقة'),el('th',{},'عاجل فقط'),el('th',{},'')),...rows)),
-    card('إضافة مصدر',null,row('القناة',nch),row('الاسم',nnm),el('button',{class:'btn pri',onclick:()=>{const ch=nch.value.trim().replace(/^@/,'');const nm=nnm.value.trim();if(!/^[A-Za-z0-9_]{4,64}$/.test(ch))return toast('معرّف القناة غير صالح',1);if(!nm)return toast('اكتب الاسم',1);if(M.channels.some(c=>c.ch.toLowerCase()===ch.toLowerCase()))return toast('موجود مسبقاً',1);M.channels.push({ch,name:nm,tier:2,breaking_only:false,enabled:true});mark('channels');render()}},'إضافة')),
-    card('فلاتر إضافية','تعبيرات نمطية (regex)، واحد في كل سطر. تُضاف فوق الفلاتر الثابتة ولا تُضعفها.',
-      row('عبارات تُرفض في العنوان',(()=>{const t=el('textarea');t.value=M.ban_phrases_extra.join('\n');t.oninput=()=>{M.ban_phrases_extra=t.value.split('\n').map(x=>x.trim()).filter(Boolean);mark('filters')};return t})()),
-      row('مصادر تُرفض بالاسم',(()=>{const t=el('textarea');t.value=M.reject_sources_extra.join('\n');t.oninput=()=>{M.reject_sources_extra=t.value.split('\n').map(x=>x.trim()).filter(Boolean);mark('filters')};return t})()),
-      S.ban_phrases_repo.length?el('p',{class:'h'},'من إعدادات المستودع: '+S.ban_phrases_repo.join(' ، ')):null)];
-}
+/* ---------- الهيكل ---------- */
+function renderNav(){
+ const un=ROOMS().reduce((a,[s])=>a+(((SD.unmapped||{})[s]||{}).rows||[]).length,0),bad=ROOMS().reduce((a,[s])=>{const R=room(s);return a+(R.on?R.feeds.filter(f=>fstat(R,f)==='er').length:0)},0);
+ const B={qa:un?`<span class="bd">${un}</span>`:'',src:bad?`<span class="bd r">${bad}</span>`:'',site:(SD.visits?.now?.all)?`<span class="bd" style="color:var(--ui);background:rgba(61,255,154,.12)">${SD.visits.now.all} الآن</span>`:''};
+ $('#nav').innerHTML=NAV.map(s=>`<button class="nv ${S.sec===s.k?'on':''}" data-sec="${s.k}">${ic(s.i)}<span>${s.n}</span>${B[s.k]||''}</button>`).join('');
+ $('#scope').innerHTML=ROOMS().map(([k,n])=>`<button class="${S.room===k?'on':''}" data-room="${k}">${esc(n)}</button>`).join('');
+ const m=SD.maintenance||{};
+ $('#sbf').innerHTML=`<div class="row"><span>الإصدار</span><b class="mono">${esc(String(SD.version||'—').slice(0,8))}</b></div><div class="row"><span>المشغّل يعمل منذ</span><b>${up(SD.uptime)}</b></div><div class="row"><span>الموقع</span><b style="color:${m.on?'var(--yl)':'var(--ui)'}">${m.on?'صيانة':SD.paused?'الجلب موقوف':'يعمل'}</b></div><button class="btn sm gh" data-a="logout">خروج</button>`;
+ $('#bnav').innerHTML=[['cmd','القيادة'],['map','الخريطة'],['qa','الدقة'],['site','الدخول']].map(([k,n])=>`<button class="${S.sec===k?'on':''}" data-sec="${k}">${ic(NAV.find(s=>s.k===k).i,20)}<span>${n}</span></button>`).join('')+`<button data-menu="1">${ic('dots',20)}<span>المزيد</span></button>`;
+ $('#ver').textContent=String(SD.version||'—').slice(0,8);$('#lt').textContent=m.on?'الموقع في الصيانة':'الموقع يعمل'}
+function go(sec,page){if(touched&&!confirm('لديك كتابة لم تُحفظ. تنتقل وتتركها؟'))return;touched=false;DR={};const s=NAV.find(x=>x.k===sec)||NAV[0];S.sec=s.k;S.page=page&&pagesOf(s).some(p=>p[0]===page)?page:pagesOf(s)[0][0];S.q='';S.kf='all';try{history.replaceState(null,'','#'+S.page)}catch(_){}closeSb();closeDr();render();if(['pipeline','trace'].includes(S.page))pipeLoad();scrollTo({top:0})}
+function setRoom(r){if(touched&&!confirm('لديك كتابة لم تُحفظ. تنتقل وتتركها؟'))return;touched=false;DR={};S.room=r;S.kf='all';PIPE=null;try{localStorage.setItem('rq_adm_room',r)}catch(_){}const s=secOf(S.page);if(!scoped())return go('map','events');if(!pagesOf(s).some(p=>p[0]===S.page))S.page=pagesOf(s)[0][0];render();if(['pipeline','trace'].includes(S.page))pipeLoad()}
+function render(){renderNav();let h;try{h=(PAGES[S.page]||PAGES.overview)()}catch(e){console.error(e);h=`<div class="card"><h3>تعذّر رسم الصفحة</h3><div class="sub">${esc(e.message)}</div></div>`}$('#pg').innerHTML=h}
+async function loadState(force){SD=await api2('state');if(!ROOMS().some(r=>r[0]===S.room))S.room='yemen';LASTLOAD=Date.now();const lg=$('#lg');if(lg)lg.hidden=true;const ae=document.activeElement,typing=ae&&$('#pg').contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName);
+ if(force||!(touched||typing)){const y=scrollY;render();scrollTo(0,y)}else renderNav()}
+async function post(path,body,ok,keep){try{const r=await api2(path,body);if(!keep){touched=false;DR={}}await loadState(!keep);toast(r.msg||ok||'تم الحفظ والتطبيق');return r}catch(e){if(e.code===401)showLogin('انتهت الجلسة');else toast(e.message,1);return null}}
+const save=(b,ok)=>post('save',b,ok);
+const action=(a,x,ok)=>post('action',{action:a,...(typeof x==='object'?x:{arg:x})},ok);
 
-let PCFG=null,PCODE=null,PCT=null;
-function pushTab(){
-  const P=M.push||{cfg:{},devices:[],kinds:[]};if(!PCFG)PCFG=JSON.parse(JSON.stringify(P.cfg||{}));const C=PCFG;C.kinds=C.kinds||[];
-  const saveCfg=async()=>{try{const r=await api('action',{action:'push_cfg',cfg:C});toast(r.msg||'حُفظ ✓');PCFG=null;await load();render()}catch(e){toast(e.message,1)}};
-  const codeBox=el('div',{style:'margin-top:8px'});
-  if(PCODE){const left=Math.max(0,Math.round((PCODE.exp-Date.now())/1000));codeBox.append(el('div',{style:'font:800 30px/1.2 monospace;letter-spacing:.18em;color:var(--ac);direction:ltr;text-align:center;padding:12px;border:1px dashed var(--ac);border-radius:10px'},PCODE.code),el('div',{class:'h',style:'text-align:center;margin-top:4px'},left>0?'صالح لمدة '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0')+' دقيقة · يُستعمل مرة واحدة':'انتهت صلاحية الرمز، أنشئ رمزاً جديداً'))}
-  const dev=P.devices.length?P.devices.map(d=>el('div',{class:'row',style:'justify-content:space-between'},el('div',{},'📱 '+(d.label||'جهاز')+' · أُضيف '+d.added+(d.last_ok?' · آخر وصول '+d.last_ok:'')),el('button',{class:'btn sm dng',onclick:()=>act('push_remove',d.id,'إزالة هذا الجهاز من الإشعارات؟')},'إزالة'))):[el('div',{class:'h'},'لا توجد أجهزة مربوطة بعد.')];
-  const kinds=(P.kinds||[]).map(([k,n])=>{const on=!C.kinds.length||C.kinds.includes(k);return el('label',{style:'display:inline-flex;align-items:center;gap:5px;margin:3px 10px 3px 0;font-size:13px'},el('input',{type:'checkbox',checked:on,onchange:e=>{let cur=C.kinds.length?C.kinds.slice():(P.kinds||[]).map(x=>x[0]);cur=e.target.checked?[...new Set([...cur,k])]:cur.filter(x=>x!==k);C.kinds=cur.length===(P.kinds||[]).length?[]:cur;0}}),n)});
-  return[
-    card('🔔 إشعارات الجوال','تصلك إشعارات الأحداث على جوالك كتطبيق، وكل إشعار يبدأ بعنوان «'+(P.room||'غرفة عمليات اليمن')+'» ثم نص الخبر.',
-      hp('الفكرة: تضيف المنصة إلى الشاشة الرئيسية في جوالك فتعمل كتطبيق، ثم تربطها برمز يصدر من هنا. لا يستطيع أي زائر الربط بدون رمز منك. على الآيفون يجب أن يكون النظام 16.4 أو أحدث، وأن تفتح المنصة من أيقونتها على الشاشة الرئيسية لا من Safari.'),
-      row('تفعيل الإشعارات',sw(C.on,v=>{C.on=v;0})),
-      row('إشعار لكل حدث جديد',sw(C.events,v=>{C.events=v;0})),
-      row('إشعار للأخبار العاجلة',sw(C.breaking,v=>{C.breaking=v;0})),
-      row('حد أقصى بالساعة',nf(C.per_hour,v=>{C.per_hour=v;0},1,300,1)),
-      el('div',{style:'margin:8px 0 4px;font-weight:700'},'أنواع الأحداث (كلها مفعّلة ما لم تُلغِ بعضها):'),el('div',{},...kinds),
-      el('div',{class:'row'},el('button',{class:'btn pri',onclick:saveCfg},'💾 حفظ الإعدادات'))),
-    card('📱 ربط جوال جديد','١) افتح المنصة في Safari على الآيفون ← زر المشاركة ← «إضافة إلى الشاشة الرئيسية». ٢) افتحها من الأيقونة الجديدة ← الجرس 🔔 في الأعلى ← اكتب الرمز ثم «ربط» ووافق على الإشعارات.',
-      el('div',{class:'row'},el('button',{class:'btn pri',onclick:async()=>{try{const r=await api('action',{action:'push_pair'});PCODE={code:r.code,exp:Date.now()+r.ttl*1000};clearInterval(PCT);PCT=setInterval(()=>{if(tab!=='push'){clearInterval(PCT);return}render()},15000);render()}catch(e){toast(e.message,1)}}},'🔑 إنشاء رمز ربط')),codeBox),
-    card('الأجهزة المربوطة ('+P.devices.length+')',null,...dev,
-      el('div',{class:'row'},el('button',{class:'btn',onclick:()=>act('push_test')},'🧪 إرسال إشعار تجريبي')),
-      el('div',{class:'h'},'أُرسل '+(P.sent||0)+' إشعاراً حتى الآن'+(P.suppressed?' · حُجب '+P.suppressed+' بسبب الحد الأقصى بالساعة':'')))
-  ]
-}
-function siteTab(){
-  const m=M.maintenance,s=M.site;
-  return[
-    card('🛠 وضع الصيانة','عند التفعيل يرى كل الزوار صفحة صيانة بدل المنصة. لوحة التحكم تبقى متاحة لك.',
-      row('تفعيل',sw(m.on,v=>{m.on=v;mark('maintenance')})),
-      row('العنوان',txt(m.title,v=>{m.title=v;mark('maintenance')},'المنصة تحت الصيانة')),
-      row('الرسالة',txt(m.message,v=>{m.message=v;mark('maintenance')},'نعمل على تحسينات وسنعود قريباً.')),
-      row('العودة المتوقعة',txt(m.eta,v=>{m.eta=v;mark('maintenance')},'مثال: خلال ساعة'))),
-    card('🔐 بوابة الدخول (الرمز)','أطفئها لفتح المنصة للعامة.',
-      row('طلب الرمز',sw(s.pin_on,v=>{s.pin_on=v;mark('site')})),
-      row('رمز جديد',txt(s.pin_new||'',v=>{s.pin_new=v;mark('site')},s.pin_set?'اتركه فارغاً للإبقاء على الحالي':'الرمز الافتراضي الحالي مفعّل — اكتب رمزاً جديداً لتغييره','password'))),
-    card('💾 نسخة احتياطية','ملف واحد يحوي كود المنصة وصفحاتها وإعدادات لوحة التحكم وأنواع الأحداث وفيديوهات العرض. بلا أي مفاتيح أو كلمات مرور. المرجع المعتمد: النسخة رقم 1 (approved-v1).',
-      row('تنزيل',el('div',{class:'row',style:'margin:0'},el('button',{class:'btn pri',id:'bkbtn',onclick:async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='جارٍ التجهيز…';try{const r=await fetch('/api/admin/backup',{credentials:'same-origin'});if(!r.ok)throw new Error('تعذر إنشاء النسخة ('+r.status+')');const bl=await r.blob();const cd=r.headers.get('Content-Disposition')||'';const nm=(cd.match(/filename="([^"]+)"/)||[])[1]||'rqban-backup.zip';const u=URL.createObjectURL(bl),a=document.createElement('a');a.href=u;a.download=nm;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('تم تنزيل النسخة ✓ '+Math.round(bl.size/1024)+' ك.ب')}catch(x){toast(x.message,1)}b.disabled=false;b.textContent='⬇ تنزيل نسخة احتياطية الآن'}},'⬇ تنزيل نسخة احتياطية الآن'))),
-      ...((S.backups||[]).map(b=>row(b.name,el('a',{class:'btn pri',href:'/api/admin/backup?v='+encodeURIComponent(b.v),download:true},'⬇ تنزيل ('+(b.size/1048576).toFixed(1)+' م.ب)'))))),
-    card('🎬 العرض المفاجئ',null,row('تفعيل العرض',sw(s.show_on,v=>{s.show_on=v;mark('site')}))),
-    card('📢 شريط إعلان','يظهر أعلى المنصة لكل الزوار.',
-      row('تفعيل',sw(s.banner.on,v=>{s.banner.on=v;mark('site')})),
-      row('النص',txt(s.banner.text,v=>{s.banner.text=v;mark('site')},'نص الإعلان')),
-      row('النوع',(()=>{const x=el('select',{},el('option',{value:'info'},'معلومة'),el('option',{value:'warn'},'تنبيه'),el('option',{value:'alert'},'عاجل'));x.value=s.banner.level||'info';x.onchange=()=>{s.banner.level=x.value;mark('site')};return x})()))];
-}
-
-function budget(){
-  const paid=(S.status||{}).paid||{};
-  return[card('رصيد Flightradar24','الرصيد الشهري بالنقاط. النظام يوزّع الاستهلاك على أيام الشهر تلقائياً؛ كل استدعاء يخصم نقاطاً حسب عدد الطائرات.',
-    row('النقاط الشهرية',txt(M.budget.fr24_monthly_credits||'',v=>{M.budget.fr24_monthly_credits=parseInt(v)||0;mark('budget')},'مثال: 50000','number')),
-    ...Object.entries(paid).map(([k,v])=>el('div',{class:'k',style:'margin:6px 0'},el('b',{},(v.used??0)+' نقطة'),el('span',{},k+' · '+(v.calls??0)+' استدعاء · شهر '+(v.month||'—')))))];
-}
-
-function ops(){
-  const hist=el('select',{},el('option',{value:''},'— اختر نسخة سابقة —'),...S.history.map(h=>el('option',{value:h},h.replace('.json',''))));
-  return[
-    card('إجراءات',null,el('div',{class:'row'},
-      el('button',{class:'btn',onclick:()=>act('pull')},'⟳ سحب آخر تحديث من المستودع'),
-      el('button',{class:'btn dng',onclick:()=>act('restart','','إعادة تشغيل خدمة الجلب؟ تتوقف ثوانٍ ثم تعود.')},'↻ إعادة تشغيل الخدمة'),
-      el('button',{class:'btn dng',onclick:()=>act('reset','','إعادة كل إعدادات اللوحة للأصل؟')},'⟲ تصفير كل تغييرات اللوحة'))),
-    card('استعادة نسخة سابقة','كل حفظ يُنشئ نسخة احتياطية تلقائياً.',el('div',{class:'row'},hist,el('button',{class:'btn',onclick:()=>hist.value?act('restore',hist.value,'استعادة هذه النسخة؟'):toast('اختر نسخة',1)},'استعادة'))),
-    card('سجل عمليات المشرف',null,el('pre',{},S.audit.map(a=>a.t.replace('T',' ').replace('Z','')+'  '+a.a+'  '+a.d).join('\n')||'—')),
-    card('سجل الخدمة',null,el('pre',{},S.log.join('\n')||'—'))];
-}
-/* ---------- accuracy / map / early warning / AI reviews (read-only views of what the runner already keeps) ---------- */
-const X=()=>S.extra||{};
-const fdt=t=>t?String(t).replace('T',' ').replace('Z','').slice(0,16):'—';
-const SEV={high:['عالية','bad'],med:['متوسطة','wr'],low:['منخفضة','']};
-const AREA={events:'الأحداث',civil:'الإنذار المبكر',feeds:'المصادر',safety:'السلامة',dupes:'التكرار',unresolved:'أماكن غير معروفة',audit:'الوحدة'};
-function spark(h){
-  if(!h||h.length<2)return el('p',{class:'h'},'السجل يتجمع… (نقطة كل دقيقة)');
-  const W=600,H=60,mx=Math.max(1,...h.map(r=>r[1]*3+r[2]));const ns='http://www.w3.org/2000/svg';
-  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.style.cssText='width:100%;height:60px;direction:ltr';
-  const pl=(i,c)=>{const q=h.map((r,x)=>(x/(h.length-1)*W).toFixed(1)+','+(H-4-(i(r)/mx)*(H-8)).toFixed(1)).join(' ');const e=document.createElementNS(ns,'polyline');e.setAttribute('points',q);e.setAttribute('fill','none');e.setAttribute('stroke',c);e.setAttribute('stroke-width','2');svg.append(e)};
-  pl(r=>r[2]+r[3]*.3,'#ffd24a');pl(r=>r[1]*3,'#ff4d6a');return svg;
-}
-function acc(){
-  const a=X().accuracy||{};const c=a.counts||{};const iss=a.issues||[];
-  const age=a.updated?Math.round((Date.now()-Date.parse(a.updated))/60000):null;
-  const stale=age==null||age>10;
-  const g=el('div',{class:'grid'},
-    el('div',{class:'k'},el('b',{},stale?'⚠ متوقف':a.ok?'✅ سليم':'❌ مشاكل'),el('span',{},'حكم التدقيق')),
-    el('div',{class:'k'},el('b',{},c.high??'—'),el('span',{},'عالية')),el('div',{class:'k'},el('b',{},c.med??'—'),el('span',{},'متوسطة')),el('div',{class:'k'},el('b',{},c.low??'—'),el('span',{},'منخفضة')),
-    el('div',{class:'k'},el('b',{},ago(age)),el('span',{},'آخر فحص (كل دقيقة)')),
-    el('div',{class:'k'},el('b',{},(a.checked||{}).events??'—'),el('span',{},'حدث مفحوص')));
-  const sel=el('select',{},el('option',{value:''},'كل الأقسام'),...[...new Set(iss.map(i=>i.area))].map(x=>el('option',{value:x},AREA[x]||x)));
-  const body=el('tbody');const draw=()=>{body.textContent='';iss.filter(i=>!sel.value||i.area===sel.value).forEach(i=>{const sv=SEV[i.sev]||['',''];body.append(el('tr',{},el('td',{},el('span',{class:'tag '+sv[1]},sv[0])),el('td',{},AREA[i.area]||i.area),el('td',{},i.msg),el('td',{class:'h1',style:'direction:ltr'},i.ref||'')))});if(!body.children.length)body.append(el('tr',{},el('td',{colspan:4,style:'color:var(--mu)'},'لا توجد مشاكل ✓')))};sel.onchange=draw;draw();
-  return[card('حكم الدقة المستمر','وحدة التدقيق تفحص كل ما على الخريطة كل دقيقة بقواعد ثابتة (مجانية، بلا ذكاء اصطناعي).',g),
-    (()=>{const f=X().flights||{},d=f.dbg||{};return card('✈ الطيران — اكتمال القائمة وتزامن المواقع',null,hp('«القائمة ناقصة» تعني أن المزوّد أعاد 20 طائرة فقط (حدّه الافتراضي) فتظهر الطائرات وتختفي بين تحديث وآخر. «عمر أقدم موقع» هو عمر آخر تقرير لموقع طائرة، وعلى أساسه تُحرَّك الطائرة على الخريطة.'),el('div',{class:'grid'},
-      el('div',{class:'k'},el('b',{},f.n??'—'),el('span',{},'طائرة في النطاق')),el('div',{class:'k'},el('b',{},d.full_raw??'—'),el('span',{},'أعادها المزوّد (خام)')),
-      el('div',{class:'k'},el('b',{},d.truncated?'⚠ ناقصة':d.limit_rejected===false?'✅ كاملة':'—'),el('span',{},'اكتمال القائمة')),
-      el('div',{class:'k'},el('b',{},d.max_pos_age_s!=null?Math.round(d.max_pos_age_s/60)+' د':'—'),el('span',{},'عمر أقدم موقع')),
-      el('div',{class:'k'},el('b',{},d.with_ts!=null?d.with_ts+'/'+(f.n||0):'—'),el('span',{},'مواقع بطابع زمني')),
-      el('div',{class:'k'},el('b',{},f.updated?ago(Math.round((Date.now()-Date.parse(f.updated))/60000)):'—'),el('span',{},'آخر جلب'))))})(),
-    card('الاتجاه خلال 24 ساعة','أحمر = عالية، أصفر = متوسطة/منخفضة.',spark(a.history)),
-    card('المشاكل المرصودة',null,el('div',{class:'row'},sel),el('table',{},el('thead',{},el('tr',{},el('th',{},'الخطورة'),el('th',{},'القسم'),el('th',{},'التفصيل'),el('th',{class:'h1'},'المرجع'))),body))];
-}
-function evs(){
-  const L=X().events||[],m=X().events_meta||{};
-  const TY={air:'غارة',drone:'مسيّرة',clash:'اشتباك',sea:'بحري',missile:'صاروخ'};
-  const rows=L.map(e=>el('tr',{},el('td',{},fdt(e.t)),el('td',{},TY[e.type]||e.type||'—'),el('td',{},e.place||'—',e.approx?el('span',{class:'tag wr',style:'margin-right:6px'},'≈'+e.approx+' كم'):null),el('td',{},e.side==='hou'?'حوثي':e.side==='gov'?'الشرعية':'—'),el('td',{class:'h1'},(e.srcs||[]).length||1),el('td',{style:'min-width:200px'},e.url?el('a',{href:e.url,target:'_blank',rel:'noopener',style:'color:var(--tx)'},e.title):e.title)));
-  return[card('الأحداث على الخريطة','',el('div',{class:'grid'},
-    el('div',{class:'k'},el('b',{},L.length),el('span',{},'حدث معروض')),el('div',{class:'k'},el('b',{},L.filter(e=>e.approx).length),el('span',{},'موقعه تقريبي')),
-    el('div',{class:'k'},el('b',{},m.merged??0),el('span',{},'تقرير مكرر تم دمجه')),el('div',{class:'k'},el('b',{},'v'+(m.geocoder??'—')),el('span',{},'إصدار محدد المواقع')))),
-    card(null,null,el('table',{},el('thead',{},el('tr',{},el('th',{},'الوقت'),el('th',{},'النوع'),el('th',{},'المكان'),el('th',{},'السيطرة'),el('th',{class:'h1'},'مصادر'),el('th',{},'الخبر'))),el('tbody',{},...rows)))];
-}
-function civ(){
-  const L=X().civil||[];
-  const rows=L.map(x=>{const c=Date.parse(x.created_at),s=Date.parse(x.seen_at);const d=c&&s&&s>=c&&s-c<6*3600e3?Math.round((s-c)/1000):null;
-    return el('tr',{},el('td',{},fdt(x.created_at)),el('td',{},x.type||x.kind||'—'),el('td',{},(x.regions||x.region||'')+''),el('td',{},d==null?'—':el('span',{class:'tag '+(d>180?'bad':d>60?'wr':'ok')},d+' ث')),el('td',{style:'min-width:200px'},x.text||x.title||''))});
-  return[card('الدفاع المدني — الإنذار المبكر وزوال الخطر','الزمن = من نشر الرسالة حتى وصولها للسيرفر (الهدف: أقل من دقيقة).',
-    el('table',{},el('thead',{},el('tr',{},el('th',{},'النشر'),el('th',{},'النوع'),el('th',{},'المناطق'),el('th',{},'تأخر الوصول'),el('th',{},'النص'))),el('tbody',{},...rows)))];
-}
-function rev(){
-  const L=X().reviews||[];
-  const out=L.length?L.map(r=>card((r.title||'مراجعة دقة المواقع')+' — '+fdt(r.at||r.updated),r.summary||null,
-    (r.findings||[]).length?el('table',{},el('thead',{},el('tr',{},el('th',{},'الحدث'),el('th',{},'سبب الشك'),el('th',{},'الأرجح'))),el('tbody',{},...r.findings.map(f=>el('tr',{},el('td',{},f.event||f.id||''),el('td',{},f.reason||''),el('td',{},f.likely||''))))):el('p',{style:'color:var(--ui)'},'✓ لا ملاحظات'))):[card('مراجعات الذكاء الاصطناعي','لا توجد مراجعات بعد. الجلسة المجدولة تكتب تقريرها هنا كل 6 ساعات (مواقع الأحداث فقط، لا تشكيك في الأخبار).')];
-  return out;
-}
-
-/* ---------- the coalition show: videos, order, schedule ---------- */
-const PREV={};   // filename -> object URL for videos uploaded in this session (not yet saved)
-const PLACES={'صنعاء':[15.35,44.21],'عدن':[12.79,45.02],'الحديدة':[14.80,42.95],'صعدة':[16.94,43.76],'ذمار':[14.54,44.40],'حجة':[15.69,43.60],'مأرب':[15.46,45.32],'تعز':[13.58,44.02],'إب':[13.97,44.18],'البيضاء':[14.00,45.57],'الجوف':[16.20,45.50],'عمران':[15.66,43.94],'شبوة':[14.53,47.01],'حضرموت':[15.93,48.79],'أبين':[13.57,46.05],'لحج':[13.06,44.88],'الضالع':[13.70,44.73],'ريمة':[14.60,43.70],'المحويت':[15.47,43.55],'المهرة':[16.20,51.80],'سقطرى':[12.50,54.00],'المخا':[13.32,43.25],'المكلا':[14.54,49.12],'ميدي':[16.30,42.80],'باب المندب':[12.58,43.33]};
-const DOW=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-const nf=(v,fn,min,max,st)=>{const i=el('input',{type:'number',min,max,step:st||1});i.value=v;i.oninput=()=>fn(+i.value);return i};
-const vsrc=f=>PREV[f]||('/'+f);
-function upload(file,kind,onprog){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST','/api/admin/upload?kind='+kind+'&name='+encodeURIComponent(file.name));x.setRequestHeader('X-RQ-Admin','1');x.upload.onprogress=e=>e.lengthComputable&&onprog(e.loaded/e.total);x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}x.status===200?res(j.file):rej(new Error(j.error||'فشل الرفع'))};x.onerror=()=>rej(new Error('انقطع الاتصال'));x.send(file)})}
-function duration(file){return new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration||0);v.onerror=()=>r(0);v.src=URL.createObjectURL(file)})}
-function shw(){
-  const D=M.show,st=D.settings,L=D.items,live=(S.show.items||[]).length;
-  const set=card('⚙ إعدادات العرض وجدولته','متى يظهر العرض للزائر وكيف.',
-    hp('العرض مشهد سينمائي يظهر للزائر داخل صفحة اليمن: طائرات ثم مقاطع التحالف على الخريطة بموسيقى. هنا تتحكم في تشغيله ووقته وطريقة ترتيبه. ما تعدّله يُطبّق بعد «حفظ وتطبيق» ويصل الزوار فور تحديث الصفحة.'),
-    row('تشغيل العرض',sw(st.enabled,v=>{st.enabled=v;mark('show')})),
-    hp('إيقافه يخفي العرض نهائياً عن الجميع (مع بقاء مقاطعك محفوظة). يمكن للزائر تشغيله يدوياً بزر العرض ما لم تطفئ «العرض المفاجئ» من تبويب الموقع.'),
-    row('الظهور بعد الدخول (ثانية)',el('div',{class:'row',style:'margin:0'},el('label',{style:'min-width:30px'},'من'),nf(st.delay_min,v=>{st.delay_min=v;mark('show')},0,3600),el('label',{style:'min-width:30px'},'إلى'),nf(st.delay_max,v=>{st.delay_max=v;mark('show')},0,7200))),
-    hp('بعد دخول الزائر لصفحة اليمن ينتظر عدداً عشوائياً من الثواني بين الحدّين ثم يبدأ العرض. اجعلهما متساويين ليكون الوقت ثابتاً. الأصل: 35 إلى 155 ثانية.'),
-    row('الفاصل بين عرضين (ساعة)',nf(st.cooldown_h,v=>{st.cooldown_h=v;mark('show')},0,720,.5)),
-    hp('بعد مشاهدة الزائر للعرض لا يتكرر عليه إلا بعد هذه المدة (محفوظة في متصفحه). 0 = يتكرر في كل زيارة. الأصل 6 ساعات.'),
-    row('طريقة العرض',(()=>{const x=el('select',{},el('option',{value:'all'},'كل المقاطع بالترتيب'),el('option',{value:'random'},'ترتيب عشوائي كل مرة'),el('option',{value:'latest'},'أول مقطع فقط (الأحدث)'));x.value=st.mode;x.onchange=()=>{st.mode=x.value;mark('show')};return x})()),
-    hp('«بالترتيب» = كما رتبتها أدناه. «عشوائي» = يخلطها لكل زائر. «أول مقطع فقط» = يعرض مقطعاً واحداً هو الأول في القائمة، مناسب لإبراز آخر عملية.'),
-    row('أقصى عدد مقاطع',nf(st.max_items,v=>{st.max_items=v;mark('show')},0,50)),
-    hp('يحدّ عدد المقاطع في العرض الواحد حتى لو عندك أكثر. 0 = بلا حد.'),
-    row('الموسيقى',sw(st.music,v=>{st.music=v;mark('show')})),
-    hp('تشغيل أو إيقاف موسيقى العرض. يمكنك استبدال ملف الموسيقى من قسم الموسيقى أدناه.'),
-    row('نافذة زمنية يومية',sw(st.window_on,v=>{st.window_on=v;mark('show');render()})),
-    st.window_on?row('من الساعة / إلى',el('div',{class:'row',style:'margin:0'},txt(st.from,v=>{st.from=v;mark('show')},'00:00'),txt(st.to,v=>{st.to=v;mark('show')},'23:59'))):null,
-    hp('إن فعّلتها لا يبدأ العرض إلا داخل هذه الساعات بتوقيت الرياض (صيغة 24 ساعة مثل 18:00). تدعم النافذة المتجاوزة لمنتصف الليل مثل من 22:00 إلى 02:00.'),
-    row('أيام الظهور',el('div',{class:'dow'},...DOW.map((n,i)=>{const c=el('input',{type:'checkbox'});c.checked=st.days.includes(i);c.onchange=()=>{st.days=c.checked?[...new Set([...st.days,i])].sort():st.days.filter(x=>x!==i);mark('show')};return el('label',{},c,el('span',{},n))}))),
-    hp('الأيام التي يُسمح فيها بظهور العرض. إن أزلت كل الأيام يعود النظام لكل الأيام تلقائياً.'));
-  const fi=el('input',{type:'file',accept:'video/mp4,video/webm',style:'display:none'}),pg=el('div',{class:'prog',hidden:true},el('i')),msg=el('span',{class:'h',style:'color:var(--mu);font-size:13px'},'');
-  fi.onchange=async()=>{const f=fi.files[0];if(!f)return;pg.hidden=false;msg.textContent='جارٍ الرفع…';try{const d=await duration(f);const name=await upload(f,'video',p=>pg.firstChild.style.width=(p*100)+'%');PREV[name]=URL.createObjectURL(f);L.unshift({id:'n'+Date.now(),enabled:true,place:'',lat:null,lon:null,date:new Date().toLocaleDateString('ar',{day:'numeric',month:'long',year:'numeric'}),src:'القوات المشتركة للتحالف',title:'',video:'show/'+name,dur:Math.round(d*10)/10,from:'',until:''});mark('show');toast('تم رفع الفيديو ✓ — أكمل بياناته ثم اضغط حفظ وتطبيق');render()}catch(e){toast(e.message,1)}pg.hidden=true;fi.value=''};
-  const add=card('⬆ إضافة فيديو جديد','mp4 أو webm حتى 80 ميجابايت.',
-    hp('اختر ملف الفيديو من جهازك فيُرفع إلى السيرفر ويظهر في أول القائمة. بعد الرفع اكتب العنوان والتاريخ واختر المكان من القائمة (أو «غير محدد المكان»)، ثم «حفظ وتطبيق». ملف الفيديو لا يصل للزوار إلا بعد الحفظ.'),
-    el('div',{class:'row'},el('button',{class:'btn pri',onclick:()=>fi.click()},'⬆ اختيار فيديو'),msg),fi,pg);
-  const cards=L.map((it,i)=>{
-    const known=it.place&&PLACES[it.place],pl=el('select',{},el('option',{value:'',selected:!it.place},'⊘ غير محدد المكان (اليمن كلها، بدون سهم)'),...(it.place&&!known?[el('option',{value:it.place,selected:true},it.place+' (مخصص)')]:[]),...Object.keys(PLACES).map(n=>el('option',{value:n,selected:n===it.place},n)));pl.onchange=()=>{if(!pl.value){it.place='';it.lat=null;it.lon=null}else if(PLACES[pl.value]){it.place=pl.value;it.lat=PLACES[pl.value][0];it.lon=PLACES[pl.value][1]}mark('show');render()};
-    const v=el('video',{src:vsrc(it.video.replace(/^\//,'')),controls:true,preload:'metadata',muted:true,playsinline:true});
-    const mv=d=>()=>{const j=i+d;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];mark('show');render()};
-    return el('div',{class:'card vcard'+(it.enabled?'':' off')},el('div',{},v,el('div',{style:'font-size:12px;color:var(--mu);margin-top:4px'},'⏱ '+(it.dur||'؟')+' ثانية · '+it.video.replace('show/','')),
-        el('div',{class:'ord'},el('button',{class:'btn sm',title:'قدّمه في الترتيب',onclick:mv(-1)},'▲ أعلى'),el('button',{class:'btn sm',title:'أخّره في الترتيب',onclick:mv(1)},'▼ أسفل'),el('button',{class:'btn sm dng',title:'يُحذف نهائياً من الخريطة ومن السيرفر عند الحفظ',onclick:()=>{if(confirm('حذف هذا الفيديو نهائياً؟ سيُحذف الملف من السيرفر عند «حفظ وتطبيق».')){L.splice(i,1);mark('show');render()}}},'🗑 حذف'))),
-      el('div',{},row('مفعّل',sw(it.enabled,x=>{it.enabled=x;mark('show');render()})),
-        row('العنوان',txt(it.title,x=>{it.title=x;mark('show')},'مثال: منصة إطلاق صواريخ باليستية')),
-        row('المكان على الخريطة',el('div',{},pl,el('div',{style:'font-size:12px;color:var(--mu);margin-top:4px'},it.place?'الكاميرا والسهم يتجهان مباشرة إلى '+it.place:'لن يظهر سهم، وتعرض الكاميرا اليمن كلها'))),
-        row('التاريخ المعروض',txt(it.date,x=>{it.date=x;mark('show')},'مثال: 8 ديسمبر 2026')),
-        row('المصدر',txt(it.src,x=>{it.src=x;mark('show')},'القوات المشتركة للتحالف')),
-        row('يُعرض من / إلى',el('div',{class:'row',style:'margin:0'},txt(it.from,x=>{it.from=x;mark('show')},'2026-12-01','date'),txt(it.until,x=>{it.until=x;mark('show')},'2026-12-31','date'))),
-        hp('المفعّل: يدخل العرض. «العنوان/المكان/التاريخ/المصدر»: النصوص التي تظهر على الشاشة فوق المقطع. «المكان على الخريطة»: اختر من الأماكن الموجودة في الخريطة فتتجه الكاميرا والسهم إليه مباشرة؛ أو اختر «غير محدد المكان» إذا لم يحدد التحالف موقعاً، فتعرض اليمن كلها بلا سهم. «يُعرض من/إلى»: تاريخ بدء وانتهاء عرض هذا المقطع فقط (اتركهما فارغين ليكون دائماً). ▲▼ ترتيب المقطع في العرض. 🗑 الحذف النهائي بعد الحفظ.')))});
-  const mu=el('input',{type:'file',accept:'audio/mpeg',style:'display:none'});
-  mu.onchange=async()=>{const f=mu.files[0];if(!f)return;try{await upload(f,'music',()=>0);toast('تم استبدال الموسيقى ✓');await load();render()}catch(e){toast(e.message,1)}mu.value=''};
-  const music=card('🎵 موسيقى العرض','ملف mp3 واحد يُشغَّل مع العرض.',hp('يُستبدل الملف فور الرفع ويُطبَّق مباشرة. إن كان أطول من دقيقة تتكرر آخر مقاطعه تلقائياً.'),el('div',{class:'row'},el('audio',{src:'/show/music.mp3',controls:true,preload:'none'}),el('button',{class:'btn',onclick:()=>mu.click()},'⬆ استبدال الموسيقى')),mu);
-  const sum=card('📊 ملخص',null,el('div',{class:'grid'},el('div',{class:'k'},el('b',{},L.length),el('span',{},'مقطع في القائمة')),el('div',{class:'k'},el('b',{},L.filter(x=>x.enabled).length),el('span',{},'مفعّل')),el('div',{class:'k'},el('b',{},live),el('span',{},'منشور حالياً للزوار')),el('div',{class:'k'},el('b',{},Math.round(L.filter(x=>x.enabled).reduce((a,x)=>a+(x.dur||0),0))+' ث'),el('span',{},'مدة المقاطع المفعّلة'))));
-  return[sum,add,...cards,music,set];
-}
-
-/* ---------- guide: what everything in the platform means ---------- */
-function gd(){
-  const sec=(t,rows,note)=>card(t,note||null,el('div',{class:'lg'},...rows.map(([i,n,d])=>el('div',{class:'it'},el('b',{},i+' '+n),el('span',{},d)))));
-  return[
-   card('📖 كيف تقرأ هذه اللوحة',null,el('p',{class:'h'},'اضغط «ⓘ وضع الشرح» أعلى الصفحة لإظهار شرح تحت كل خيار. كل تغيير تضغط عليه يظهر شريط «حفظ وتطبيق» أسفل الشاشة؛ لا يصل الزوار شيء قبل الضغط. كل حفظ يُسجَّل في سجل العمليات وله نسخة احتياطية تُستعاد من تبويب العمليات.')),
-   sec('🗂 أقسام اللوحة',[['🏠','نظرة عامة','حالة المنصة والمصادر وأزرار الطوارئ.'],['🎯','الدقة والتدقيق','حكم وحدة التدقيق المستمر (كل دقيقة) ومشاكلها واتجاهها.'],['📍','الأحداث والخريطة','كل حدث على الخريطة بمكانه ودقته ومصادره.'],['🚨','الإنذار المبكر','رسائل الدفاع المدني وسرعة وصولها.'],['🧠','مراجعات الذكاء','تقارير المراجعة الدورية لدقة المواقع.'],['🎬','العرض والفيديوهات','مقاطع التحالف: رفع وحذف وترتيب وتعديل وجدولة.'],['📰','الأخبار والفلاتر','قنوات الأخبار المسموحة والفلاتر ضد الصياغة المعادية.'],['📡','المصادر والجلب','تشغيل/إيقاف كل مصدر بيانات وفاصل جلبه.'],['🛠','الموقع والصيانة','الصيانة، رمز الدخول، العرض المفاجئ، شريط الإعلان.'],['💳','الميزانية','حصة Flightradar24.'],['📜','العمليات والسجل','سحب التحديث، إعادة التشغيل، النسخ الاحتياطية، السجلات.']]),
-   sec('🗺 طبقات الخريطة (للزائر)',[['🏙','أضواء المدن ليلاً','صورة أضواء المدن في الليل.'],['🛰','صورة فضائية','صورة الأقمار بدل الخريطة الداكنة.'],['🟥','السيطرة','مناطق سيطرة الحوثيين (أحمر) والحكومة الشرعية (أخضر).'],['⛰','التضاريس','ظلال الجبال والارتفاعات.'],['💥','الأحداث','أيقونات الغارات والاشتباكات والمسيّرات من المصادر الموثوقة.'],['🌓','الليل والنهار','خط الظل الحالي على الأرض.'],['📶','تشويش GPS','مناطق التشويش المرصودة.'],['🔥','رصد حراري','حرائق وانفجارات من الأقمار (FIRMS).'],['🔌','كابلات بحرية','كابلات الإنترنت تحت البحر.'],['🛰','أقمار صناعية','مواقع الأقمار فوق المنطقة.'],['⭕','المسافات','حلقات مسافة من نقطة.'],['✈','الطيران','الطائرات الحية.'],['🚢','السفن','حركة السفن.'],['⚓','حوادث بحرية','بلاغات UKMTO.'],['🛬','المطارات','مطارات المنطقة.'],['🔍','صورة عالية الدقة','تظهر عند التقريب الشديد.'],['🏘','المدن','أسماء المدن.'],['🛳','ممر الملاحة','ممر باب المندب.']],'تفعيلها وإخفاؤها يتم من زر «الطبقات» في المنصة نفسها.'),
-   sec('💥 أيقونات الأحداث على الخريطة',[['⭕','حلقة متقطعة ≈ كم','الموقع تقريبي على مستوى منطقة، ونصف القطر هو هامش الخطأ بالكيلومتر. لا تقرأ الأيقونة كنقطة دقيقة.'],['📦','تهريب وضبط شحنات','مربع أصفر بصندوق: تهريب أسلحة أو مخدرات أو ضبط شحنات.'],['📣','مناشدة / نداء','دائرة زرقاء بمكبّر صوت: مناشدات الأمم المتحدة والمنظمات الدولية.'],['⚠','ألغام وعبوات','مثلث برتقالي: انفجار لغم أو عبوة ناسفة.'],['⛓','ضبط واعتقال','مربع أخضر ليموني بأصفاد: القبض على متهمين وخلايا.'],['📍','أيقونة بلا حلقة','موقع محدد بدقة (اسم مكان معروف على الخريطة).'],['✈','غارة جوية','قصف جوي (طيران التحالف).'],['🛩','مسيّرة','هجوم أو اعتراض مسيّرات.'],['⚔','اشتباك','اشتباكات بريّة.'],['🌊','حادث بحري','سفن وبحر.'],['🟥/🟩','جهة السيطرة','أحمر = منطقة حوثية، أخضر = شرعية.']]),
-   sec('🚨 الإنذار المبكر',[['⚠','إنذار','تنبيه رسمي من الدفاع المدني السعودي، يُعرض في لافتة مع صوت.'],['✅','زوال الخطر','انتهاء الحالة. يُعرض بعد الإنذار بترتيبه الزمني.'],['⏱','تأخر الوصول','الزمن من نشر الرسالة إلى وصولها للسيرفر. الأخضر أقل من دقيقة، الأحمر أكثر من 3 دقائق.']]),
-   sec('🎯 ألوان الدقة',[['🔴','عالية','خطأ مؤكد يجب إصلاحه (إحداثيات خارج المنطقة، نص معادٍ، وقت مستقبلي).'],['🟡','متوسطة','شك في الدقة: موقع خارج المحافظة، جهة سيطرة غير منطقية، أو تكرار.'],['⚪','منخفضة','ملاحظة: بيانات قديمة أو بانتظار إعادة التحقق.'],['✅','سليم','لا مشاكل عالية.'],['⚠','متوقف','لم يعمل الفحص منذ 10 دقائق. راجع سجل الخدمة.']]),
-   sec('🏷 حالات عامة',[['🟢','يعمل','الخدمة أو المصدر يعمل ومحدّث.'],['⏸','موقوف','أوقفته أنت يدوياً.'],['🛠','صيانة','الزوار يرون صفحة الصيانة.'],['≈','موقع تقريبي','انظر حلقة الأحداث.']])];
-}
-
-/* ---------- event icons: core kinds (fixed) + extra kinds you can add / edit ---------- */
-const SHP={oc:'M12.5 5.2L5.2 12.5-5.2 12.5-12.5 5.2-12.5-5.2-5.2-12.5 5.2-12.5 12.5-5.2z',tr:'M0-14.5L14.5 11.5H-14.5z',hx:'M13 0L6.5 11.3-6.5 11.3-13 0-6.5-11.3 6.5-11.3z',sq:'M-9-12h18a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3h-18a3 3 0 0 1-3-3v-18a3 3 0 0 1 3-3z',dm:'M0-15L15 0 0 15-15 0z',sh:'M0-14.5L12 -9.5V1C12 9 6 13 0 15.5-6 13-12 9-12 1V-9.5z',ci:''};
+/* ---------- مسودات النماذج الكبيرة: data-f="المسار" ---------- */
+let DR={};
+const draft=(k,init)=>DR[k]||(DR[k]=clone(init()));
+function setPath(o,p,v){const a=p.split('.');const l=a.pop();a.reduce((x,k)=>x[k],o)[l]=v}
+document.addEventListener('input',e=>{const t=e.target;if(!$('#pg').contains(t))return;if(t.dataset.live){LIVE_IN[t.dataset.live]?.(t);return}touched=true;if(t.dataset.f)setPath(DR,t.dataset.f,t.type==='checkbox'?t.checked:t.type==='number'?+t.value:t.value)});
+const LIVE_IN={q:t=>{S.q=t.value;const p=t.selectionStart;render();const n=document.querySelector('[data-live=q]');if(n){n.focus();n.setSelectionRange(p,p)}}};
+const qbox=ph=>`<label class="fld" style="flex:1;min-width:200px">${ic('filter',16)}<input data-live="q" value="${esc(S.q)}" placeholder="${ph}"></label>`;
 const SHN={oc:'مثمّن',tr:'مثلث تحذير',hx:'سداسي',sq:'مربع مدوّر',dm:'معيّن',sh:'درع',ci:'دائرة'};
 const GL={
  'صندوق / شحنة':'<g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M3.5 8.5L12 4l8.5 4.5v8L12 21l-8.5-4.5z"/><path d="M3.5 8.5L12 13l8.5-4.5M12 13v8"/></g>',
@@ -534,61 +431,346 @@ const GL={
  'عين / مراقبة':'<g fill="none" stroke="#fff" stroke-width="2"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/></g><circle cx="12" cy="12" r="3" fill="#fff"/>',
  'مصافحة / اتفاق':'<g fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2.500 11l4-3 4 1.500 3-1.500 4 3.500 4-1"/><path d="M6.500 8l-4 3 6 7 2-1.500M10.500 9.500l5 5-2 2.500 M17.500 12l3 3-4 4-4-3"/></g>',
  'قارب':'<path fill="#fff" d="M2.500 15.500h19l-3.200 5.500H5.700z"/><path d="M12 4v11M12 5l6 8H12" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/>'};
-const CORE=[['air','غارة جوية','#ff4d4d','hx','قصف بالطيران الحربي'],['mis','صاروخ','#f472d0','hx','صواريخ باليستية وجوالة'],['drn','مسيّرة','#c084fc','hx','هجمات مسيّرات مفخخة واستطلاع'],['shl','قصف مدفعي','#ff8a3d','oc','قذائف ومدفعية وقنص'],['clash','اشتباكات','#ffb020','oc','معارك برية بالأسلحة الخفيفة'],['cas','ضحايا مدنيون','#ff5f9e','dm','قتلى أو مصابون من المدنيين'],['int','اعتراض / إسقاط','#34e0a1','sh','اعتراض أو إسقاط صواريخ ومسيّرات'],['sea','حادث بحري','#22d3ee','ci','حوادث السفن والملاحة'],['hum','مساعدات وإغاثة','#e5e7eb','ci','قوافل ومساعدات إنسانية'],['wat','مياه وخدمات','#60a5fa','ci','مياه وخدمات أساسية'],['gen','حدث','#94a3b8','ci','حدث آخر']];
-const badge=(shape,color,glyph,z)=>{const ns='http://www.w3.org/2000/svg';const d=document.createElement('div');d.style.cssText='width:'+(z||56)+'px;height:'+(z||56)+'px;flex:none';const sh=SHP[shape]||'';
-  d.innerHTML='<svg viewBox="-16 -16 32 32" width="100%" height="100%">'+(sh?'<path d="'+sh+'" fill="none" stroke="'+color+'" stroke-width="1.6"/><path d="'+sh+'" fill="'+color+'" opacity=".22"/>':'<circle r="13" fill="'+color+'" fill-opacity=".22" stroke="'+color+'" stroke-width="1.6"/>')+'<g transform="translate(-7.8 -7.8) scale(.65)">'+glyph+'</g></svg>';return d};
-function kn(){
-  const K=M.kinds.kinds;
-  const core=card('الأنواع الأساسية (ثابتة)','هذه الأيقونات مدمجة في المنصة ولا تُحذف.',hp('كل خبر يُصنَّف تلقائياً حسب كلماته: «غارة»، «صاروخ»، «مسيّرة»… ثم يأخذ الأيقونة المناسبة. هذه الأنواع الأساسية؛ أما الأنواع الإضافية في الأسفل فأنت تنشئها.'),
-    el('div',{class:'lg'},...CORE.map(c=>el('div',{class:'it',style:'display:flex;gap:10px;align-items:center'},(()=>{const d=el('div',{style:'width:44px;height:44px;border-radius:50%;border:2px solid '+c[2]+';flex:none;background:'+c[2]+'33'});return d})(),el('div',{},el('b',{},c[1]),el('span',{},c[4]))))));
-  const cards=K.map((k,i)=>{
-    const prev=el('div',{});const draw=()=>{prev.textContent='';prev.append(badge(k.shape,k.color,k.glyph,64))};draw();
-    const sh=el('select',{},...Object.keys(SHP).map(x=>el('option',{value:x},SHN[x])));sh.value=k.shape;sh.onchange=()=>{k.shape=sh.value;mark('kinds');draw()};
-    const gl=el('select',{},el('option',{value:''},'— اختر رمزاً —'),...Object.keys(GL).map(x=>el('option',{value:x},x)));gl.onchange=()=>{if(gl.value){k.glyph=GL[gl.value];mark('kinds');draw()}};
-    const col=el('input',{type:'color'});col.value=k.color;col.oninput=()=>{k.color=col.value;mark('kinds');draw()};
-    const tst=txt('',()=>{},'جرّب عنواناً هنا لترى هل يُصنَّف بهذا النوع'),res=el('span',{class:'tag'},'—');
-    tst.oninput=()=>{let m=false;try{const t=tst.value;m=!!t&&new RegExp(k.rx).test(t)&&(!k.need||new RegExp(k.need).test(t))&&!(k.not&&new RegExp(k.not).test(t))}catch(_){}res.textContent=m?'✓ يطابق':'لا يطابق';res.className='tag '+(m?'ok':'')};
-    return el('div',{class:'card vcard'+(k.on?'':' off'),style:'grid-template-columns:90px 1fr'},el('div',{},prev,el('button',{class:'btn sm dng',style:'margin-top:8px',onclick:()=>{if(confirm('حذف نوع «'+k.name+'»؟')){K.splice(i,1);mark('kinds');render()}}},'🗑 حذف')),
-      el('div',{},row('مفعّل',sw(k.on,v=>{k.on=v;mark('kinds');render()})),row('الاسم',txt(k.name,v=>{k.name=v;mark('kinds')})),row('الوصف',txt(k.desc,v=>{k.desc=v;mark('kinds')})),
-        row('الشكل واللون',el('div',{class:'row',style:'margin:0'},sh,col,gl)),
-        row('كلمات التصنيف',txt(k.rx,v=>{k.rx=v;mark('kinds')},'كلمة|كلمة أخرى')),row('وشرط وجود',txt(k.need,v=>{k.need=v;mark('kinds')},'اختياري')),row('واستثناء',txt(k.not,v=>{k.not=v;mark('kinds')},'اختياري')),
-        row('اختبار',el('div',{class:'row',style:'margin:0'},tst,res)),
-        hp('«كلمات التصنيف»: إن وُجدت أي كلمة منها في عنوان الخبر يأخذ هذه الأيقونة (افصل بينها بـ |). «شرط وجود»: لا يُصنَّف إلا إن وُجدت أيضاً إحدى هذه الكلمات (مثلاً للمناشدة: جهة أممية + فعل مناشدة). «استثناء»: كلمات تمنع التصنيف. الشكل يميّز الفئة والرمز يدل على المعنى واللون على الهوية. الأنواع الإضافية تُفحص قبل الأساسية، وتظهر في دليل الخريطة تلقائياً.')))});
-  const add=card('➕ إنشاء نوع جديد','يظهر في الخريطة ودليلها فور الحفظ.',hp('اختر الاسم والكلمات والرمز والشكل واللون. الخبر الجديد لا يُعرض على الخريطة إلا إذا عُرف مكانه بدقة، فالنوع لا يضع أيقونة في مكان مجهول.'),
-    el('button',{class:'btn pri',onclick:()=>{let n=1;while(K.some(x=>x.key==='k'+n))n++;K.unshift({key:'k'+n,name:'نوع جديد',desc:'',color:'#38bdf8',shape:'ci',glyph:GL['عين / مراقبة'],rx:'',need:'',not:'',on:true});mark('kinds');render()}},'➕ نوع جديد'));
-  return[add,...cards,core];
-}
+const PLACES={'صنعاء':[15.35,44.21],'عدن':[12.79,45.02],'الحديدة':[14.80,42.95],'صعدة':[16.94,43.76],'ذمار':[14.54,44.40],'حجة':[15.69,43.60],'مأرب':[15.46,45.32],'تعز':[13.58,44.02],'إب':[13.97,44.18],'البيضاء':[14.00,45.57],'الجوف':[16.20,45.50],'عمران':[15.66,43.94],'شبوة':[14.53,47.01],'حضرموت':[15.93,48.79],'أبين':[13.57,46.05],'لحج':[13.06,44.88],'الضالع':[13.70,44.73],'ريمة':[14.60,43.70],'المحويت':[15.47,43.55],'المهرة':[16.20,51.80],'سقطرى':[12.50,54.00],'المخا':[13.32,43.25],'المكلا':[14.54,49.12],'ميدي':[16.30,42.80],'باب المندب':[12.58,43.33]};
+const PAGES={
+overview(){const v=SD.visits||{},m=SD.maintenance||{},G=SD.gate||{codes:[],log:[]},D=(SD.deploys||{}).log||[];
+ const H=ROOMS().map(([s])=>{const R=room(s),L=R.feeds.map(f=>[f,fstat(R,f)]),b=L.filter(x=>['er','wn'].includes(x[1])),c=R.acc.counts||{};
+  return `<tr data-room="${s}" data-to="map:events"><td><b>${esc(R.name)}</b></td><td>${R.on?chip('تعمل','g'):chip('مطفأة','r')}</td><td class="mono">${R.events.length}</td><td>${b.length?b.map(x=>chip(esc(FEEDN[x[0].k]||x[0].k),x[1]==='er'?'r':'y')).join(' '):chip('كل المصادر','g')}</td><td>${(c.high||0)?chip(c.high+' عالية','r'):(c.med||0)?chip(c.med+' متوسطة','y'):chip('سليم','g')}</td><td class="mono">${R.unmapped.length}</td><td class="mono">${R.visits?.now??0} / ${R.visits?.today?.visitors??0}</td></tr>`});
+ return header('مركز القيادة','حالة المنصة كاملة الآن. اضغط أي غرفة أو بطاقة لتفتح صفحتها.',btn('reload','تحديث','refresh'))+
+ `<div class="grid g4">${kpi('على المنصة الآن',v.now?.all??0,'زوار اليوم '+(v.today?.visitors??0),'site:visitors')}${kpi('رموز دخول مفعّلة',G.codes.filter(c=>c.live).length,'آخر دخول '+(G.log.find(x=>x.ok)?dt(G.log.find(x=>x.ok).t):'—'),'site:gate')}${kpi('أخبار لم تُضف',ROOMS().reduce((a,[s])=>a+room(s).unmapped.length,0),'في كل الغرف','qa:unmapped')}${kpi('آخر تحديث للمنصة',`<span style="font:600 22px var(--sans,inherit)">${D[0]?dt(D[0].t):'—'}</span>`,esc((D[0]?.m||'').slice(0,60)),'sys:updates')}</div>`+
+ card(`${ic('map')}الغرف`,tbl(['الغرفة','الحالة','أحداث','المصادر','التدقيق','لم تُضف','الآن / اليوم'],H))+
+ `<div class="grid g2">`+card(`${ic('activity')}مفاتيح سريعة`,set('الموقع للزوار',m.on?'الزوار يرون صفحة الصيانة':'المنصة مفتوحة',sw('mt_on',!m.on))+set('جلب البيانات في كل الغرف',SD.paused?'موقوف: الموقع يعرض آخر بيانات':'يعمل',sw('paused',!SD.paused))+set('طلب رمز الدخول','',sw('site:pin_on',SD.site?.pin_on))+set('شاشة الجبهة للزوار','',sw('site:front_on',SD.site?.front_on))+set('إشعارات الجوال','',sw('pc:on',(SD.push?.cfg||{}).on)))+
+ card(`${ic('key')}آخر الداخلين`,list(G.log.slice(0,6).map(entryRow),'لا دخول مسجّل بعد'),['site','entries'])+`</div>`+
+ card(`${ic('log')}آخر التحديثات المنشورة`,list(D.slice(0,5).map(d=>row(esc(d.m),`<span class="mono">${esc(d.sha)}</span> · ${dt(d.t)}`))),['sys','updates'])},
 
-/* ---------- visitors: anonymous first-party counter ---------- */
-const CCN={SA:'السعودية',YE:'اليمن',AE:'الإمارات',EG:'مصر',KW:'الكويت',QA:'قطر',BH:'البحرين',OM:'عُمان',JO:'الأردن',IQ:'العراق',LB:'لبنان',SD:'السودان',MA:'المغرب',DZ:'الجزائر',TN:'تونس',LY:'ليبيا',US:'أمريكا',GB:'بريطانيا',DE:'ألمانيا',TR:'تركيا','??':'غير معروف'};
-const EVN={show_play:'تشغيل عرض التحالف','enter:yemen':'دخول غرفة اليمن'};
-const dur=sec=>sec<60?Math.round(sec)+' ث':sec<3600?Math.floor(sec/60)+' د '+Math.round(sec%60)+' ث':Math.floor(sec/3600)+' س '+Math.round(sec%3600/60)+' د';
-function bars(vals,labels,color,h){const mx=Math.max(1,...vals),W=Math.max(300,vals.length*26),ns='http://www.w3.org/2000/svg';const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+W+' '+(h||90));svg.style.cssText='width:100%;direction:ltr;height:'+(h||90)+'px';
-  const bw=W/vals.length;vals.forEach((v,i)=>{const r=document.createElementNS(ns,'rect'),bh=Math.max(1,v/mx*((h||90)-18));r.setAttribute('x',i*bw+2);r.setAttribute('y',(h||90)-14-bh);r.setAttribute('width',bw-4);r.setAttribute('height',bh);r.setAttribute('rx',2);r.setAttribute('fill',color||'#3dff9a');r.setAttribute('opacity',.85);const t=document.createElementNS(ns,'title');t.textContent=(labels[i]||'')+': '+v;r.append(t);svg.append(r);
-    if(labels[i]&&(vals.length<=14||i%3===0)){const x=document.createElementNS(ns,'text');x.setAttribute('x',i*bw+bw/2);x.setAttribute('y',(h||90)-2);x.setAttribute('font-size','9');x.setAttribute('fill','#7fb99c');x.setAttribute('text-anchor','middle');x.textContent=labels[i];svg.append(x)}});return svg}
-function vs(V0,lb){
-  const V=V0||((S.visits&&S.visits.today)?S.visits:null);
-  if(!V)return[card('👥 الزوار والاستخدام','لا توجد بيانات بعد. يبدأ العدّ بعد وصول التحديث إلى الموقع ثم أول زيارة.',hp('العدّاد مجهول الهوية: معرّف عشوائي في متصفح الزائر، بدون اسم أو بريد أو عنوان IP محفوظ. يُحسب الزائر مرة واحدة في اليوم مهما أعاد الدخول.'))];
-  const t=V.today,n=V.now,ser=V.series||[];
-  const g=(b,l)=>el('div',{class:'k'},el('b',{},b),el('span',{},l));
-  const total=Object.values(t.devices||{}).reduce((a,b)=>a+b,0)||1;
-  return[
-   card('🟢 الآن على المنصة','يُحدَّث كل 20 ثانية تقريباً.',hp('«متصفحون الآن» = من أرسل نبضة خلال آخر 75 ثانية والصفحة ظاهرة أمامه. «الصفحة الرئيسية» = الكرة والدول، و«غرفة اليمن» = الخريطة.'),el('div',{class:'grid'},g(n.all,lb?'متصفحون الآن في '+lb:'متصفحون الآن'),...(lb?[]:[g(n.home,'في الصفحة الرئيسية'),g(n.yemen,'في غرفة اليمن'),g(n.lebanon||0,'في غرفة لبنان')]))),
-   lb?null:pagesCard(V),
-   card('📅 اليوم ('+V.day+')',null,hp('اليوم بتوقيت الرياض. «زائر» = جهاز/متصفح فريد. «جلسة» = دخول واحد متصل (تنتهي بإغلاق التبويب). «متوسط البقاء» = الوقت الفعلي والصفحة ظاهرة أمام الزائر، لا وقت فتح التبويب. «تفاعل حقيقي» = من بقي دقيقة فأكثر. «جدد» = أول زيارة له على الإطلاق.'),el('div',{class:'grid'},
-     g(t.visitors,'زائر فريد'),g(t.sessions,'جلسة'),g(t.pv,'مشاهدة صفحة'),g(dur(t.avg),'متوسط البقاء لكل جلسة'),g(t.engaged,'تفاعل حقيقي (≥ دقيقة)'),g(t.new,'زوار جدد'),g(t.visitors-t.new,'عائدون'),g(dur(t.secs),'إجمالي وقت المتصفحين'))),
-   card('📈 آخر 14 يوماً','أعمدة الزوار الفريدين يومياً (مرّر على العمود).',bars(ser.map(x=>x.visitors),ser.map(x=>x.day.slice(5)),'#3dff9a'),el('p',{class:'h',style:'margin-top:8px'},'متوسط البقاء يومياً:'),bars(ser.map(x=>Math.round(x.avg/6)/10),ser.map(x=>x.day.slice(5)),'#4db8ff',70),el('p',{class:'h'},'القيم بالدقائق')),
-   card('🕒 ساعات الذروة اليوم','عدد المشاهدات في كل ساعة بتوقيت الرياض.',hp('يفيدك في اختيار وقت الإعلانات أو العرض: الساعات الأعلى هي أكثر ما يكون فيه الزوار.'),bars(t.hours,t.hours.map((_,i)=>String(i)),'#ffd24a')),
-   card('🌍 الدول والأجهزة',null,hp('الدولة من ترويسة Cloudflare بحسب عنوان الزائر، تقريبية وقد تخفيها شبكات VPN. «جوال/حاسوب» من عرض الشاشة.'),
-     el('table',{},el('thead',{},el('tr',{},el('th',{},'الدولة'),el('th',{},'زوار'))),el('tbody',{},...(t.countries||[]).map(([c,v])=>el('tr',{},el('td',{},CCN[c]||c),el('td',{},v))))),
-     el('div',{class:'row'},el('span',{class:'tag'},'📱 جوال '+Math.round((t.devices.mobile||0)/total*100)+'%'),el('span',{class:'tag'},'🖥 حاسوب '+Math.round((t.devices.desktop||0)/total*100)+'%'))),
-   card('🖱 ما الذي يستخدمونه؟','عدد مرات كل إجراء اليوم.',hp('«دخول غرفة اليمن» من الصفحة الرئيسية، «تشغيل عرض التحالف» حين يبدأ العرض، و«tv:…» فتح قناة بث. تعرف منها ما يجذب الزوار.'),
-     (t.events||[]).length?el('table',{},el('tbody',{},...t.events.map(([k,v])=>el('tr',{},el('td',{},EVN[k]||(k.startsWith('tv:')?'بث: '+k.slice(3):k.startsWith('enter:')?'دخول '+k.slice(6):k)),el('td',{},v))))):el('p',{class:'h'},'لا إجراءات مسجّلة بعد.')),
-   card('🔗 من أين جاؤوا؟','المواقع المحيلة اليوم (إن وُجدت).',(t.refs||[]).length?el('table',{},el('tbody',{},...t.refs.map(([k,v])=>el('tr',{},el('td',{style:'direction:ltr;text-align:left'},k),el('td',{},v))))):el('p',{class:'h'},'لا محيلون (دخول مباشر).'))];
-}
+/* ---------- الخريطة ---------- */
+events(){const R=room(),n={};R.events.forEach(e=>n[e.type]=(n[e.type]||0)+1);const q=S.q.trim();const ed=new Set((SD.edits||[]).map(x=>x.id));
+ const L=R.events.filter(e=>(S.kf==='all'||e.type===S.kf)&&(!q||[e.title,e.place,e.gov,...(e.srcs||[])].join(' ').includes(q)));
+ return header('الأحداث على خريطة '+esc(R.name),'كل حدث ظاهر الآن. اضغط أي حدث لتصحيح نوعه أو مكانه، أو لحذفه من الموقع.',`<a class="btn" href="/${R.slug}/" target="_blank" rel="noopener">${ic('ext')}افتح الغرفة</a>`)+
+ `<div class="tb">${qbox('ابحث في الخبر أو المكان أو المصدر')}<div class="seg"><button class="${S.kf==='all'?'on':''}" data-kf="all">الكل ${R.events.length}</button>${Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([k,c])=>`<button class="${S.kf===k?'on':''}" data-kf="${esc(k)}">${kd(k,c)}</button>`).join('')}</div></div>`+
+ tbl(['الوقت','النوع','الخبر','المكان','المصادر'],L.map(e=>`<tr data-ev="${esc(e.id)}"><td class="mono">${dt(e.t)}</td><td>${kd(e.type)}${ed.has(e.id)?' '+chip('مصحَّح','b'):''}</td><td>${esc(e.title)}</td><td>${esc((e.place||'—').split('·')[0])}<br><small style="color:var(--mu)">${esc(e.gov||'')}${e.approx?' · تقريبي ≈'+esc(e.approx)+' كم':''}</small></td><td><div class="chips">${(e.srcs?.length?e.srcs:[e.src]).filter(Boolean).map(x=>chip(esc(x))).join('')}</div></td></tr>`),R.events.length?'لا نتيجة':'لا أحداث الآن')+
+ `<div class="grid g3">${kpi('تقارير مدموجة',R.merged??0)}${kpi('موقع تقريبي',R.events.filter(e=>e.approx).length)}${kpi('آخر تحديث',dt(R.updated))}</div>`+related()},
+kinds(){const R=room(),n={};R.events.forEach(e=>n[e.type]=(n[e.type]||0)+1);const ex=new Set(R.kinds.map(k=>k.key));const core=Object.keys(SD.kind_names||{}).filter(k=>!ex.has(k)&&(n[k]||BASEK.includes(k)));
+ const H=header('الأنواع والأيقونات','كل نوع حدث على خريطة '+esc(R.name)+' وعدده الآن.',R.kindsEdit?btn('kadd','نوع جديد','plus','')+btn('ksave','حفظ الأنواع','check','pri'):'');
+ const C=card(`${ic('shapes')}الأنواع الأساسية`,`<div class="chips">${core.map(k=>`<span class="chip" style="padding:5px 10px">${kd(k,n[k]||0)}</span>`).join('')}</div>`,null,'مدمجة في الخريطة ومقروءة منها مباشرة');
+ if(!R.kindsEdit)return H+C+note('إضافة أنواع جديدة من اللوحة متاحة لليمن ولبنان. أنواع غرفة '+esc(R.name)+' مدمجة في خريطتها.')+related();
+ const K=draft('kinds',()=>R.kinds);
+ return H+C+K.map((k,i)=>`<section class="card"><h3>${badge(k.shape,k.color,k.glyph,40)}${esc(k.name)}<span style="margin-inline-start:auto;display:flex;gap:8px;align-items:center">${sw('kon:'+i,k.on)}${btn('kdel:'+i,'','trash','sm gh')}</span></h3><div class="grid g3">${fld('الاسم',`<input data-f="kinds.${i}.name" value="${esc(k.name)}">`)}${fld('الوصف',`<input data-f="kinds.${i}.desc" value="${esc(k.desc||'')}">`)}${fld('اللون',`<input type="color" data-f="kinds.${i}.color" value="${esc(k.color||'#38bdf8')}">`)}${fld('الشكل',sel('',Object.entries(SHN),k.shape,`data-f="kinds.${i}.shape"`))}${fld('الرمز',`<select data-glyph="${i}"><option value="">إبقاء الحالي</option>${Object.keys(GL).map(g=>`<option>${g}</option>`).join('')}</select>`)}${fld('كلمات التصنيف (افصل بـ |)',`<input data-f="kinds.${i}.rx" value="${esc(k.rx||'')}">`)}${fld('ويُشترط وجود (اختياري)',`<input data-f="kinds.${i}.need" value="${esc(k.need||'')}">`)}${fld('ويُستثنى (اختياري)',`<input data-f="kinds.${i}.not" value="${esc(k.not||'')}">`)}${fld('جرّب عنواناً',`<input data-try="${i}" placeholder="اكتب خبراً"><span id="try${i}" class="chip">—</span>`)}</div></section>`).join('')+(K.length?'':`<div class="card empty">لا أنواع مضافة لهذه الغرفة.</div>`)+related()},
+occ(){const L=draft('occ',()=>(SD.overrides||{}).lebanon_occ||[]);return header('مواقع جيش الاحتلال','لا يُرسم موقع بلا مصدر مسمّى وتاريخ.',btn('ladd:occ','إضافة موقع','plus')+btn('lsave:occ','حفظ','check','pri'))+placeCards('occ',L)},
+roads(){const L=draft('roads',()=>(SD.overrides||{}).lebanon_roads||[]);return header('حالة الطرق','مقطوع أو بطيء أو أُعيد فتحه، ولكل طريق مصدر وتاريخ.',btn('ladd:roads','إضافة طريق','plus')+btn('lsave:roads','حفظ','check','pri'))+placeCards('roads',L)},
 
-$('hlp').onclick=()=>{document.body.classList.toggle('help');$('hlp').classList.toggle('pri');try{localStorage.rq_help=document.body.classList.contains('help')?1:''}catch(_){}};try{if(localStorage.rq_help){document.body.classList.add('help');$('hlp').classList.add('pri')}}catch(_){}
-boot();
+/* ---------- المصادر ---------- */
+sources(){const R=room(),A=(SD.front||{}).approved||{},ok={...(A.shared||{}),...(R.slug==='lebanon'?A.lebanon:{})};
+ return header('مصادر أخبار '+esc(R.name),'القناة الموقوفة لا تُقرأ. ما تضيفه أنت هنا هو موافقتك على القناة، ولا تُضاف أي قناة بغير ذلك.')+
+ tbl(['المصدر','القناة','الثقة','عاجل فقط','يعمل',''],R.channels.map((c,i)=>`<tr><td><b>${esc(c.name)}</b>${ok[c.ch.toLowerCase()]?'':' '+chip('أضفتها من اللوحة','b')}</td><td class="mono"><a href="https://t.me/s/${esc(c.ch)}" target="_blank" rel="noopener">@${esc(c.ch)}</a></td><td>${sel('',[[1,'عالية'],[2,'متوسطة'],[3,'منخفضة']],c.tier||2,`data-tier="${i}" class="fld" style="min-height:34px"`)}</td><td>${sw('chb:'+i,c.breaking_only)}</td><td>${sw('ch:'+i,c.enabled!==false)}</td><td>${btn('chdel:'+i,'','trash','sm gh')}</td></tr>`))+
+ card(`${ic('plus')}إضافة قناة إلى ${esc(R.name)}`,`<div class="tb"><label class="fld">${inp('sa_ch','','معرّف القناة مثل ajanews')}</label><label class="fld">${inp('sa_nm','','الاسم المعروض')}</label>${btn('chadd','أضف','plus','pri')}</div>`,null,'قناة تيليجرام عامة. يبدأ جلبها مع الدورة التالية.')+
+ (R.slug==='yemen'?note('قائمة اليمن هي الأساس: الغرف التي لم تُعدَّل قائمتها تأخذ منها مباشرة.'):'')+related()},
+filters(){const R=room();const ed=(k,L)=>`<div class="chips">${L.map((w,i)=>`<span class="chip r">${esc(w)} <button data-a="fdel:${k}:${i}" aria-label="حذف" style="background:none;border:0;padding:0;color:inherit">${ic('trash',12)}</button></span>`).join('')||note('لا شيء مضاف')}</div><div class="tb"><label class="fld" style="flex:1">${inp('f_'+k,'','كلمة أو عبارة')}</label>${btn('fadd:'+k,'أضف','plus')}</div>`;
+ return header('الفلاتر والكلمات','ما تضيفه هنا يمنع أخباراً من الظهور في غرفة '+esc(R.name)+'. القائمتان فارغتان في الوضع المعتاد: المصادر موثوقة وأخبارها تُنشر كما هي.')+`<div class="grid g2">`+card(`${ic('filter')}عبارات ترفض الخبر`,ed('ban',R.ban),null,'تُرفض إن ظهرت في نص الخبر')+card(`${ic('ban')}جهات يُرفض ما يُنقل عنها`,ed('rej',R.rej),null,'انتبه: يحذف أخبار مصادرك إذا نقلت عن هذه الجهة')+`</div>`+related()},
+schedule(){const R=room();
+ return header('الجلب والطبقات في '+esc(R.name),'كل مصدر بيانات يغذّي طبقة على الخريطة: تشغيله، وفاصل جلبه بالثواني، وآخر نجاح.',R.slug!=='yemen'?`<span class="chip">الغرفة كاملة</span>${sw('feed:country.'+R.slug,R.on)}`:'')+
+ tbl(['الحالة','المصدر','العناصر','آخر تحديث','المهام وفواصلها (ث)','يعمل',''],R.feeds.map(f=>{const st=fstat(R,f);return `<tr><td><span class="kd"><i class="st ${st}" style="width:9px;height:9px;border-radius:50%"></i>${STN[st]}</span></td><td><b>${esc(FEEDN[f.k]||f.k)}</b></td><td class="mono">${f.f.items??'—'}</td><td>${agoAr(f.f.last_ok_min??f.f.age_min)}</td><td>${scriptsOf(R,f.k).map(([s,v])=>`<div class="tb" style="margin:3px 0"><label class="fld" style="width:92px;min-height:34px"><input type="number" min="1" max="86400" data-iv="${esc(s)}" value="${(SD.overrides?.intervals||{})[s]??v.every}" aria-label="فاصل ${esc(task(s))} بالثواني"></label><button class="btn sm" data-a="run:${esc(s)}" title="${esc(s)}">${ic('play',14)}الآن</button><small style="color:var(--mu)">${esc(task(s))}</small></div>`).join('')||'—'}</td><td>${sw('feed:'+f.key,(SD.effective_feeds||{})[f.key]!==false)}</td><td>${['breaking','events'].includes(f.k)||R.slug==='yemen'?btn('clear:'+f.key,'تفريغ','','sm dg'):''}</td></tr>`}))+
+ `<div class="tb">${btn('ivsave','حفظ الفواصل','check','pri')}</div>`+(()=>{const o=Object.entries(R.scripts).filter(([,v])=>!v.feed);return o.length?card(`${ic('cpu')}مهام بلا طبقة`,list(o.map(([s,v])=>row(esc(task(s)),everyS(v.every),btn('run:'+s,'شغّل الآن','play','sm'))))):''})()+related()},
+
+/* ---------- الجودة ---------- */
+unmapped(){const R=room();return header('أخبار لم تُضف على خريطة '+esc(R.name),'أخبار من مصادرك المعتمدة لم تصبح نقطة على الخريطة، وسبب كل واحد. آخر فحص: '+dt(R.unAt)+'.')+list(R.unmapped.map(u=>`<section class="card" style="margin-bottom:12px"><div class="chips">${chip(esc(u.tag||''),'y')}${chip(esc(u.s||''))}${chip(dt(u.t))}</div><div class="quote">${esc(u.h||'')}</div><div class="tb"><span class="sub" style="margin:0;flex:1">السبب: ${esc(u.why||'—')}</span>${link(u.url)}</div></section>`),'كل الأخبار الميدانية على الخريطة')+related()},
+score(){const R=room(),a=R.acc,c=a.counts||{},I=a.issues||[],h=a.history||[];
+ return header('تدقيق خريطة '+esc(R.name),'فحص آلي مستمر: المكان داخل محافظته، والجهة، والتكرار، وصدق علامة «تقريبي».')+`<div class="grid g4">${kpi('آخر فحص',dt(a.updated))}${kpi('عالية',c.high??0)}${kpi('متوسطة',c.med??0)}${kpi('منخفضة',c.low??0,'فُحص '+((a.checked||{}).events??'—')+' حدثاً')}</div>`+(h.length>1?card(`${ic('activity')}المشاكل مع الوقت`,chart(h.map(x=>Array.isArray(x)?(x[1]||0)+(x[2]||0)+(x[3]||0):0),'#ffc93d')):'')+card(`${ic('target')}المشاكل (${I.length})`,list(I.map(i=>row(esc(i.msg||''),esc(i.ref||''),chip((SEV[i.sev]||[i.sev])[0],(SEV[i.sev]||[])[1]))),'لا مشاكل'))+related()},
+held(){const R=room();const f=x=>row(esc(x.h||x.title||x.text||''),esc([x.s||x.src,x.t?dt(x.t):'',x.why||x.reason].filter(Boolean).join(' · ')),link(x.url));return header('المستبعد من شريط '+esc(R.name),'ما وصل من مصادرك ولم يُعرض في الشريط، مع السبب. للمراجعة حتى لا يضيع خبر.')+card(`${ic('news')}ليست أخباراً عاجلة (${R.held.length})`,list(R.held.map(f)))+card(`${ic('megaphone')}إعلانات القنوات (${R.promo.length})`,list(R.promo.map(f)))+related()},
+
+/* ---------- القرارات ---------- */
+hidden(){const T=SD.takedowns||[],E=SD.edits||[];return header('المحذوف والمصحَّح','قراراتك على الأخبار والأحداث، وكلها قابلة للتراجع. تبقى سارية 72 ساعة، وهي أطول من عمر الخبر على الخريطة.')+card(`${ic('trash')}محذوف من الموقع (${T.length})`,list(T.slice().reverse().map(x=>row(esc(x.h||x.url||x.id),dt(x.at)+(x.slug?' · '+esc(rname(x.slug)):''),btn('unhide:'+esc(x.url||x.id),'تراجع','undo','sm')))))+card(`${ic('edit')}أحداث مصحَّحة (${E.length})`,list(E.slice().reverse().map(x=>row(esc(x.h||x.id),dt(x.at)+' · '+esc(rname(x.slug))+' · '+Object.entries(x.set).filter(([k])=>k!=='approx').map(([k,v])=>esc({type:'النوع: '+KN(v).n,place:'المكان: '+v,lat:'خط العرض '+v,lon:'خط الطول '+v}[k]||v)).join(' · '),btn('unedit:'+esc(x.slug)+':'+esc(x.id),'تراجع','undo','sm')))))+card(`${ic('link')}حذف بالرابط`,`<div class="tb"><label class="fld" style="flex:1">${inp('hd_u','','رابط الخبر في تيليجرام')}</label>${btn('hide','احذف من الموقع','trash','dg')}</div>`)+related()},
+ai(){const r=SD.review||{};return header('القارئ الثاني','نموذج يعيد قراءة كل حدث جديد خلال دقيقة ويقارن نوعه ومكانه بما على الخريطة.')+card(`${ic('brain')}صلاحياته`,set('تشغيله','يقرأ ويسجّل رأيه',sw('rv:on',r.on))+set('يصحّح المكان بنفسه',r.apply?'يطبّق تصحيحاته على الخريطة':'وضع الظل: يسجّل رأيه ولا يغيّر شيئاً',sw('rv:apply',r.apply))+set('يصحّح النوع بنفسه','يعمل فقط مع تفعيل التصحيح',sw('rv:apply_kind',r.apply_kind)))+((SD.extra||{}).reviews||[]).slice(0,8).map(x=>card(`${ic('log')}${esc(x.title||'مراجعة')} · ${dt(x.at||x.updated)}`,list((x.findings||[]).map(f=>row(esc(f.event||f.id||''),esc([f.reason,f.likely].filter(Boolean).join(' · ')))),'لا ملاحظات'))).join('')},
+banned(){const A=(SD.front||{}).approved||{};const L=o=>list(Object.entries(o||{}).map(([c,n])=>row(esc(n),`<span class="mono">@${esc(c)}</span>`)));return header('المحظور والمعتمد','ما وافقت عليه بالاسم، وما حظرته نهائياً. القائمة مقروءة من ملف الاعتماد نفسه.')+`<div class="grid g3">`+card(`${ic('check')}أخبار كل الغرف`,L(A.shared))+card(`${ic('check')}لبنان فقط`,L(A.lebanon))+card(`${ic('siren')}إنذارات فقط`,L(A.alerts),null,'لا تُؤخذ منها أخبار')+`</div>`+card(`${ic('ban')}محظور نهائياً`,row('المصدر أونلاين','يُرفض بالمعرّف وبالاسم بكل كتاباته، ولا يمكن إضافته من أي مكان',chip('مقفل','r'))+row('سكاي نيوز عربية','غير معتمدة بقرارك',chip('غير معتمدة','r')))+note('خبر مصدرك المعتمد يُنشر كما هو مهما كانت الجهة التي نقل عنها. المنع على القنوات فقط.')+related()},
+
+/* ---------- الجبهة والإنذارات ---------- */
+front(){const F=SD.front||{},R=F.region||{},s=SD.site||{},SI=F.sirens||{};const CN={SA:'السعودية',QA:'قطر',BH:'البحرين',KW:'الكويت',AE:'الإمارات',JO:'الأردن',OM:'عُمان',IQ:'العراق',IR:'إيران',IL:'إسرائيل'};const KK={warn:'إنذار',clear:'زوال الخطر'};
+ return header('شاشة الجبهة','«الحرب الإيرانية الإسرائيلية»: إظهارها للزوار، ومصادر إنذاراتها، وما يصلها الآن.')+card(`${ic('globe')}الظهور`,set('إظهار الجبهة للزوار','الإيقاف يخفي بطاقتها وزرها من الصفحة الرئيسية خلال دقيقة',sw('site:front_on',s.front_on)))+
+ `<div class="grid g3">${kpi('إنذارات الجوار',R.n??0,'تحديث '+agoAr(R.age_min))}${kpi('صفارات إسرائيل',SI.n??0,'آخر جلب '+(SI.last_ok?dt(SI.last_ok):agoAr(SI.age_min)))}${kpi('أخبار لوحة المشهد',(F.vital||{}).n??0,'تحديث '+agoAr((F.vital||{}).age_min))}</div>`+
+ card(`${ic('siren')}مصادر الإنذار المعتمدة`,list([...Object.entries((F.approved||{}).alerts||{}).map(([c,n])=>row(esc(n),`<span class="mono">@${esc(c)}</span>`)),row('الكويت والبحرين والإمارات والأردن وعُمان والعراق','من قنوات الأخبار المعتمدة الأربع'),row('إيران','بلا مصدر إنذار معتمد'),row('إسرائيل: الآن من',esc(SI.source||'—'),SI.ok===false?chip('متعطل','r'):chip('يعمل','g'))]))+
+ card(`${ic('clock')}آخر إنذارات الجوار`,list((R.last||[]).map(x=>row(esc(x.h||x.place||''),esc([CN[x.c]||x.c,x.s,dt(x.t)].join(' · ')),chip(esc(KK[x.k]||{boom:'دوي',strike:'ضربة',int:'اعتراض'}[x.k]||x.k||''),x.k==='clear'?'g':'y')))))+related()},
+civil(){const L=(SD.extra||{}).civil||[];return header('الدفاع المدني السعودي','الإنذار المبكر وزوال الخطر كما وصل للزوار، وسرعة وصول كل رسالة.')+tbl(['النشر','النوع','المناطق','وصل بعد','النص'],L.map(x=>{const d=(Date.parse(x.seen_at)-Date.parse(x.created_at))/1000;return `<tr><td class="mono">${dt(x.created_at)}</td><td>${x.type==='clear'?chip('زوال الخطر','g'):chip('إنذار','r')}</td><td>${esc([].concat(x.regions||[]).join('، '))}</td><td>${d>=0&&d<21600?chip(Math.round(d)+' ث',d>180?'r':d>60?'y':'g'):'—'}</td><td>${esc(x.text||'')}</td></tr>`}),'لا رسائل')+related()},
+push(){const P=SD.push||{},c=P.cfg||{},d=P.devices||[],K=c.kinds||[];
+ return header('إشعارات الجوال','الأجهزة المربوطة وما يصلها.',btn('pushtest','إشعار تجريبي','bell')+btn('pushpair','ربط جوال','phone','pri'))+`<div class="grid g3">${kpi('أجهزة مربوطة',d.length)}${kpi('أُرسل حتى الآن',P.sent??0)}${kpi('حُجب بسبب الحد',P.suppressed??0)}</div>`+
+ card(`${ic('bell')}ما يُرسل`,set('الإشعارات','',sw('pc:on',c.on))+set('كل حدث جديد على الخريطة','',sw('pc:events',c.events))+set('الأخبار العاجلة','',sw('pc:breaking',c.breaking))+set('أقصى عدد في الساعة','',`<div class="tb"><label class="fld" style="width:100px">${inp('pc_h',c.per_hour,'','number','min="1" max="300"')}</label>${btn('pch','حفظ','','sm')}</div>`))+
+ card(`${ic('shapes')}أنواع الأحداث`,`<div class="seg">${(P.kinds||[]).map(([k,n])=>`<button class="${!K.length||K.includes(k)?'on':''}" data-a="pk:${esc(k)}">${esc(n)}</button>`).join('')}</div>`,null,'المضيء يُرسل. اضغط النوع لإيقافه أو تشغيله')+
+ card(`${ic('phone')}الأجهزة`,list(d.map(x=>row(esc(x.label||'جهاز '+x.id),`أُضيف ${esc(x.added||'—')} · آخر إرسال ${esc(x.last_ok||'—')} · آخر استلام فعلي ${esc(x.last_wake||'—')}`,btn('pushrm:'+esc(x.id),'إزالة','trash','sm gh'))),'لا أجهزة'))+related()},
+
+/* ---------- رموز الدخول ---------- */
+gate(){const s=SD.site||{},G=SD.gate||{codes:[]};
+ return header('رموز الدخول','لكل شخص رمز باسمه. تشاهد الرمز، وتوقفه، وتعرف من دخل به ومتى ومن كم جهاز.',btn('gnew','إضافة رمز','plus','pri'))+
+ card(`${ic('lock')}البوابة`,set('طلب الرمز من الزوار',s.pin_on?'لا يدخل أحد بدون رمز مفعّل':'المنصة مفتوحة للجميع الآن، والرموز لا تُطلب',sw('site:pin_on',s.pin_on)))+
+ `<div class="grid g3">${G.codes.map(c=>`<section class="card" style="${c.live?'':'opacity:.7'}"><h3>${ic('key')}${esc(c.name)}<span style="margin-inline-start:auto">${sw('gon:'+c.id,c.on)}</span></h3><div class="tb"><span class="mono" id="gc_${c.id}" style="font-size:20px;letter-spacing:2px;flex:1;overflow-wrap:anywhere">${SHOWN[c.id]?esc(SHOWN[c.id]):'••••••'}</span>${c.known?btn('gshow:'+c.id,SHOWN[c.id]?'إخفاء':'إظهار','eye','sm'):''}${SHOWN[c.id]?btn('gcopy:'+c.id,'نسخ','','sm'):''}</div>${c.known?'':note('محفوظ من قبل بشكل مشفّر. يظهر هنا بعد أول دخول به، أو اكتب رمزاً جديداً من «تعديل».')}<div class="chips">${c.live?chip('مفعّل','g'):chip(c.on?'انتهت مدته':'موقوف','r')}${c.until?chip('حتى '+esc(c.until)):''}${chip(c.n+' دخول')}${chip(c.devices+' جهاز',c.devices>3?'y':'')}</div><div class="sub" style="margin:0">آخر استعمال: ${agoT(c.last)} · هذا الأسبوع ${c.n7}</div><div class="tb">${btn('gedit:'+c.id,'تعديل','edit','sm')}${btn('glog:'+c.id,'من دخل به','users','sm')}${btn('gdel:'+c.id,'حذف','trash','sm dg')}</div></section>`).join('')}</div>`+note('عدد الأجهزة الكبير لرمز واحد يعني غالباً أن صاحبه شاركه. الرمز الموقوف يمنع الدخول التالي به، والصفحة المفتوحة أصلاً تبقى حتى تُغلق.')+related()},
+entries(){const G=SD.gate||{codes:[],log:[]};const L=G.log.filter(x=>S.cf==='all'||(S.cf==='bad'?!x.ok:x.c===S.cf));
+ return header('سجل الدخول','كل دخول بأي رمز: صاحب الرمز، والوقت، والدولة، والجهاز. رمز الجهاز المختصر يتكرر مع نفس الجهاز.')+`<div class="tb"><div class="seg">${[['all','الكل'],...G.codes.map(c=>[c.id,c.name]),['bad','محاولات خاطئة']].map(([k,n])=>`<button class="${S.cf===k?'on':''}" data-cf="${k}">${esc(n)}</button>`).join('')}</div></div>`+list(L.map(entryRow),'لا دخول مسجّل')+note('يُعرض آخر 150 دخولاً. يُطلب الرمز مرة كل 6 ساعات، فالدخول الواحد قد يتكرر لنفس الشخص في اليوم. محاولات خاطئة خلال 24 ساعة: '+(G.fails24||0)+'.')+related()},
+visitors(){const V0=SD.visits||{},p=S.vp&&V0.pages?.[S.vp],t=(p||V0).today||{},ser=(p||V0).series||[],now=p?p.now:V0.now?.all,P=V0.pages||{};const nm=k=>k==='home'?'الرئيسية':rname(k);const tot=Object.values(t.devices||{}).reduce((a,b)=>a+b,0)||1,mc=Math.max(1,...(t.countries||[]).map(x=>x[1])),mp=Math.max(1,...Object.values(P).map(x=>x.today?.visitors||0));
+ return header('الزوار','عدّاد مجهول الهوية، اليوم بتوقيت الرياض. لمعرفة الأشخاص استعمل «سجل الدخول».')+`<div class="tb"><div class="seg">${[['','المنصة كاملة'],...Object.keys(P).map(k=>[k,nm(k)])].map(([k,n])=>`<button class="${(S.vp||'')===k?'on':''}" data-vp="${k}">${esc(n)}</button>`).join('')}</div></div><div class="grid g4">${kpi('الآن',now??0)}${kpi('زوار اليوم',t.visitors??0,(t.new??0)+' جدد')}${kpi('جلسات',t.sessions??0,(t.pv??0)+' مشاهدة')}${kpi('متوسط البقاء',dur(t.avg),(t.engaged??0)+' بقوا دقيقة فأكثر')}</div>`+card(`${ic('users')}آخر 14 يوماً`,chart(ser.map(x=>x.visitors),'#3dff9a',ser.map(x=>x.day.slice(5))))+card(`${ic('clock')}ساعات اليوم`,chart(t.hours||[0],'#ffc93d',(t.hours||[]).map((_,i)=>i+':00')))+`<div class="grid g2">`+card(`${ic('globe')}الصفحات اليوم`,`<div class="bars">${Object.entries(P).map(([k,x])=>bar(esc(nm(k)),x.today?.visitors||0,mp,'var(--bl)')).join('')}</div>`)+card(`${ic('map')}الدول`,`<div class="bars">${(t.countries||[]).map(([c,n])=>bar(esc(cn(c)),n,mc)).join('')||note('لا بيانات')}</div>`)+card(`${ic('phone')}الأجهزة`,`<div class="bars">${Object.entries(t.devices||{}).map(([k,n])=>bar(DEV[k]||esc(k),n,tot)).join('')||note('لا بيانات')}</div>`)+card(`${ic('play')}ما يستخدمونه`,list((t.events||[]).slice(0,12).map(([k,n])=>row(esc(k.startsWith('tv:')?'بث: '+k.slice(3):k.startsWith('enter:')?'دخول '+rname(k.slice(6)):k==='show_play'?'تشغيل العرض':k),'',chip(n)))))+`</div>`+((t.refs||[]).length?card(`${ic('link')}من أين جاؤوا`,list(t.refs.map(([k,n])=>row(`<span class="mono">${esc(k)}</span>`,'',chip(n))))):'')+related()},
+
+/* ---------- الموقع ---------- */
+maint(){const m=SD.maintenance||{},b=(SD.site||{}).banner||{};return header('الصيانة والإعلان','إغلاق الموقع مؤقتاً، وشريط إعلان أعلى الصفحات.')+`<div class="grid g2">`+card(`${ic('wrench')}وضع الصيانة`,set('الموقع في الصيانة','اللوحة تبقى متاحة لك',sw('mt_on2',m.on))+fld('العنوان',inp('mt_t',m.title,'المنصة تحت الصيانة'))+fld('الرسالة',inp('mt_m',m.message,'نعمل على تحسينات وسنعود قريباً.'))+fld('العودة المتوقعة',inp('mt_e',m.eta,'مثال: خلال ساعة'))+btn('mtsave','حفظ النص','check'))+card(`${ic('megaphone')}شريط الإعلان`,set('إظهار الشريط','يظهر لكل الزوار',sw('bn_on',b.on))+fld('النص',inp('bn_t',b.text,'نص الإعلان'))+fld('النوع',sel('bn_l',[['info','معلومة'],['warn','تنبيه'],['alert','عاجل']],b.level||'info'))+btn('bnsave','حفظ الإعلان','check'))+`</div>`},
+show(){const D=draft('show',()=>({settings:(SD.show||{}).settings||{},items:(SD.show||{}).items||[]})),s=D.settings,L=D.items;const n=(k,mx,st=1)=>`<input type="number" min="0" max="${mx}" step="${st}" data-f="show.settings.${k}" value="${s[k]??0}">`;
+ return header('العرض والفيديوهات','مقاطع التحالف على خريطة اليمن: رفعها وترتيبها ووقت ظهورها.',btn('shup','رفع فيديو','plus')+btn('shsave','حفظ وتطبيق','check','pri'))+`<input type="file" id="sh_f" accept="video/mp4,video/webm" hidden><input type="file" id="sh_m" accept="audio/mpeg" hidden><div id="sh_p"></div>`+
+ card(`${ic('film')}الإعدادات`,set('تشغيل العرض','',sw('shs:enabled',s.enabled))+set('إظهاره في الموقع','مفتاح الموقع العام',sw('site:show_on',(SD.site||{}).show_on))+set('الموسيقى','',`<div class="tb">${btn('shmus','استبدال الملف','','sm')}${sw('shs:music',s.music)}</div>`)+set('داخل ساعات محددة فقط','بتوقيت الرياض',sw('shs:window_on',s.window_on))+`<div class="grid g3">${s.window_on?fld('من',`<input data-f="show.settings.from" value="${esc(s.from||'00:00')}">`)+fld('إلى',`<input data-f="show.settings.to" value="${esc(s.to||'23:59')}">`):''}${fld('يبدأ بعد الدخول (ث) من',n('delay_min',3600))}${fld('إلى',n('delay_max',7200))}${fld('لا يتكرر قبل (ساعة)',n('cooldown_h',720,.5))}${fld('أقصى عدد مقاطع (0 بلا حد)',n('max_items',50))}${fld('الترتيب',sel('',[['all','بالترتيب'],['random','عشوائي'],['latest','الأول فقط']],s.mode,'data-f="show.settings.mode"'))}</div><div><span class="lbl">الأيام</span><div class="seg">${['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'].map((d,i)=>`<button class="${(s.days||[]).includes(i)?'on':''}" data-a="shday:${i}">${d}</button>`).join('')}</div></div>`)+
+ L.map((it,i)=>`<section class="card" style="${it.enabled===false?'opacity:.6':''}"><h3>${esc(it.title||'مقطع بلا عنوان')}<span style="margin-inline-start:auto;display:flex;gap:6px;align-items:center">${btn('shmv:'+i+':-1','أعلى','','sm')}${btn('shmv:'+i+':1','أسفل','','sm')}${sw('shi:'+i,it.enabled!==false)}${btn('shdel:'+i,'','trash','sm dg')}</span></h3><div class="grid g2"><video src="${esc(PREV[it.video]||'/'+it.video)}" controls muted playsinline preload="metadata" style="width:100%;max-height:220px;background:#000;border-radius:10px"></video><div class="grid">${fld('العنوان',`<input data-f="show.items.${i}.title" value="${esc(it.title||'')}">`)}${fld('المكان',`<select data-shpl="${i}"><option value="">غير محدد (اليمن كاملة)</option>${it.place&&!PLACES[it.place]?`<option selected>${esc(it.place)}</option>`:''}${Object.keys(PLACES).map(p=>`<option${p===it.place?' selected':''}>${p}</option>`).join('')}</select>`)}${fld('التاريخ المعروض',`<input data-f="show.items.${i}.date" value="${esc(it.date||'')}">`)}${fld('المصدر',`<input data-f="show.items.${i}.src" value="${esc(it.src||'')}">`)}${fld('يبدأ في',`<input type="date" data-f="show.items.${i}.from" value="${esc(it.from||'')}">`)}${fld('ينتهي في',`<input type="date" data-f="show.items.${i}.until" value="${esc(it.until||'')}">`)}</div></div>${note((it.dur||'؟')+' ثانية')}</section>`).join('')+(L.length?'':'<div class="card empty">لا مقاطع</div>')},
+
+/* ---------- النظام ---------- */
+updates(){const D=SD.deploys||{},g=D.gate||{},L=(D.log||[]).filter(d=>!S.q||d.m.includes(S.q)),lr=g.last_reject,rb=g.last_rollback;
+ return header('سجل التحديثات','كل تغيير نُشر على المنصة، مقروء من سجل الإصدارات نفسه، فيظهر هنا تلقائياً مع كل نشر.')+`<div class="grid g3">${kpi('الإصدار الحالي',`<span style="font-size:22px">${esc(SD.version||'—')}</span>`,D.log?.[0]?dt(D.log[0].t):'')}${kpi('بوابة النشر',`<span style="font-size:20px">${g.checking?'تفحص الآن':g.deploy?'مراقبة بعد النشر':'مستقر'}</span>`,g.checking?'الإصدار '+esc(g.checking.sha.slice(0,7)):g.last_check?'آخر فحص '+dt(g.last_check.at)+' في '+g.last_check.secs+' ث':'')}${kpi('آخر رفض أو تراجع',`<span style="font-size:20px">${lr||rb?dt(Math.max(lr?.at||0,rb?.at||0)):'لا يوجد'}</span>`)}</div>`+(lr?card(`${ic('ban')}آخر نسخة رُفضت · <span class="mono">${esc(lr.sha.slice(0,7))}</span>`,list((lr.problems||[]).map(p=>row(esc(p))))):'')+`<div class="tb">${qbox('ابحث في التحديثات')}</div>`+list(L.map(d=>row(esc(d.m),`<span class="mono">${esc(d.sha)}</span> · ${dt(d.t)}`,d.sha.slice(0,7)===String(SD.version||'').slice(0,7)?chip('الحالي','g'):'')))+related()},
+health(){return header('الخدمات والنشر','حالة الخادم وكل مهمة جلب فيه.',btn('pull','سحب آخر تحديث','refresh')+btn('restart','إعادة تشغيل','refresh','dg'))+`<div class="grid g4">${kpi('يعمل منذ',up(SD.uptime))}${kpi('الإصدار',`<span style="font-size:22px">${esc(SD.version||'—')}</span>`)}${kpi('الجلب',SD.paused?'موقوف':'يعمل')}${kpi('الإشعارات',SD.push?.key_ok?'جاهزة':'معطلة')}</div>`+ROOMS().map(([s])=>{const R=room(s);return card(`${ic('cpu')}${esc(R.name)} ${R.on?'':chip('مطفأة','r')}`,`<div class="hs">${R.feeds.map(f=>{const t=fstat(R,f);return `<button class="hf" data-room="${s}" data-to="src:schedule"><i class="st ${t}"></i><span><b>${esc(FEEDN[f.k]||f.k)}</b><small>${t==='off'?'مطفأ':agoAr(f.f.last_ok_min??f.f.age_min)}</small></span></button>`}).join('')}</div>`)}).join('')+card(`${ic('log')}سجل المشغّل`,`<pre style="margin:0;max-height:320px;overflow:auto;direction:ltr;text-align:left;font:12px/1.6 var(--mono);white-space:pre-wrap">${esc((SD.log||[]).slice().reverse().join('\n'))}</pre>`)+related()},
+log(){const L=(SD.audit||[]).filter(a=>!S.q||((ACT[a.a]||a.a)+' '+a.d).includes(S.q));return header('سجل العمليات','كل ما فعلته من اللوحة أو تيليجرام.')+`<div class="tb">${qbox('ابحث في السجل')}</div>`+list(L.map(a=>row(esc(ACT[a.a]||a.a),esc(actD(a)||'')+(a.d?' · ':'')+dt(a.t))))+related()},
+backup(){return header('النسخ الاحتياطية','نسخة كاملة للتنزيل، واستعادة إعدادات سابقة. رموز الدخول لا توضع في النسخ.',`<a class="btn pri" href="/api/admin/backup" download>${ic('box')}تنزيل نسخة الآن</a>`)+card(`${ic('lock')}نسخ مثبّتة`,list((SD.backups||[]).map(b=>row(esc(b.name),dt(b.created)+' · '+mb(b.size),`<a class="btn sm" href="/api/admin/backup?v=${encodeURIComponent(b.v)}" download>${ic('box',14)}تنزيل</a>`))))+card(`${ic('clock')}إعدادات سابقة`,list((SD.history||[]).map(h=>row(`<span class="mono">${esc(h.slice(0,4)+'-'+h.slice(4,6)+'-'+h.slice(6,8)+' '+h.slice(9,11)+':'+h.slice(11,13))}</span>`,'بتوقيت الخادم · حُفظت تلقائياً عند التعديل',btn('restore:'+h,'استعادة','undo','sm')))))+card(`${ic('undo')}تصفير`,set('إعادة كل إعدادات اللوحة للأصل','لا يمس رموز الدخول ولا الفيديوهات',btn('reset','تصفير','','sm dg')))},
+budget(){const p=(SD.status||{}).paid||{};return header('الميزانية','الخدمات المدفوعة واستهلاكها هذا الشهر.')+card(`${ic('plane')}Flightradar24`,fld('النقاط الشهرية',inp('bg_n',(SD.budget||{}).fr24_monthly_credits||'','مثال: 60000','number'))+btn('bgsave','حفظ','check'))+card(`${ic('wallet')}الاستهلاك`,list(Object.entries(p).map(([k,v])=>row(`<span class="mono">${esc(k)}</span>`,`${esc(v.used??0)} مستهلك · ${esc(v.calls??0)} طلب · ${esc(v.month||'')}`))))},
+guide(){return header('دليل اللوحة','ماذا تجد في كل قسم.')+`<div class="grid g3">${NAV.map(s=>card(`${ic(s.i)}${s.n}`,`<div class="chips">${s.pages.map(p=>`<button class="rl" data-go="${s.k}:${p[0]}">${p[1]}</button>`).join('')}</div>`)).join('')}</div>`+card(`${ic('book')}ألوان الحالة`,`<div class="chips">${Object.entries(STN).map(([k,n])=>`<span class="chip"><i class="st ${k}" style="width:9px;height:9px;border-radius:50%"></i>${n}</span>`).join('')}</div>`)+card(`${ic('check')}كيف تُحفظ التغييرات`,list([row('المفاتيح','تُطبَّق على الموقع فور الضغط'),row('النماذج','تُطبَّق عند زر الحفظ في الصفحة'),row('التراجع','كل حفظ يترك نسخة سابقة في «النسخ الاحتياطية»')]))}
+};
+const BASEK=['air','mis','drn','shl','clash','cas','int','sea','hum','boom'];
+const SHOWN={},PREV={};
+function entryRow(x){const c=((SD.gate||{}).codes||[]).find(c=>c.id===x.c);return row(x.ok?esc(c?c.name:'رمز محذوف'):'محاولة خاطئة'+(c?' · '+esc(c.name)+' (موقوف)':''),`${dt(x.t)} · ${esc(cn(x.cc))} · ${DEV[x.k]||''} · جهاز <span class="mono">${esc(x.d)}</span>`,x.ok?chip('دخل','g'):chip('رُفض','r'))}
+const placeCards=(k,L)=>L.map((e,i)=>`<section class="card"><h3>${esc(e.n||'جديد')}<span style="margin-inline-start:auto">${btn('ldel:'+k+':'+i,'حذف','trash','sm dg')}</span></h3><div class="grid g3">${fld('الاسم',`<input data-f="${k}.${i}.n" value="${esc(e.n)}">`)}${k==='roads'?fld('الحالة',sel('',[['closed','مقطوع'],['slow','حركة بطيئة'],['open','أُعيد فتحه']],e.st,`data-f="${k}.${i}.st"`)):''}${fld('خط العرض',`<input data-f="${k}.${i}.lat" value="${esc(e.lat)}">`)}${fld('خط الطول',`<input data-f="${k}.${i}.lon" value="${esc(e.lon)}">`)}${fld('المصدر (إلزامي)',`<input data-f="${k}.${i}.s" value="${esc(e.s)}">`)}${fld('رابط المصدر',`<input data-f="${k}.${i}.u" value="${esc(e.u||'')}">`)}${fld('التاريخ',`<input type="date" data-f="${k}.${i}.d" value="${esc(e.d)}">`)}${fld('ينتهي',`<input type="date" data-f="${k}.${i}.until" value="${esc(e.until||'')}">`)}</div></section>`).join('')||'<div class="card empty">لا شيء مضاف</div>';
+function inspect(id){const R=room(),e=R.events.find(x=>String(x.id)===id);if(!e)return;const ed=(SD.edits||[]).find(x=>x.id===id),s=ed?.set||{};const T={...SD.kind_names};
+ openDr('الحدث',`<div class="quote">${esc(e.title)}</div><div class="chips">${chip(dt(e.t))}${(e.srcs?.length?e.srcs:[e.src]).filter(Boolean).map(x=>chip(esc(x),'g')).join('')}${ed?chip('مصحَّح','b'):''}</div>${fld('النوع',sel('ee_t',Object.entries(T).map(([k,v])=>[k,v.n]),s.type||e.type))}${fld('المكان',inp('ee_p',s.place||e.place))}<div class="grid g2">${fld('خط العرض',inp('ee_la',s.lat??e.lat,'','text','inputmode="decimal" dir="ltr"'))}${fld('خط الطول',inp('ee_lo',s.lon??e.lon,'','text','inputmode="decimal" dir="ltr"'))}</div><div class="note">نص الخبر ومصدره لا يتغيران. إذا غيّرت المكان فاكتب إحداثياته لتنتقل النقطة.</div>`,btn('evsave:'+esc(id),'حفظ التصحيح','check','pri')+(ed?btn('unedit:'+R.slug+':'+esc(id),'إلغاء التصحيح','undo'):'')+btn('hide:'+esc(e.url||e.id),'حذف من الموقع','trash','dg')+link(e.url))}
+function codeForm(c){openDr(c?'تعديل الرمز':'رمز دخول جديد',fld('اسم صاحب الرمز',inp('g_n',c?.name||'','مثال: أبو فهد'))+`<div><span class="lbl">${c?'رمز جديد (اتركه فارغاً للإبقاء على الحالي)':'الرمز (4 خانات فأكثر)'}</span><div class="tb"><label class="fld" style="flex:1">${inp('g_c','','','text','dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false"')}</label>${btn('ggen','توليد','','')}</div></div>`+fld('ينتهي في (اختياري)',inp('g_u',c?.until||'','','date')),btn('gsave:'+(c?.id||''),c?'حفظ':'إضافة','check','pri')+btn('close','إلغاء','','gh'))}
+const SHP={oc:'M12.5 5.2L5.2 12.5-5.2 12.5-12.5 5.2-12.5-5.2-5.2-12.5 5.2-12.5 12.5-5.2z',tr:'M0-14.5L14.5 11.5H-14.5z',hx:'M13 0L6.5 11.3-6.5 11.3-13 0-6.5-11.3 6.5-11.3z',sq:'M-9-12h18a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3h-18a3 3 0 0 1-3-3v-18a3 3 0 0 1 3-3z',dm:'M0-15L15 0 0 15-15 0z',sh:'M0-14.5L12 -9.5V1C12 9 6 13 0 15.5-6 13-12 9-12 1V-9.5z',ci:''};
+const badge=(sh,c,g,z=56)=>{c=/^#[0-9a-f]{6}$/i.test(c)?c:'#94a3b8';const p=SHP[sh]||'';return `<svg viewBox="-16 -16 32 32" style="width:${z}px;height:${z}px;flex:none">${p?`<path d="${p}" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="1.6"/>`:`<circle r="13" fill="${c}" fill-opacity=".22" stroke="${c}" stroke-width="1.6"/>`}<g transform="translate(-7.8 -7.8) scale(.65)">${g||''}</g></svg>`};
+const fmtS=s=>{if(s==null)return '—';s=+s;if(s<10)return s.toFixed(1)+' ث';if(s<60)return Math.round(s)+' ث';if(s<3600){const m=Math.floor(s/60),r=Math.round(s%60);return m+' د'+(r?' '+r+' ث':'')}return Math.floor(s/3600)+' س '+Math.round(s%3600/60)+' د'};
+const clk=ts=>ts==null?'—':new Date(ts*1000).toLocaleTimeString('en-GB',{hour12:false,timeZone:'Asia/Riyadh'});
+const stg=(st,t)=>{const g=k=>st[k],d=(a,b)=>a!=null&&b!=null?Math.round((b-a)*10)/10:null;return{tk_wait:d(t,g('tk0')),tk_proc:d(g('tk0'),g('tk_out')),tk_pub:d(g('tk_out'),g('tk_pub')),tk_total:d(t,g('tk_pub')),ev_wait:d(t,g('ev0')),ev_proc:d(g('ev0'),g('ev_out')),ev_rv:d(g('ev_out'),g('rv')),ev_pub:d(g('ev_out'),g('ev_pub')),ev_total:d(t,g('ev_pub')),tk_to_ev:d(g('tk_pub'),g('ev_pub'))}};
+/* هدف كل مرحلة (مقترح، يُعدَّل بقرارك): ثوانٍ */
+const HOPS=[
+ ['tk_wait','شريط الأخبار','من المنشور إلى بدء دورة الجلب','يشمل تأخر القناة نفسها وانتظار الدورة التالية',30],
+ ['tk_proc','شريط الأخبار','المعالجة','تنزيل القنوات، التنظيف، المرشّحات، المصنّف، القارئ الآلي، الدمج، الكتابة',20],
+ ['tk_pub','شريط الأخبار','النشر للموقع','نسخ الملف لمجلد الموقع بعد فلتر الحذف',3],
+ ['tk_total','شريط الأخبار','الإجمالي حتى ملف الموقع','قبل أن تستعلم صفحة الزائر (حتى 10 ث)',60],
+ ['ev_wait','الخريطة','من المنشور إلى بدء دورة الأحداث','',45],
+ ['ev_proc','الخريطة','بناء الحدث','النوع، المكان، حراس المنطق، إعادة التحقق، الدمج',30],
+ ['ev_pub','الخريطة','النشر للموقع','',3],
+ ['ev_total','الخريطة','الإجمالي حتى ملف الموقع','قبل أن تستعلم صفحة الزائر (حتى 30 ث)',150],
+ ['ev_rv','التدقيق','المراجعة الثانية (بعد النشر)','القارئ الآلي الثاني؛ لا تؤخر ظهور الحدث',120],
+ ['tk_to_ev','الفرق','تأخّر الخريطة عن الشريط','المدة بين ظهور الخبر في الشريط وظهوره على الخريطة',90]];
+let PIPE=null;
+async function pipeLoad(){const r0=S.room;try{const r=await api2('pipeline?c='+encodeURIComponent(r0)+'&h=6');if(r0!==S.room)return;PIPE=r;if(['pipeline','trace'].includes(S.page))render()}catch(e){if(e.code!==401)toast(e.message,1)}}
+const NOPIPE=t=>header(t,'')+`<div class="card empty">${PIPE?'لا قياسات لهذه الغرفة بعد.':'جارٍ قراءة القياسات…'}</div>`;
+const getP=()=>PIPE&&PIPE.trace&&PIPE.trace.stats?PIPE:null;
+const NS={n:0,p50:null,p90:null,max:null};
+const stack=seg=>{const tot=seg.reduce((a,x)=>a+(x[1]||0),0)||1;return `<div class="stk">${seg.map(x=>`<i style="width:${Math.max(2,(x[1]||0)/tot*100).toFixed(1)}%;background:${x[2]}" title="${x[0]}: ${fmtS(x[1])}"></i>`).join('')}</div><div class="lgd">${seg.map(x=>`<span><i style="background:${x[2]}"></i>${x[0]} <b class="mono">${fmtS(x[1])}</b></span>`).join('')}</div>`};
+const mini=d=>{const a=d.tk_total!=null?[['w',d.tk_wait,'#7fa592'],['p',d.tk_proc,'#4db8ff'],['b',d.tk_pub,'#3dff9a']]:[];const tot=a.reduce((s,x)=>s+(x[1]||0),0)||1;return a.length?`<div class="mini">${a.map(x=>`<i style="width:${Math.max(3,(x[1]||0)/tot*100).toFixed(1)}%;background:${x[2]}"></i>`).join('')}</div>`:'<span class="chip">لا شريط</span>'};
+const sdot=(v,tg)=>v==null?'<span class="chip">—</span>':v<=tg?'<span class="chip g">ضمن الهدف</span>':v<=tg*1.6?'<span class="chip y">يتأخر</span>':'<span class="chip r">أبطأ من الهدف</span>';
+const srcChip=()=>chip('قياس حي · '+rname(S.room),'g');
+function hopStat(P,k){return (P.trace.stats||{})[k]||{n:0}}
+const SCHED=(P)=>{const m={};Object.entries(P.lanes||{}).forEach(([ln,its])=>its.forEach(([s,e,to])=>m[s]={lane:ln,every:(P.intervals||{})[s]||e,to}));return m};
+const everyAr=e=>e<=1?'تتابع (ثانية بعد انتهاء الدورة)':e<60?'كل '+e+' ث':e<3600?'كل '+Math.round(e/60)+' د':'كل '+Math.round(e/3600)+' س';
+Object.assign(PAGES,{
+pipeline(){const P=getP();if(!P)return NOPIPE('زمن الوصول');const T=P.trace,st=new Proxy(T.stats,{get:(o,k)=>o[k]||NS}),tk=st.tk_total,ev=st.ev_total,g=st.tk_to_ev;
+ const act=`${srcChip()}<button class="btn" data-a="piperun">${ic('refresh')}تحديث</button>`;
+ const tkSeg=[['انتظار الدورة',st.tk_wait.p50,'#7fa592'],['المعالجة',st.tk_proc.p50,'#4db8ff'],['النشر',st.tk_pub.p50,'#3dff9a'],['استعلام الصفحة (حتى 10 ث)',5,'#ff8a3d']];
+ const evSeg=[['انتظار الدورة',st.ev_wait.p50,'#7fa592'],['بناء الحدث',st.ev_proc.p50,'#4db8ff'],['النشر',st.ev_pub.p50,'#3dff9a'],['استعلام الصفحة (حتى 30 ث)',15,'#ff8a3d']];
+ const step=(n,t,tm,s)=>`<div class="s"><b>${n}</b><span class="tm">${tm}</span><small>${t}</small>${s?`<small style="color:var(--dim)">${s}</small>`:''}</div>`;
+ const sch=SCHED(P);
+ const runRows=Object.entries(T.runs||{}).map(([s,r])=>{const c=sch[s]||{};const late=c.every&&r.gap.p50>Math.max(c.every*1.5,c.every+8);return `<tr><td data-l="المسار"><b class="mono">${s}</b><div class="note" style="margin:0">${c.lane||''}</div></td><td data-l="المجدول">${c.every?everyAr(c.every):'—'}</td><td data-l="الفعلي (وسيط)" class="mono">${fmtS(r.gap.p50)}</td><td data-l="مدة الدورة" class="mono">${fmtS(r.dur.p50)} <small style="color:var(--mu)">p90 ${fmtS(r.dur.p90)}</small></td><td data-l="آخر تشغيل" class="mono">قبل ${fmtS(P.now-r.last0)}</td><td data-l="أخطاء">${r.fail?`<span class="chip r">${r.fail}</span>`:'<span class="chip g">0</span>'}${late?' <span class="chip y">أبطأ من المجدول</span>':''}</td></tr>`}).join('');
+ const hopRows=HOPS.map(([k,g,t,d,tg])=>{const x=hopStat(P,k);return `<tr><td data-l="المرحلة"><b>${t}</b><div class="note" style="margin:0">${g}${d?' · '+d:''}</div></td><td data-l="الوسيط" class="mono">${fmtS(x.p50)}</td><td data-l="p90" class="mono">${fmtS(x.p90)}</td><td data-l="الأعلى" class="mono">${fmtS(x.max)}</td><td data-l="الهدف" class="mono">${fmtS(tg)}</td><td data-l="الحالة">${k==='ev_rv'?'<span class="chip b">بعد النشر</span>':sdot(x.p90,tg)}</td></tr>`}).join('');
+ return header('زمن الوصول من المصدر إلى الشاشة','كم يستغرق كل منشور من لحظة نشره في القناة حتى يظهر على الموقع، مرحلةً مرحلة، مقيساً على منشورات حقيقية مرّت بالمنصة آخر '+T.hours+' ساعات.',act)+
+ `<div class="grid g4">
+  <div class="card kpi"><span class="lb">${ic('news',16)}المنشور ← شريط الأخبار</span><span class="v">${fmtS(tk.p50)}</span><span class="d">وسيط · p90 <b>${fmtS(tk.p90)}</b> · الأعلى ${fmtS(tk.max)}</span></div>
+  <div class="card kpi"><span class="lb">${ic('map',16)}المنشور ← الخريطة</span><span class="v">${fmtS(ev.p50)}</span><span class="d">وسيط · p90 <b>${fmtS(ev.p90)}</b> · الأعلى ${fmtS(ev.max)}</span></div>
+  <div class="card kpi"><span class="lb">${ic('clock',16)}الخريطة بعد الشريط</span><span class="v">${fmtS(g.p50)}</span><span class="d">وسيط · p90 <b>${fmtS(g.p90)}</b></span></div>
+  <div class="card kpi"><span class="lb">${ic('target',16)}منشورات قيست</span><span class="v">${T.n}</span><span class="d">${T.backfill} منشوراً قديماً (تعبئة تاريخية) استُبعدت من الأرقام</span></div>
+ </div>`+
+ card(`${ic('activity')}رحلة المنشور العاجل · الوسيط`,`<div class="chn">${step('1 · القناة','يُنشر المنشور','0 ث','المصدر')}${step('2 · الالتقاط','تبدأ الدورة التي تحمله',fmtS(st.tk_wait.p50),'قياس حي')}${step('3 · المعالجة','قواعد + قارئ آلي + دمج',fmtS(st.tk_proc.p50),'قياس حي')}${step('4 · النشر','يُنسخ لمجلد الموقع',fmtS(st.tk_pub.p50),'قياس حي')}${step('5 · الشاشة','تستعلم الصفحة','≤ 10 ث','تصميم الصفحة')}</div>`,null,'كل خطوة بزمنها الفعلي. الخطوتان 1 و2 يشملان تأخر القناة نفسها وانتظار الدورة.')+
+ `<div class="grid g2">`+
+ card(`${ic('news')}أين يذهب الوقت · شريط الأخبار`,stack(tkSeg),null,'الأرقام وسيط كل مرحلة')+
+ card(`${ic('map')}أين يذهب الوقت · الخريطة`,stack(evSeg)+`<div class="note">المراجعة الثانية تعمل بعد النشر ولا تؤخر الظهور: وسيطها ${fmtS(st.ev_rv.p50)}.</div>`,null,'الحدث يمرّ بدورة أحداث مستقلة بعد الخبر')+
+ `</div>`+
+ card(`${ic('clock')}تفصيل كل مرحلة مقابل الهدف`,`<div class="tw"><table class="stack"><thead><tr><th>المرحلة</th><th>وسيط</th><th>p90</th><th>الأعلى</th><th>الهدف</th><th>الحالة</th></tr></thead><tbody>${hopRows}</tbody></table></div><div class="note">الأهداف مقترحة (عاجل ≤ دقيقة إلى الموقع، الخريطة ≤ دقيقتين ونصف) وتُعدَّل بقرارك.</div>`)+
+ `<div class="grid c21">`+
+ card(`${ic('siren')}أبطأ المنشورات العاجلة`,`<div class="list">${(T.slow||[]).map(r=>`<button class="it" data-tr="${esc(r.k)}" style="width:100%;border:0;background:none;color:var(--tx);text-align:start"><div class="ic" style="border-color:rgba(255,201,61,.4);color:var(--yl)">${ic('clock',16)}</div><div class="tx"><b>${esc(r.h)}</b><small>${esc(r.s)} · شريط ${fmtS(r.d.tk_total)} · خريطة ${fmtS(r.d.ev_total)}</small>${mini(r.d)}</div></button>`).join('')||'<div class="empty">لا بيانات بعد</div>'}</div>`,['flow','trace','كل المنشورات'])+
+ card(`${ic('cpu')}ما الذي يمكن تسريعه`,`<div class="list">${[['sat','استعلام صفحة الأحداث','كل 30 ث الآن. تخفيضه إلى 10 ث يقصّر متوسط وصول الحدث للخريطة بنحو 10 ثوانٍ. مقترح بانتظار قرارك.'],['clock','انتظار الدورة','الجلب يتتابع بلا فاصل، فالانتظار الباقي سببه القناة نفسها.'],['brain','القارئ الآلي','لا يؤخر العاجل: العاجل يُكتب فوراً قبله.']].map(o=>`<div class="it"><div class="ic" style="border-color:var(--ln2);color:var(--ui)">${ic(o[0]==='sat'?'refresh':o[0]==='brain'?'brain':'clock',16)}</div><div class="tx"><b>${o[1]}</b><small>${o[2]}</small></div></div>`).join('')}</div>`)+
+ `</div>`+
+ card(`${ic('refresh')}دورات الجلب الفعلية مقابل المجدولة`,`<div class="tw"><table class="stack"><thead><tr><th>المسار</th><th>المجدول</th><th>الفعلي</th><th>مدة الدورة</th><th>آخر تشغيل</th><th>أخطاء</th></tr></thead><tbody>${runRows}</tbody></table></div>`,['sys','health','الخدمات'])+related()},
+trace(){const P=getP();if(!P)return NOPIPE('تتبّع المنشورات');const T=P.trace;
+ const rows=(T.rows||[]).map(r=>`<tr data-tr="${esc(r.k)}"><td data-l="المصدر"><span class="chip">${esc(r.s||'')}</span></td><td data-l="الخبر"><b style="font-weight:500">${esc(r.h||'')}</b>${r.u?' <span class="chip r">عاجل</span>':''}</td><td data-l="وقت المنشور" class="mono">${clk(r.t)}</td><td data-l="حتى الشريط" class="mono">${fmtS(r.d.tk_total)}</td><td data-l="حتى الخريطة" class="mono">${r.d.ev_total!=null?fmtS(r.d.ev_total):'<span class="chip">ليس حدثاً</span>'}</td><td data-l="التوزيع">${mini(r.d)}</td></tr>`).join('');
+ return header('تتبّع المنشورات','آخر المنشورات التي مرّت بالمنصة، وكل مرحلة مرّت بها وكم استغرقت. اضغط أي صف لترى رحلته كاملة.',srcChip())+
+ `<div class="tw"><table class="stack"><thead><tr><th>المصدر</th><th>الخبر</th><th>وقت المنشور</th><th>حتى الشريط</th><th>حتى الخريطة</th><th>أين ذهب الوقت</th></tr></thead><tbody>${rows}</tbody></table></div><div class="lgd"><span><i style="background:#7fa592"></i>انتظار الدورة</span><span><i style="background:#4db8ff"></i>المعالجة</span><span><i style="background:#3dff9a"></i>النشر</span></div>`+related()},
+arch(){return header('هيكلة المنصة','الخريطة الكاملة لما يحدث داخل المنصة: من أين تأتي البيانات، وبأي طبقات تمرّ، وما الذي يحرسها، وكيف تصل للزائر. كل صندوق هو جزء حقيقي من الكود.')+
+ `<div class="grid g3" style="margin-bottom:4px">${[['مهام تشغيل',ROOMS().reduce((a,[s])=>a+Object.keys(room(s).scripts).length,0),ROOMS().map(([s,n])=>esc(n)+' '+Object.keys(room(s).scripts).length).join(' · ')],['مرحلة لكل منشور','14','من القناة إلى شاشة الزائر'],['طبقات المنصة','9','مصادر ← التقاط ← حكم ← شريط ← أحداث ← تدقيق ← نشر ← عرض ← حماية']].map(x=>`<div class="card kpi"><span class="lb">${x[0]}</span><span class="v">${x[1]}</span><span class="d">${x[2]}</span></div>`).join('')}</div>`+
+ `<div style="display:grid;gap:6px">${ARCH.map((L,i)=>`<section class="lay"><h4><span class="no">${i+1}</span>${L[0]}</h4><p>${L[1]}</p><div class="grid g3">${L[2].map(n=>`<div class="nd"><b>${n[0]}</b><p>${n[1]}</p>${n[2]&&n[2].length?`<div class="mt">${n[2].map(c=>`<span class="chip mono" style="font-size:11px">${c}</span>`).join('')}</div>`:''}</div>`).join('')}</div></section>${i<ARCH.length-1?`<div class="dwn">${ic('chev',16).replace('<svg','<svg style="transform:rotate(-90deg)"')}</div>`:''}`).join('')}</div>`+
+ card(`${ic('clock')}رحلة المنشور خطوة بخطوة`,`<div class="tl">${STEPS.map((s,i)=>`<div class="e"><time>${s[0]}</time><i class="p" style="background:var(--${s[3]})"></i><div><b>${i+1}. ${s[1]}</b><small>${s[2]}</small></div></div>`).join('')}</div>`,null,'«قياس» يعني أن المنصة تسجّل هذا الزمن فعلياً لكل منشور، «تقدير» من تصميم الكود.')+
+ card(`${ic('box')}الملفات: من ينتجها ومن يقرؤها`,`<div class="tw"><table class="stack"><thead><tr><th>الملف</th><th>ينتجه</th><th>يقرؤه</th><th>تحديث الصفحة</th></tr></thead><tbody>${FILES.map(f=>`<tr><td data-l="الملف" class="mono">${f[0]}</td><td data-l="ينتجه">${f[1]}</td><td data-l="يقرؤه">${f[2]}</td><td data-l="التحديث" class="mono">${f[3]}</td></tr>`).join('')}</tbody></table></div>`)+related()}});
+const ARCH=[
+ ['مصادر البيانات','كل ما يدخل المنصة من الخارج. لا يظهر شيء للزائر قبل أن يمرّ بكل الطبقات التالية.',[
+  ['قنوات تيليجرام المعتمدة','صفحات القنوات العامة. المصادر المعتمدة فقط بطبقات ثقة، و«المصدر أونلاين» محظور نهائياً في المصدر وفي اللوحة.',['fetch_breaking','fetch_ticker','fetch_news','fetch_civil']],
+  ['حوادث بحرية UKMTO','بلاغات الاقتراب والاعتداء على السفن.',['fetch_ukmto · كل 5 د']],
+  ['الطيران والمطارات','مواقع الطائرات بميزانية اعتمادات شهرية، وحركة المطارات.',['fetch_flights · كل دقيقة','fetch_airports · كل 5 د']],
+  ['السفن','نظام التعريف الآلي AIS: يستمع نحو 75 ثانية في كل دورة.',['fetch_ais · كل 20 د','fetch_mst · كل 5 د']],
+  ['الأقمار والحرارة والإنترنت','مدارات الأقمار ومرورها، النقاط الحرارية، انقطاعات الإنترنت، صور GIBS.',['fetch_sats','fetch_fires','fetch_net','fetch_transits','fetch_gibs']],
+  ['الأساس الجغرافي','فهرس الأماكن: المعجم، Overture، OCHA، الطرق. يُبنى في مسار مستقل كي لا يؤخر الأخبار أبداً.',['build_geo_index','fetch_gazetteer','fetch_overture','fetch_ocha','fetch_roads']]]],
+ ['الالتقاط والتنظيف','أول ما يحدث لكل منشور بعد وصوله. الهدف: نص نظيف ومصدر مسموح.',[
+  ['تنزيل متوازٍ','كل القنوات معاً بخيوط متوازية وبمهلة؛ قناة بطيئة لا توقف البقية.',['مهلة تشغيل 60 ث']],
+  ['تنظيف النص','حذف الروابط والوسوم والتشكيل والتطويل وزخارف القناة، ودمج الفقرة الثانية إن كانت الأولى مجرد عنوان.',['clean','strip_decor']],
+  ['مرشّحات المصدر والمحتوى','حظر المصادر، الكلمات المحظورة، الإعلانات الترويجية، والحد الأدنى 6 كلمات. ما يُحجب يُحفظ بسببه ولا يُحذف بصمت.',['banned_sources','promo']],
+  ['مفتاح الموضوع','يمرّ ما يخص الميدان فقط، ويُستبعد الملخّص والموضوعات الخارجة.',['KEY','SKIP']]]],
+ ['الحكم على المحتوى','هل هو خبر؟ وهل هو عاجل؟ بالمعنى لا بعلامة القناة.',[
+  ['مصنّف النوع','خبر / تشويقي / رأي / تحقيق / قائمة / برنامج حواري. السؤال خارج الاقتباس تشويق. غير الخبر يُحجز مع سببه.',['content_type.classify']],
+  ['قرار «عاجل»','عاجل = حدث ميداني الآن (غارة، مسيّرة، اشتباك، بحر، دوي، لغم). التصريح والتحليل والتاريخ ليست عاجلاً.',['ticker_rules','URG_KINDS']],
+  ['القارئ الآلي (Haiku)','يقرأ فقط ما لم تحسمه القواعد، بالتوازي ومهلة 9 ث وحد 16 منشوراً للدورة. التصريح المنسوب لا يُرسل له. العاجل لا ينتظره أبداً.',['ticker_ai','claude-haiku-5-5']],
+  ['المحجوزات','كل محجوز يُحفظ 24 ساعة مع سببه، ويظهر في تقرير تيليجرام ويُحذف بزر 🗑.',['HELD','unmapped_report']]]],
+ ['الشريط · breaking.json','ما يراه الزائر في شريط الأخبار والعاجل.',[
+  ['دمج القصص','قصة واحدة لا تتكرر بتعدد القنوات، ويُحتفظ بأحدث 40.',['merge_stories']],
+  ['مكان الخبر','يُحسب من معجم الخريطة ويُخزَّن ليطير الخريطة إليه لحظة ظهور العاجل.',['ticker_place']],
+  ['الكتابة المبكرة','إذا ظهر عاجل وفي الدورة منشورات تنتظر القارئ الآلي، يُكتب الملف فوراً بدونها.',['early write']]]],
+ ['بناء الأحداث · events.json','تحويل الخبر إلى نقطة على الخريطة: نوع ومكان ودقة.',[
+  ['تحديد النوع','قواعد النوع، إضافة إلى أنواع تُدار من اللوحة.',['kind()','eventkinds.json']],
+  ['تحديد المكان','أماكن منسّقة ← فهرس الأماكن ← المنشآت والمعالم ← تحسين خارجي اختياري، مع تسجيل مستوى الدقة.',['resolve','places','facility']],
+  ['حراس المنطق','لا نقطة داخل أراضي المملكة، اتساق المحافظة مع النص، وجهة السيطرة.',['in_ksa','side_at']],
+  ['إعادة التحقق المستمر','كل دورة تعيد فحص كل حدث مخزّن بالقواعد الحالية: يُصحَّح أو يُسحب إن لم يعد صحيحاً.',['GV','FIXES']],
+  ['دمج الأحداث','تقارير عدة قنوات عن غارة واحدة تصير حدثاً واحداً بمصادر متعددة.',['merge']]]],
+ ['التدقيق والجودة','طبقات تقرأ ما نُشر وتصحّحه أو تبلّغ عنه.',[
+  ['القارئ الثاني','Haiku يعيد قراءة كل حدث جديد خلال نحو دقيقة. حالياً في وضع الظل: يقارن ولا يغيّر شيئاً إلى أن تقرر.',['review_events · كل 30 ث']],
+  ['فحص الدقة المستمر','يفحص كل ما على الخريطة بلا ذكاء اصطناعي، يسجّل المشكلات ويصلح ما يمكن آلياً.',['audit_map · كل دقيقة']],
+  ['فحص الاستدعاء','يقارن منشورات المصادر بما وصل للشريط والخريطة، ويبلّغ تيليجرام كل 10 دقائق عن «أخبار لم تُضف».',['recall_audit']],
+  ['طابور الأماكن','أسماء أماكن غير معروفة تُجمع للبحث والإضافة لاحقاً.',['placeq']]]],
+ ['النشر','من مجلد العمل الخاص إلى الموقع.',[
+  ['المشغّل','يشغّل كل مسار بفاصله، ويكتب في مجلد العمل الخاص ثم ينسخ للموقع فور تغيّر الملف.',['runner']],
+  ['فلتر الحذف','ما حُذف من تيليجرام يُستبعد من كل نسخة نشر فلا يعود مع الدورة التالية.',['takedown']],
+  ['ملفات خاصة','لا تُنشر أبداً: الاستهلاك، النتائج، التدقيق، تتبّع الأزمنة.',['PRIVATE']],
+  ['الخادم','Caddy يخدم ملفات JSON ثابتة: لا قاعدة بيانات ولا استعلام عند كل زيارة.',['Caddy']]]],
+ ['العرض عند الزائر','ما يحدث في الصفحة.',[
+  ['الاستعلام الدوري','الأخبار كل 10 ث، الأحداث كل 30 ث، الطيران والسفن كل دقيقة، الإنترنت كل 5 د.',['newsLoad','evLoad']],
+  ['العاجل الجديد','صوت + وميض + طيران الخريطة إلى مكان الخبر مع دوائر حمراء، وإن لم يُعرف مكانه تنتقل لعرض البلد.',['brkAlert','brkMap']],
+  ['الصوت وإشعارات الجوال','الصوت يبقى مفعّلاً حتى زر الكتم ويُوقَظ عند كل رجوع. إشعارات الجوال للعاجل والأحداث بحدّ في الساعة.',['sWake','webpush']]]],
+ ['الحوكمة والحماية','ما يجعل المنصة موثوقة ولو أخطأ كود جديد أو تعطّل مصدر.',[
+  ['بوابة النشر','كل نسخة تُختبر في نسخة نظيفة وإلا تُرجع للسليمة؛ حماية من تكرر الانهيار؛ إشعار تيليجرام عند كل نزول.',['gate']],
+  ['المراقب الصحي','يتابع تأخر المصادر وتعطل المسارات ويبلّغ تيليجرام.',['watchdog']],
+  ['مفاتيح الإيقاف','إيقاف أي مصدر أو كل المنصة؛ المصدر الموقوف يُفرَّغ ملفه فلا يُعرض شيء قديم.',['control.json']],
+  ['التقارير','يومي (الدقة وزمن الوصول)، كل 10 د (الشريط)، كل ساعة (الفحص).',['daily_report']]]]];
+const STEPS=[
+ ['0 ث','يُنشر في القناة','لحظة المنشور عند المصدر.','dim'],
+ ['≤ 12 ث','تلتقطه دورة الجلب','الجلب يتتابع بلا فاصل؛ الباقي سببه القناة. قياس: «انتظار الدورة».','ui'],
+ ['< 1 ث','تنظيف ومرشّحات','الروابط والزخارف والحظر والإعلانات.','ui'],
+ ['< 1 ث','مصنّف النوع وقرار العاجل','بالقواعد أولاً.','ui'],
+ ['≤ 9 ث','القارئ الآلي (إن لزم)','لما لم تحسمه القواعد فقط، والعاجل لا ينتظره. قياس ضمن «المعالجة».','bl'],
+ ['< 1 ث','دمج وكتابة breaking.json','قياس ضمن «المعالجة».','ui'],
+ ['< 1 ث','نسخ للموقع بعد فلتر الحذف','قياس: «النشر».','ui'],
+ ['≤ 10 ث','الصفحة تستعلم فيظهر في الشريط','صوت + وميض + طيران الخريطة للمكان. تقدير.','or'],
+ ['≈ 10 ث','دورة الأحداث تبني النوع والمكان','قياس: «بناء الحدث».','ui'],
+ ['< 1 ث','نسخ events.json للموقع','قياس.','ui'],
+ ['≤ 30 ث','الصفحة تستعلم فيظهر على الخريطة','تقدير من فاصل الاستعلام.','or'],
+ ['≈ 30 ث','القارئ الثاني يراجع الحدث','بعد النشر. قياس: «المراجعة».','yl'],
+ ['≤ 60 ث','فحص الدقة المستمر','يسجّل المشكلات ويصلح آلياً.','bl'],
+ ['10 د','فحص الاستدعاء','إن لم يصل منشور للشريط أو الخريطة يُبلَّغ تيليجرام.','yl']];
+const FILES=[
+ ['breaking.json','fetch_breaking','شريط الأخبار والعاجل','10 ث'],
+ ['events.json','fetch_events · review_events','الخريطة والأحداث','30 ث'],
+ ['civil.json','fetch_civil','إنذارات الدفاع المدني','حسب الصفحة'],
+ ['flights.json','fetch_flights','طبقة الطيران','60 ث'],
+ ['ships.json','fetch_ais · fetch_mst','طبقة السفن','60 ث'],
+ ['ukmto.json','fetch_ukmto','حوادث بحرية','3 د'],
+ ['net.json','fetch_net','الإنترنت','5 د'],
+ ['fires.json','fetch_fires','النقاط الحرارية','10 د'],
+ ['airports.json','fetch_airports','المطارات','10 د'],
+ ['site.json','runner (الإعدادات من اللوحة)','الصيانة والإعلان وبوابة الدخول','60 ث'],
+ ['pipeline.json','runner (تتبّع الأزمنة)','هذه اللوحة فقط · خاص','—']];
+function openTrace(k){const P=getP(),r=(P.trace.rows||[]).find(x=>x.k===k);if(!r)return;const st=r.st,t=r.t;
+ const ev=[['المنشور في القناة',t,'dim','لحظة النشر عند المصدر'],['بدأت الدورة التي التقطته',st.tk0,'ui','دورة الجلب'],['دخل شريط الأخبار',st.tk_out,'ui','اجتاز التنظيف والحكم وكُتب في الملف'],['نُشر ملف الشريط للموقع',st.tk_pub,'ui','يظهر للزائر عند استعلام الصفحة (≤ 10 ث)'],['بدأت دورة الأحداث',st.ev0,'bl','بناء النوع والمكان'],['كُتب الحدث',st.ev_out,'bl','نوع ومكان ودقة'],['راجعه القارئ الثاني',st.rv,'yl','بعد النشر'],['نُشر ملف الأحداث للموقع',st.ev_pub,'ui','تظهر النقطة عند استعلام الصفحة (≤ 30 ث)']].filter(x=>x[1]!=null).sort((x,y)=>x[1]-y[1]);
+ let prev=null;const body=`<div class="quote">${esc(r.h)}</div><div class="chips"><span class="chip">${esc(r.s||'')}</span>${r.u?'<span class="chip r">عاجل</span>':''}${r.ty?`<span class="chip">${esc(KN(r.ty).n)}</span>`:''}<span class="chip mono">${clk(t)}</span></div>
+ <div class="tl">${ev.map(e=>{const dt=prev==null?'':'+'+fmtS(e[1]-prev);const tot=e[1]-t;prev=e[1];return `<div class="e"><time>${clk(e[1])}</time><i class="p" style="background:var(--${e[2]})"></i><div><b>${e[0]}</b><small>${e[3]}${dt?' · '+dt+' عن السابقة':''}${tot>0?' · '+fmtS(tot)+' منذ المنشور':''}</small></div></div>`}).join('')}</div>
+ <div class="card" style="padding:12px"><b style="font-size:14px">الخلاصة</b><div class="sub" style="margin:0">إلى الشريط: <b>${fmtS(r.d.tk_total)}</b> · إلى الخريطة: <b>${r.d.ev_total!=null?fmtS(r.d.ev_total):'لا حدث'}</b>${r.d.tk_to_ev!=null?` · الخريطة بعد الشريط بـ <b>${fmtS(r.d.tk_to_ev)}</b>`:''}</div></div>`;
+ openDr('رحلة المنشور',body,`<button class="btn gh" data-a="close">إغلاق</button>${r.k.startsWith('http')?`<a class="btn" href="${esc(r.k)}" target="_blank" rel="noopener">${ic('ext')}المنشور الأصلي</a>`:''}`)}
+
+/* ---------- الأفعال: كل زر يمر على الخادم، ولا يوجد زر شكلي ---------- */
+const siteB=o=>({site:Object.assign({pin_on:SD.site?.pin_on!==false,show_on:SD.site?.show_on!==false,front_on:SD.site?.front_on!==false,banner:SD.site?.banner||{on:false,text:'',level:'info'}},o)});
+const saveCh=(L,ok)=>{const R=room();return save(R.slug==='yemen'?{channels:L}:{country_cfg:{slug:R.slug,channels:L,ban_phrases_extra:R.ban,reject_sources_extra:R.rej}},ok)};
+const saveF=(ban,rej,ok)=>{const R=room();return save(R.slug==='yemen'?{ban_phrases_extra:ban,reject_sources_extra:rej}:{country_cfg:{slug:R.slug,channels:R.channels,ban_phrases_extra:ban,reject_sources_extra:rej}},ok)};
+const MB=o=>({maintenance:Object.assign({on:false,title:'',message:'',eta:''},SD.maintenance||{},o)});
+const redraw=()=>{touched=true;const y=scrollY;render();scrollTo(0,y)};
+function upload(f,kind,cb){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST','/api/admin/upload?kind='+kind+'&name='+encodeURIComponent(f.name));x.setRequestHeader('X-RQ-Admin','1');x.upload.onprogress=e=>e.lengthComputable&&cb(e.loaded/e.total);x.onload=()=>{let j={};try{j=JSON.parse(x.responseText)}catch(_){}x.status===200?ok(j.file):no(new Error(j.error||'فشل الرفع'))};x.onerror=()=>no(new Error('انقطع الاتصال'));x.send(f)})}
+const A={
+ reload:()=>loadState(true).then(()=>toast('حُدّثت')),close:closeDr,
+ async logout(){try{await api2('logout',{})}catch(_){}clearInterval(POLL);showLogin('')},
+ mt_on(){const on=!!SD.maintenance?.on;if(!on&&!confirm('سيرى كل الزوار صفحة الصيانة بدل المنصة. متأكد؟'))return;return save(MB({on:!on}),on?'المنصة مفتوحة للزوار':'فُعّلت الصيانة')},
+ mt_on2(){return A.mt_on()},mtsave:()=>save(MB({title:V('mt_t'),message:V('mt_m'),eta:V('mt_e')}),'حُفظ النص'),
+ paused(){if(!SD.paused&&!confirm('يتوقف جلب الأخبار والبيانات في كل الغرف. متأكد؟'))return;return save({paused:!SD.paused},SD.paused?'عاد الجلب':'توقف الجلب')},
+ site(k){const on=SD.site?.[k]!==false;if(k==='pin_on'&&on&&!confirm('إيقاف الرمز يفتح المنصة للجميع فوراً. متأكد؟'))return;return save(siteB({[k]:!on}))},
+ bn_on(){const b=SD.site?.banner||{};return save(siteB({banner:{on:!b.on,text:V('bn_t')||b.text||'',level:V('bn_l')||b.level||'info'}}),b.on?'أُخفي الشريط':'ظهر الشريط')},
+ bnsave:()=>save(siteB({banner:{on:!!SD.site?.banner?.on,text:V('bn_t'),level:V('bn_l')}}),'حُفظ الإعلان'),
+ rv(k){const r={on:!!SD.review?.on,apply:!!SD.review?.apply,apply_kind:!!SD.review?.apply_kind};if(k!=='on'&&!r[k]&&!confirm('سيغيّر القارئ الثاني الأحداث على الخريطة بنفسه. متأكد؟'))return;r[k]=!r[k];return save({review:r})},
+ feed(k){const on=SD.effective_feeds?.[k]!==false&&!(k.startsWith('country.')&&!SD.effective_feeds?.[k]);if(k.startsWith('country.')&&on&&!confirm('إيقاف الغرفة يوقف جلب كل بياناتها. متأكد؟'))return;return save({feeds:{...(SD.overrides?.feeds||{}),[k]:!on}},on?'أُوقف':'شُغّل')},
+ ivsave(){const iv={...(SD.overrides?.intervals||{})};document.querySelectorAll('[data-iv]').forEach(i=>{const n=parseInt(i.value);const d=room().scripts[i.dataset.iv]?.every;if(n>0&&(n!==d||iv[i.dataset.iv]))iv[i.dataset.iv]=n});return save({intervals:iv},'حُفظت الفواصل')},
+ run:s=>action('runnow',s),clear(k){if(confirm('تفريغ بيانات هذا المصدر الآن؟ تعود مع الجلب التالي.'))return action('clear',k)},
+ ch(i){const L=clone(room().channels);L[i].enabled=L[i].enabled===false;return saveCh(L,L[i].enabled?'تعمل القناة':'أُوقفت القناة')},
+ chb(i){const L=clone(room().channels);L[i].breaking_only=!L[i].breaking_only;return saveCh(L)},
+ chdel(i){const L=clone(room().channels);if(!confirm('حذف «'+L[i].name+'» من غرفة '+room().name+'؟'))return;L[i].enabled=false;const keep=Object.assign({},SD.front?.approved?.shared,SD.front?.approved?.lebanon);if(keep[L[i].ch.toLowerCase()])return saveCh(L,'أُوقفت القناة (من القائمة الأساسية، فتبقى موقوفة هنا)');L.splice(i,1);return saveCh(L,'حُذفت القناة')},
+ chadd(){const ch=V('sa_ch').replace(/^@|^https?:\/\/t\.me\/(s\/)?/g,''),name=V('sa_nm');if(!/^\w{4,64}$/.test(ch)||!name)return toast('اكتب معرّف القناة والاسم',1);const L=clone(room().channels);if(L.some(c=>c.ch.toLowerCase()===ch.toLowerCase()))return toast('القناة موجودة',1);if(!confirm('اعتماد «'+name+'» مصدراً لأخبار '+room().name+'؟'))return;L.push({ch,name,tier:2,breaking_only:false,enabled:true});return saveCh(L,'أُضيفت القناة')},
+ fadd(k){const v=V('f_'+k),R=room();if(!v)return;const w=[...(k==='ban'?R.ban:R.rej),v];return saveF(k==='ban'?w:R.ban,k==='rej'?w:R.rej,'أُضيفت')},
+ fdel(k,i){const R=room(),f=L=>L.filter((_,j)=>j!=i);return saveF(k==='ban'?f(R.ban):R.ban,k==='rej'?f(R.rej):R.rej,'حُذفت')},
+ evsave:id=>action('ev_edit',{slug:S.room,id,type:V('ee_t'),place:V('ee_p'),lat:V('ee_la'),lon:V('ee_lo')}).then(r=>r&&closeDr()),
+ unedit:(s,id)=>action('ev_unedit',{slug:s,id}).then(r=>r&&closeDr()),
+ hide(...x){const u=x.join(':')||V('hd_u');if(!u)return toast('اكتب الرابط',1);if(!confirm('حذف هذا الخبر من الموقع؟ يمكن التراجع.'))return;return action('takedown',u).then(r=>r&&closeDr())},
+ unhide:(...x)=>action('untakedown',x.join(':')),
+ kadd(){const K=DR.kinds;let n=1;while(K.some(x=>x.key==='k'+n))n++;K.unshift({key:'k'+n,name:'نوع جديد',desc:'',color:'#38bdf8',shape:'ci',glyph:Object.values(GL)[0],rx:'',need:'',not:'',on:true});redraw()},
+ kdel(i){if(confirm('حذف هذا النوع؟ يُطبَّق عند الحفظ.')){DR.kinds.splice(i,1);redraw()}},kon(i){DR.kinds[i].on=!DR.kinds[i].on;redraw()},
+ ksave:()=>post('kinds',{kinds:DR.kinds,...(S.room==='yemen'?{}:{country:S.room})},'حُفظت الأنواع'),
+ ladd(k){DR[k].unshift({n:'',...(k==='roads'?{st:'closed'}:{}),lat:'',lon:'',d:new Date().toLocaleDateString('en-CA',TZ),s:'',u:'',until:''});redraw()},ldel(k,i){DR[k].splice(i,1);redraw()},
+ lsave:k=>save({[k==='occ'?'lebanon_occ':'lebanon_roads']:DR[k]}),
+ pc(k){const c=clone(SD.push?.cfg||{});c[k]=!c[k];return action('push_cfg',{cfg:c})},pch(){return action('push_cfg',{cfg:{...SD.push.cfg,per_hour:+V('pc_h')}})},
+ pk(k){const all=(SD.push.kinds||[]).map(x=>x[0]);let c=SD.push.cfg.kinds?.length?[...SD.push.cfg.kinds]:all.slice();c=c.includes(k)?c.filter(x=>x!==k):[...c,k];if(!c.length)return toast('لازم يبقى نوع واحد، أو أوقف «كل حدث جديد»',1);return action('push_cfg',{cfg:{...SD.push.cfg,kinds:c.length>=all.length?[]:c}})},
+ pushtest:()=>action('push_test'),pushrm(x){if(confirm('إزالة هذا الجهاز من الإشعارات؟'))return action('push_remove',x)},
+ async pushpair(){try{const r=await api2('action',{action:'push_pair'});openDr('ربط جوال',`<div class="quote mono" style="text-align:center;font-size:30px;letter-spacing:4px">${esc(r.code)}</div><div class="note">صالح ${Math.round(r.ttl/60)} دقائق ولمرة واحدة. في الجوال: افتح المنصة من أيقونتها على الشاشة الرئيسية، ثم الجرس، ثم اكتب الرمز.</div>`,btn('close','إغلاق','','gh'))}catch(e){toast(e.message,1)}},
+ gnew:()=>codeForm(),gedit:id=>codeForm(SD.gate.codes.find(c=>c.id===id)),
+ ggen(){const a='23456789abcdefghjkmnpqrstuvwxyz',r=crypto.getRandomValues(new Uint8Array(6));$('#g_c').value=[...r].map(x=>a[x%a.length]).join('')},
+ async gsave(id){const r=await action(id?'gate_edit':'gate_add',{id,name:V('g_n'),code:V('g_c'),until:V('g_u')});if(r){if(id)delete SHOWN[id];closeDr();render()}},
+ gon:id=>action('gate_on',{id,on:!SD.gate.codes.find(c=>c.id===id).on}),
+ gdel(id){if(confirm('حذف رمز «'+SD.gate.codes.find(c=>c.id===id).name+'»؟ لن يدخل به أحد بعد الآن.'))return action('gate_del',{id})},
+ async gshow(id){if(SHOWN[id]){delete SHOWN[id];return render()}try{SHOWN[id]=(await api2('action',{action:'gate_reveal',id})).code;render()}catch(e){toast(e.message,1)}},
+ async gcopy(id){try{await navigator.clipboard.writeText(SHOWN[id]);toast('نُسخ الرمز')}catch(_){toast('تعذّر النسخ، انسخه يدوياً',1)}},
+ glog(id){S.cf=id;go('site','entries')},
+ shs(k){DR.show.settings[k]=!DR.show.settings[k];redraw()},shi(i){const x=DR.show.items[i];x.enabled=x.enabled===false;redraw()},
+ shday(i){i=+i;const s=DR.show.settings;s.days=(s.days||[]).includes(i)?s.days.filter(x=>x!==i):[...(s.days||[]),i].sort();redraw()},
+ shmv(i,d){const L=DR.show.items,j=+i+ +d;if(j>=0&&j<L.length){[L[i],L[j]]=[L[j],L[i]];redraw()}},
+ shdel(i){if(confirm('يُحذف الفيديو من الخادم نهائياً عند الحفظ. متأكد؟')){DR.show.items.splice(i,1);redraw()}},
+ shsave:()=>post('show',DR.show,'حُفظ العرض'),shup:()=>$('#sh_f').click(),shmus:()=>$('#sh_m').click(),
+ pull:()=>action('pull'),async restart(){if(!confirm('إعادة تشغيل الخدمة؟ تتوقف ثوانٍ ثم تعود.'))return;try{const r=await api2('action',{action:'restart'});toast(r.msg)}catch(e){toast(e.message,1)}},
+ restore(h){if(confirm('استعادة هذه الإعدادات بدل الحالية؟'))return action('restore',h)},reset(){if(confirm('يعيد كل إعدادات اللوحة لأصلها: القنوات والفلاتر والفواصل، ويطفئ أي غرفة شغّلتها من اللوحة (مثل لبنان) حتى تشغّلها من جديد. متأكد؟'))return action('reset')},
+ bgsave:()=>save({budget:{fr24_monthly_credits:+V('bg_n')||0}}),piperun:()=>pipeLoad()
+};
+document.addEventListener('click',ev=>{const t=ev.target.closest('[data-a],[data-go],[data-sec],[data-room],[data-menu],[data-kf],[data-cf],[data-vp],[data-tr],[data-ev],[data-pi]');if(!t||ev.target.closest('a[href]')&&!t.matches('[data-a]'))return;const d=t.dataset;
+ if(d.a!=null){const [n,...x]=d.a.split(':');const r=A[n]?.(...x);if(r&&r.then&&t.tagName==='BUTTON'){t.disabled=true;r.finally(()=>{t.disabled=false})}return}
+ if(d.room){const r=d.room,to=d.to;if(to){S.room=r;try{localStorage.setItem('rq_adm_room',r)}catch(_){}const[s,p]=to.split(':');return go(s,p)}return setRoom(r)}
+ if(d.go){const[s,p]=d.go.split(':');return go(s,p)}
+ if(d.sec)return go(d.sec);
+ if(d.menu){$('#sb').classList.add('on');$('#scrim').classList.add('on');return}
+ if(d.kf){S.kf=d.kf;return render()}if(d.cf){S.cf=d.cf;return render()}if(d.vp!=null){S.vp=d.vp;return render()}
+ if(d.tr)return openTrace(d.tr);if(d.ev)return inspect(d.ev);if(d.pi!=null)return palPick(+d.pi)});
+document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+ if(d.tier!=null){const L=clone(room().channels);L[d.tier].tier=+t.value;return saveCh(L)}
+ if(d.glyph!=null&&t.value){DR.kinds[d.glyph].glyph=GL[t.value];return redraw()}
+ if(d.shpl!=null){const it=DR.show.items[d.shpl],p=PLACES[t.value];it.place=t.value;it.lat=p?p[0]:t.value?it.lat:null;it.lon=p?p[1]:t.value?it.lon:null;touched=true}
+ if(t.id==='sh_f'&&t.files[0]){const f=t.files[0],p=$('#sh_p');p.innerHTML='<div class="card"><div class="bar"><span>رفع</span><span class="t"><i id="sh_i" style="width:0;background:var(--ui)"></i></span><span class="n" id="sh_n">0%</span></div></div>';try{const du=await new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.onloadedmetadata=()=>r(v.duration||0);v.onerror=()=>r(0);v.src=URL.createObjectURL(f)});const n=await upload(f,'video',q=>{const a=$('#sh_i');if(a){a.style.width=q*100+'%';$('#sh_n').textContent=Math.round(q*100)+'%'}});PREV['show/'+n]=URL.createObjectURL(f);DR.show.items.unshift({id:'n'+Date.now(),enabled:true,place:'',lat:null,lon:null,date:new Date().toLocaleDateString('ar',{day:'numeric',month:'long',year:'numeric'}),src:'القوات المشتركة للتحالف',title:'',video:'show/'+n,dur:Math.round(du*10)/10,from:'',until:''});redraw();toast('رُفع الفيديو. أكمل بياناته ثم احفظ')}catch(x){toast(x.message,1);p.innerHTML=''}}
+ if(t.id==='sh_m'&&t.files[0]){try{await upload(t.files[0],'music',()=>0);toast('استُبدلت الموسيقى')}catch(x){toast(x.message,1)}}});
+document.addEventListener('input',e=>{const i=e.target.dataset?.try;if(i==null)return;const k=DR.kinds[i],x=e.target.value;let m=false;try{m=!!x&&!!k.rx&&new RegExp(k.rx).test(x)&&(!k.need||new RegExp(k.need).test(x))&&!(k.not&&new RegExp(k.not).test(x))}catch(_){}const r=$('#try'+i);r.textContent=m?'يطابق':'لا يطابق';r.className='chip '+(m?'g':'')});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&/^f_/.test(e.target.id||''))A.fadd(e.target.id.slice(2))});
+
+/* ---------- البحث ---------- */
+let PI=[],pa=0;
+const palItems=()=>[...NAV.flatMap(s=>s.pages.filter(p=>!p[2]||p[2]===S.room).map(p=>({g:'الصفحات',t:p[1],d:s.n,i:s.i,f:()=>go(s.k,p[0])}))),...ROOMS().map(([k,n])=>({g:'الغرف',t:n,d:'غرفة',i:'map',f:()=>{S.room=k;go('map','events')}})),...((SD.gate||{}).codes||[]).map(c=>({g:'رموز الدخول',t:c.name,d:'رمز دخول',i:'key',f:()=>go('site','gate')})),...ROOMS().flatMap(([k])=>room(k).events.slice(0,60).map(e=>({g:'الأحداث',t:e.title,d:rname(k)+' · '+(e.place||''),i:'pin',f:()=>{S.room=k;go('map','events');inspect(String(e.id))}})))];
+function palRender(){const q=$('#pq').value.trim(),all=palItems();PI=(q?all.filter(x=>(x.t+' '+x.d).includes(q)):all.filter(x=>x.g!=='الأحداث')).slice(0,50);pa=Math.min(pa,Math.max(0,PI.length-1));let g='';$('#pr').innerHTML=PI.map((x,i)=>{const h=x.g!==g?`<h4>${x.g}</h4>`:'';g=x.g;return h+`<button class="po ${i===pa?'on':''}" data-pi="${i}">${ic(x.i,16)}<span>${esc((x.t||'').slice(0,80))}</span><small>${esc(x.d)}</small></button>`}).join('')||'<div class="empty">لا نتائج</div>'}
+function palOpen(){$('#pal').hidden=false;$('#pq').value='';pa=0;palRender();setTimeout(()=>$('#pq').focus(),10)}
+function palPick(i){const x=PI[i];$('#pal').hidden=true;if(x)x.f()}
+$('#srch').onclick=palOpen;$('#pq').oninput=()=>{pa=0;palRender()};$('#pal').onclick=e=>{if(e.target.id==='pal')$('#pal').hidden=true};
+$('#scrim').onclick=()=>{closeDr();closeSb()};$('#drx').onclick=closeDr;$('#menu').onclick=()=>{$('#sb').classList.add('on');$('#scrim').classList.add('on')};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();return palOpen()}if(!$('#pal').hidden){if(e.key==='Escape')$('#pal').hidden=true;else if(e.key==='ArrowDown'){pa=Math.min(PI.length-1,pa+1);palRender()}else if(e.key==='ArrowUp'){pa=Math.max(0,pa-1);palRender()}else if(e.key==='Enter')palPick(pa);return}if(e.key==='Escape'){closeDr();closeSb()}});
+
+/* ---------- الدخول والتحديث ---------- */
+function ensureLogin(){let o=$('#lg');if(o)return o;o=document.createElement('div');o.id='lg';o.style.cssText='position:fixed;inset:0;z-index:99;background:#05110c;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px';o.innerHTML='<div style="max-width:340px"><div style="font-size:28px;font-weight:800;letter-spacing:2px;color:#3dff9a">RQBAN</div><h2 style="margin:10px 0 4px">لوحة التحكم</h2><p style="color:#7fa592;font-size:14px">الدخول بحساب جوجل المصرّح له فقط.</p><div id="gb" style="display:flex;justify-content:center;margin:18px 0"></div><p id="le" style="color:#ffb4c0;font-size:13px"></p></div>';document.body.append(o);return o}
+async function showLogin(msg,cfg){const o=ensureLogin();o.hidden=false;$('#le').textContent=msg||'';if(!cfg){try{cfg=await api2('config')}catch(_){$('#le').textContent='تعذّر الاتصال بالخادم';return}}
+ if(!cfg.configured){$('#le').textContent='تسجيل الدخول غير مُعدّ على الخادم';return}
+ const init=()=>{google.accounts.id.initialize({client_id:cfg.client_id,callback:async r=>{try{await api2('login',{credential:r.credential});await loadState(true);startPoll()}catch(e){$('#le').textContent=e.message}}});google.accounts.id.renderButton($('#gb'),{theme:'filled_black',size:'large',text:'signin_with',shape:'pill'})};
+ if(window.google&&google.accounts)return init();const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=init;s.onerror=()=>{$('#le').textContent='تعذّر تحميل دخول جوجل'};document.head.append(s)}
+function startPoll(){clearInterval(POLL);POLL=setInterval(async()=>{if(document.hidden)return;try{await loadState();if(['pipeline','trace'].includes(S.page))pipeLoad()}catch(e){if(e.code===401||e.code===403){clearInterval(POLL);showLogin('انتهت الجلسة')}}},20000)}
+addEventListener('beforeunload',e=>{if(touched)e.preventDefault()});
+const fromHash=()=>{const s=secOf(location.hash.slice(1));if(s){S.sec=s.k;S.page=location.hash.slice(1)}};
+addEventListener('hashchange',()=>{const p=location.hash.slice(1),s=secOf(p);if(s&&p!==S.page)go(s.k,p)});
+fromHash();
+(async()=>{ensureLogin();try{const cfg=await api2('config');try{await loadState(true);startPoll();if(['pipeline','trace'].includes(S.page))pipeLoad()}catch(e){if(!e.code)console.error(e);showLogin(e.code===401||e.code===403?'':e.message,cfg)}}catch(_){showLogin('تعذّر الاتصال بالخادم')}})();
+}
 </script>
 </body>
 </html>
