@@ -111,8 +111,11 @@ try:
         json.dump({"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "items": _early, "promo": PROMO, "held": HELD}, open(OUT + ".tmp", "w", encoding="utf-8"), ensure_ascii=False, indent=1); os.replace(OUT + ".tmp", OUT)
     if ticker_ai.judge("palestine", [(x["h"], x.get("s", "")) for x in _ask], AIC): ticker_ai.save(AIC)
 except Exception as _e: print("ticker AI failed:", type(_e).__name__)
+if ok: ticker_ai.release(HELD, by, {c[0] for c in CH.values()})
 for _pid, _x in list(by.items()):
     _v = ticker_ai.verdict(AIC, _x["h"])
+    if ticker_ai.statement(_v, _x["h"]): _x["st"] = 1; _x["u"] = 0; _x.pop("q", None); continue   # a top official's words: ordinary news, never urgent, never on the map
+    if _v: _x.pop("st", None)
     if _v and _v.get("c") != "news":
         hold(HELD, _x["h"], _x.get("s"), _x.get("t"), _x.get("url"), "ai:" + _v["c"], "القارئ الآلي: " + (_v.get("why") or ticker_ai.LABEL_AR.get(_v["c"], ""))); del by[_pid]; continue
     if _v and _v.get("u") and _x.get("tr", 9) <= 2: _x["u"] = 1

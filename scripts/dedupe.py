@@ -144,7 +144,7 @@ def merge_stories(items, places=frozenset(), hours=12):
     the other outlets that carried the story are listed in survivor['also']."""
     out = []
     for g in cluster(items, places=places, hours=hours):
-        best = min(g, key=lambda x: (x.get("tr", 2), x["t"]))
+        best = min(g, key=lambda x: (bool(x.get("st")), x.get("tr", 2), x["t"]))   # an incident is never hidden behind a statement about it
         also = [x["s"] for x in g if x is not best and x.get("s") and x["s"] != best.get("s")]
         if best.get("also") or also:
             best = dict(best); best["also"] = sorted(set(also + list(best.get("also") or [])) - {best.get("s")})

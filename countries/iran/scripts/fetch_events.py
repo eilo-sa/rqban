@@ -100,7 +100,7 @@ def build(items, now):
 
 def main():
     now = datetime.now(timezone.utc)
-    try: items = json.load(open("breaking.json", encoding="utf-8")).get("items", [])
+    try: items = [x for x in json.load(open("breaking.json", encoding="utf-8")).get("items", []) if not x.get("st")]
     except Exception: items = []
     try: old = json.load(open("events.json", encoding="utf-8")).get("items", [])
     except Exception: old = []

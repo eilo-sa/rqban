@@ -42,4 +42,22 @@ chk("cached: never read twice", not calls)
 os.environ.pop("ANTHROPIC_API_KEY", None)
 chk("no key: off, nothing read, no error", T.judge("yemen", [("أي خبر", "x")], {}) == 0)
 T.save(C); chk("cache saved and reloaded", T.verdict(T.load(), "اتصال بين سلام وعون")["c"] == "news")
+# top officials' statements are ordinary news in every room (owner, 2 Jan 2027)
+for h in ["الرئيس عون: لن نسمح بأن تكون مصلحة الوطن رهينة أي مغامرة", "سلام يحذر من زج لبنان مجددا في الحرب: دفعنا أثمانا غالية", "مع تجدد الحرب على إيران.. سلام يحذر من زج لبنان بالصراع",
+          "دعا الرئيس اللبناني جوزاف عون اليوم السبت اللبنانيين إلى عدم توريط لبنان", "بزشكيان يتوعد برد قاس على الهجوم", "البيت الأبيض: معلوماتنا الاستخبارية تشير", "الخارجية السعودية: المملكة تدعو لتجنيب المنطقة",
+          "السعودية تعرب عن قلقها البالغ من التصعيد", "وزير الدفاع الإسرائيلي: أمامنا أيام مليئة بالتحديات", "رئيس الأركان الإسرائيلي: نحن على أهبة الاستعداد", "رئيس مجلس السيادة السوداني: آثرنا عدم الرد",
+          "عضو مجلس القيادة الرئاسي الفريق الركن محمود الصبيحي: تحرير تعز مدخل", "الرئيس العليمي: المعركة مستمرة", "رئيس الوزراء العراقي: لن نقبل أن تكون أراضينا هدفا"]: chk("official shown: " + h, T.official(h))
+for h in ["حميدتي: لا قوات لنا في إثيوبيا", "قائد الدعم السريع: نرفض استقدام جيش البرهان مقاتلين", "وزير الدفاع الحوثي: سنرد", "رئيس حكومة الحوثيين: لن نتراجع", "الحرس الثوري الإيراني: قواتنا ستلقن العدو درسا",
+          "مخزومي: لن نقبل بأن يزج لبنان مجددا", "القائمة المشتركة بالكنيست: نطالب حكومة آيزنكوت بوقف العدوان", "مسؤول أميركي رفيع: إذا كان خامنئي داخل المبنى فقد قتل", "مستشار الرئيس عون: الوضع صعب", "وزير الدفاع السابق: أخطأنا",
+          "مصادر مقربة من الرئيس عون: لا قرار", "حزب الله يهاجم الرئيس عون: خان الأمانة", "سلام على لبنان: قصيدة جديدة"]: chk("not an official: " + h, not T.official(h))
+H = [{"h": "الرئيس عون: حماية لبنان مسؤولية الجميع", "s": "LBCI", "t": "2027-01-02T08:03:32Z", "url": "https://t.me/LBCI_NEWS/12", "c": "ai:stance"}, {"h": "مخزومي: لن نقبل", "s": "LBCI", "t": "2027-01-02T06:12:15Z", "url": "https://t.me/LBCI_NEWS/9", "c": "ai:stance"},
+     {"h": "عون: لن نسمح بأن يكون لبنان رهينة", "s": "مصدر محذوف", "t": "2027-01-02T07:29:02Z", "url": "https://t.me/x/5", "c": "ai:stance"}]
+B = {}; n = T.release(H, B, {"LBCI"})
+chk("withheld statements come back once, only from approved sources", n == 1 and list(B) == ["LBCI_NEWS/12"] and len(H) == 1)
+chk("never urgent, marked as a statement", B["LBCI_NEWS/12"]["u"] == 0 and B["LBCI_NEWS/12"]["st"] == 1)
+chk("other classes stay withheld", not T.statement({"c": "opinion"}, "الرئيس عون: كذا") and T.statement({"c": "stance"}, "الرئيس عون: كذا"))
+import glob
+_R = _o.path.dirname(_o.path.dirname(_o.path.abspath(T.__file__)))
+for p in [_R + "/scripts/fetch_breaking.py"] + glob.glob(_R + "/countries/*/scripts/fetch_breaking.py"): chk("statements shown in " + p[len(_R):], "ticker_ai.statement(_v" in open(p, encoding="utf-8").read())
+for p in [_R + "/scripts/fetch_events.py"] + glob.glob(_R + "/countries/*/scripts/fetch_events.py"): chk("statements never on the map: " + p[len(_R):], 'if not x.get("st")' in open(p, encoding="utf-8").read())
 print("ticker AI checks: ok", ok, "fail", bad); sys.exit(1 if bad else 0)

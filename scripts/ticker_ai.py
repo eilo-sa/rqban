@@ -135,3 +135,54 @@ def judge(country, posts, C, asker=None):
 def verdict(C, h):
     """-> cached verdict dict or None"""
     return C.get(key(h))
+
+# ---- statements of the top officials (owner, 2 Jan 2027: «انشر تصريحات كبار المسؤولين في كل الغرف كخبر عادي») ----
+# head of state, head of government, defence and foreign ministers (and what their office / ministry says), army chief.
+# Shown as ordinary news: never urgent, never a point on the map (x["st"] = 1; fetch_events skips it). Militia leaders are not officials.
+_AD = r"(?:ال)?[\u0621-\u064A]{3,14}"
+_OFF = (r"رئيس\s+(?:ال)?(?:جمهورية|حكومة|وزراء)|رئيس\s+وزراء|رئيس\s+مجلس\s+(?:الوزراء|السيادة|القيادة)|عضو\s+مجلس\s+القيادة\s+الرئاسي|ولي\s+العهد|خادم\s+الحرمين|الملك\s+[\u0621-\u064A]+|أمير\s+(?:دولة\s+)?(?:قطر|الكويت)|سلطان\s+عمان"
+        r"|الرئيس\s+(?:ال)?(?:" + r"لبناني|يمني|سوداني|عراقي|إيراني|ايراني|فلسطيني|إسرائيلي|أميركي|أمريكي|مصري|سوري|فرنسي|روسي|تركي|إماراتي|صيني|أوكراني|إريتري|عون|سلام|بزشكيان|السيسي|البرهان|العليمي|ترمب|ترامب|ماكرون|بوتين|أردوغان|الشرع|عباس|نواف|جوزاف|جوزيف|عبد|محمود|رشاد|دونالد|مسعود)"
+        r"|المرشد\s+الإيراني|البيت\s+الأبيض|الكرملين|الرئاسة\s+" + _AD +
+        r"|(?:وزير|وزيرة|وزارة)\s+(?:ال)?(?:دفاع|خارجية|حرب)(?:\s+" + _AD + r")?|(?:الدفاع|الخارجية)\s+(?:السعودية|اليمنية|السودانية|العراقية|اللبنانية|الإيرانية|الإسرائيلية|الأمريكية|الأميركية|القطرية|الكويتية|الإماراتية|البحرينية|الأردنية|العمانية|المصرية|الفلسطينية|السورية|التركية|الفرنسية|الروسية|الإثيوبية)"
+        r"|رئيس\s+(?:هيئة\s+)?(?:ال)?أركان|قائد\s+الجيش|القائد\s+العام\s+للجيش"
+        r"|ترمب|ترامب|بزشكيان|عراقجي|السيسي|البرهان|العليمي|آيزنكوت|أيزنكوت|(?:آبي|أبي)\s+أحمد|نواف\s+سلام|جوزاف\s+عون|جوزيف\s+عون")
+_SHORT = r"عون|سلام"      # the surname alone: only as the speaker
+_SAY = (r"(?:ي|ت)(?:دعو|حذر|توعد|ؤكد|قول|كشف|هاجم|عتبر|طالب|شدد|رفض|نفي|دين|علن|هدد|رى|عرب|ندد|رحب|وجه|عد|لوح|صف)|دعا|دعت|أكد|أكدت|قال|قالت|حذر|حذرت|شدد|أعلن|أعلنت|طالب|طالبت|رفض|اعتبر|أعرب|أعربت|ندد|رحب|هدد|توعد")
+_B, _E = r"(?<![\u0621-\u064A])", r"(?![\u0621-\u064A])"
+_LEAD = re.compile(r"^\W*(?:عاجل\W+)?(?:(?:" + _SAY + r")\s+)?و?(?:" + _OFF + "|" + _SHORT + r")" + _E)
+_ANY = re.compile(_B + r"(?:" + _OFF + r")" + _E)
+_VERB = re.compile(_B + r"(?:" + _SAY + r")" + _E)
+_KSA = re.compile(r"^\W*(?:السعودية|المملكة)(?:\s*:|\s+(?:" + _SAY + r")" + _E + r")")
+_NOTOFF = re.compile(r"حوثي|ميليشي|مليشي|الدعم السريع|حميدتي|تأسيس|السابق|الأسبق|سابق[اً]?" + _E + r"|(?<![\u0621-\u064A])(?:نائب|مستشار|مساعد|مسؤول|مصدر|مصادر|محلل|خبير|مقرب|مرشح|نجل|شقيق|زوجة|مبعوث|عضو(?! مجلس القيادة))" + _E)
+def official(h):
+    """is this headline a statement BY a top official? (not one about him, not an unnamed source, not a militia)"""
+    h = re.sub(r"[\u064B-\u0652\u0670\u0640\u200e\u200f]", "", h or "").strip(); i = h.find(":")
+    if _KSA.search(h): return True
+    if 0 < i <= 95:
+        who = h[:i]
+        if _NOTOFF.search(who): return False
+        # «سلام يدعو لتحييد لبنان: …» / «رئيس الوزراء العراقي: …» / «القناة 12 عن وزير الدفاع: …»
+        m = _LEAD.search(who)
+        if m and (not re.match(r"^\W*(?:" + _SHORT + r")" + _E, who) or not who[m.end():].strip() or _VERB.search(who[m.end():])): return True
+        m = _ANY.search(who)
+        return bool(m and (re.search(r"(?:^|\s)(?:عن|باسم|بلسان)\s+$", who[:m.start()]) or not who[:m.start()].strip() or re.match(r"\s*(?:[\u0621-\u064A]+\s*){0,3}$", who[m.end():]) and not _VERB.search(who[:m.start()])))
+    seg = h[:110]
+    if _NOTOFF.search(seg[:45]): return False
+    m = _LEAD.search(seg)
+    if m: return bool(_VERB.search(seg[:m.end()]) or re.match(r"(?:\s+\S+){0,5}?\s+(?:" + _SAY + r")" + _E, seg[m.end():]) or re.match(r"\s*[—–-]", seg[m.end():]) or re.match(r"(?:\s+\S+){1,3}\s*[—–]", seg[m.end():]))
+    # «مع تجدد الحرب على إيران.. سلام يحذر من …»: the speaker opens the second half
+    p = re.split(r"\.\.+|…", h, maxsplit=1)
+    return len(p) > 1 and len(p[0]) < 70 and bool(re.match(r"\s*و?(?:" + _OFF + "|" + _SHORT + r")\s+(?:\S+\s+){0,2}?(?:" + _SAY + r")" + _E, p[1]))
+def statement(v, h):
+    """a verdict «stance» on a top official's words: shown as ordinary news"""
+    return bool(v and v.get("c") == "stance" and official(h))
+def release(held, by, names):
+    """statements withheld before the owner's decision go back to the ticker, once; `held` is cleaned in place"""
+    have = {re.sub(r"\W", "", x.get("h", ""))[:50] for x in by.values()}; n = 0
+    for x in list(held):
+        if x.get("c") != "ai:stance" or not official(x.get("h")): continue
+        held.remove(x); k = re.sub(r"\W", "", x.get("h", ""))[:50]; m = re.search(r"t\.me/(?:s/)?(\w+)/(\d+)", x.get("url") or "")
+        if not m or not x.get("t") or x.get("s") not in names or k in have: continue
+        pid = m.group(1) + "/" + m.group(2); have.add(k); n += 1
+        by[pid] = {"id": hashlib.sha1(pid.encode()).hexdigest()[:12], "t": x["t"], "s": x["s"], "h": x["h"], "url": "https://t.me/" + pid, "tr": next((y.get("tr") for y in by.values() if y.get("s") == x["s"]), 1), "u": 0, "tg": 1, "st": 1}
+    return n

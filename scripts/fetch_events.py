@@ -1180,7 +1180,7 @@ def main():
     now = datetime.now(timezone.utc)
     src = []
     for f in ("news.json", "breaking.json"):
-        try: src += json.load(open(f, encoding="utf-8")).get("items", [])
+        try: src += [x for x in json.load(open(f, encoding="utf-8")).get("items", []) if not x.get("st")]
         except Exception as e: print("no", f, e)
     try: old = json.load(open(OUT, encoding="utf-8")).get("items", [])
     except Exception: old = []
