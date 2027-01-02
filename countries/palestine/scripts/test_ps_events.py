@@ -69,5 +69,6 @@ chk("the army's day summary «في غارات على مدار اليوم» is no
 chk("sirens in any spelling (1 Jan)", K("صفارات إنذار تدوي في تل أبيب") == "int" and K("صافرات الإنذار تدوي في القدس") == "int")
 chk("strikes on Iran are Iran's room, not a Tel Aviv event (1 Jan)", K("الولايات المتحدة وإسرائيل تستأنفان ضرباتهما على إيران وسط انفجارات في طهران ومدن أخرى وصفارات في تل أبيب") is None and K("إطلاق صاروخ من قطاع غزة باتجاه مستوطنات الغلاف") == "mis")
 chk("«اعتراض دفعة جديدة من الصواريخ» is an interception, not a launch (1 Jan 2027)", K("مراسل الحدث: اعتراض دفعة جديدة من الصواريخ الإيرانية فوق تل أبيب") == "int")
+chk("«سماع أصوات اعتراضات صاروخية» is an interception (2 Jan 2027)", K("سماع أصوات اعتراضات صاروخية في سماء تل أبيب") == "int")
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")
