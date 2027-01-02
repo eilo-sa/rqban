@@ -653,7 +653,7 @@ svg.lgf .lgon{animation:lgglow .9s ease-in-out 3 alternate}@keyframes lgglow{to{
 .brk.hold::after{display:flex!important;content:"● خبر عاجل قيد العرض…";position:absolute;inset:0;width:auto;left:0;align-items:center;justify-content:flex-start;padding-inline-start:116px;font-size:12.5px;color:#ff9aa8;background:none;animation:none;pointer-events:none;letter-spacing:.3px}
 .bkl{font-weight:800;color:#fff;background:rgba(255,255,255,.1);border-radius:6px;padding:1px 8px;font-size:11.5px}
 
-.evi{cursor:pointer}.evi .bd{fill:#07120d;stroke-width:2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}.evi:hover .bd,.evi.on .bd{stroke-width:3.2}
+.evi{cursor:pointer}path.bd{fill:#07120d}.lgi .lgn{color:#eafff3}.evi .bd{fill:#07120d;stroke-width:2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 3px rgba(0,0,0,.8))}.evi:hover .bd,.evi.on .bd{stroke-width:3.2}
 .evi .p{fill:none;stroke-width:1.4;vector-effect:non-scaling-stroke;animation:pu 2.2s ease-out 3;stroke-opacity:.4;transform-box:fill-box;transform-origin:center}
 .evi.on .p{animation:none;stroke-opacity:.9;stroke-width:2}.evi .hit{pointer-events:all}
 .evpop{position:absolute;left:0;top:0;z-index:9;pointer-events:none;display:none;will-change:transform}.evpop.on{display:block}
@@ -839,6 +839,7 @@ window.rqDay=conv;
 var TW=new Map(),XCSS='html[data-theme=day] header .logo,html[data-theme=day] .logo,html[data-theme=day] #blogo{filter:invert(.88) sepia(.4) hue-rotate(95deg) saturate(1.6)!important}'+
  'html[data-theme=day] #terr{filter:invert(1) hue-rotate(180deg) sepia('+(P[1]>.1?.42:.12)+') saturate('+(P[1]>.1?.75:.45)+') brightness('+(P[2]+.15).toFixed(2)+') contrast(.92)}'+
  'html[data-theme=day] .osint *{opacity:1!important}'+
+ 'html[data-theme=day] .lg text{fill-opacity:1!important}html[data-theme=day] .lg text,html[data-theme=day] .sea{font-weight:600}'+
  'html[data-theme=day] #hires{filter:saturate(.85) brightness(1.08)}html[data-theme=day] #mapw::after{opacity:.3}';
 var INL=new WeakMap(),ATTR=['fill','stroke','stop-color','flood-color','color','style'],OBS=null,DAY=false;
 function fix(el){if(el.nodeType!==1||(el.closest&&el.closest('.flg')))return;   // flags keep their true colours, always
@@ -863,8 +864,12 @@ function apply(t){DAY=t==='day';D.setAttribute('data-theme',DAY?'day':'night');
  twins();
  var mt=document.querySelector('meta[name=theme-color]'),col=t==='day'?'#f4efe4':'#000000';if(mt){var nm=document.createElement('meta');nm.name='theme-color';nm.content=col;mt.replaceWith(nm)}}   /* iPhone ignores a changed value on the same tag, so a fresh tag is inserted */
 // canvases (globe, boot screen) follow the theme at draw time; a canvas marked data-keep (flags, shared brief image) is never touched
-try{var CP=CanvasRenderingContext2D.prototype;['fillStyle','strokeStyle','shadowColor'].forEach(function(k){var d=Object.getOwnPropertyDescriptor(CP,k);if(!d||!d.set)return;
+try{var CP=CanvasRenderingContext2D.prototype,fs=Object.getOwnPropertyDescriptor(CP,'fillStyle');['fillStyle','strokeStyle','shadowColor'].forEach(function(k){var d=Object.getOwnPropertyDescriptor(CP,k);if(!d||!d.set)return;
  Object.defineProperty(CP,k,{configurable:true,get:d.get,set:function(v){d.set.call(this,DAY&&typeof v==='string'&&!(this.canvas&&this.canvas.dataset&&this.canvas.dataset.keep)?conv(' '+v).slice(1):v)}})});
+ // names on a map are faint on purpose at night (light on black); on paper the same faintness hides them: in the day they are written in full ink with a paper edge
+ var FT=CP.fillText;CP.fillText=function(t,x,y,w){var k=this.canvas,A=arguments,m;
+  if(DAY&&k&&k.id==='globe'&&(m=/^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(fs.get.call(this)))&&+m[4]>=.35&&+m[4]<.95){this.save();this.shadowBlur=0;this.lineJoin='round';this.lineWidth=3;this.strokeStyle='rgba(8,14,11,.9)';this.strokeText.apply(this,A);fs.set.call(this,'rgba('+m[1]+','+m[2]+','+m[3]+',.95)');FT.apply(this,A);this.restore();return}
+  return FT.apply(this,A)};
  var GA=CanvasGradient.prototype.addColorStop;CanvasGradient.prototype.addColorStop=function(o,c){return GA.call(this,o,DAY&&typeof c==='string'?conv(' '+c).slice(1):c)}}catch(e){}
 window.rqTheme=function(t){if(!t)t=D.getAttribute('data-theme')==='day'?'night':'day';try{localStorage.setItem(K,t)}catch(e){}apply(t);document.dispatchEvent(new CustomEvent('rq-theme',{detail:t}))};
 document.addEventListener('DOMContentLoaded',function(){twins();if(document.body&&DAY)walk(document.body)});
