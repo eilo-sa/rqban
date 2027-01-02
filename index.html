@@ -1415,7 +1415,9 @@ function frmStep(i,t){const st=i%16,bar=(i>>4)%4,ch=FRM_CH[bar],bs=FRM_BS[bar],e
  if(st===0&&bar===3)frmHit(t+e*12,'lowpass',500,1.2,.18)}                                            // swell into the next round
 let MUS=true;try{MUS=localStorage.getItem('rq-mus')!=='0'}catch(_){}
 // the music has its own switch (♪), and gives way at once to the live broadcast (owner, 2 Jan)
-const frmOk=()=>window.RQFRONT&&SND&&MUS&&AC&&!document.hidden&&$('tvp').hidden;
+// owner, 2 Jan 2027: «أوقف موسيقى الجبهة الآن» — no background music until he picks a track; true brings the music and its ♪ button back
+const FRM_ON=false;if(!FRM_ON)$('frmu').style.setProperty('display','none','important');
+const frmOk=()=>FRM_ON&&window.RQFRONT&&SND&&MUS&&AC&&!document.hidden&&$('tvp').hidden;
 function frmIco(){const b=$('frmu');if(!b)return;const tv=!$('tvp').hidden,on=MUS&&SND&&!tv;b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on?'true':'false');const t=!MUS?'تشغيل الموسيقى':tv?'الموسيقى متوقفة أثناء البث المباشر':!SND?'الصوت مكتوم من زر الصوت':'إيقاف الموسيقى';b.title=t;b.setAttribute('aria-label',t)}
 $('frmu').onclick=e=>{e.stopPropagation();MUS=!MUS;try{localStorage.setItem('rq-mus',MUS?'1':'0')}catch(_){}frMusic(MUS&&frmOk());frmIco()};
 try{new MutationObserver(()=>{if(!$('tvp').hidden)frMusic(false);else if(frmOk())frMusic(true);frmIco()}).observe($('tvp'),{attributes:true,attributeFilter:['hidden']})}catch(_){}
