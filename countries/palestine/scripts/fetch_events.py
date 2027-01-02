@@ -75,6 +75,7 @@ def main():
         if "~" in e["id"] or len(n["places"]) > 1:   # one town of a list keeps its own place while the text still names it
             n["place"] = next((q for q in n["places"] if q["ar"] == e.get("place")), None)
             if not n["place"]: continue
+        if not n["place"]: continue   # 2 Jan 2027: today's rules no longer place it («ناحل عوز بغلاف غزة» was on the Strip): never kept on its old, wrong point
         if n["place"]:   # re-read with today's rules: a better kind or a more exact place replaces the old one
             p = n["place"]; e.update({"type": n["kind"], "place": p["ar"], "lat": p["lat"], "lon": p["lon"], "prec": 1 if p["acc"] == 1 else 2 if p["acc"] < 4 else 3, "approx": RADIUS.get(p["acc"], 25), "side": E.side_at(p["lon"], p["lat"])})
         ev.append(e)

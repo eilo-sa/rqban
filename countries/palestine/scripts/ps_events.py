@@ -102,6 +102,7 @@ def _place(text):
     hits = []
     for key, ps in PLACES.items():
         if re.search(r"(?<![\w])(?:[وفبل]{1,2}|في )?(?:ال)?" + re.escape(key) + r"(?![\w])", t): hits.append((len(key), key, ps))
+    if not hits and re.search(r"غلاف\s+(?:قطاع\s+)?غزه", t): return None   # 2 Jan 2027: «صفارات إنذار في ناحل عوز بغلاف غزة» is inside Israel, not the Strip
     if not hits and re.search(r"(?<![\w])(?:[وفبل]{1,2})?(?:قطاع |شمال |جنوب |وسط )?غزه(?![\w])", t) and re.search(r"(?<![\w])(?:[وفبل]{1,2})?الضفه(?![\w])", t): return None   # 1 Jan: «قتلى في غزة واقتحامات بالضفة»: two arenas, no one place
     if not hits and re.search(r"(?<![\w])(?:[وفبل]{1,2})?(?:قطاع |شمال |جنوب |وسط )?غزه(?![\w])", t):
         hits.append((3, "قطاع غزه", PLACES.get(norm("قطاع غزة"), [])))
