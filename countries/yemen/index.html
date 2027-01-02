@@ -1054,6 +1054,8 @@ const EVN={strike:'strike',blast:'blast',fire:'fire',security:'security',protest
 function evKind(e){if(EXT[e.t])return e.t;if(EVN[e.t])return EVN[e.t];const t=e.title||'';for(const [re,k,ts] of EVR){if(ts&&ts.indexOf(e.t)<0)continue;if(k==='cas'&&!EVCIV.test(t))continue;if(re.test(t)&&!(k==='drn'&&e.t==='air'&&!/مسير|درون/.test(t)))return k}
  return EVK[e.t]?e.t:(e.t==='drone'?'drn':'gen')}
 const EVSQ='M-14-3.5C-14-11-11-14-3.5-14h7C11-14 14-11 14-3.5v7C14 11 11 14 3.5 14h-7C-11 14-14 11-14 3.5z',EVSH={oc:EVSQ,hx:EVSQ,sq:EVSQ,dm:EVSQ,tr:'M0-14.5L14.5 11.5H-14.5z',sh:'M0-15.5L13.5-10.5V1.5C13.5 9.5 7 14 0 16.5-7 14-13.5 9.5-13.5 1.5V-10.5z',ci:'M-14 0a14 14 0 1 0 28 0a14 14 0 1 0-28 0'};
+/* events on one spot stand in rings around it: up to 8 in the first, the rest in wider rings, so a big pile stays compact and every icon is clear */
+function evFan(n){if(n<2)return [[0,0]];const o=[];let l=n,r=0;while(l>0){const c=r?8+6*r:n<=9?n:8,m=Math.min(l,c),R=r?Math.max(60,8*44/(2*Math.PI)*1.1)+44*r:Math.max(27,m*44/(2*Math.PI)*1.1);for(let j=0;j<m;j++){const a=-Math.PI/2+(j+(r%2)/2)*2*Math.PI/m;o.push([R*Math.cos(a),R*Math.sin(a)])}l-=m;r++}return o}
 function evIcon(k,sel){const K=EVK[k]||EVK.gen;return `<path class="bd" d="${EVSH[K.s]}" stroke="${K.c}"/><path class="bf" d="${EVSH[K.s]}" fill="${K.c}" opacity=".24" stroke="none"/><g transform="${K.s==='tr'?'translate(-7.8 -7.8) scale(.65)':'translate(-10.2 -10.2) scale(.85)'}">${K.g}</g>`}
 function ukIcon(c){return `<path class="bd" d="${EVSH.tr}" stroke="${c}"/><path class="bf" d="${EVSH.tr}" fill="${c}" opacity=".22" stroke="none"/><g transform="translate(0 2.500)"><path d="M0-6.200V1.400" stroke="#fff" stroke-width="2.600" stroke-linecap="round"/><circle cy="5.600" r="1.500" fill="#fff"/></g>`}
 const APGL='<path fill="#fff" d="M9.5 21.5l.9-8.5h3.200l.9 8.500zM6.200 12.500h11.600L19 8H5z"/><path d="M12 8V3" stroke="#fff" stroke-width="1.800" stroke-linecap="round"/>';
@@ -1287,7 +1289,7 @@ function draw(){
  EVC=[];{const on=lay.events&&hist<0,pn=$('evn');if(!on){EVN_ON=false;if(pn)pn.classList.remove('show')}}
  if(lay.events&&hist<0){const IE=evs(),cl={},CS=38;{const c=$('evnc');if(c)c.textContent=IE.length?IE.length+' حدث':'لا أحداث'}const EG=[];IE.forEach((e,i)=>{const [x,y]=P(e.lon,e.lat),sx=x*k+view.x,sy=y*k+view.y;const q=EG.find(q=>Math.hypot(q.sx-sx,q.sy-sy)<CS);if(q)q.m.push(i);else EG.push({sx,sy,m:[i]})});
   /* every event keeps its own icon: events that fall on the same spot are fanned out in a small ring around it (a thin line points back to the true spot) */
-  g+=EG.map(q=>{const n=q.m.length,R=n>1?Math.max(27,n*44/(2*Math.PI)*1.1):0;let ln='',ic='';q.m.forEach((i,j)=>{const e=IE[i],dk=evKind(e),K=EVK[dk]||EVK.gen,[x,y]=P(e.lon,e.lat),a=-Math.PI/2+j*2*Math.PI/n,dx=n>1?R*Math.cos(a):0,dy=n>1?R*Math.sin(a):0;
+  g+=EG.map(q=>{const n=q.m.length,FO=evFan(n);let ln='',ic='';q.m.forEach((i,j)=>{const e=IE[i],dk=evKind(e),K=EVK[dk]||EVK.gen,[x,y]=P(e.lon,e.lat),[dx,dy]=FO[j];
    if(e.approx)ln+=`<circle class="evap" cx="${x}" cy="${y}" r="${(e.approx*S/(111*LAT0)).toFixed(1)}" stroke="${K.c}"/>`;
    if(n>1)ln+=`<line x1="${x}" y1="${y}" x2="${x+dx/k}" y2="${y+dy/k}" stroke="${K.c}" stroke-width="1.3" stroke-opacity=".75" vector-effect="non-scaling-stroke"/><circle cx="${x}" cy="${y}" r="${(3/k).toFixed(2)}" fill="${K.c}"/>`;
    ic+=`<g class="evi${selE===i?' on':''}" data-e="${i}" data-k="${dk}" transform="translate(${x} ${y}) scale(${1/k}) translate(${dx.toFixed(1)} ${dy.toFixed(1)})"><circle class="hit" r="24" fill="transparent"/><circle class="p" r="19" stroke="${K.c}"/>${evIcon(dk)}</g>`});return ln+ic}).join('')}
@@ -1658,8 +1660,11 @@ function homeGo(){clearTimeout(HMT);if(!HOME)return;
  const a={x:view.x,y:view.y,k:view.k},h=HOME,dist=Math.hypot(a.x-h.x,a.y-h.y),dur=Math.min(1700,800+dist*.8),t0=performance.now();
  if(RM){view.k=h.k;view.x=h.x;view.y=h.y;apply();draw();return}
  const st=now=>{const q=Math.min(1,(now-t0)/dur),e=q<.5?2*q*q:1-Math.pow(-2*q+2,2)/2;view.k=Math.exp(Math.log(a.k)+(Math.log(h.k)-Math.log(a.k))*e);view.x=a.x+(h.x-a.x)*e;view.y=a.y+(h.y-a.y)*e;if(q<1){live();flyA=requestAnimationFrame(st)}else{flyA=0;commit()}};flyA=requestAnimationFrame(st)}
-function kMax(){return Math.max(base*14,15000/S)}
-function SQ(k){return k/Math.sqrt(Math.min(k,base*14))}
+function kMax(){return Math.max(base*14,24000/S)}
+/* owner, 2 Jan: «اول ما يكون حدث جديد وتتحرك الكاميرا تلقائيا مفروض انه اكثر من كذا» — the camera comes in to the town (about 75 km across,
+   less in a small country); a report that names only an area is shown with its whole area */
+function evK(e){const r=mw.getBoundingClientRect(),w=Math.min(r.width,viewH()),sp=Math.min(.7,r.width/(base*S)*.22),d=e&&e.approx>12?Math.max(sp,e.approx/111*2.4):sp;return Math.min(kMax(),Math.max(base*2.2,w/(d*S)))}
+function SQ(k){return k/Math.sqrt(Math.min(k,base*5))}   // names and dots stop growing at 5x, so close in they do not cover the events
 function zoomAt(f,cx,cy){const nk=Math.max(kMin(),Math.min(kMax(),view.k*f));view.x=cx-(cx-view.x)*nk/view.k;view.y=cy-(cy-view.y)*nk/view.k;view.k=nk;live()}
 let zt;
 const mw=$('mapw');
@@ -1796,7 +1801,7 @@ function infoCue(col){col=col||'#3dff9a';const p=LTAP&&Date.now()-LTAP.t<2500?LT
 function showEv(i,fly){gpHide();evpHide();
  const E=evs()[i];if(!E)return;sel=null;selT=null;follow=false;SFX.ping();sheet('mid');
  evInfo(i);infoCue(EVK[evKind(E)]?.c||'#3dff9a');
- if(fly){const r=mw.getBoundingClientRect(),[x,y]=P(E.lon,E.lat),k=Math.max(view.k,base*3);view.k=k;view.x=r.width/2-x*k;view.y=r.height/2-y*k;apply()}
+ if(fly){const r=mw.getBoundingClientRect(),[x,y]=P(E.lon,E.lat),k=Math.max(view.k,evK(E));view.k=k;view.x=r.width/2-x*k;view.y=r.height/2-y*k;apply()}
  draw();
 }
 function inside(e,f){const x=e.lon,y=e.lat;return (f.t==='Polygon'?[f.c]:f.c).some(poly=>{const r=poly[0];let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c})}
@@ -2064,7 +2069,7 @@ function alertSim(e0){if(!e0)return;
  sPlay('alert');try{navigator.vibrate&&navigator.vibrate([70,50,70])}catch(_){}const gi=GEO.ye.findIndex(f=>inside(e,f)),gn=gi>=0?GEO.ye[gi].n:null,place=gn?(AR[gn]||gn):(e.place||'البحر');
  const trk=!UM&&lay.track&&Date.now()-cdF>15000&&!$('boot')&&!cv.classList.contains('on')&&Date.now()-uiT>20000&&!sel&&selT===null&&!flyA;
  notify({kind:'al',key:'al',ttl:5200,mute:1,icon:IC_AL,tag:`${trk?'TRACK':'ALERT'} <em>${esc(place)}</em>`,decrypt:e.title,more:esc(`${TYP[e.t]?.n||''} · ${e.place||''} · ${e0?(e.src||'')+(e.srcs&&e.srcs.length>1?' +'+(e.srcs.length-1):''):'محاكاة للعرض'}`),onclick:()=>{const i=evs().indexOf(e);if(i>=0)showEv(i,1)}});
- if(trk){const g=(gn&&GS[gn])||{a:10000},[mx,my]=P(e.lon,e.lat);flyTo(mx,my,base*(g.a>30000?1.7:g.a>8000?2.3:3.1));
+ if(trk){const g=(gn&&GS[gn])||{a:10000},[mx,my]=P(e.lon,e.lat);flyTo(mx,my,evK(e),2000);
   if(gi>=0)setTimeout(()=>{const el=document.querySelector(`.gov[data-g="${gi}"]`);if(el){el.classList.remove('hl');void el.getBBox;el.classList.add('hl');setTimeout(()=>el.classList.remove('hl'),3300)}},1650)}
  const [x,y]=P(e.lon,e.lat),c=TYP[e.t]?.c||'#fff',R1=60/SQ(view.k);
  fx.insertAdjacentHTML('beforeend',`<g>${[0,.35,.7].map(d=>`<circle class="sh" cx="${x}" cy="${y}" r="0" stroke="${c}"><animate attributeName="r" from="0" to="${R1}" dur="1.8s" begin="${d}s" fill="freeze"/><animate attributeName="opacity" from="1" to="0" dur="1.8s" begin="${d}s" fill="freeze"/></circle>`).join('')}<circle cx="${x}" cy="${y}" r="${4/SQ(view.k)}" fill="${c}"><animate attributeName="opacity" values="1;.2;1" dur=".4s" repeatCount="6"/></circle></g>`);
@@ -2145,7 +2150,7 @@ function hiUpd(){clearTimeout(hiT);hiT=setTimeout(hiDo,60)}
 let HIBB=null;function hiYe(lo,la,sz){if(!HIBB){HIBB=[];for(const f of GEO.ye){let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const w=q=>{if(typeof q[0]==='number'){if(q[0]<x0)x0=q[0];if(q[0]>x1)x1=q[0];if(q[1]<y0)y0=q[1];if(q[1]>y1)y1=q[1]}else q.forEach(w)};w(f.c);HIBB.push([x0,x1,y0,y1])}}for(const b of HIBB)if(lo<b[1]&&lo+sz>b[0]&&la>b[2]&&la-sz<b[3])return true;return false}
 function hiDo(){const g=$('hires');if(!g)return;g.setAttribute('transform',`translate(${view.x} ${view.y}) scale(${view.k})`);let sh=0;try{sh=SHOW.on}catch(e){}const on=lay.hires&&!sh&&view.k/base>=HI.K&&hist<0;svg.classList.toggle('hi',on);const hm=$('hmask');if(hm){hm.style.display=on?'':'none';if(on){hm.setAttribute('transform',g.getAttribute('transform'));const hp=$('hmp');if(hp&&!hp.getAttribute('d'))hp.setAttribute('d','M-100000 -100000H100000V100000H-100000Z'+GEO.ye.map(path).join(''))}}g.style.display=on?'':'none';if(!on)return;
  const r=mw.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),lon0=X0+(-view.x)/view.k/S,lon1=X0+(r.width-view.x)/view.k/S,latT=Y1-(-view.y)/view.k*LAT0/S,latB=Y1-(r.height-view.y)/view.k*LAT0/S;
- const z=Math.max(4,Math.min(12,Math.ceil(Math.log2(180*S*view.k*dpr/256)-.25))),sz=180/2**z,c0=Math.floor((lon0+180)/sz),c1=Math.floor((lon1+180)/sz),r0=Math.max(0,Math.floor((90-latT)/sz)),r1=Math.floor((90-latB)/sz);
+ const z=Math.max(4,Math.min(13,Math.ceil(Math.log2(180*S*view.k*dpr/256)-.25))),sz=180/2**z,c0=Math.floor((lon0+180)/sz),c1=Math.floor((lon1+180)/sz),r0=Math.max(0,Math.floor((90-latT)/sz)),r1=Math.floor((90-latB)/sz);
  if((c1-c0+1)*(r1-r0+1)>220)return;const want=new Set(),NS='http://www.w3.org/2000/svg';let pend=0;
  const sweep=()=>{for(const [k,el] of HI.tiles)if(!want.has(k)){el.remove();HI.tiles.delete(k)}};const reveal=()=>{if(HI.rv!==want)return;clearTimeout(HI.rt);for(const k of want){const el=HI.tiles.get(k);if(el&&el.dataset.ld)el.classList.add('ok')}setTimeout(sweep,380)};HI.rv=want;clearTimeout(HI.rt);HI.rt=setTimeout(reveal,7000);
  for(let rr=r0;rr<=r1;rr++)for(let cc=c0;cc<=c1;cc++){const key=z+'/'+rr+'/'+cc;if(!hiYe(cc*sz-180,90-rr*sz,sz))continue;if(Date.now()-(HI.bad.get(key)||0)<60000)continue;want.add(key);if(HI.tiles.has(key)){g.appendChild(HI.tiles.get(key));continue}
