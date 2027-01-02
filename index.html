@@ -518,10 +518,11 @@ const SFX={
  cdc:()=>{[784,659.3,523.3].forEach((f,i)=>tone(f,.5,{at:i*.16,v:.16,lp:3000}));tone(1046.5,.9,{at:.5,v:.08,lp:4000})},
  alert:()=>{[0,.34,.68].forEach(a=>{tone(1320,.14,{at:a,v:.32,lp:4000});tone(880,.18,{at:a+.15,v:.32,lp:4000})})},
  click:()=>tone(2000,.04,{type:'triangle',v:.16}),
- pre:()=>{FRM.duck=Date.now()+6000;[0,.5,1].forEach(a=>{tone(660,.16,{at:a,to:990,type:'triangle',v:.2,lp:3500});tone(990,.22,{at:a+.17,type:'triangle',v:.18,lp:3500})});osc('sine',110,82,0,1.6,{v:.08,a:.05,lp:400})},
- siren:()=>{FRM.duck=Date.now()+6000;for(let i=0;i<2;i++){tone(620,1.1,{at:i*2.2,to:1180,type:'sawtooth',v:.07,lp:1900});tone(1180,1.1,{at:i*2.2+1.1,to:620,type:'sawtooth',v:.07,lp:1900})}},
- // a zone the camera enters while sirens sound (owner, 2 Jan: «كل منطقة يكون في صوت تنتبه أنه فتح في منطقة ثانية»)
- zone:()=>{FRM.duck=Date.now()+3500;tone(620,.75,{to:1180,type:'sawtooth',v:.07,lp:1900});tone(1180,.75,{at:.75,to:620,type:'sawtooth',v:.07,lp:1900})},
+ pre:()=>{if(window.rqDuck)rqDuck(6000);[0,.5,1].forEach(a=>{tone(660,.16,{at:a,to:990,type:'triangle',v:.2,lp:3500});tone(990,.22,{at:a+.17,type:'triangle',v:.18,lp:3500})});osc('sine',110,82,0,1.6,{v:.08,a:.05,lp:400})},
+ // the siren and its zones: the alert sound the owner chose (2 Jan; «Siren 1» of the open-source RedAlert app, credited in /legal/). The whole pattern for a new
+ // alert; its first chime alone for each zone the camera enters («كل منطقة يكون في صوت تنتبه أنه فتح في منطقة ثانية»)
+ siren:()=>window.rqSiren&&rqSiren(6.7,8000),
+ zone:()=>window.rqSiren&&rqSiren(1.5,3000),
  tick:()=>tone(1600,.03,{type:'square',v:.08,lp:3000}),
  ping:()=>{tone(1150,1.1,{type:'sine',v:.3,lp:6000});tone(1150,.9,{type:'sine',v:.1,at:.2,lp:6000})},
  whoosh:()=>{nz('brown',.3,2.8,{type:'lowpass',f0:140,fm:320,tm:.75,f1:160,q:.5,v:.08,pk:.7,hold:.74,rel:.18});osc('sine',110,110,.4,2.6,{v:.022,a:1.6,lp:500});osc('sine',164.8,164.8,.4,2.6,{v:.014,a:1.7,lp:500})},
@@ -1418,7 +1419,13 @@ function frZones(A){const P=[];A.forEach(a=>(a.places||[]).forEach(p=>{if(p[1]!=
 let FRZ={i:-1,t:0,on:false,n:0},FRUI=0;
 // each zone sounds once when the camera reaches it, and again only if a new alert came in it; the first one right after the full siren stays with that siren
 const FRZS={at:0,k:new Set()};
-function frZoneSnd(z,A){if(FRTL.t)return;const N=new Set(z.P.map(p=>p[0])),K=A.filter(a=>(a.places||[]).some(p=>N.has(p[0]))).map(a=>a.k+'|'+z.P[0][0]).filter(k=>!FRZS.k.has(k));if(!K.length)return;K.forEach(k=>FRZS.k.add(k));if(Date.now()-FRZS.at<4500)return;try{SFX.zone()}catch(_){}}
+// the sounds live in the page's shared script, the front in its own: these two are how they reach each other
+window.rqDuck=ms=>{FRM.duck=Date.now()+ms};window.rqSiren=(d,ms)=>{rqDuck(ms);frSirPlay(d)};
+const FRSB={buf:null,ld:0,src:null},FRS_VOL=.34;
+function frSirLoad(){if(FRSB.buf||FRSB.ld||!AC)return;FRSB.ld=1;fetch('/front/alert-v1.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(d=>new Promise((ok,no)=>{const p=AC.decodeAudioData(d,ok,no);if(p&&p.catch)p.catch(no)})).then(b=>{FRSB.buf=b}).catch(()=>{setTimeout(()=>{FRSB.ld=0},10000)})}
+function frSirPlay(d){if(!ok0())return;if(!FRSB.buf){frSirLoad();[0,.75].forEach(a=>tone(a?1180:620,.75,{at:a,to:a?620:1180,type:'sawtooth',v:.05,lp:1600}));return}   // the file not here yet: a short built-in siren, never silence
+ if(FRSB.src)try{FRSB.src.stop()}catch(_){}const t=AC.currentTime,o=FRSB.src=AC.createBufferSource(),g=AC.createGain();o.buffer=FRSB.buf;g.gain.setValueAtTime(FRS_VOL,t);g.gain.setValueAtTime(FRS_VOL,t+d-.12);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);g.connect(MG||AC.destination);o.start(t);o.stop(t+d+.02)}
+function frZoneSnd(z,A){if(FRTL.t)return;const N=new Set(z.P.map(p=>p[0])),K=A.filter(a=>(a.places||[]).some(p=>N.has(p[0]))).map(a=>a.k+'|'+z.P[0][0]).filter(k=>!FRZS.k.has(k));if(!K.length)return;K.forEach(k=>FRZS.k.add(k));if(Date.now()-FRZS.at<7000)return;try{SFX.zone()}catch(_){}}
 addEventListener('pointerdown',()=>{if(window.RQFRONT)FRUI=Date.now()},true);addEventListener('wheel',()=>{if(window.RQFRONT)FRUI=Date.now()},{passive:true,capture:true});
 function frZoneTick(){if(!window.RQFRONT||!LIVE||busy||frFly)return;const A=frSirActive();
  if(!A.length){if(FRZ.on){FRZ.on=false;FRZ.i=-1;frHome(3000)}return}
@@ -1441,7 +1448,7 @@ const frmOk=()=>window.RQFRONT&&SND&&MUS&&AC&&!document.hidden&&$('tvp').hidden;
 function frmIco(){const b=$('frmu');if(!b)return;const tv=!$('tvp').hidden,on=MUS&&SND&&!tv;b.classList.toggle('off',!on);b.setAttribute('aria-pressed',on?'true':'false');const t=!MUS?'تشغيل الموسيقى':tv?'الموسيقى متوقفة أثناء البث المباشر':!SND?'الصوت مكتوم من زر الصوت':'إيقاف الموسيقى';b.title=t;b.setAttribute('aria-label',t)}
 $('frmu').onclick=e=>{e.stopPropagation();MUS=!MUS;try{localStorage.setItem('rq-mus2',MUS?'1':'0')}catch(_){}frMusic(MUS&&frmOk());frmIco()};
 try{new MutationObserver(()=>{if(!$('tvp').hidden)frMusic(false);else if(frmOk())frMusic(true);frmIco()}).observe($('tvp'),{attributes:true,attributeFilter:['hidden']})}catch(_){}
-function frmTick(){if(!frmOk()){frMusic(false);return}if(AC.state!=='running')return;FRM.g.gain.setTargetAtTime(Date.now()<FRM.duck?FRM_VOL*.2:FRM_VOL,AC.currentTime,Date.now()<FRM.duck?.12:.5)}
+function frmTick(){frSirLoad();if(!frmOk()){frMusic(false);return}if(AC.state!=='running')return;FRM.g.gain.setTargetAtTime(Date.now()<FRM.duck?FRM_VOL*.2:FRM_VOL,AC.currentTime,Date.now()<FRM.duck?.12:.5)}
 function frMusic(on){if(on){if(FRM.t||!frmOk()||AC.state!=='running')return;if(!FRM.buf){frmLoad().then(()=>{if(FRM.buf)frMusic(true)});return}
   const g=FRM.g=AC.createGain(),o=FRM.src=AC.createBufferSource();g.gain.value=0;const lp=AC.createBiquadFilter();lp.type='highshelf';lp.frequency.value=2500;lp.gain.value=-9;g.connect(lp);lp.connect(MG||AC.destination);o.buffer=FRM.buf;o.loop=true;o.loopStart=FRM_L0;o.loopEnd=FRM_L0+FRM_LEN;o.connect(g);o.start(0,FRM.pos);FRM.at=AC.currentTime-FRM.pos;FRM.t=setInterval(frmTick,250);frmTick();return}
  if(!FRM.t)return;clearInterval(FRM.t);FRM.t=0;const g=FRM.g,o=FRM.src;FRM.g=FRM.src=null;let p=AC.currentTime-FRM.at;if(p>FRM_L0+FRM_LEN)p=FRM_L0+(p-FRM_L0)%FRM_LEN;FRM.pos=p;   // it goes on from where it stopped
@@ -1482,7 +1489,7 @@ function frTLSet(t,quiet){const D=FRTD||frTLData();if(t==null||t>=Date.now()-45e
    (FRTD||frTLData()).sal.forEach(g=>{if(g.t>before&&g.t<=FRTL.t)try{SFX.tick()}catch(_){}});if(FRTL.t>=Date.now()-45e3){FRTL.t=0;FRTL.play=0;frHome(500)}frLog();frBanner();frZoneTick()}frTLDraw()},250);
  setInterval(()=>{if(window.RQFRONT)frTLData()},15000)})();
 function frontOn(){if(!LIVE)liveOn();window.RQFRONT=true;$('lvo').classList.add('front');$('lvfr').classList.add('on');DK='';const v=frView();flyTo(v.lo,v.la,v.ppd,1100);
- frLoad();clearInterval(SIRT);SIRT=setInterval(()=>{frLoad();frBanner()},15000);clearInterval(frBanner.i);frBanner.i=setInterval(()=>{frBanner();frZoneTick()},1000);dock();frGlInit();frmIco();try{rqTrack('front_on')}catch(_){}}
+ frLoad();clearInterval(SIRT);SIRT=setInterval(()=>{frLoad();frBanner()},15000);clearInterval(frBanner.i);frBanner.i=setInterval(()=>{frBanner();frZoneTick()},1000);dock();frGlInit();frmIco();frSirLoad();try{rqTrack('front_on')}catch(_){}}
 function frontOff(){window.RQFRONT=false;frMusic(false);FRTL.t=0;FRTL.play=0;$('frd').hidden=true;FRKD.i=-1;$('lvo').classList.remove('frpast');FRRP=null;frFly=null;FRZ={i:-1,t:0,on:false,n:0};clearTimeout(frHome.t);DK='';$('lvo').classList.remove('front');$('lvfr').classList.remove('on');clearInterval(SIRT);clearInterval(frBanner.i);$('frb').hidden=true;if(LIVE){dock();const R0=REST();flyTo(R0.lo,R0.la,R0.ppd,1000)}}
 $('frzi').onclick=e=>{e.stopPropagation();FRUI=Date.now();gAnim=0;LVZ(1.8)};$('frzo').onclick=e=>{e.stopPropagation();FRUI=Date.now();gAnim=0;LVZ(1/1.8)};$('fr3').onclick=e=>{e.stopPropagation();FRUI=Date.now();fr3d(!FR3D)};fr3d(FR3D);
 // the zoom buttons stand beside the cards on a wide screen, under them on a phone
