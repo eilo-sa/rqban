@@ -28,5 +28,8 @@ chk("committee on ship attacks is not an event", K("بيان حكومي عراق
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
 import iq_common as IC
 chk("ticker: «قائمة» is not the town «القائم»; «القائم» and «العراقية» still are Iraq (1 Jan)", not IC.KEY.search(IC._nz('صحيفة "واشنطن بوست" عن مسؤولين أميركيين: "منشأة جبل الفأس" ضمن قائمة الأهداف الأميركية في إيران.')) and IC.KEY.search(IC._nz("قصف قرب مدينة القائم غرب الأنبار")) and IC.KEY.search(IC._nz("الحكومة العراقية تعلن")))
+chk("«قصف استهدف مقر… في المنطقة الخضراء ببغداد» is a strike on the Green Zone (1 Jan 2027)", (E.event("القوات المسلحة العراقية: قصف استهدف مقر رئاسة أركان الحشد الشعبي في المنطقة الخضراء ببغداد") or {}).get("kind") == "strike" and ((E.event("القوات المسلحة العراقية: قصف استهدف مقر رئاسة أركان الحشد الشعبي في المنطقة الخضراء ببغداد") or {}).get("place") or {}).get("ar") == "المنطقة الخضراء")
+chk("«اعتداء استهدف مقر اللواء 19… القائم», «طوز خرماتو» (1 Jan 2027)", E.kind("القوات المسلحة العراقية: اعتداء غاشم استهدف مقر اللواء 19 في الحشد الشعبي بعكاشات جنوبي قضاء القائم") == "strike" and (E.place("قصف استهدف مقر الدعم اللوجستي للحشد الشعبي في قضاء طوز خرماتو بمحافظة صلاح الدين") or {}).get("ar") == "طوزخورماتو")
+chk("a statement on attacks stays out; two cities stay unplaced", E.kind("بيان حكومي عراقي: تشكيل لجنة للتحقيق في الجهات التي تستهدف السفن العراقية") is None and E.place("قصف على بغداد وأربيل") is None)
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")
