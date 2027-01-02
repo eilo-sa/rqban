@@ -1279,13 +1279,10 @@ function frPool(rooms,ms){const now=frNow(),L=[],seen=new Set();(rooms||['palest
  return L.filter(x=>x.t&&now-x.t<(ms||864e5)&&x.t<=now+1000).filter(x=>{const k=x.h.replace(/[^\u0600-\u06FF0-9]+/g,'').slice(0,48);if(seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>a.t-b.t)}
 const FRW='\u0600-\u06FF',frRe=n=>new RegExp('(?:^|[^'+FRW+'])[وبلف]?'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?!['+FRW+'])');
 const FR_SW=/انفجار|غار[ةا]|قصف|استهداف|استهدف|هجوم|هجمات|ضرب[ةا]|تدمير|اغتيال|قنابل|تعرض/,FR_SX=/الأراضي المحتلة|نفذنا|ننفذ|باتجاه إسرائيل|على إسرائيل|نحو إسرائيل|ضد أهداف/;
-// one source for the number and the map (owner, 2 Jan: «23 موقع ضرب… بينما الأحداث على الخريطة»): the count is the Iran room's own pins, so it can never say more than the map shows
+// the hits in Iran as its own room mapped them, every report of the last 24 hours, newest first: the board says the latest, never the first one of a town
 const FR_HIT={strike:1,blast:1,boom:1};
-function frStrikes(){const now=frNow(),pl=new Map();let us=0,il=0;
- ((ACT.iran&&ACT.iran.ev)||[]).forEach(x=>{const t=Date.parse(x.t);if(!FR_HIT[x.type]||!(now-t<864e5&&t<=now+1000))return;const o=pl.get(x.place);if(!o||(x.type!=='boom'&&o.type==='boom')||((x.type==='boom')===(o.type==='boom')&&t<Date.parse(o.t)))pl.set(x.place,x)});
- frPool(null).forEach(x=>{const h=x.h;if(!FR_SW.test(h)||FR_SX.test(h)||!/إيران|الإيراني|الحرس الثوري/.test(h))return;if(/أمريك|أميرك|الولايات المتحدة|البنتاغون|القيادة المركزية/.test(h))us++;if(/إسرائيل|الإسرائيلي/.test(h))il++});
- const L=[...pl.values()],hit=L.filter(x=>x.type!=='boom').length;
- return {n:L.length,hit,heard:L.length-hit,by:us&&il?'أمريكية وإسرائيلية':il?'إسرائيلية':us?'أمريكية':'',items:L.map(x=>({t:Date.parse(x.t),b:x.place+' · '+(x.type==='strike'?'ضربة':x.type==='blast'?'انفجار':'دوي انفجارات'),h:x.title||'',s:(x.srcs||[x.src]).filter(Boolean).join('، '),lo:x.lon,la:x.lat})).sort((a,b)=>b.t-a.t)}}
+function frStrikes(){const now=frNow();
+ return {items:((ACT.iran&&ACT.iran.ev)||[]).filter(x=>{const t=Date.parse(x.t);return FR_HIT[x.type]&&now-t<864e5&&t<=now+1000}).map(x=>({t:Date.parse(x.t),b:x.place+' · '+(x.type==='strike'?'ضربة':x.type==='blast'?'انفجار':'دوي انفجارات'),h:x.title||'',s:(x.srcs||[x.src]).filter(Boolean).join('، '),lo:x.lon,la:x.lat})).sort((a,b)=>b.t-a.t)}}
 // interception reports: one announcement per 10 minutes, tied to the launch it answers (the nearest within 20 minutes)
 function frIntercepts(S){const L=frPool(['palestine']).filter(x=>/اعتراض|اعتراضات/.test(x.h)&&/صاروخ|صواريخ|دفعة|مسي[ّ]?رة|سماء|فوق/.test(x.h)&&!/تفعيل الدفاعات/.test(x.h));const C=[];
  L.forEach(x=>{const l=C[C.length-1];if(l&&x.t-l.t1<6e5){l.t1=x.t;l.L.push(x)}else C.push({t0:x.t,t1:x.t,L:[x]})});
