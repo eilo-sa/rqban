@@ -36,5 +36,6 @@ _bx = [float(x) for x in _re.search(r"not \(([0-9.]+) <= la <= ([0-9.]+) and ([0
 _in = lambda la, lo: _bx[0] <= la <= _bx[1] and _bx[2] <= lo <= _bx[3]
 chk("the audit's Iraq box holds al-Qaim, al-Rutba and Basra, not Tehran (1 Jan 2027)", _in(34.38, 41.0) and _in(33.03, 40.28) and _in(30.5, 47.8) and not _in(35.7, 51.4))
 chk("«تفعيل منظومة الدفاع الجوي» is an interception (2 Jan 2027)", E.kind("تفعيل منظومة الدفاع الجوي التابعة للسفارة الأميركية داخل المنطقة الخضراء في بغداد") == "intercept")
+chk("«استهداف جديد للسفارة الأمريكية» is a strike; «الدفاع الجوي… تصدت» an interception (2 Jan 2027)", E.kind("مراسل الحدث: استهداف جديد للسفارة الأمريكية في بغداد") == "strike" and E.kind("مصدر أمني ل الحدث: منظومة الدفاع الجوي التابعة للسفارة الأميركية في بغداد تصدت لهجمات بالمسيرات") == "intercept")
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")
