@@ -1449,11 +1449,11 @@ function frZoneTick(){if(!window.RQFRONT||!LIVE||busy)return;const A=frSirActive
 function frView(){const lo0=33,lo1=61,la0=24,la1=38.5;if(gw>=900)return {lo:(lo0+lo1)/2+1,la:31.6,ppd:Math.max(6,Math.min((gw-640)/(lo1-lo0+.5),(gh*.72)/(la1-la0)))};return {lo:(lo0+lo1)/2,la:(la0+la1)/2,ppd:Math.max(3,Math.min(gw/(lo1-lo0+4),(gh*.62)/(la1-la0+3)))}}
 // ---- the front's background beat (owner, 2 Jan 2027: «الأول كان جيد لكن الصوت البشري…» then «ركبه»): «Dark Trap Beat» by Adi Rambo, CC BY 3.0
 // (credited in /legal/), with the voice removed. It repeats itself exactly every 64 bars at 168 bpm, so the loop has no seam wherever it is cut.
-// A faint background, never in front (owner, 2 Jan: «لا يتجاوز كونه باك جراوند»): 14 dB below its first level, its sharp highs softened.
+// A faint background, never in front (owner, 2 Jan: «لا يتجاوز كونه باك جراوند»): and again, the same day, «لا يزال مرتفع جدا»): far below the alerts, its sharp highs softened.
 // Only while the front is open, only when the sound button is on, quiet under the alerts (a siren ducks it), silent when the page is hidden
 // and during the live broadcast. The overview itself keeps no background sound (owner, earlier). Loaded only when it is to be played.
 const FRM={g:null,t:0,src:null,buf:null,ld:0,pos:0,at:0,duck:0};
-const FRM_VOL=.06,FRM_L0=4,FRM_LEN=64*4*60/168;
+const FRM_VOL=.01,FRM_L0=4,FRM_LEN=64*4*60/168;
 async function frmLoad(){if(FRM.buf||FRM.ld)return;FRM.ld=1;try{const r=await fetch('/front/beat-v1.mp3');if(!r.ok)throw 0;const d=await r.arrayBuffer();FRM.buf=await new Promise((ok,no)=>{const p=AC.decodeAudioData(d,ok,no);if(p&&p.catch)p.catch(no)})}catch(_){setTimeout(()=>{FRM.ld=0},20000)}}
 let MUS=true;try{MUS=localStorage.getItem('rq-mus2')!=='0'}catch(_){}
 // the music has its own switch (♪), and gives way at once to the live broadcast (owner, 2 Jan)
@@ -1463,7 +1463,7 @@ $('frmu').onclick=e=>{e.stopPropagation();MUS=!MUS;try{localStorage.setItem('rq-
 try{new MutationObserver(()=>{if(!$('tvp').hidden)frMusic(false);else if(frmOk())frMusic(true);frmIco()}).observe($('tvp'),{attributes:true,attributeFilter:['hidden']})}catch(_){}
 function frmTick(){frSirLoad();if(!frmOk()){frMusic(false);return}if(AC.state!=='running')return;FRM.g.gain.setTargetAtTime(Date.now()<FRM.duck?FRM_VOL*.2:FRM_VOL,AC.currentTime,Date.now()<FRM.duck?.12:.5)}
 function frMusic(on){if(on){if(FRM.t||!frmOk()||AC.state!=='running')return;if(!FRM.buf){frmLoad().then(()=>{if(FRM.buf)frMusic(true)});return}
-  const g=FRM.g=AC.createGain(),o=FRM.src=AC.createBufferSource();g.gain.value=0;const lp=AC.createBiquadFilter();lp.type='highshelf';lp.frequency.value=2500;lp.gain.value=-9;g.connect(lp);lp.connect(MG||AC.destination);o.buffer=FRM.buf;o.loop=true;o.loopStart=FRM_L0;o.loopEnd=FRM_L0+FRM_LEN;o.connect(g);o.start(0,FRM.pos);FRM.at=AC.currentTime-FRM.pos;FRM.t=setInterval(frmTick,250);frmTick();return}
+  const g=FRM.g=AC.createGain(),o=FRM.src=AC.createBufferSource();g.gain.value=0;const lp=AC.createBiquadFilter();lp.type='highshelf';lp.frequency.value=2500;lp.gain.value=-9;g.connect(lp);lp.connect(AC.destination);o.buffer=FRM.buf;o.loop=true;o.loopStart=FRM_L0;o.loopEnd=FRM_L0+FRM_LEN;o.connect(g);o.start(0,FRM.pos);FRM.at=AC.currentTime-FRM.pos;FRM.t=setInterval(frmTick,250);frmTick();return}
  if(!FRM.t)return;clearInterval(FRM.t);FRM.t=0;const g=FRM.g,o=FRM.src;FRM.g=FRM.src=null;let p=AC.currentTime-FRM.at;if(p>FRM_L0+FRM_LEN)p=FRM_L0+(p-FRM_L0)%FRM_LEN;FRM.pos=p;   // it goes on from where it stopped
  try{g.gain.cancelScheduledValues(AC.currentTime);g.gain.setTargetAtTime(0,AC.currentTime,.12);o.stop(AC.currentTime+.8);setTimeout(()=>{try{g.disconnect()}catch(_){}},1200)}catch(_){}}
 setInterval(()=>{if(window.RQFRONT)frmIco();if(!FRM.t&&frmOk())frMusic(true)},1500);   // starts after the first tap unlocks the audio, and again after the sound button or a hidden page
