@@ -1,0 +1,17 @@
+#!/usr/bin/env python3
+"""The Iran–Israel front draws a missile path only from the Home Front Command's record (early warning / sirens), never from a news text
+(owner, 2 Jan 2027: a path was on the map while nothing was happening)."""
+import os, re, sys
+S = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'index.html'), encoding='utf-8').read()
+def body(name):
+    i = S.index('function ' + name + '(')
+    return S[i:S.index('\nfunction ', i + 9)]
+bad = [w for w in ('frLaunchNews', 'frFly', 'frArc') if w in S]
+traj = body('frTraj')
+calls = [m.start() for m in re.finditer(r'(?<!function )\b(?:frPath|frHead)\(', S)]
+i0 = S.index(traj)
+if any(not i0 <= p < i0 + len(traj) for p in calls): bad.append('a path drawn outside frTraj')
+if re.search(r'frPool|FRB\b|ACT\[', traj): bad.append('frTraj reads the news')
+if 'frWaves()' not in traj or 'PG.forEach' not in traj: bad.append('frTraj no longer reads the official record')
+print('FAIL ' + '; '.join(bad) if bad else 'ok')
+sys.exit(1 if bad else 0)

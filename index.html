@@ -1172,15 +1172,10 @@ function frCities(c){const ppd=FV.s*Math.PI/180;if(ppd<6)return;c.font='600 '+(p
 // sirens of the occupation (tzevaadom relay of the Home Front Command alerts, palestine/data/sirens.json) pulsing on their towns.
 // Attribution is never guessed: an arc is drawn only when the event's own text names the other side; a siren whose launch side is not
 // named in any event of its minutes is shown as «مصدر الإطلاق غير معلن».
-const FRS=new Set(['iran','palestine']),IRX=/إيران|إيراني|الإيراني|طهران|الحرس الثوري/,ILX=/إسرائيل|الإسرائيلي|الاحتلال/;
-const FR_IR=[47.3,34.2],FR_IL=[34.85,32.05];   // launch points when the event does not say where from (western Iran / central occupied land)
+const FRS=new Set(['iran','palestine']);
 let SIR={alerts:[]},SIRT=0,SIRSEEN=null,FRPRE=null,FRRP=null;
 function VIS(){return window.RQFRONT?OPEN.filter(r=>FRS.has(r.slug)):OPEN}
 const frRoom=s=>OPEN.find(r=>r.slug===s);
-function frArc(c,a,b,col,al,head){const p=FP(a),q=FP(b);if(!p||!q)return;const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,d=Math.hypot(q[0]-p[0],q[1]-p[1]),cx=mx,cy=my-Math.min(160,d*.32);
- c.beginPath();c.moveTo(p[0],p[1]);c.quadraticCurveTo(cx,cy,q[0],q[1]);c.strokeStyle=col;c.globalAlpha=al;c.lineWidth=head!=null?2:1.2;c.setLineDash(head!=null?[]:[4,4]);c.stroke();c.setLineDash([]);
- if(head!=null){const u=head,x=(1-u)*(1-u)*p[0]+2*(1-u)*u*cx+u*u*q[0],y=(1-u)*(1-u)*p[1]+2*(1-u)*u*cy+u*u*q[1];c.globalAlpha=1;c.beginPath();c.arc(x,y,3.4,0,7);c.fillStyle='#fff';c.shadowColor=col;c.shadowBlur=12;c.fill();c.shadowBlur=0}
- c.globalAlpha=1}
 // heat: every alerted town a soft glow, added together so a barrage reads as one burning area (red for sirens, amber for an early warning)
 const FRHS={};function frHeatSpr(k){if(FRHS[k])return FRHS[k];const o=document.createElement('canvas');o.width=o.height=64;const g=o.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
  const col=k==='r'?[255,45,45]:[255,176,32];gr.addColorStop(0,`rgba(${col},.95)`);gr.addColorStop(.35,`rgba(${col},.45)`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.fillRect(0,0,64,64);return FRHS[k]=o}
@@ -1193,18 +1188,15 @@ function frHeat(c,P,k,T){if(!P||!P.length)return;const ppd=FV.s*Math.PI/180,R=Ma
 // each head, at its end a blue burst when an interception was announced for it, an orange one otherwise — then nothing stays. No launch side known: no path.
 const FR_FT={ir:660,ye:900,iq:420,lb:60,gz:45};
 function frQ(p,q,u){const mx=(p[0]+q[0])/2,my=(p[1]+q[1])/2,d=Math.hypot(q[0]-p[0],q[1]-p[1]),cx=mx,cy=my-Math.min(170,d*.34),v=1-u;return [v*v*p[0]+2*v*u*cx+u*u*q[0],v*v*p[1]+2*v*u*cy+u*u*q[1]]}
-const FR_LN=/(?:إطلاق|أطلقت?|انطلاق|رصد|رشقة|دفعة|موجة)[^.]{0,60}(?:صاروخ|صواريخ|صاروخية|مسي[ّ]?رات)[^.]{0,60}(?:إسرائيل|الأراضي المحتلة|تل أبيب|النقب|حيفا|القدس)/;
-function frLaunchNews(now){if(frLaunchNews.k===FRB.t&&now-frLaunchNews.t<5000)return frLaunchNews.v;frLaunchNews.k=FRB.t;frLaunchNews.t=now;
- return frLaunchNews.v=frPool(null,12*6e4).filter(x=>FR_LN.test(x.h)&&/إيران|الإيراني|الحرس الثوري/.test(x.h)&&!/اعتراض|بيانات|حصيلة|منذ|ليلة أمس|أطلقت أكثر|إجمالي/.test(x.h)).pop()||null}
 function frHead(c,p,q,u){const u0=Math.max(0,u-.18),N=14;for(let s2=0;s2<N;s2++){const a1=u0+(u-u0)*s2/N,a2=u0+(u-u0)*(s2+1)/N,z1=frQ(p,q,a1),z2=frQ(p,q,a2);c.beginPath();c.moveTo(z1[0],z1[1]);c.lineTo(z2[0],z2[1]);c.strokeStyle='rgba(255,'+(120+100*s2/N|0)+',70,'+(s2/N)+')';c.lineWidth=.8+2.8*s2/N;c.stroke()}
  const h=frQ(p,q,u);c.beginPath();c.arc(h[0],h[1],3.2,0,7);c.fillStyle='#fff';c.shadowColor='#ff6a3d';c.shadowBlur=16;c.fill();c.shadowBlur=0}
 function frPath(c,p,q,col,w,T){c.beginPath();for(let k=0;k<=28;k++){const z=frQ(p,q,k/28);k?c.lineTo(z[0],z[1]):c.moveTo(z[0],z[1])}c.strokeStyle=col;c.lineWidth=w;c.setLineDash([7,6]);c.lineDashOffset=-T/40;c.stroke();c.setLineDash([]);c.lineDashOffset=0}
 function frFrom(c,at,tx,T){const p=FP(at);if(!p)return;c.font='700 12px "thmanyah",sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ffd9a0';c.shadowColor='#000';c.shadowBlur=5;c.fillText(tx,p[0],p[1]-14);c.shadowBlur=0;
  const k=(T%1600)/1600;c.beginPath();c.arc(p[0],p[1],5+16*k,0,7);c.strokeStyle='rgba(255,140,80,'+(1-k)+')';c.lineWidth=1.8;c.stroke()}
-function frTraj(c,now,T,PG){const tn=now/1e3;let any=false;
+function frTraj(c,now,T,PG){const tn=now/1e3;
  const W=frWaves().filter(w=>w.o&&w.o.at&&tn-w.t1<600&&tn>=w.t0-1),ICT=W.length?frIntercepts(W).items.map(x=>x.t/1e3):[];
  W.forEach(w=>{const F=FR_FT[w.o.k]||600,n=Math.min(7,1+Math.floor(w.L.length/2)),P=w.places.filter(p=>p[1]!=null);if(!P.length)return;
-  const intc=ICT.some(t=>Math.abs(t-w.t0)<1200);any=true;let fl=0;
+  const intc=ICT.some(t=>Math.abs(t-w.t0)<1200);let fl=0;
   for(let j=0;j<n;j++){const tg=P[(j*7919)%P.length],from=[w.o.at[0]+((j*37)%9-4)*.12,w.o.at[1]+((j*53)%9-4)*.1],p=FP(from),q=FP([tg[2],tg[1]]);if(!p||!q)continue;
    const tl=w.t0-F*.72+j*9,u=(tn-tl)/F;
    if(u>0&&u<1){fl++;frPath(c,p,q,'rgba(255,140,80,.35)',1,T);frHead(c,p,q,u)}
@@ -1212,9 +1204,11 @@ function frTraj(c,now,T,PG){const tn=now/1e3;let any=false;
     if(k2<.25){c.beginPath();c.arc(z[0],z[1],7*(1-k2*4)+2,0,7);c.fillStyle=intc?'#dff4ff':'#fff1d6';c.shadowColor=intc?'#38bdf8':'#ff8a3d';c.shadowBlur=20;c.fill();c.shadowBlur=0}}}
   if(fl)frFrom(c,w.o.at,'إطلاق مرجّح من '+w.o.n,T)});
  // detected, no siren yet
- PG.forEach(g=>{const o=frOrigin(g.t0,g.t1,g.places);if(!o||!o.at)return;const P=g.places.filter(p=>p[1]!=null);if(!P.length)return;any=true;const cx=P.reduce((a,p)=>a+p[2],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length;
+ PG.forEach(g=>{const o=frOrigin(g.t0,g.t1,g.places);if(!o||!o.at)return;const P=g.places.filter(p=>p[1]!=null);if(!P.length)return;const cx=P.reduce((a,p)=>a+p[2],0)/P.length,cy=P.reduce((a,p)=>a+p[1],0)/P.length;
   const p=FP(o.at),q=FP([cx,cy]);if(!p||!q)return;frPath(c,p,q,'rgba(251,191,36,'+(.6+.3*Math.sin(T/300))+')',2,T);const u=(tn-g.t0)/(FR_FT[o.k]||600)+.12;if(u<.95)frHead(c,p,q,u);frFrom(c,o.at,'رُصد إطلاق من '+o.n,T)});
- if(!any){const L=frLaunchNews(now),p=L&&FP(FR_IR),q=L&&FP(FR_IL);if(p&&q){const u=(now-L.t)/1e3/FR_FT.ir+.05;if(u<1){frPath(c,p,q,'rgba(251,191,36,.7)',2,T);frHead(c,p,q,u);frFrom(c,FR_IR,'أُعلن إطلاق صواريخ من إيران',T)}}}}
+}
+// owner, 2 Jan: a missile was drawn on its way to Israel while nothing was happening — a 09:03 report about footage of earlier sirens had been read as
+// a launch. A news text never draws a path any more: only the Home Front Command's own record (an early warning or sirens, at their real time) does.
 function frSirActive(){const now=frNow()/1e3;return (SIR.alerts||[]).filter(a=>now-a.ts<600&&a.ts<=now+1)}
 function frDraw(c){const now=frNow(),T=performance.now();
  // sirens: the towns sounding now (10 minutes)
@@ -1222,7 +1216,6 @@ function frDraw(c){const now=frNow(),T=performance.now();
  frHeat(c,Object.values(act),'r',T);
  const PG=frPreGroups().filter(g=>now/1e3-g.t0<600&&!(SIR.alerts||[]).some(a=>a.ts>=g.t0&&a.ts<=now/1e3));PG.forEach(g=>frHeat(c,g.places,'a',T));
  frTraj(c,now,T,PG);
- if(frFly){const u=Math.min(1,Math.max(0,(T-frFly.t0)/frFly.ms));frArc(c,frFly.from,frFly.to,'#ff4d4d',1,u);if(u>=1){const q=FP(frFly.to);if(q){const k2=((T-frFly.t0-frFly.ms)%900)/900;c.beginPath();c.arc(q[0],q[1],6+30*k2,0,7);c.strokeStyle='rgba(255,200,80,'+(1-k2)+')';c.lineWidth=2.4;c.stroke()}}}
  if(FRRP&&FRRP.places){const k=(T%1500)/1500;FRRP.places.forEach(p=>{if(p[1]==null)return;const q=FP([p[2],p[1]]);if(!q)return;c.beginPath();c.arc(q[0],q[1],3+13*k,0,7);c.strokeStyle='rgba(255,176,32,'+(1-k)*.9+')';c.lineWidth=1.5;c.stroke();c.beginPath();c.arc(q[0],q[1],2.4,0,7);c.fillStyle='#ffb020';c.fill()})}}
 // salvos: alerts less than 12 minutes apart are one wave
 function frSalvos(){const k=Math.floor(frNow()/1e3)+'|'+FRB.t+'|'+(SIR.updated||'')+'|'+OPEN.map(r=>ACT[r.slug]?ACT[r.slug].cnt:0).join();if(frSalvos.k!==k){frSalvos.k=k;frSalvos.v=frSalvos0()}return frSalvos.v.slice()}
@@ -1409,18 +1402,14 @@ async function frLoad(){try{await frNews()}catch(_){}try{const r=await fetch('pa
   if(old&&window.RQFRONT&&!FRTL.t){const nw=SIR.alerts.filter(a=>!old.has(a.k)&&Date.now()/1e3-a.ts<300);if(nw.length){try{SFX.siren()}catch(_){}FRZS.at=Date.now();const P=[];nw.forEach(a=>(a.places||[]).forEach(q=>{if(q[1]!=null)P.push([+q[2],+q[1]])}));if(P.length){FRZ.t=0;FRZ.on=false;FRUI=0;frZoneTick()}}}
   frBanner();frLog()}catch(_){}}
 // the front camera (owner, 2 Jan: «حركة الكاميرا مع الأحداث»): between events it rests on the whole front; a new siren wave is framed as a whole
-// and held 25 s; an attack is filmed as it happened — both ends in frame while the missile flies the arc, then in on the impact, then back to the front
+// and held 25 s; a report is shown at its own place — no missile is drawn for it
 function frFit(P,mx){let a=1e9,b=-1e9,c=1e9,d=-1e9;P.forEach(([lo,la])=>{a=Math.min(a,lo);b=Math.max(b,lo);c=Math.min(c,la);d=Math.max(d,la)});
  return {lo:(a+b)/2,la:(c+d)/2,ppd:Math.max(3,Math.min(mx||40,gw*.72/Math.max(.35,b-a),gh*.46/Math.max(.35,d-c)))}}
 function frHome(ms){clearTimeout(frHome.t);frHome.t=setTimeout(()=>{if(!window.RQFRONT||busy||!LIVE)return;const v=frView();if(Math.abs(FV.s-PPD(v.ppd))>1||Math.hypot(FV.lo-v.lo,FV.la-v.la)>.05)flyTo(v.lo,v.la,v.ppd,1800)},ms)}
 // how close the camera comes to a report: about 130 km across a phone for a named town, the whole area when only a province is named
 const evZ=it=>{const w=Math.min(gw,gh*.6);if(it.nl)return Math.min(zr(REG[it.i])[0]*1.4,w/(REG[it.i].slug==='iran'?19:4));return Math.max(40,Math.min(ZMX(),w/(it.ap>25?it.ap/111*2.6:1.2)))};
-function frShot(it,cb){const r=REG[it.i];if(!r||!FRS.has(r.slug))return false;const h=it.h||'';
- const from=r.slug==='palestine'&&IRX.test(h)?FR_IR:r.slug==='iran'&&ILX.test(h)?FR_IL:null;clearTimeout(frHome.t);
- if(!from||it.nl){flyTo(it.lo,it.la,evZ(it),1700,cb);return true}
- frFly={from,to:[it.lo,it.la],t0:performance.now()+1300,ms:2600};const v=frFit([from,[it.lo,it.la]],30);
- flyTo(v.lo,v.la,v.ppd,1300,()=>setTimeout(()=>{if(!LIVE||!window.RQFRONT)return;flyTo(it.lo,it.la,evZ(it),1700,()=>{frFly=null;cb()})},2700));return true}
-let frFly=null;
+function frShot(it,cb){const r=REG[it.i];if(!r||!FRS.has(r.slug))return false;
+ clearTimeout(frHome.t);flyTo(it.lo,it.la,evZ(it),1700,cb);return true}
 // ---- the siren is itself news of an incoming threat (owner, 2 Jan): every wave is read for where it was most likely launched from.
 // Evidence first — the news of the same minutes (any room) naming a launcher with a launch word; failing that, where the sirens sounded.
 // Always shown as «مرجّح» with its basis; with no evidence the launch point is «غير معلن» and no path is drawn.
@@ -1451,7 +1440,7 @@ function frSirPlay(d){if(!ok0())return;if(!FRSB.buf){frSirLoad();[0,.75].forEach
  if(FRSB.src)try{FRSB.src.stop()}catch(_){}const t=AC.currentTime,o=FRSB.src=AC.createBufferSource(),g=AC.createGain();o.buffer=FRSB.buf;g.gain.setValueAtTime(FRS_VOL,t);g.gain.setValueAtTime(FRS_VOL,t+d-.12);g.gain.linearRampToValueAtTime(0,t+d);o.connect(g);g.connect(MG||AC.destination);o.start(t);o.stop(t+d+.02)}
 function frZoneSnd(z,A){if(FRTL.t)return;const N=new Set(z.P.map(p=>p[0])),K=A.filter(a=>(a.places||[]).some(p=>N.has(p[0]))).map(a=>a.k+'|'+z.P[0][0]).filter(k=>!FRZS.k.has(k));if(!K.length)return;K.forEach(k=>FRZS.k.add(k));if(Date.now()-FRZS.at<7000)return;try{SFX.zone()}catch(_){}}
 addEventListener('pointerdown',()=>{if(window.RQFRONT)FRUI=Date.now()},true);addEventListener('wheel',()=>{if(window.RQFRONT)FRUI=Date.now()},{passive:true,capture:true});
-function frZoneTick(){if(!window.RQFRONT||!LIVE||busy||frFly)return;const A=frSirActive();
+function frZoneTick(){if(!window.RQFRONT||!LIVE||busy)return;const A=frSirActive();
  if(!A.length){if(FRZ.on){FRZ.on=false;FRZ.i=-1;frHome(3000)}return}
  if(Date.now()-FRUI<20000)return;const Z=frZones(A);if(!Z.length)return;const now=Date.now();
  if(FRZ.on&&now-FRZ.t<8000&&Z.length===FRZ.n)return;FRZ.i=(FRZ.i+1)%Z.length;FRZ.n=Z.length;FRZ.t=now;FRZ.on=true;clearTimeout(frHome.t);
@@ -1514,7 +1503,7 @@ function frTLSet(t,quiet){const D=FRTD||frTLData();if(t==null||t>=Date.now()-45e
  setInterval(()=>{if(window.RQFRONT)frTLData()},15000)})();
 function frontOn(){if(!LIVE)liveOn();window.RQFRONT=true;$('lvo').classList.add('front');$('lvfr').classList.add('on');DK='';const v=frView();flyTo(v.lo,v.la,v.ppd,1100);
  frLoad();clearInterval(SIRT);SIRT=setInterval(()=>{frLoad();frBanner()},15000);clearInterval(frBanner.i);frBanner.i=setInterval(()=>{frBanner();frZoneTick()},1000);dock();frGlInit();frmIco();frSirLoad();try{rqTrack('front_on')}catch(_){}}
-function frontOff(){window.RQFRONT=false;frMusic(false);FRTL.t=0;FRTL.play=0;$('frd').hidden=true;FRKD.i=-1;$('lvo').classList.remove('frpast');FRRP=null;frFly=null;FRZ={i:-1,t:0,on:false,n:0};clearTimeout(frHome.t);DK='';$('lvo').classList.remove('front');$('lvfr').classList.remove('on');clearInterval(SIRT);clearInterval(frBanner.i);$('frb').hidden=true;if(LIVE){dock();const R0=REST();flyTo(R0.lo,R0.la,R0.ppd,1000)}}
+function frontOff(){window.RQFRONT=false;frMusic(false);FRTL.t=0;FRTL.play=0;$('frd').hidden=true;FRKD.i=-1;$('lvo').classList.remove('frpast');FRRP=null;FRZ={i:-1,t:0,on:false,n:0};clearTimeout(frHome.t);DK='';$('lvo').classList.remove('front');$('lvfr').classList.remove('on');clearInterval(SIRT);clearInterval(frBanner.i);$('frb').hidden=true;if(LIVE){dock();const R0=REST();flyTo(R0.lo,R0.la,R0.ppd,1000)}}
 $('frzi').onclick=e=>{e.stopPropagation();FRUI=Date.now();gAnim=0;LVZ(1.8)};$('frzo').onclick=e=>{e.stopPropagation();FRUI=Date.now();gAnim=0;LVZ(1/1.8)};$('fr3').onclick=e=>{e.stopPropagation();FRUI=Date.now();fr3d(!FR3D)};fr3d(FR3D);
 // the zoom buttons stand beside the cards on a wide screen, under them on a phone
 function frCtl(){if(!window.RQFRONT)return;const k=$('frk').getBoundingClientRect(),o=$('lvo').getBoundingClientRect(),z=$('frz'),b=$('frb'),w=gw>=900;z.style.left=(w?k.right-o.left+10:12)+'px';z.style.top=(w?k.top-o.top:(b.hidden?k.bottom:b.getBoundingClientRect().bottom)-o.top+10)+'px';const lg=$('lvlw').getBoundingClientRect();z.style.visibility=!w&&lg.height<120&&z.getBoundingClientRect().bottom>lg.top?'hidden':'';   // no room on a very short phone while an alert is up: pinch still zooms
