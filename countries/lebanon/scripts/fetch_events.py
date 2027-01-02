@@ -7,7 +7,7 @@ ring (approx, km); nothing is drawn as a precise strike point. Unplaced items ar
 import json, os, re, hashlib, math, sys
 from datetime import datetime, timezone, timedelta
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEEP_H, GV = 72, 85
+KEEP_H, GV = 72, 86
 _NORM = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_NORM)
 
@@ -103,6 +103,7 @@ STMT_1P = re.compile(norm(r"(?:تدابير|اجراءات|إجراءات|عمل
 RETRO = re.compile(norm(r"^بعد\s+(?:\S+\s+){1,4}?(?:امس|أمس)(?![\w])"))
 TV_SHOW = re.compile(norm(r"(?:على طاولة|ضيف|ضيوف|في حلقة|حلقة الليلة|الليلة في|عبر برنامج|في برنامج|ببرنامج)\s+[\x22«“]|(?:برنامج|حلقة)\s+[\x22«“][^\x22»”]{2,40}[\x22»”]\s+(?:مع|الليلة|عند|عبر)"))
 def kind(t):
+    if re.search(norm(r"(?:الغارات|غارات|غارة|الضربات|ضربات|الهجمات|هجمات|القصف|الهجوم)\s+(?:\S+\s+){0,2}?(?:على|ضد|في)\s+(?:إيران|ايران|طهران|أصفهان|اصفهان|العراق|بغداد|اليمن|صنعاء|سوريا|دمشق|غزة)(?![\w])"), norm(t)) and not re.search(norm(r"لبنان|اللبناني|الجنوب|الضاحية|البقاع|بيروت\s+(?:\S+\s+){0,2}?(?:غارة|استهداف)|بلدة|بلدات|قضاء"), norm(t)): return None   # 2 Jan 2027: 'مراقبون في بيروت: نعيم قاسم يقرأ كلمة مسجلة… مع بدء الغارات على إيران': strikes in another country, Beirut only where it was said
     if re.search(norm(r"(?:افادت|أفادت|افاد|أفاد|اعلنت|أعلنت|تعلن|يعلن)\s+(?:\S+\s+){0,6}?ب?(?:إصابة|اصابة|مقتل)\s+\d+\s+(?:\S+\s+){0,6}?(?:خلال|في|جراء)\s+(?:ال)?(?:احتجاجات|تظاهرات|مظاهرات|أعمال\s+(?:ال)?شغب|اعمال\s+(?:ال)?شغب)"), norm(t)): return None   # 2 Jan 2027: 'أفادت قوى الأمن الداخلي… بإصابة 3 ضباط و13 عنصرا من صفوفها خلال الاحتجاجات التي نظمها…': a casualty tally of past riots
     if re.search(norm(r"(?<![\w])(?:سنفجر|سنقوم\s+بتفجير|سيتم\s+تفجير|سيجري\s+تفجير|ستفجر|سيفجر)|تفجير\s+(?:\S+\s+){0,3}?(?:مضبوط|تحت\s+السيطره|تحت\s+السيطرة)"), norm(t)): return None   # 2 Jan 2027: '"قوى الأمن" بالصور: سنفجر قنبلة يدوية داخل نفق في بيروت': a controlled detonation announced in advance, not an explosion incident
     if re.search(norm(r"(?:يتفقد|تتفقد|تفقد|يزور|تزور|زار|زارت|يعود|عاد|يطمئن|اطمأن)\s+(?:\S+\s+){0,5}?(?:ال)?(?:مصابين|جرحى|جريح|المصابين|الجرحى)"), norm(t)): return None   # 1 Jan: 'اللواء عبدالله يتفقد الضباط والعناصر المصابين خلال احتجاجات بيروت ويطمئن إلى صحتهم': a visit to the wounded, not an incident
