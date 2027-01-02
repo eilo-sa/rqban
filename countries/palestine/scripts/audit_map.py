@@ -51,7 +51,7 @@ for e in items:
             d = km((la, lo), (p["lat"], p["lon"]))
             if d > 3: bad("med", "location", "pin is %.0f km from where the current rules put «%s»" % (d, p["ar"]), ref)
         if not e.get("approx"): bad("med", "location", "position shown as a precise pin without an uncertainty ring", ref)
-        if (E.OTHER.search(E.norm(t)) and not E.place(t)): bad("high", "events", "text belongs to another room's arena", ref)
+        if (E.OTHER.search(E.norm(t)) and not E.place(t) and not ((E.event(t) or {}).get("places"))): bad("high", "events", "text belongs to another room's arena", ref)   # 2 Jan 2027: a text listing several towns («صفارات في تل أبيب ونتانيا وهرتسليا… صواريخ من إيران») has no single place but is placed per town
     except Exception as ex:
         bad("med", "audit", "audit error: %s" % str(ex)[:60], ref)
 for i, a in enumerate(items):
