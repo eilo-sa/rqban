@@ -63,11 +63,13 @@ for pr in _P["provinces"]:
 ALIAS = {"طوز خرماتو": "طوزخورماتو", "طوز خورماتو": "طوزخورماتو", "طوزخرماتو": "طوزخورماتو", "عين الاسد": "قاعدة عين الأسد", "مطار اربيل": "مطار أربيل الدولي", "مطار بغداد": "مطار بغداد الدولي", "السفاره الامريكيه": "السفارة الأمريكية في بغداد", "السفاره الاميركيه": "السفارة الأمريكية في بغداد",
          "خور مور": "حقل خور مور", "قنديل": "جبال قنديل", "قاعده حرير": "قاعدة حرير", "بيجي": "مصفى بيجي", "ام قصر": "ميناء أم قصر", "التاجي": "التاجي",
          "مخمور": "مخيم مخمور", "سد الموصل": "سد الموصل", "المنطقه الخضراء": "المنطقة الخضراء", "بغداد": "بغداد"}
+QUALIFY = {"بلد": r"(?:منطقه|قضاء|ناحيه|مدينه|قاعده)\s+بلد(?![\w])"}
 def place(text):
     """The ONE place the text names (longest match wins), or None. Governorates carry no point, so they are not placed (a governorate alone is counted as unplaced)."""
     t = " " + norm(text) + " "
     hits = []
     for key, ps in PLACES.items():
+        if key in QUALIFY and not re.search(QUALIFY[key], t): continue   # 2 Jan 2027: «بلد» is also the word «a country»: the town only with its qualifier
         if re.search(r"(?<![\w])(?:[وفبل]{1,2}|في )?" + re.escape(key) + r"(?![\w])", t): hits.append((len(key), key, ps))
     for a, full in ALIAS.items():
         if re.search(r"(?<![\w])[وفبل]{0,2}" + re.escape(norm(a)) + r"(?![\w])", t):
@@ -81,7 +83,7 @@ def place(text):
         if ps: pts.append((key, ps[0]))
     # «X في قضاء / محافظة / ناحية Y»: the place X; Y only names its district / governorate
     if len(pts) > 1:
-        ctx = [k for k, _ in pts if re.search(r"(?:محافظه|اقليم|شمال|جنوب|شرق|غرب|شمالي|جنوبي|شرقي|غربي)\s+(?:ال)?" + re.escape(k) + r"(?![\w])", t)]
+        ctx = [k for k, _ in pts if re.search(r"(?:محافظه|اقليم|شمال|جنوب|شرق|غرب|شمالي|جنوبي|شرقي|غربي)\s+(?:العاصمه\s+)?(?:ال)?" + re.escape(k) + r"(?![\w])", t)]
         rest = [(k, p) for k, p in pts if k not in ctx]
         if ctx and rest: pts = rest
     # «المنطقة الخضراء ببغداد» / «X في مدينة Y»: Y right after a place 30 km around it only contains it (1 Jan 2027)
