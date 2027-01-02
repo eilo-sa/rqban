@@ -56,10 +56,20 @@ def build(hist, cm, now=None):
 
 def main():
     cm = cities()
-    try: hist = get(HIST)
+    try: hist = get(HIST); err = None
     except Exception as e:
-        print("sirens: source unreachable:", type(e).__name__); return 0   # keep the last file; never an empty map because of one failed call
+        hist, err = [], "%s: %s" % (type(e).__name__, str(e)[:160])
+        print("sirens: source unreachable:", err)
+    # a failed call keeps every alert already known (build() carries them over) and says so in the file, so the site shows whether the
+    # server reaches the source; before, a first failure wrote nothing and the page got a 404 with no reason
     doc = build(hist, cm)
+    doc["ok"] = err is None; doc["cities"] = len(cm)
+    if err: doc["error"] = err
+    else: doc["last_ok"] = doc["updated"]
+    try:
+        prev = json.load(open(OUT, encoding="utf-8"))
+        if err and prev.get("last_ok"): doc["last_ok"] = prev["last_ok"]
+    except Exception: pass
     json.dump(doc, open(OUT + ".tmp", "w", encoding="utf-8"), ensure_ascii=False); os.replace(OUT + ".tmp", OUT)
     return 0
 
