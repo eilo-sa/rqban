@@ -1188,6 +1188,12 @@ def push_state_view():
 # ---------------------------------------------------------------- backup (downloadable snapshot)
 _BK_SKIP_DIR = {".git", "__pycache__", "node_modules", "show"}
 _BK_SKIP_FILE = {"secret", "usage.json", "audit.json", ".env"}
+_BK_MANAGED = {"overrides.json", "kinds.json", "push_cfg.json", "takedown.json"}   # never: the secret, entry codes, the visitors' devices and log, push subscribers and keys
+def _bk_clean(fp):
+    """a settings file without the old entry code's fingerprint"""
+    d = json.load(open(fp, encoding="utf-8"))
+    if isinstance(d, dict) and isinstance(d.get("site"), dict): d["site"].pop("pin_hash", None)
+    return json.dumps(d, ensure_ascii=False, indent=1)
 def backup_zip(who, dest=None, label=None):
     """one zip with everything needed to restore the platform: the site's source (code, pages, scripts, server), the dashboard-managed settings,
     kinds and show (videos + music). Never contains the admin secret, usage/audit files or any key."""
@@ -1199,7 +1205,7 @@ def backup_zip(who, dest=None, label=None):
     else: fd, tmp = tempfile.mkstemp(prefix="rqbk", suffix=".zip"); os.close(fd)
     n = 0
     with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("MANIFEST.txt", ("RQBAN backup" + ((" · " + label) if label else "")) + "\ncreated: %s\nsite version (git): %s\nreference branch: approved-v1 (النسخة المعتمدة)\nfolders: site/ = source of the site · managed/ = dashboard settings, kinds, show videos\n" % (now, ver))
+        z.writestr("MANIFEST.txt", ("RQBAN backup" + ((" · " + label) if label else "")) + "\ncreated: %s\nsite version (git): %s\nreference branch: approved-v1 (النسخة المعتمدة)\nfolders: site/ = source of the site · managed/ = dashboard settings and their history, kinds, statistics, show videos · data/ = live data of every room\nnot included on purpose: keys, entry codes, visitors' devices and log, push subscribers\n" % (now, ver))
         if os.path.isdir(src):
             for root, dirs, files in os.walk(src):
                 dirs[:] = [d for d in dirs if d not in _BK_SKIP_DIR]
@@ -1209,9 +1215,26 @@ def backup_zip(who, dest=None, label=None):
                     try: z.write(fp, "site/" + os.path.relpath(fp, src)); n += 1
                     except OSError: pass
         ad = adir()
-        for f in ("overrides.json", "kinds.json"):
+        for f in sorted(os.listdir(ad)) if os.path.isdir(ad) else []:   # settings, kinds of every room, push settings; an allow-list: nothing private gets in by being new
             fp = os.path.join(ad, f)
-            if os.path.isfile(fp): z.write(fp, "managed/" + f); n += 1
+            if os.path.isfile(fp) and (f in _BK_MANAGED or re.match(r"^kinds_[a-z0-9_-]+\.json$", f)):
+                try: z.writestr("managed/" + f, _bk_clean(fp)); n += 1
+                except (OSError, ValueError): pass
+        for sub in ("history", "stats"):
+            d = os.path.join(ad, sub)
+            for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+                fp = os.path.join(d, f)
+                if not f.endswith(".json") or not os.path.isfile(fp): continue
+                try: z.writestr("managed/%s/%s" % (sub, f), _bk_clean(fp)); n += 1
+                except (OSError, ValueError): pass
+        wk = _ctx.get("work") or ""
+        for slug in [""] + list(_countries()):   # the live data of every room as it is now
+            d = os.path.join(wk, slug)
+            for f in sorted(os.listdir(d)) if wk and os.path.isdir(d) else []:
+                fp = os.path.join(d, f)
+                if not f.endswith(".json") or f.startswith(".") or f in _BK_SKIP_FILE or not os.path.isfile(fp) or os.path.getsize(fp) > 20 << 20: continue
+                try: z.write(fp, "data/%s/%s" % (slug or "yemen", f)); n += 1
+                except OSError: pass
         sd = os.path.join(ad, "show")
         for root, dirs, files in os.walk(sd):
             for f in files:
