@@ -19,7 +19,9 @@ bad = [c for c in ("palestine", "sudan") if subprocess.run([sys.executable, "-B"
 sys.path.insert(0, os.path.join(ROOT, "scripts")); import icon_check as I
 ev = [{"type": "hum", "title": PS[0][0]}, {"type": "int", "title": PS[1][0]}, {"type": "shl", "title": PS[2][0]}, {"type": "siren", "title": PS[1][0]}]
 n = I.apply(ev)
-if n != 3 or any(e.get("ic") != "gen" for e in ev[:3]) or "ic" in ev[3] or len(ev) != 4: bad.append("the guard let a wrong icon through, or dropped an event")
+if n != 3 or [e.get("ic") for e in ev[:3]] != ["hit", "siren", "gun"] or "ic" in ev[3] or len(ev) != 4: bad.append("the guard let a wrong icon through, corrected it wrongly, or dropped an event")
+for t, k in PS:
+    if k != "hum" and I.read(t) != k: bad.append("the correction reads %s, not %s: %s" % (I.read(t), k, t[:50]))
 ev[0]["type"] = "hit"; I.apply(ev)
 if "ic" in ev[0]: bad.append("a corrected event keeps the neutral mark")
 for f in ["scripts"] + ["countries/%s/scripts" % c for c in ("lebanon", "iran", "iraq", "sudan", "palestine")]:

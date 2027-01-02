@@ -1,7 +1,7 @@
 """The icon says what the news says (owner, 2 Jan 2027: «اقرأ الخبر وحلله مع الشعار»).
 «الاحتلال استهدف عائلة كاملة… وخيام نازحين» stood on the map under the AID icon because one word matched; sirens stood under «اعتراض», gunfire under «قصف مدفعي».
 Every event of every room passes here on every run of its event feed (each second), BEFORE it is written: its kind must be proven by the text itself, and must not be
-contradicted by it. When it is not, the event is still published (no correct news is withheld) but under the neutral icon («ic»: "gen"), and the audit reports it to the dashboard.
+contradicted by it. When it is not, the icon is corrected on the spot to what the text does prove («ic»), or to the neutral mark when it proves nothing; the event is never withheld, and the audit reports both to the dashboard.
 Pure functions, no network."""
 import re
 _N = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
@@ -47,11 +47,31 @@ def why(kind, text):
     if not n[0].search(t): return "لا كلمة في الخبر تثبت هذا النوع"
     if n[1] and n[1].search(t): return "في الخبر ما يناقض هذا النوع"
     return None
+# the direct correction (owner, 2 Jan 2027: «أريد التصحيح مباشرة»): when the text does not prove the kind, the kind it does prove is read from it here. First match wins: what was DONE before its victims.
+FIX = [(k, R(rx)) for k, rx in [
+ ("int", r"اعتراض|(?<!\w)(?:اسقاط|اسقطت)\s+(?:\S+\s+){0,2}?(?:مسير|صاروخ|صواريخ|طائر)|تصد\S*\s+(?:\S+\s+){0,3}?(?:مسير|صاروخ|صواريخ)"),
+ ("siren", r"صفارات|صافرات|انذار مبكر"),
+ ("settler", r"مستوطن\S*\s+(?:\S+\s+){0,2}?(?:يهاجم|هاجم|يعتد|اعتد|يحرق|احرق|يقتحم|اقتحم)|(?:هجوم|اعتداء)\s+(?:ل)?(?:ال)?مستوطن"),
+ ("evac", r"(?:انذار|اوامر|امر|تحذير)\s+(?:\S+\s+){0,2}?(?:ب)?(?:ال)?اخلاء"),
+ ("drn", r"(?:غاره|قصف|استهداف|هجوم)\s+(?:\S+\s+){0,2}?(?:من|ب)\s*(?:ال)?(?:طائره\s+|طائرات\s+)?مسير|نيران مسيره|طائره مسيره|طائرات مسيره"),
+ ("air", r"(?<!\w)(?:ال|ب)?غار(?:ه|ات|تين|تان)(?!\w)|الطيران الحربي|قصف جوي"),
+ ("shl", r"قصف(?:ا)?\s+مدفعي|مدفعيه|قذائف|قذيفه|هاون"),
+ ("mis", r"صاروخ|صواريخ|شظايا"),
+ ("gun", r"(?:بنيران|برصاص|بالرصاص)|اطلاق\s+(?:ال)?(?:نار|رصاص)|(?:اطلق|تطلق|يطلق)\S*\s+(?:ال)?(?:نار|رصاص)"),
+ ("hit", r"(?<!\w)(?:و|ب|ال)?قصف|(?:استهدف|استهدفت|يستهدف|تستهدف)(?!\w)"),
+ ("demol", r"(?<!\w)(?:هدم|هدمت|تهدم|نسف|تنسف|تجريف|جرفت)(?!\w)"),
+ ("raid", r"(?<!\w)(?:اقتحام|اقتحمت|تقتحم|توغل|تتوغل|اعتقال|اعتقلت|تعتقل)(?!\w)"),
+ ("clash", r"اشتباك|معارك|مواجهات"), ("disp", r"(?<!\w)(?:ال)?نزوح(?!\w)"), ("boom", r"دوي|انفجار"),
+ ("cas", r"(?<!\w)(?:اصابه|اصيب|مقتل|قتيل|قتلي|شهيد|شهداء|استشهاد)(?!\w)")]]
+def read(text):
+    """the kind the text itself proves, or None"""
+    t = norm(text)
+    return next((k for k, rx in FIX if rx.search(t) and not why(k, text)), None)
 def apply(events):
-    """marks (never drops) every event whose icon the text does not prove; returns how many"""
+    """corrects the icon of every event whose kind the text does not prove («ic» = what it does prove, or the neutral "gen"). Never drops one. Returns how many"""
     c = 0
     for e in events:
         w = why(e.get("type"), e.get("title"))
-        if w: e["ic"] = "gen"; e["ic_why"] = w; c += 1
+        if w: e["ic"] = read(e.get("title")) or "gen"; e["ic_why"] = w; c += 1
         else: e.pop("ic", None); e.pop("ic_why", None)
     return c

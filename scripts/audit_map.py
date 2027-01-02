@@ -43,7 +43,7 @@ seen_pos = {}
 GEO_TODO = []
 for e in ev:
     ref = e.get("id", "?")
-    if e.get("ic"): bad("med", "icons", "الأيقونة لا يثبتها نص الخبر (%s): %s، فعُرض بعلامة محايدة" % (e.get("type"), e.get("ic_why")), ref)
+    if e.get("ic"): bad("med" if e["ic"] == "gen" else "low", "icons", "الأيقونة لا يثبتها نص الخبر (%s): %s. %s" % (e.get("type"), e.get("ic_why"), "عُرض بعلامة محايدة" if e["ic"] == "gen" else "صُحّحت تلقائياً إلى " + e["ic"]), ref)
     la, lo = e.get("lat"), e.get("lon")
     if not isinstance(la, (int, float)) or not isinstance(lo, (int, float)) or not IN_REGION(la, lo):
         bad("high", "events", "coordinates outside Yemen's region", ref); continue

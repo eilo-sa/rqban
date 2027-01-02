@@ -36,7 +36,7 @@ for e in load("events.json").get("items", []):
 
 for e in items:
     ref = e.get("id", "?"); la, lo = e.get("lat"), e.get("lon")
-    if e.get("ic"): bad("med", "icons", "الأيقونة لا يثبتها نص الخبر (%s): %s، فعُرض بعلامة محايدة" % (e.get("type"), e.get("ic_why")), ref)
+    if e.get("ic"): bad("med" if e["ic"] == "gen" else "low", "icons", "الأيقونة لا يثبتها نص الخبر (%s): %s. %s" % (e.get("type"), e.get("ic_why"), "عُرض بعلامة محايدة" if e["ic"] == "gen" else "صُحّحت تلقائياً إلى " + e["ic"]), ref)
     if la is None or lo is None or not (24.0 <= la <= 40.0 and 43.5 <= lo <= 64.0):
         bad("high", "events", "coordinates outside Iran's area", ref); continue
     if not E: continue
