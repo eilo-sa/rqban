@@ -68,5 +68,6 @@ chk("«انتهى دون إطلاق أي صاروخ» says nothing was fired; a 
 chk("the army's day summary «في غارات على مدار اليوم» is not one strike; a single strike stays (1 Jan)", K("المتحدث باسم الجيش الإسرائيلي: قضينا على أكثر من 5 عناصر بحركة حماس في غارات على مدار اليوم بقطاع غزة") is None and K("غارة إسرائيلية على منزل في حي الزيتون بمدينة غزة") == "air")
 chk("sirens in any spelling (1 Jan)", K("صفارات إنذار تدوي في تل أبيب") == "int" and K("صافرات الإنذار تدوي في القدس") == "int")
 chk("strikes on Iran are Iran's room, not a Tel Aviv event (1 Jan)", K("الولايات المتحدة وإسرائيل تستأنفان ضرباتهما على إيران وسط انفجارات في طهران ومدن أخرى وصفارات في تل أبيب") is None and K("إطلاق صاروخ من قطاع غزة باتجاه مستوطنات الغلاف") == "mis")
+chk("«اعتراض دفعة جديدة من الصواريخ» is an interception, not a launch (1 Jan 2027)", K("مراسل الحدث: اعتراض دفعة جديدة من الصواريخ الإيرانية فوق تل أبيب") == "int")
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")
