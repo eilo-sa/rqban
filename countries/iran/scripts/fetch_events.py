@@ -31,6 +31,13 @@ def merge_runs(ev):
                 if _ts(b) < _ts(o): o["t"] = b["t"]
                 out.remove(b); break
     # 1 Jan: «صورة متداولة للانفجارات في مدينة مشهد» then «مقاتلة استهدفت مبنى… في مشهد»: the explosions seen are the strike at the same place
+    # 1 Jan: «أكسيوس: إسرائيل حاولت اغتيال المرشد… في مشهد» is the Mashhad strike already on the map, told as its target
+    for b in [e for e in out if e["type"] == "security" and re.search(r"اغتيال", e.get("title", ""))]:
+        for o in out:
+            if o is not b and o["type"] == "strike" and o["place"] == b["place"] and abs((_ts(o) - _ts(b)).total_seconds()) <= 3 * 3600:
+                for s_ in b.get("srcs") or []:
+                    if s_ and s_ not in o["srcs"]: o["srcs"].append(s_)
+                out.remove(b); break
     for b in [e for e in out if e["type"] == "blast"]:
         for o in out:
             if o is not b and o["type"] == "strike" and o["place"] == b["place"] and abs((_ts(o) - _ts(b)).total_seconds()) <= 7200:

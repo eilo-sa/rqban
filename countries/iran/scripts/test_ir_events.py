@@ -91,5 +91,7 @@ chk("a fighter jet hitting a building / a residential area hit with fires is a s
 chk("«الضربة في مشهد كانت محاولة اغتيال» says what a strike was, not a new one (1 Jan)", K("أكسيوس عن مصدرين: الضربة في مشهد كانت محاولة اغتيال نفذتها إسرائيل ضد قيادي إيراني رفيع") is None and K("غارات جوية تستهدف موقعا قرب أصفهان") == "strike")
 _m = F.merge_runs([_b("1", "2027-01-01T22:28:00Z", "blast", "مشهد", 36.3, 59.6, "صورة متداولة للانفجارات في مدينة مشهد"), _b("2", "2027-01-01T22:41:00Z", "strike", "مشهد", 36.3, 59.6, "مقاتلة استهدفت مبنى في مشهد")])
 chk("the explosions seen then the strike at the same place = one pin (1 Jan)", len(_m) == 1 and _m[0]["type"] == "strike" and _m[0]["t"].startswith("2027-01-01T22:28"))
+_m = F.merge_runs([_b("1", "2027-01-01T22:28:00Z", "strike", "مشهد", 36.3, 59.6, "مقاتلة استهدفت مبنى في مشهد"), _b("2", "2027-01-01T23:12:00Z", "security", "مشهد", 36.3, 59.6, "أكسيوس: إسرائيل حاولت اغتيال المرشد في مشهد"), _b("3", "2027-01-01T23:20:00Z", "security", "تبريز", 38.08, 46.29, "اعتقال خلية في تبريز")])
+chk("«حاولت اغتيال… في مشهد» is the Mashhad strike; an arrest elsewhere stays (1 Jan)", len(_m) == 2 and {e["type"] for e in _m} == {"strike", "security"})
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")
