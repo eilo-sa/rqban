@@ -36,7 +36,7 @@ for e in load("events.json").get("items", []):
 
 for e in items:
     ref = e.get("id", "?"); la, lo = e.get("lat"), e.get("lon")
-    if la is None or lo is None or not (24.0 <= la <= 40.0 and 43.5 <= lo <= 64.0):
+    if la is None or lo is None or not (29.0 <= la <= 37.5 and 38.7 <= lo <= 48.8):   # Iraq's own extent (1 Jan 2027: the box was Iran's, so al-Qaim and al-Rutba in the west read as «outside Iraq»)
         bad("high", "events", "coordinates outside Iraq's area", ref); continue
     if not E: continue
     t = e.get("title", "")

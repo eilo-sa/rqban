@@ -31,5 +31,9 @@ chk("ticker: «قائمة» is not the town «القائم»; «القائم» a
 chk("«قصف استهدف مقر… في المنطقة الخضراء ببغداد» is a strike on the Green Zone (1 Jan 2027)", (E.event("القوات المسلحة العراقية: قصف استهدف مقر رئاسة أركان الحشد الشعبي في المنطقة الخضراء ببغداد") or {}).get("kind") == "strike" and ((E.event("القوات المسلحة العراقية: قصف استهدف مقر رئاسة أركان الحشد الشعبي في المنطقة الخضراء ببغداد") or {}).get("place") or {}).get("ar") == "المنطقة الخضراء")
 chk("«اعتداء استهدف مقر اللواء 19… القائم», «طوز خرماتو» (1 Jan 2027)", E.kind("القوات المسلحة العراقية: اعتداء غاشم استهدف مقر اللواء 19 في الحشد الشعبي بعكاشات جنوبي قضاء القائم") == "strike" and (E.place("قصف استهدف مقر الدعم اللوجستي للحشد الشعبي في قضاء طوز خرماتو بمحافظة صلاح الدين") or {}).get("ar") == "طوزخورماتو")
 chk("a statement on attacks stays out; two cities stay unplaced", E.kind("بيان حكومي عراقي: تشكيل لجنة للتحقيق في الجهات التي تستهدف السفن العراقية") is None and E.place("قصف على بغداد وأربيل") is None)
+import re as _re
+_bx = [float(x) for x in _re.search(r"not \(([0-9.]+) <= la <= ([0-9.]+) and ([0-9.]+) <= lo <= ([0-9.]+)\)", open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "audit_map.py"), encoding="utf-8").read()).groups()]
+_in = lambda la, lo: _bx[0] <= la <= _bx[1] and _bx[2] <= lo <= _bx[3]
+chk("the audit's Iraq box holds al-Qaim, al-Rutba and Basra, not Tehran (1 Jan 2027)", _in(34.38, 41.0) and _in(33.03, 40.28) and _in(30.5, 47.8) and not _in(35.7, 51.4))
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")
