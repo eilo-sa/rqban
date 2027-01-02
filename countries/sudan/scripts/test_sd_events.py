@@ -34,5 +34,8 @@ chk("side port sudan", E.side_at(37.22, 19.62) == "gov")
 chk("labels", "ميليشيا الدعم السريع" in [a for a, _ in E.ACTORS])
 chk("assassinations wave", E.kind("مقتل نحو 20 شخصا في موجة اغتيالات بمدينة النهود السودانية") == "cas")
 chk("a leader's view of an attack is not an incident; the attack itself stays (1 Jan)", E.kind("حميدتي يعتبر أن الهجوم على القضارف والنيل الأزرق هدفه تحرير السودان") is None and E.kind("هجوم بمسيرات على مدينة القضارف") is not None)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
+import sd_common as SC
+chk("ticker: «بالأسود والأبيض» / «البحر الأبيض» are not El Obeid; «مدينة الأبيض» is (2 Jan 2027)", not SC.KEY.search("حساب مجتبى ينشر فيديو بالأسود والأبيض.. بعد ترجيحات مقتله") and not SC.KEY.search("سفن في البحر الأبيض") and SC.KEY.search("قصف مدفعي على مدينة الأبيض"))
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")
