@@ -112,5 +112,6 @@ _o, *_x = F.build([{"id": "a", "t": "2027-01-01T23:41:00Z", "s": "الجزيرة
 chk("one pin per town, unique ids", len(_o) == 4 and len({e["id"] for e in _o}) == 4)
 _m = F.merge_runs(_o)
 chk("the toll joins the blasts heard there: one strike in Tabriz at the first report's time", [(e["type"], e["t"][11:16]) for e in _m if e["place"] == "تبريز"] == [("strike", "23:41")] and len(_m) == 3)
+chk("a war-resumption article is not one strike; «دمرت مسيرة» is an interception (2 Jan 2027)", K("تجدد الحرب على إيران: ضربة أمريكية بقنبلة شديدة التدمير ومصير المرشد مجهول استأنفت الولايات المتحدة وإسرائيل عملياتهما") is None and K("الحرس الثوري الإيراني: دفاعاتنا الجوية دمرت مسيرة إسرائيلية من طراز هرمس 450") == "intercept" and K("إعلام إيراني: قصف استهدف مطار مهرآباد في طهران") == "strike")
 if bad: print("FAIL", bad); sys.exit(1)
 print("ok")
