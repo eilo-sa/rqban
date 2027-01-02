@@ -586,7 +586,7 @@ def kinds_validate(body):
     out, seen = [], set()
     for k in (body.get("kinds") or [])[:40]:
         key = _s(k.get("key"), 12).lower()
-        if not re.match(r"^[a-z0-9_]{2,12}$", key) or key in seen or key in ("air", "mis", "drn", "shl", "clash", "cas", "int", "sea", "hum", "wat", "gen", "drone", "boom"): raise ValueError("مفتاح غير صالح أو مكرر: " + key)
+        if not re.match(r"^[a-z0-9_]{2,12}$", key) or key in seen or key in ("air", "mis", "drn", "shl", "clash", "cas", "int", "sea", "hum", "wat", "gen", "drone", "boom", "siren", "gun", "hit", "raid", "settler", "demol", "atk", "evac", "disp", "xing"): raise ValueError("مفتاح غير صالح أو مكرر: " + key)
         seen.add(key)
         rx, need, no = _s(k.get("rx"), 500), _s(k.get("need"), 300), _s(k.get("not"), 300)
         for r in (rx, need, no):
@@ -896,7 +896,7 @@ PUSH_DEF = {"on": True, "events": True, "breaking": True, "kinds": [], "per_hour
 _CNAME = {"yemen": "اليمن", "lebanon": "لبنان", "iran": "إيران", "sudan": "السودان", "palestine": "الاحتلال الإسرائيلي", "iraq": "العراق"}
 _FLAG = {"yemen": "\U0001F1FE\U0001F1EA", "lebanon": "\U0001F1F1\U0001F1E7", "iran": "\U0001F1EE\U0001F1F7", "sudan": "\U0001F1F8\U0001F1E9",
          "palestine": "\U0001F1EE\U0001F1F1", "iraq": "\U0001F1EE\U0001F1F6"}
-_KIND_AR = {"air": "غارة جوية", "mis": "صاروخ", "drn": "مسيّرة", "drone": "مسيّرة", "shl": "قصف مدفعي", "clash": "اشتباكات", "cas": "ضحايا مدنيون",
+_KIND_AR = {"siren": "صفارات إنذار", "gun": "إطلاق نار", "hit": "قصف لم يُذكر سلاحه", "raid": "اقتحام أو اعتقال", "settler": "اعتداء مستوطنين", "demol": "هدم أو نسف أو تجريف", "atk": "طعن أو دهس أو عبوة", "disp": "نزوح", "xing": "معبر", "air": "غارة جوية", "mis": "صاروخ", "drn": "مسيّرة", "drone": "مسيّرة", "shl": "قصف مدفعي", "clash": "اشتباكات", "cas": "ضحايا مدنيون",
             "int": "اعتراض / إسقاط", "sea": "حادث بحري", "naval": "حادث بحري", "seize": "احتجاز أو صعود على سفينة", "evac": "إنذار إخلاء", "gnss": "تشويش على الملاحة", "strike": "ضربة جوية أو صاروخية", "intercept": "اعتراض / دفاع جوي",
             "blast": "انفجار", "fire": "حريق", "protest": "احتجاج", "security": "حدث أمني", "outage": "انقطاع خدمات", "mov": "تحرك عسكري", "hum": "مساعدات وإغاثة", "wat": "مياه وخدمات", "boom": "دوي انفجارات — السبب غير معروف", "gen": "حدث"}
 _SA_RX = re.compile(r"(السعودي|سعودي|المملكة|مملكة|الرياض|جدة|مكة|المدينة المنورة|الدمام|الطائف|ينبع|تبوك|نجران|جازان|عسير)")

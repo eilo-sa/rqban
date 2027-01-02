@@ -139,6 +139,8 @@ rep("la=15.4*D2R,lo=(46.5+(cat%3-1)*1.2)*D2R", "la=15.5*D2R,lo=(30.5+(cat%3-1)*1
 rep('var RQR=(location.pathname.match(/\\/(yemen|lebanon)\\//)||[])[1]||"yemen"', 'var RQR=(location.pathname.match(/\\/(yemen|lebanon|iran|sudan)\\//)||[])[1]||"sudan"')
 
 # event types of the Sudan rules (sd_events.py), the page's icon keys
-rex(r'const TYP=\{air:.*?\};', 'const TYP={air:{n:"غارة جوية",c:"#ff4d4d"},drn:{n:"مسيّرة",c:"#c084fc"},mis:{n:"صاروخ",c:"#f472d0"},shl:{n:"قصف مدفعي",c:"#ff9a3c"},clash:{n:"اشتباكات / هجوم بري",c:"#ffb020"},cas:{n:"استهداف مدنيين",c:"#ff2d55"},int:{n:"اعتراض / دفاع جوي",c:"#35d0ff"},hum:{n:"إنساني",c:"#e5e7eb"},boom:{n:"دوي انفجارات",c:"#facc15"}};')
+rex(r'const TYP=\{air:.*?\};', 'const TYP={air:{n:"غارة جوية",c:"#ff4d4d"},drn:{n:"مسيّرة",c:"#c084fc"},mis:{n:"صاروخ",c:"#f472d0"},shl:{n:"قصف مدفعي",c:"#ff9a3c"},hit:{n:"قصف لم يُذكر سلاحه",c:"#ff6a4d"},disp:{n:"نزوح",c:"#9ad0ff"},clash:{n:"اشتباكات / هجوم بري",c:"#ffb020"},cas:{n:"استهداف مدنيين",c:"#ff2d55"},int:{n:"اعتراض / دفاع جوي",c:"#35d0ff"},hum:{n:"إنساني",c:"#e5e7eb"},boom:{n:"دوي انفجارات",c:"#facc15"}};')
+rep("const EVX=0;", "const EVX=1;")
+sys.path.insert(0, os.path.join(ROOT, "scripts")); import room_clean; s = room_clean.clean(s, "sudan")
 open(OUT, "w", encoding="utf-8").write(s)
 print("wrote", OUT, len(s.encode()) // 1024, "KB")

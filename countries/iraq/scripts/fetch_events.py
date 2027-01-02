@@ -78,6 +78,7 @@ def main():
     try:
         sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts")); import review_core; review = review_core.apply(ev[:80], country="iraq")
     except Exception as ex: print("review apply skipped:", ex); review = {"on": False}
+    import icon_check; icon_check.apply(ev)   # the icon must be proven by the text, every event, every run (each second)
     doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "review": review, "audit": {"unplaced": unplaced, "no_kind": nokind, "input": len(items), "skipped": skipped[-30:][::-1]}, "items": ev[:80]}
     try: prev = json.load(open("events.json", encoding="utf-8"))
     except Exception: prev = {}

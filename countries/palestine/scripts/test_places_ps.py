@@ -28,7 +28,7 @@ for p in D["places"]:
         if not (SEA[0] <= x <= SEA[2] and SEA[1] <= y <= SEA[3]): bad.append("water out of box " + ar)
     elif not any(inside(x+dx, y+dy) for dx in (0, .08, -.08) for dy in (0, .08, -.08)) and not (p["k"] == "facility" and p.get("type") == "port"): bad.append("outside: %s %s,%s" % (ar, y, x))
     if p.get("acc") not in (1, 2, 3): bad.append("acc " + ar)
-if len(D["provinces"]) != 8: bad.append("regions != 8")
+if len(D["provinces"]) != 9: bad.append("regions != 9")
 if len(D["places"]) < 60: bad.append("too few places")
 if bad: print("\n".join(bad)); sys.exit(1)
 print("ok", len(D["places"]), "places")

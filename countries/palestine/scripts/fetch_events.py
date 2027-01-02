@@ -40,7 +40,7 @@ def build(items, now):
         for n, p in enumerate(ev["places"]):   # one pin per town listed
             e = {"id": x["id"] + ("~%d" % n if n else ""), "multi": len(ev["places"]) if len(ev["places"]) > 1 else 0, "t": x["t"], "type": ev["kind"], "lat": p["lat"], "lon": p["lon"], "place": p["ar"], "prec": 1 if p["acc"] == 1 else 2 if p["acc"] < 4 else 3,
                  "role": None, "side": E.side_at(p["lon"], p["lat"]), "gv": 1, "title": h, "src": x.get("s"), "tr": x.get("tr", 2), "srcs": [x.get("s")], "url": x.get("url"),
-                 "approx": RADIUS.get(p["acc"], 25), "gov": None, "actors": ev["actors"]}
+                 "approx": (p.get("r") or RADIUS.get(p["acc"], 25)), "gov": None, "actors": ev["actors"]}
             for o in out:   # the same incident from several outlets = ONE event (same kind, same place, within 6 h)
                 dt = abs((datetime.fromisoformat(e["t"].replace("Z", "+00:00")) - datetime.fromisoformat(o["t"].replace("Z", "+00:00"))).total_seconds()) / 3600
                 if o["type"] == e["type"] and o["place"] == e["place"] and dt < DUP_H:
@@ -77,13 +77,14 @@ def main():
             if not n["place"]: continue
         if not n["place"]: continue   # 2 Jan 2027: today's rules no longer place it («ناحل عوز بغلاف غزة» was on the Strip): never kept on its old, wrong point
         if n["place"]:   # re-read with today's rules: a better kind or a more exact place replaces the old one
-            p = n["place"]; e.update({"type": n["kind"], "place": p["ar"], "lat": p["lat"], "lon": p["lon"], "prec": 1 if p["acc"] == 1 else 2 if p["acc"] < 4 else 3, "approx": RADIUS.get(p["acc"], 25), "side": E.side_at(p["lon"], p["lat"])})
+            p = n["place"]; e.update({"type": n["kind"], "place": p["ar"], "lat": p["lat"], "lon": p["lon"], "prec": 1 if p["acc"] == 1 else 2 if p["acc"] < 4 else 3, "approx": (p.get("r") or RADIUS.get(p["acc"], 25)), "side": E.side_at(p["lon"], p["lat"])})
         ev.append(e)
     ev = merge_runs(ev)
     ev.sort(key=lambda e: e["t"], reverse=True)
     try:
         sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "scripts")); import review_core; review = review_core.apply(ev[:80], country="palestine")
     except Exception as ex: print("review apply skipped:", ex); review = {"on": False}
+    import icon_check; icon_check.apply(ev)   # the icon must be proven by the text, every event, every run (each second)
     doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "review": review, "audit": {"unplaced": unplaced, "no_kind": nokind, "input": len(items), "skipped": skipped[-30:][::-1]}, "items": ev[:80]}
     try: prev = json.load(open("events.json", encoding="utf-8"))
     except Exception: prev = {}

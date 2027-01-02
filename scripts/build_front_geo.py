@@ -61,7 +61,7 @@ open(p, "w", encoding="utf-8").write(s); print("FRG", len(js), "bytes")
 def room_icons(slug):
     t = open(os.path.join(ROOT, "countries", slug, "index.html"), encoding="utf-8").read()   # the built room page: its own kinds and rules
     i, j = t.index("const EVK="), t.index("function ukIcon")
-    return "(()=>{" + " ".join(l for l in t[i:j].strip().split("\n") if not l.lstrip().startswith("//")) + " return {EVK,EVSH,evKind}})()"
+    return "(()=>{" + "\n".join(l for l in t[i:j].strip().split("\n") if not l.lstrip().startswith("//")) + " return {EVK,EVSH,evKind}})()"
 fri = "const FRI={iran:" + room_icons("iran") + ",palestine:" + room_icons("palestine") + "};"
 s = open(p, encoding="utf-8").read()
 s, n = re.subn(r"(?m)^const FRI=.*;$", lambda _: fri, s)

@@ -523,6 +523,7 @@ def main():
     try:
         import review_core; review = review_core.apply(ev)
     except Exception as ex: print("review apply skipped:", ex); review = {"on": False}
+    import icon_check; icon_check.apply(ev)   # the icon must be proven by the text, every event, every run (each second)
     doc = {"updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "keep_h": KEEP_H, "review": review, "audit": {"geocoder": GV, "places": len(PL), "unplaced": unplaced, "no_kind": nokind, "input": len(items), "skipped": SKIPPED[-30:][::-1], "flagged": flagged[:20]}, "items": ev[:80]}
     prev = {}
     try: prev = json.load(open("events.json", encoding="utf-8"))

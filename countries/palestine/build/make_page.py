@@ -91,12 +91,15 @@ rep("const GR=[['من الفضاء',['hires','nlight','tcolor']],['الميدا�
 
 # ---------------------------------------------------------------- two sides: the army (gov) and the RSF militia (hou), with zones
 line("const FAC=", 'const FAC={hou:{n:"الاحتلال",c:"#7dd3fc"},gov:{n:"فلسطين (الضفة الغربية وقطاع غزة)",c:"#22c55e"},stc:{n:"",c:"#f59e0b"},aq:{n:"",c:"#a855f7"},con:{n:"",c:"url(#hatch)"}};')
-rep("const FLG=PXF((x,y)=>y<2?'#e11d2e':y<4?'#f1f5f3':'#3b403e','علم اليمن'),", "const FLG=PXF((x,y)=>(y===1||y===6)?'#0038b8':((y===2||y===5)&&x===5)||((y===3||y===4)&&x>=3&&x<=7&&!(x===5&&false))?'#0038b8':'#f1f5f3','علم الاحتلال الإسرائيلي',11,8),")
+# each flag beside its own name. 2 Jan 2027: the occupation's flag had been put beside the word «فلسطين» in the balance and on every region's card
+PALF = "PXF((x,y)=>x<=[0,1,3,3,1,0][y]?'#ce1126':y<2?'#3b403e':y<4?'#f1f5f3':'#007a3d','علم فلسطين')"   # the platform's own pixel flag of Palestine (19 Dec 2026)
+OCCF = "PXF((x,y)=>(y===1||y===6)?'#0038b8':((y===2||y===5)&&x===5)||((y===3||y===4)&&x>=3&&x<=7&&!(x===5&&false))?'#0038b8':'#f1f5f3','علم الاحتلال الإسرائيلي',11,8)"
+rep("const FLG=PXF((x,y)=>y<2?'#e11d2e':y<4?'#f1f5f3':'#3b403e','علم اليمن'),", "const FLG=" + PALF + ",")
 rep("h+=lgSec('◩','السيطرة الميدانية',lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'حسب الخريطة المرجعية المعتمدة','zones','.cz')", "h+=lgSec('◩','السيطرة الميدانية',lgItem(LGS.zone(FAC.hou.c),FAC.hou.n,'"+G["zsrc"]+"','zones','.cz')")
 rex(r'<div class="mod"><h3>السيطرة حسب المحافظة <span class="tag rl">الخريطة المرجعية</span></h3>',
     '<div class="mod"><h3>المناطق <span class="tag rl">غزة: الخريطة المرجعية</span></h3>')
 rep("k=Math.max(view.k,base*(g.a>30000?1.3:g.a>8000?2:3))", "k=Math.max(view.k,base*(g.a>5000?1.3:g.a>1000?2:3))")
-rex(r"HBD=PXF\(\(x,y\)=>\{.*?\},'',7,11\)", "HBD=''", flags=0)   # a militia carries no flag on the platform
+rex(r"HBD=PXF\(\(x,y\)=>\{.*?\},'',7,11\)", "HBD=" + OCCF, flags=0)   
 s = s.replace("ميليشيا الحوثي", "الاحتلال").replace("الحكومة الشرعية", "فلسطين").replace("ادعاءات إعلام الحوثي", "ادعاءات إعلام الاحتلال").replace("مناطق الحوثي", "مناطق انتشار الاحتلال").replace("لمواقع الالاحتلالة", "لمواقع الاحتلال")
 rep("</head>", "<style>html body header .ttl h1{font-size:11.5px!important}@media (min-width:700px){html body header .ttl h1{font-size:15px!important}}</style>\n</head>")   # «فلسطين» is longer than «اليمن»: the title fits a phone header
 # ---------------------------------------------------------------- stubs: no demo values on the live page
@@ -140,6 +143,10 @@ rep("la=15.4*D2R,lo=(46.5+(cat%3-1)*1.2)*D2R", "la=31.5*D2R,lo=(35+(cat%3-1)*1.2
 rep('var RQR=(location.pathname.match(/\\/(yemen|lebanon)\\//)||[])[1]||"yemen"', 'var RQR=(location.pathname.match(/\\/(yemen|lebanon|iran|sudan|palestine)\\//)||[])[1]||"palestine"')
 
 # event types of the Palestine rules (ps_events.py), the page's icon keys
-rex(r'const TYP=\{air:.*?\};', 'const TYP={air:{n:"غارة جوية",c:"#ff4d4d"},drn:{n:"مسيّرة",c:"#c084fc"},mis:{n:"صواريخ",c:"#f472d0"},shl:{n:"قصف مدفعي / إطلاق نار",c:"#ff9a3c"},clash:{n:"اقتحام / توغل / اعتقالات",c:"#ffb020"},cas:{n:"اعتداء على مدنيين",c:"#ff2d55"},int:{n:"اعتراض / دفاع جوي",c:"#35d0ff"},hum:{n:"إنساني",c:"#e5e7eb"},boom:{n:"دوي انفجارات",c:"#facc15"}};')
+rex(r'const TYP=\{air:.*?\};', 'const TYP={siren:{n:"صفارات إنذار",c:"#ffe14d"},mis:{n:"صواريخ أو سقوط شظايا",c:"#f472d0"},int:{n:"اعتراض / دفاع جوي",c:"#35d0ff"},air:{n:"غارة جوية",c:"#ff4d4d"},drn:{n:"مسيّرة",c:"#c084fc"},hit:{n:"قصف لم يُذكر سلاحه",c:"#ff6a4d"},shl:{n:"قصف مدفعي",c:"#ff9a3c"},gun:{n:"إطلاق نار",c:"#ff9f6b"},raid:{n:"اقتحام أو اعتقال",c:"#e8b45a"},clash:{n:"اشتباكات",c:"#ffb020"},atk:{n:"طعن أو دهس أو عبوة",c:"#ffcf5c"},settler:{n:"اعتداء مستوطنين",c:"#ff7fb0"},demol:{n:"هدم أو نسف أو تجريف",c:"#d8b877"},cas:{n:"قتلى أو مصابون",c:"#ff2d55"},evac:{n:"إنذار إخلاء",c:"#f9a8d4"},disp:{n:"نزوح",c:"#9ad0ff"},xing:{n:"معابر",c:"#a7e3c4"},hum:{n:"مساعدات وإغاثة",c:"#e5e7eb"},fire:{n:"حريق",c:"#ffb020"},boom:{n:"دوي انفجارات",c:"#facc15"}};')
+rep("cas:{n:'ضحايا مدنيون'", "cas:{n:'قتلى أو مصابون'"); rep("d:'قتلى أو مصابون من المدنيين'", "d:'إصابات أو قتلى لم يذكر الخبر سلاحها'")
+rep("const EVX=0;", "const EVX=1;"); rep("مستوى المديرية أو المنطقة", "مستوى البلدة أو المنطقة")
+rep("</head>", "<style>.bal .bx.h b,.gpr .h b{color:#7dd3fc!important}.bal .bb i.h,.gpb i.h{background:#7dd3fc!important}</style>\n</head>")   # the balance in the map's own colours
+sys.path.insert(0, os.path.join(ROOT, "scripts")); import room_clean; s = room_clean.clean(s, "palestine")
 open(OUT, "w", encoding="utf-8").write(s)
 print("wrote", OUT, len(s.encode()) // 1024, "KB")

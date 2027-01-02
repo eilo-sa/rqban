@@ -1290,6 +1290,7 @@ def main():
     try:
         import review_core; review = review_core.apply(items)
     except Exception as ex: print("review apply skipped:", ex); review = {"on": False}
+    import icon_check; icon_check.apply(items)   # the icon must be proven by the text, every event, every run (each second)
     try: prev = json.load(open(OUT, encoding="utf-8"))
     except Exception: prev = {}
     sig = lambda L: [(e.get("id"), e.get("rv"), e.get("lat"), e.get("lon"), e.get("type"), e.get("place"), e.get("gov")) for e in L]   # a governorate filled in (Ras Isa) is a change worth saving

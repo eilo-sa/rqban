@@ -7,9 +7,10 @@ The zones come from zones_ps.json (a reference map the owner approves); until th
 import json, math, os, sys
 from shapely.geometry import shape, mapping, box, Polygon, MultiPolygon, Point
 from shapely.ops import unary_union
-WORK = sys.argv[1]; HERE = os.path.dirname(os.path.abspath(__file__))
+WORK = sys.argv[1] if len(sys.argv) > 1 else ""; HERE = os.path.dirname(os.path.abspath(__file__))
 base = json.load(open(os.path.join(HERE, "geo_ps.json"), encoding="utf-8"))
-adm = json.load(open(os.path.join(WORK, "ne_10m_admin_1_states_provinces.geojson"), encoding="utf-8"))
+NE = os.path.join(WORK, "ne_10m_admin_1_states_provinces.geojson")   # only for the neighbours' outlines; without it the ones already built are kept
+adm = json.load(open(NE, encoding="utf-8")) if WORK and os.path.isfile(NE) else {"features": []}
 def rnd(g, nd=3):
     m = mapping(g)
     def r(c): return [round(c[0], nd), round(c[1], nd)] if isinstance(c[0], (int, float)) else [r(x) for x in c]
@@ -61,16 +62,15 @@ for a, gs in byc.items():
     u = unary_union([g.buffer(0) for g in gs]).intersection(box(31, 27, 39, 35.5)).simplify(.03)
     if u.is_empty: continue
     t, c = rnd(u); sa.append({"n": a, "ar": NB[a], "t": t, "c": c})
+if not sa: sa = json.load(open(os.path.join(HERE, "geo_ps_page.json"), encoding="utf-8"))["GEO"]["sa"]
 X0, X1, Y1, YB = 33.9, 36.1, 33.5, 29.3
 PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
 th, tc = rnd(rsf); gh, gc = rnd(saf)   # Gaza only: the event rules' sides (scripts/ctrl_ps.json)
-# East Jerusalem lies inside the 1967 lines (international law): green, though Natural Earth puts it in the Jerusalem district.
-# The Green Line through the city is approximated by the meridian 35.218°E between 31.73° and 31.87°N.
-EJ = ST["Jerusalem"].intersection(box(35.218, 31.73, 35.30, 31.87)) if "Jerusalem" in ST else Polygon()
-OCC48 = unary_union([g for n, g in ST.items() if n not in ("Gaza Strip", "West Bank")]).difference(EJ)
-PAGE_H = mp(unary_union([rsf, OCC48.difference(ST["West Bank"].buffer(.0005)).difference(GAZA.buffer(.0005))]).simplify(.001))
-PAGE_G = mp(unary_union([saf, ST["West Bank"], EJ]).simplify(.001))
-ph_t, ph_c = rnd(PAGE_H); pg_t, pg_c = rnd(PAGE_G)
+# East Jerusalem is inside the West Bank region itself (build_borders.py)
+OCC48 = unary_union([g for n, g in ST.items() if n not in ("Gaza Strip", "West Bank")])
+PAGE_H = mp(unary_union([rsf, OCC48]))
+PAGE_G = mp(unary_union([saf, ST["West Bank"]]))
+ph_t, ph_c = rnd(PAGE_H, 4); pg_t, pg_c = rnd(PAGE_G, 4)
 out = {"src": base["src"], "zsrc": ZSRC, "frame": {"X0": X0, "X1": X1, "Y1": Y1, "YB": YB, "LAT0d": 31.5},
        "GEO": {"ye": ye, "sa": sa, "om": []}, "AR": AR,
        "TERR": {"eg": PNG, "egr": 1, "ex0": X0, "ey1": Y1, "gst": {}, "peaks": []},

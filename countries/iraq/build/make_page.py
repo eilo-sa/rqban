@@ -149,5 +149,6 @@ rex(r'const TYP=\{air:.*?\};', 'const TYP={strike:{n:"ضربة جوية أو ص�
 for a, b in [("لا حوادث مسجّلة في البحر الأحمر وخليج عدن خلال 45 يوماً.", "لا حوادث مسجّلة قبالة البصرة وأم قصر وخور الزبير خلال 45 يوماً."),
              (" if(tab==='ships')h=ukHTML()+trnHTML()+", " if(tab==='ships')h=ukHTML()+'<div class=\"srcn\">المصدر: البلاغات الرسمية لمركز عمليات التجارة البحرية البريطاني (UKMTO) في شمال الخليج العربي</div>';else if(0)h=ukHTML()+trnHTML()+")]:
     rep(a, b)
+sys.path.insert(0, os.path.join(ROOT, "scripts")); import room_clean; s = room_clean.clean(s, "iraq")
 open(OUT, "w", encoding="utf-8").write(s)
 print("wrote", OUT, len(s.encode()) // 1024, "KB")

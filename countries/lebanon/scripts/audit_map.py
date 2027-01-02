@@ -33,6 +33,7 @@ for e in load("events.json").get("items", []):
 
 for e in items:
     ref = e.get("id", "?"); la, lo = e.get("lat"), e.get("lon")
+    if e.get("ic"): bad("med", "icons", "الأيقونة لا يثبتها نص الخبر (%s): %s، فعُرض بعلامة محايدة" % (e.get("type"), e.get("ic_why")), ref)
     if la is None or lo is None or not (33.0 <= la <= 34.7 and 35.05 <= lo <= 36.7):
         bad("high", "events", "coordinates outside Lebanon", ref); continue
     if not fe: continue

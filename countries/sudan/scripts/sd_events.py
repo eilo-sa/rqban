@@ -12,7 +12,7 @@ _N = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def norm(x): return re.sub(r"[ً-ٰٟـ]", "", x or "").translate(_N)
 def R(p): return re.compile(norm(p))
 
-LABEL = {"air": "غارة جوية", "drn": "هجوم بمسيّرة", "mis": "صاروخ", "shl": "قصف مدفعي", "clash": "اشتباكات / هجوم بري", "cas": "استهداف مدنيين",
+LABEL = {"air": "غارة جوية", "drn": "هجوم بمسيّرة", "mis": "صاروخ", "shl": "قصف مدفعي", "hit": "قصف لم يُذكر سلاحه", "disp": "نزوح", "clash": "اشتباكات / هجوم بري", "cas": "استهداف مدنيين",
          "int": "اعتراض / دفاع جوي", "hum": "حدث إنساني (نزوح، حصار، مساعدات)", "boom": "دوي انفجارات — السبب غير معروف"}
 TALK = R(r"يدين|تدين|ادانه|ندد|يهدد|تهدد|يحذر|تحذر|يتوعد|مباحثات|مفاوضات|محادثات|يلتقي|اجتماع|مؤتمر|تحليل|خبير|محلل|ذكري|عقوبات|يطالب|تطالب|يدعو|تدعو|يرحب|ترحب|هدنه|الهدن|الرباعيه|جده|منبر|زياره|يستقبل|بحث|شكوي|شكاوي|منفتحون|مبادره|مبادرات|وقف النار|وقف اطلاق النار")
 LIVE = R(r"غاره|غارات|قصف|انفجار|اشتباك|معارك|هجوم|مسير|اعتراض|قتلي|مقتل|سيطر|اقتحم|استهدف|تصدت|صد")
@@ -24,10 +24,12 @@ RULES = [  # first match wins
     ("air", R(r"غاره|غارات|الطيران الحربي|سلاح الجو|قصف جوي|ضربه جويه|ضربات جويه|الطيران العسكري")),
     ("mis", R(r"صاروخ|صواريخ")),
     ("cas", R(r"اغتيال|اغتيالات|موجه اغتيالات|مجزره|مذبحه|اعدامات ميدانيه|اعدام ميداني|قتل مدنيين|استهداف (?:ال)?مدنيين|اغتصاب|انتهاكات (?:ضد|بحق) (?:ال)?مدنيين|استهداف (?:مستشفي|مستشفيات|مخيم|سوق|نازحين)|قصف (?:مستشفي|مخيم|سوق)")),
-    ("shl", R(r"قصف مدفعي|قصفا مدفعيا|المدفعيه|قذائف|قذيفه|راجمات|هاون|قصف (?:عشوائي|متبادل)|قصف\s+(?:\S+\s+){0,2}?(?:احياء|الاحياء|المدينه)")),
+    ("shl", R(r"قصف مدفعي|قصفا مدفعيا|المدفعيه|قذائف|قذيفه|راجمات|هاون")),
+    ("hit", R(r"(?:هجوم|هجوما|الهجوم|استهداف|استهدف\S*|تستهدف|يستهدف)\s+(?:\S+\s+){0,4}?(?:ال)?(?:فندق|مستشفي|سوق|مدرسه|منزل|منازل|مسجد|محطه|احياء)")),   # an attack on a hotel is not a battle
     ("clash", R(r"اشتباك|اشتباكات|معارك|معركه|مواجهات|هجوم|هجوما|توغل|اقتحام|اقتحم|سيطر|السيطره علي|استعاد|استعاده|تحرير|حرر|انسحب|انسحاب|(?:تقدم|يتقدم|تتقدم)\s+(?:\S+\s+){0,2}?(?:قوات|الجيش|الدعم|نحو|باتجاه|في)|حصار|محاصره|كمين|تصدي")),
-    ("shl", R(r"(?<![\w])(?:و|ب)?قصف(?![\w])|قصفت|يقصف|تقصف")),   # a bare «قصف» with no weapon named: shelling
-    ("hum", R(r"نزوح|نازحين|فرار|المجاعه|مجاعه|الكوليرا|قافله مساعدات|قوافل|المساعدات الانسانيه|اجلاء")),
+    ("hit", R(r"(?<![\w])(?:و|ب)?قصف(?![\w])|قصفت|يقصف|تقصف")),   # a bare «قصف»: no weapon named, so none shown (2 Jan 2027)
+    ("disp", R(r"(?<!\w)(?:ال)?نزوح(?!\w)|فرار|(?<!\w)(?:ينزح|نزحت|نزح)(?!\w)")),
+    ("hum", R(r"المجاعه|مجاعه|الكوليرا|قافله مساعدات|قوافل|المساعدات الانسانيه|اجلاء")),
 ]
 ACTORS = [("الجيش السوداني", R(r"جيش|القوات المسلحه|القوه المشتركه|القوات المشتركه|الفرقه\s+\S+\s+مشاه|المقاومه الشعبيه|هيئه العمليات|القوات الحكوميه|طيران الجيش")),
           ("ميليشيا الدعم السريع", R(r"دعم السريع|الجنجويد|حميدتي|دقلو|ميليشيا|مليشيا|قوات تاسيس|تحالف تاسيس")),
@@ -36,11 +38,14 @@ FOREIGN = R(r"حوثي|الحوثيين|انصار الله|حزب الله|حم
 def actors(t):
     t = norm(t); return [a for a, rx in ACTORS if rx.search(t)]
 
+# 2 Jan 2027: a testimony of what used to happen, or a strike of last week told today, is not an incident of now
+EARLIER = R(r"كانت\s+(?:تنطلق|تقصف|تستهدف)|(?:السبت|الاحد|الاثنين|الثلاثاء|الاربعاء|الخميس|الجمعه|الاسبوع|الشهر|العام)\s+الماضي|قبل\s+(?:ايام|اسابيع|اسبوع|اشهر|شهر)")
 def kind(text):
     t = norm(text)
     if FOREIGN.search(t): return None
     if any(int(n) >= 20 for n in TALLY.findall(text or "")): return None   # a tally of a period, not one incident
     if TALK.search(t) and not LIVE.search(t): return None
+    if EARLIER.search(t): return None
     if OPINION.search(t): return None   # 1 Jan: «حميدتي يعتبر أن الهجوم على القضارف والنيل الأزرق هدفه تحرير السودان»: a leader's view of an attack, not an incident
     if heard_only(text): return "boom"
     for k, rx in RULES:
@@ -88,7 +93,7 @@ def side_at(lon, lat):
     """whose area the point lies in: 'hou' = Rapid Support militia, 'gov' = Sudanese army (page keys of the template)"""
     return "hou" if inside(lon, lat, _C["hou"]) else "gov" if inside(lon, lat, _C["gov"]) else None
 
-MANY = {"boom", "int", "air", "drn", "shl", "clash"}   # a report of these may list several towns, each one an incident of its own (scripts/multiplace.py)
+MANY = {"boom", "int", "air", "drn", "shl", "hit", "clash"}   # a report of these may list several towns, each one an incident of its own (scripts/multiplace.py)
 def places(text, k=None):
     p = place(text)
     return [p] if p else multiplace.listed(text, sys.modules[__name__]) if k in MANY else []

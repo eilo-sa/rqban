@@ -157,7 +157,7 @@ for a, b in [("العبور في باب المندب", "العبور في مضي
     if s.count(a) < 1: sys.exit("template mismatch (hormuz): " + a[:60])
     s = s.replace(a, b)
 rep("${['air','drone','sea','clash'].filter(t=>TYP[t]).map(t=>`<span><i style=\"background:${TYP[t].c}\"></i>${TYP[t].n}", "${['strike','intercept','naval','seize'].map(t=>`<span><i style=\"background:${TYP[t].c}\"></i>${TYP[t].n}")
-rep("rv:x.rv||'',tr:x.tr,", "rv:x.rv||'',claim:x.claim||'',tr:x.tr,")
+rep("rv:x.rv||'',ic:x.ic||'',tr:x.tr,", "rv:x.rv||'',ic:x.ic||'',claim:x.claim||'',tr:x.tr,")
 # the new shipping kinds get their own marks (built from the sea mark), and keep their kind
 rep("function evKind(e){if(EXT[e.t])return e.t;", "function evKind(e){if(!EVK.seize&&EVK.sea){EVK.naval=EVK.naval||{...EVK.sea};EVK.seize={...EVK.sea,n:'احتجاز أو صعود على سفينة',c:'#fb923c',s:'sh',d:'احتجاز سفينة أو صعود عليها'};EVK.gnss={...EVK.sea,n:'تشويش على الملاحة',c:'#a3e635',s:'dm',d:'تشويش أو تزييف لإشارات تحديد المواقع'}}if(e.t==='seize'||e.t==='gnss')return e.t;if(EXT[e.t])return e.t;")
 rep('naval:{n:"حادث بحري",c:"#4d9bff"},', 'naval:{n:"حادث بحري",c:"#4d9bff"},seize:{n:"احتجاز أو صعود على سفينة",c:"#fb923c"},gnss:{n:"تشويش على الملاحة",c:"#a3e635"},')
@@ -191,5 +191,6 @@ rep("<span class=\"m\"><span>${esc(TYP[e.t]?.n||e.t)}</span>", "<span class=\"m\
 s = s.replace("</style>", ".hzt{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 7px;margin:4px 0}.hzt.ok{background:#0f3a24;color:#3dff9a;border:1px solid #1f6b48}.hzt.cl{background:#3a2a0f;color:#fbbf24;border:1px solid #7a5a1a}.hz .hzr{margin:6px 0 8px}.hz .hzr small{color:var(--dim);font-size:11px}.hzl{display:inline-block;border:1px solid;border-radius:7px;padding:2px 8px;margin:4px 0 0 6px;font-size:12px;font-weight:700}.hzwk{display:block;margin-top:8px;font-size:12.5px;color:#7dd3fc}.hzlast{margin-top:8px;font-size:12.5px;cursor:pointer}\n</style>", 1)
 rep(" · ادعاءات إعلام الحوثي ×0.5 · تعدد المصادر", " · تعدد المصادر")
 rep("</span></h2><p>${esc(E.title)}</p><p style=\"color:var(--dim)\">${esc(E.place||'')} · ${ago(E.h)}</p>", "</span></h2><p>${esc(E.title)}</p>${evTag(E)}<p style=\"color:var(--dim)\">${esc(E.place||'')} · ${ago(E.h)}</p>")
+sys.path.insert(0, os.path.join(ROOT, "scripts")); import room_clean; s = room_clean.clean(s, "iran")
 open(OUT, "w", encoding="utf-8").write(s)
 print("wrote", OUT, len(s.encode()) // 1024, "KB")

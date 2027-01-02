@@ -1,5 +1,5 @@
 {
- "_": "Curated places of occupied Palestine the news names that Natural Earth lacks (owner, 19 Dec 2026). acc: 1 exact site, 2 within a few km, 3 town / area level. Coordinates from public maps; approximate.",
+ "_": "Curated places of occupied Palestine the news names that Natural Earth lacks (owner, 19 Dec 2026). acc: 1 exact site, 2 within a few km, 3 town / area level. Coordinates from public maps; approximate. k=region: an area named in alerts, r = its radius in km.",
  "items": [
   {
    "ar": "جباليا",
@@ -426,7 +426,7 @@
    "acc": 2
   },
   {
-   "ar": "بيتا",
+   "ar": "بلدة بيتا",
    "en": "Beita",
    "lat": 32.145,
    "lon": 35.285,
@@ -712,6 +712,473 @@
    "lon": 35.75,
    "k": "area",
    "acc": 3
+  },
+  {
+   "ar": "أم الفحم",
+   "en": "Umm al-Fahm",
+   "lat": 32.5171,
+   "lon": 35.1485,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بيتاح تكفا",
+   "en": "Petah Tikva",
+   "lat": 32.084,
+   "lon": 34.8878,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "ريشون لتسيون",
+   "en": "Rishon LeZion",
+   "lat": 31.9723,
+   "lon": 34.8066,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "رحوفوت",
+   "en": "Rehovot",
+   "lat": 31.8928,
+   "lon": 34.8113,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بات يام",
+   "en": "Bat Yam",
+   "lat": 32.0146,
+   "lon": 34.7493,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كفار سابا",
+   "en": "Kfar Saba",
+   "lat": 32.1782,
+   "lon": 34.9076,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "رعنانا",
+   "en": "Raanana",
+   "lat": 32.1848,
+   "lon": 34.8713,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بيت شيمش",
+   "en": "Beit Shemesh",
+   "lat": 31.747,
+   "lon": 34.9881,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "عراد",
+   "en": "Arad",
+   "lat": 31.2614,
+   "lon": 35.2149,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كرميئيل",
+   "en": "Karmiel",
+   "lat": 32.9147,
+   "lon": 35.2924,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كريات جات",
+   "en": "Kiryat Gat",
+   "lat": 31.61,
+   "lon": 34.771,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "أوفاكيم",
+   "en": "Ofakim",
+   "lat": 31.3113,
+   "lon": 34.6228,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "رهط",
+   "en": "Rahat",
+   "lat": 31.4033,
+   "lon": 34.7582,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "ناحل عوز",
+   "en": "Nahal Oz",
+   "lat": 31.4727,
+   "lon": 34.4977,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "موديعين",
+   "en": "Modiin",
+   "lat": 31.8898056,
+   "lon": 34.9649992,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "بيسان",
+   "en": "Beit Shean",
+   "lat": 32.4971,
+   "lon": 35.4973,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "المطلة",
+   "en": "Metula",
+   "lat": 33.2772,
+   "lon": 35.5782,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "كفار عزة",
+   "en": "Kfar Aza",
+   "lat": 31.4834,
+   "lon": 34.5323,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "زيكيم",
+   "en": "Zikim",
+   "lat": 31.6072,
+   "lon": 34.521,
+   "k": "city",
+   "acc": 2
+  },
+  {
+   "ar": "دير قديس",
+   "en": "Deir Qaddis",
+   "lat": 31.95,
+   "lon": 35.045,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "نحالين",
+   "en": "Nahalin",
+   "lat": 31.686,
+   "lon": 35.119,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "حاجز صرة",
+   "en": "Sarra checkpoint",
+   "lat": 32.21,
+   "lon": 35.19,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "بلدة صرة",
+   "en": "Sarra",
+   "lat": 32.208,
+   "lon": 35.183,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "عزون",
+   "en": "Azzun",
+   "lat": 32.175,
+   "lon": 35.058,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "بيت أمر",
+   "en": "Beit Ummar",
+   "lat": 31.623,
+   "lon": 35.102,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "بورين",
+   "en": "Burin",
+   "lat": 32.183,
+   "lon": 35.254,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "بلدة دورا",
+   "en": "Dura",
+   "lat": 31.507,
+   "lon": 35.028,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "حلحول",
+   "en": "Halhul",
+   "lat": 31.579,
+   "lon": 35.098,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "بيتونيا",
+   "en": "Beitunia",
+   "lat": 31.888,
+   "lon": 35.168,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "سلواد",
+   "en": "Silwad",
+   "lat": 31.975,
+   "lon": 35.261,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "بيت فوريك",
+   "en": "Beit Furik",
+   "lat": 32.177,
+   "lon": 35.337,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "قصرة",
+   "en": "Qusra",
+   "lat": 32.085,
+   "lon": 35.33,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "عقربا",
+   "en": "Aqraba",
+   "lat": 32.127,
+   "lon": 35.345,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "بلدة الخضر",
+   "en": "Al Khader",
+   "lat": 31.693,
+   "lon": 35.166,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "تقوع",
+   "en": "Tuqu",
+   "lat": 31.636,
+   "lon": 35.214,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "أبو ديس",
+   "en": "Abu Dis",
+   "lat": 31.763,
+   "lon": 35.262,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "العيزرية",
+   "en": "Al Eizariya",
+   "lat": 31.771,
+   "lon": 35.265,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "عناتا",
+   "en": "Anata",
+   "lat": 31.811,
+   "lon": 35.262,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "كفر مالك",
+   "en": "Kafr Malik",
+   "lat": 31.99,
+   "lon": 35.309,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "الظاهرية",
+   "en": "Adh Dhahiriya",
+   "lat": 31.408,
+   "lon": 34.973,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "السموع",
+   "en": "As Samu",
+   "lat": 31.397,
+   "lon": 35.067,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "بلدة إذنا",
+   "en": "Idhna",
+   "lat": 31.559,
+   "lon": 34.976,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "بلدة سعير",
+   "en": "Sa'ir",
+   "lat": 31.58,
+   "lon": 35.142,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "العيسوية",
+   "en": "Al Issawiya",
+   "lat": 31.797,
+   "lon": 35.247,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "بيت حنينا",
+   "en": "Beit Hanina",
+   "lat": 31.83,
+   "lon": 35.21,
+   "k": "town",
+   "acc": 2
+  },
+  {
+   "ar": "القدس الشرقية",
+   "en": "East Jerusalem",
+   "lat": 31.785,
+   "lon": 35.243,
+   "k": "district",
+   "acc": 2
+  },
+  {
+   "ar": "جنوب إسرائيل",
+   "en": "South",
+   "lat": 31.15,
+   "lon": 34.8,
+   "k": "region",
+   "acc": 3,
+   "r": 45
+  },
+  {
+   "ar": "وسط إسرائيل",
+   "en": "Centre",
+   "lat": 32.0,
+   "lon": 34.87,
+   "k": "region",
+   "acc": 3,
+   "r": 25
+  },
+  {
+   "ar": "شمال إسرائيل",
+   "en": "North",
+   "lat": 32.8,
+   "lon": 35.3,
+   "k": "region",
+   "acc": 3,
+   "r": 35
+  },
+  {
+   "ar": "النقب",
+   "en": "Negev",
+   "lat": 31.0,
+   "lon": 34.85,
+   "k": "region",
+   "acc": 3,
+   "r": 45
+  },
+  {
+   "ar": "الجليل الأعلى",
+   "en": "Upper Galilee",
+   "lat": 33.03,
+   "lon": 35.45,
+   "k": "region",
+   "acc": 3,
+   "r": 15
+  },
+  {
+   "ar": "الجليل",
+   "en": "Galilee",
+   "lat": 32.87,
+   "lon": 35.35,
+   "k": "region",
+   "acc": 3,
+   "r": 25
+  },
+  {
+   "ar": "وادي عارة",
+   "en": "Wadi Ara",
+   "lat": 32.5,
+   "lon": 35.1,
+   "k": "region",
+   "acc": 3,
+   "r": 10
+  },
+  {
+   "ar": "مرج بن عامر",
+   "en": "Jezreel valley",
+   "lat": 32.6,
+   "lon": 35.25,
+   "k": "region",
+   "acc": 3,
+   "r": 15
+  },
+  {
+   "ar": "غلاف غزة",
+   "en": "Gaza envelope",
+   "lat": 31.45,
+   "lon": 34.58,
+   "k": "region",
+   "acc": 3,
+   "r": 15
+  },
+  {
+   "ar": "شمال الضفة",
+   "en": "North West Bank",
+   "lat": 32.3,
+   "lon": 35.22,
+   "k": "region",
+   "acc": 3,
+   "r": 20
+  },
+  {
+   "ar": "خليج حيفا",
+   "en": "Haifa bay",
+   "lat": 32.83,
+   "lon": 35.05,
+   "k": "region",
+   "acc": 3,
+   "r": 8
   }
  ]
 }
