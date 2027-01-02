@@ -6,6 +6,11 @@ S = open(os.path.join(ROOT, 'index.html'), encoding='utf-8').read(); bad = []
 if S.count('h=frBare(h);') < 2: bad.append('the readers do not drop vowel marks before reading a headline')
 if 'رصد تسرب' in S: bad.append('a cell states a radiation leak in our own words')
 if "if(FRX_NEG.test(h))return {st:'o'" not in S: bad.append('a denial no longer rules a leak out')
+# fixed cells (owner, 2 Jan 2027): a lamp only, never a sentence of ours; the drawer shows the source's own words
+m = re.search(r'const mk=k=>`<div class="mk.*?</div>`;', S, re.S)
+if not m or 'q.v' in m.group(0): bad.append('a fixed cell writes a conclusion of ours')
+elif "x.st!=='o'&&x.st!=='n'" not in m.group(0): bad.append('a denial lights the lamp of a cell')
+if 'بلا أي إضافة من المنصة' not in S: bad.append('the drawer no longer says that the words are the sources\' own')
 i, j = S.find('const FRV={'), S.find('function frVit(side,k)'); a, b = S.find("const FRX_K="), S.find('function frX(side,k)')
 if min(i, j, a, b) < 0: bad.append('the readers were not found')
 elif shutil.which('node'):
