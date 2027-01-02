@@ -33,7 +33,7 @@ def good(h): return len(h.split()) >= 6 and KEY.search(h) and not SKIP.search(h)
 now = datetime.now(timezone.utc)
 try: _OLD = json.load(open(OUT, encoding="utf-8"))
 except Exception: _OLD = {}
-old = _OLD.get("items", []); PROMO = _OLD.get("promo", []); HELD = _OLD.get("held", [])
+old = _OLD.get("items", []); PROMO = [x for x in _OLD.get("promo", []) if x.get("s") in {v[0] for v in CH.values()}]; HELD = [x for x in _OLD.get("held", []) if x.get("s") in {v[0] for v in CH.values()}]
 for _o in old: _o["h"] = untash(_o.get("h", ""))
 for _x in old:
     if is_promo(_x.get("h", "")): note(PROMO, _x["h"], _x.get("s"), _x.get("t"))

@@ -104,6 +104,8 @@ def main():
     except Exception: items = []
     try: old = json.load(open("events.json", encoding="utf-8")).get("items", [])
     except Exception: old = []
+    from approved_sources import keep_events; from ir_common import ir_channels
+    old = keep_events(old, {c["name"] for c in ir_channels()})   # what a removed source had reported leaves the map
     ev, unplaced, nokind, skipped = build(items, now)
     have = {e["id"] for e in ev}
     for e in old:   # keep what was already placed for 72 h, re-checked against the current rules (a rule that no longer reads it as an event drops it)

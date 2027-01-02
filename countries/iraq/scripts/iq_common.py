@@ -4,18 +4,11 @@ import re
 from fetch_ticker import BAN as BASE_BAN, HOUSRC
 from fetch_civil import TG, iso
 
-CHANNELS = [
-    {"ch": "alhadath_brk", "name": "الحدث", "tier": 2, "brk": True},
-    {"ch": "AlHadath", "name": "الحدث", "tier": 2, "brk": False},
-    {"ch": "AlArabiya", "name": "العربية", "tier": 2, "brk": False},
-    {"ch": "ajanews", "name": "الجزيرة", "tier": 2, "brk": False},
-    {"ch": "asharqnews", "name": "الشرق", "tier": 2, "brk": False},
-    {"ch": "france24_ar", "name": "فرانس 24", "tier": 2, "brk": False},
-    {"ch": "dwarabic", "name": "DW عربية", "tier": 2, "brk": False},
-]
+# owner, 2 Jan 2027: the news sources of every room are exactly Yemen's shared list (control.json → news_policy.telegram_channels), nothing added
+# here; the names he approved are in scripts/approved_sources.py and a channel outside them does not pass the gate
+from fetch_ticker import channels
 def iq_channels():
-    from banned_sources import banned as _b
-    return [dict(c) for c in CHANNELS if not _b(c["ch"], c["name"])]
+    return channels()
 
 # armed-faction and Iranian state outlets are not a source (same principle as the Houthi filter)
 IQ_BAN = re.compile(r"صابرين\s*نيوز|تسنيم|فارس نيوز|وكالة فارس|برس\s*تي\s*في|press\s*tv|قناة العالم|المسيرة|الميادين|المنار|الاتجاه|النجباء|كتائب حزب الله تقول", re.I)
