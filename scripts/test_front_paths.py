@@ -19,5 +19,9 @@ if 'if(window.RQFRONT)return;' not in body('go'): bad.append('a room opens from 
 if "FRVR=['palestine','iran','vital']" not in S: bad.append('the board forgets what is older than the tickers')
 mk = S[S.index('const mk=k=>'):S.index('const side=(k,f,n)')]
 if "${t?' lit':''}" not in mk or 'filter(x=>x.h&&x.t' not in mk or 'q.v' in mk: bad.append('a sector without a report is shown as a state')
+# the map key (owner, 2 Jan 2027) lists what the map really draws: the icons come from the map's own set, and both buttons open it
+g = body('frGuide') if 'function frGuide(' in S else ''
+if 'frIconImg(' not in g or 'FRI.iran.EVK' not in g or 'FRI.palestine.EVK' not in g: bad.append('the map key no longer follows the icons of the map')
+if S.count('class="frgd') < 2: bad.append('the map key has no button')
 print('FAIL ' + '; '.join(bad) if bad else 'ok')
 sys.exit(1 if bad else 0)
