@@ -9,7 +9,7 @@ def chk(n, c):
 chk("saada item passes", not F.BAN.search("وسائل إعلام تابعة لأنصار الله الحوثيين: هجوم يستهدف منطقة آل الصيفي بمديرية سحار في صعدة"))
 chk("wording alone never bans (vetted sources)", not F.BAN.search("العدو السعودي يقصف صعدة"))
 chk("wording filter can be restored", (setattr(F.BAN,"BAN_TEXT",True), bool(F.BAN.search("مرتزقة")), setattr(F.BAN,"BAN_TEXT",False))[1])
-chk("Houthi outlet still banned", bool(F.HOUSRC.search("المسيرة نت")))
+chk("an approved channel quoting any outlet passes", not F.owner_rejects("قناة المسيرة: غارات على صنعاء"))
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "countries"); sys.path.insert(0, os.path.join(R, "iran", "scripts")); sys.path.insert(0, os.path.join(R, "lebanon", "scripts"))
 import ir_events as IE, lb_common as LB
 chk("iran: heard sounds is an event", IE.kind("سماع دوي انفجارات في طهران") == "boom" and IE.kind("أنباء عن سماع أصوات قوية في بندر عباس") == "boom")

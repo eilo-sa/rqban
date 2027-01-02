@@ -20,8 +20,6 @@ DEFAULT_CH = [
 ]
 
 # ---- safety filters: baseline in code, ALWAYS active; control.json can only ADD, never weaken ----
-BASE_HOUSRC = (r"26 ?سبتمبر|٢٦ ?سبتمبر|26sep|(?<!طائرات )(?<!طائرة )(?<!زوارق )المسيرة|almasirah|saba\.ye|الثورة نت|althawrah|الساحات|yemen\.ye|"
-               r"أنصار ?الله|ansarollah|ansarallah|يمن ?برس|yemen ?press|صعدة ?نيوز|المسيرة ?نت")
 BASE_BAN = (r"العدو\s*(?:ال)?(?:سعودي|أمريكي|امريكي|إسرائيلي|اسرائيلي|صهيوني|بريطاني|إماراتي|اماراتي)|"
             r"(?:ال)?عدوان\s*(?:ال)?(?:سعودي|أمريكي|امريكي|إماراتي|اماراتي|غاشم)|تحالف\s*العدوان|"
             r"قوى\s*العدوان|دول\s*العدوان|العدوان\s*الغاشم|العدو\s*الصهيوني|الكيان\s*الصهيوني|"
@@ -61,13 +59,16 @@ def channels():
     return out or [dict(x) for x in DEFAULT_CH]
 
 _POL = _news_policy()
-HOUSRC = _compile_many(BASE_HOUSRC, _POL.get("reject_sources_extra"))
+_REJ = _compile_many(r"(?!)", _POL.get("reject_sources_extra"))
+def owner_rejects(t):
+    """only what the owner himself typed in the dashboard. An approved channel quoting any agency or party is published as it is (owner, 2 Jan 2027)."""
+    return bool(_REJ.search(t or ""))
 _BAN_RAW = _compile_many(BASE_BAN, _POL.get("ban_phrases_extra"))
 _NEUTRAL = re.compile(r"أنصار\s*الله")
 
 class _Ban:
     """Owner decision: the sources are vetted, so their wording is never a ban reason; the only job is classifying
-    event / not-event (content_type). Banning is by SOURCE (HOUSRC, banned_sources). Kept as an object so every
+    event / not-event (content_type). Banning is by CHANNEL (approved_sources, banned_sources), never by who a report quotes. Kept as an object so every
     caller (`BAN.search(text)`) stays valid; set BAN_TEXT=True to bring the old wording filter back."""
     BAN_TEXT = False
     def __init__(self, rx): self.rx = rx; self.pattern = rx.pattern

@@ -87,7 +87,7 @@ chk("demonstration is unrest, not a drone", E.kind("مسيرة حاشدة في �
 chk("yemen news not relevant", not KEY.search("غارات على الحديدة وصنعاء وباب المندب"))
 chk("lebanon news relevant", bool(KEY.search("غارة على جنوب لبنان")))
 chk("wording alone is not a ban reason (vetted sources, owner decision)", not banned("العدو السعودي والعدوان الغاشم"))
-chk("hezbollah outlet wording banned", banned("نقلت قناة المنار أن المقاومة الإسلامية استهدفت"))
+chk("an approved channel quoting al-Manar passes (owner, 2 Jan 2027)", not banned("نقلت قناة المنار أن المقاومة الإسلامية استهدفت"))
 chk("neutral text passes", not banned("الجيش اللبناني يعلن انتشاراً جديداً"))
 chk("every seed place inside Lebanon", all(E.gov_of(la, lo) for _, la, lo, _ in [tuple(x) for x in __import__("json").load(open(os.path.join(HERE, "seed_places.json"), encoding="utf-8"))]))
 chk("israeli blast in a south village is placed", (E.locate("تفجير إسرائيلي كبير يهز بلدة زوطر الشرقية في قضاء النبطية") or {}).get("place") == "زوطر الشرقية" and E.kind("الجيش الاسرائيلي نفذ تفجيرا في بلدة زوطر الشرقية") == "blast")

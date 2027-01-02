@@ -1,7 +1,7 @@
 """Occupied-Palestine news policy (owner, 19 Dec 2026). Closed list of trusted outlets (the platform's general Arabic channels);
 the general platform filters apply. Edit the lists here; nothing here touches the other rooms."""
 import re
-from fetch_ticker import BAN as BASE_BAN, HOUSRC
+from fetch_ticker import owner_rejects
 from fetch_civil import TG, iso
 
 # owner, 2 Jan 2027: the news sources of every room are exactly Yemen's shared list (control.json → news_policy.telegram_channels), nothing added
@@ -10,7 +10,9 @@ from fetch_ticker import channels
 def ps_channels():
     return channels()
 
-def banned(t): return bool(BASE_BAN.search(t) or HOUSRC.search(t))
+# Owner, 2 Jan 2027: «أي خبر من مصادرنا المعتمدة حتى لو كان نقلا عن تسنيم أو قناة العالم… نقل الخبر لا يعني حذفه». Who an approved channel quotes never drops its
+# report. Sources are controlled by channel only (approved_sources.py, banned_sources.py); what is left here is the list the owner himself types in the dashboard.
+def banned(t): return owner_rejects(t)
 
 PFX = r"(?<![\w])(?:و|ف)?(?:ب|ل|لل|ك)?"
 KEY = re.compile(PFX + r"(?:غزة|قطاع غزة|الضفة|الضفة الغربية|القدس|الأقصى|الاحتلال|إسرائيل\w*|اسرائيل\w*|الإسرائيلي\w*|تل أبيب|حيفا|عسقلان|أسدود|سديروت|النقب|الجليل|"
