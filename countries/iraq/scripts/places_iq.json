@@ -952,6 +952,15 @@
    "k": "town",
    "acc": 2,
    "src": "OpenStreetMap Nominatim, 2 Jan 2027"
+  },
+  {
+   "ar": "السيبة",
+   "en": "Al-Siba",
+   "lat": 30.3254,
+   "lon": 48.2512,
+   "k": "town",
+   "acc": 2,
+   "src": "OpenStreetMap Nominatim, 2 Jan 2027"
   }
  ]
 }
