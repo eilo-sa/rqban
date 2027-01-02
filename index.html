@@ -520,6 +520,8 @@ const SFX={
  click:()=>tone(2000,.04,{type:'triangle',v:.16}),
  pre:()=>{FRM.duck=Date.now()+6000;[0,.5,1].forEach(a=>{tone(660,.16,{at:a,to:990,type:'triangle',v:.2,lp:3500});tone(990,.22,{at:a+.17,type:'triangle',v:.18,lp:3500})});osc('sine',110,82,0,1.6,{v:.08,a:.05,lp:400})},
  siren:()=>{FRM.duck=Date.now()+6000;for(let i=0;i<2;i++){tone(620,1.1,{at:i*2.2,to:1180,type:'sawtooth',v:.07,lp:1900});tone(1180,1.1,{at:i*2.2+1.1,to:620,type:'sawtooth',v:.07,lp:1900})}},
+ // a zone the camera enters while sirens sound (owner, 2 Jan: «كل منطقة يكون في صوت تنتبه أنه فتح في منطقة ثانية»)
+ zone:()=>{FRM.duck=Date.now()+3500;tone(620,.75,{to:1180,type:'sawtooth',v:.07,lp:1900});tone(1180,.75,{at:.75,to:620,type:'sawtooth',v:.07,lp:1900})},
  tick:()=>tone(1600,.03,{type:'square',v:.08,lp:3000}),
  ping:()=>{tone(1150,1.1,{type:'sine',v:.3,lp:6000});tone(1150,.9,{type:'sine',v:.1,at:.2,lp:6000})},
  whoosh:()=>{nz('brown',.3,2.8,{type:'lowpass',f0:140,fm:320,tm:.75,f1:160,q:.5,v:.08,pk:.7,hold:.74,rel:.18});osc('sine',110,110,.4,2.6,{v:.022,a:1.6,lp:500});osc('sine',164.8,164.8,.4,2.6,{v:.014,a:1.7,lp:500})},
@@ -1379,7 +1381,7 @@ async function frLoad(){try{await frNews()}catch(_){}try{const r=await fetch('pa
   const old=SIRSEEN,oldP=FRPRE;SIR=j;SIR.ld=1;SIR.pre=j.alerts.filter(a=>a.kind==='pre');FRPRE=new Set(SIR.pre.map(a=>a.k));SIR.alerts=j.alerts.filter(a=>a.kind!=='pre'&&a.kind!=='end');SIRSEEN=new Set(SIR.alerts.map(a=>a.k));
   // an early warning (a launch detected, sirens expected within minutes) has its own sound and brings the camera to the warned area
   if(oldP&&window.RQFRONT&&!FRTL.t){const np=SIR.pre.filter(a=>!oldP.has(a.k)&&Date.now()/1e3-a.ts<300);if(np.length&&!SIR.alerts.some(a=>Date.now()/1e3-a.ts<120)){try{SFX.pre()}catch(_){}const P=[];np.forEach(a=>(a.places||[]).forEach(q=>{if(q[1]!=null)P.push([+q[2],+q[1]])}));if(P.length){FRUI=0;FRZ.on=false;const v=frFit(P,160);flyTo(v.lo,v.la,Math.max(40,v.ppd),1200)}}}
-  if(old&&window.RQFRONT&&!FRTL.t){const nw=SIR.alerts.filter(a=>!old.has(a.k)&&Date.now()/1e3-a.ts<300);if(nw.length){try{SFX.siren()}catch(_){}const P=[];nw.forEach(a=>(a.places||[]).forEach(q=>{if(q[1]!=null)P.push([+q[2],+q[1]])}));if(P.length){FRZ.t=0;FRZ.on=false;FRUI=0;frZoneTick()}}}
+  if(old&&window.RQFRONT&&!FRTL.t){const nw=SIR.alerts.filter(a=>!old.has(a.k)&&Date.now()/1e3-a.ts<300);if(nw.length){try{SFX.siren()}catch(_){}FRZS.at=Date.now();const P=[];nw.forEach(a=>(a.places||[]).forEach(q=>{if(q[1]!=null)P.push([+q[2],+q[1]])}));if(P.length){FRZ.t=0;FRZ.on=false;FRUI=0;frZoneTick()}}}
   frBanner();frLog()}catch(_){}}
 // the front camera (owner, 2 Jan: «حركة الكاميرا مع الأحداث»): between events it rests on the whole front; a new siren wave is framed as a whole
 // and held 25 s; an attack is filmed as it happened — both ends in frame while the missile flies the arc, then in on the impact, then back to the front
@@ -1414,12 +1416,15 @@ function frZones(A){const P=[];A.forEach(a=>(a.places||[]).forEach(p=>{if(p[1]!=
  P.forEach(p=>{let z=Z.find(z=>Math.hypot(z.lo-p[2],(z.la-p[1]))<.45);if(!z){z={lo:p[2],la:p[1],P:[]};Z.push(z)}z.P.push(p);z.lo=z.P.reduce((a,q)=>a+q[2],0)/z.P.length;z.la=z.P.reduce((a,q)=>a+q[1],0)/z.P.length});
  return Z.sort((a,b)=>b.P.length-a.P.length)}
 let FRZ={i:-1,t:0,on:false,n:0},FRUI=0;
+// each zone sounds once when the camera reaches it, and again only if a new alert came in it; the first one right after the full siren stays with that siren
+const FRZS={at:0,k:new Set()};
+function frZoneSnd(z,A){if(FRTL.t)return;const N=new Set(z.P.map(p=>p[0])),K=A.filter(a=>(a.places||[]).some(p=>N.has(p[0]))).map(a=>a.k+'|'+z.P[0][0]).filter(k=>!FRZS.k.has(k));if(!K.length)return;K.forEach(k=>FRZS.k.add(k));if(Date.now()-FRZS.at<4500)return;try{SFX.zone()}catch(_){}}
 addEventListener('pointerdown',()=>{if(window.RQFRONT)FRUI=Date.now()},true);addEventListener('wheel',()=>{if(window.RQFRONT)FRUI=Date.now()},{passive:true,capture:true});
 function frZoneTick(){if(!window.RQFRONT||!LIVE||busy||frFly)return;const A=frSirActive();
  if(!A.length){if(FRZ.on){FRZ.on=false;FRZ.i=-1;frHome(3000)}return}
  if(Date.now()-FRUI<20000)return;const Z=frZones(A);if(!Z.length)return;const now=Date.now();
  if(FRZ.on&&now-FRZ.t<8000&&Z.length===FRZ.n)return;FRZ.i=(FRZ.i+1)%Z.length;FRZ.n=Z.length;FRZ.t=now;FRZ.on=true;clearTimeout(frHome.t);
- const z=Z[FRZ.i],v=frFit(z.P.map(p=>[p[2],p[1]]),260);flyTo(v.lo,v.la,Math.max(60,v.ppd),1500);FRZ.z={i:FRZ.i,n:Z.length,top:frTop(z.P)}}
+ const z=Z[FRZ.i];frZoneSnd(z,A);const v=frFit(z.P.map(p=>[p[2],p[1]]),260);flyTo(v.lo,v.la,Math.max(60,v.ppd),1500);FRZ.z={i:FRZ.i,n:Z.length,top:frTop(z.P)}}
 
 function frView(){const lo0=33,lo1=61,la0=24,la1=38.5;if(gw>=900)return {lo:(lo0+lo1)/2+1,la:31.6,ppd:Math.max(6,Math.min((gw-640)/(lo1-lo0+.5),(gh*.72)/(la1-la0)))};return {lo:(lo0+lo1)/2,la:(la0+la1)/2,ppd:Math.max(3,Math.min(gw/(lo1-lo0+4),(gh*.62)/(la1-la0+3)))}}
 // ---- the front's background beat (owner, 2 Jan 2027: «الأول كان جيد لكن الصوت البشري…» then «ركبه»): «Dark Trap Beat» by Adi Rambo, CC BY 3.0
