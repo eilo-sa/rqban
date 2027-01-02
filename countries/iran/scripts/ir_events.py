@@ -56,6 +56,7 @@ def kind(text):
     """Event kind or None. A statement / stance / meeting is never an event unless a live incident word is in it."""
     t = norm(text)
     if SUMMARY.search(t): return None
+    if re.search(r"(?:جهود|عمليات|اعمال)\s+(?:فرق\s+)?(?:ال)?(?:انقاذ|اسعاف|بحث)", t) and re.search(r"مشاهد|صور|فيديو|لقطات", t): return None   # 2 Jan 2027: «الهلال الأحمر… مشاهد… جهود فرق الإنقاذ في مواقع تعرضت لضربات في طهران ومشهد»: rescue footage of strikes already on the map
     if re.search(r"(?:الضربه|الهجوم|الانفجار|الاستهداف|الغاره)\s+(?:\S+\s+){0,3}?(?:كان|كانت)\s", t): return None   # 1 Jan: «أكسيوس: الضربة في مشهد كانت محاولة اغتيال…»: what a reported strike was, not a new incident
     if TOLL.search(t) and not FOREIGN.search(t): return "strike"   # «مقتل 3 في الهجمات التي استهدفت مبنى في تبريز»: the strike told with its toll (2 Jan); merge_runs joins it to the earlier report of that place
     if re.search(r"(?:التفجيرات|الانفجارات|الضربات|الهجمات|الغارات)\s+التي\s+(?:وقعت|شهدتها|استهدفت|تعرضت)", t) and re.search(r"^[^:]{2,60}:", t): return None   # 1 Jan: «ترمب: لا أعلم شيئا عن التفجيرات التي وقعت في إيران…»: a speaker on past events, not an incident
