@@ -83,7 +83,7 @@ TALK = re.compile(r"أدان|أدانت|استنكر|استنكرت|ندد|ند�
 # launching side must be inside ITS OWN territory: a Houthi launch cannot sit on a government-held
 # point, so the point is moved to the nearest point of the correct side (within SNAP_MAX degrees).
 import os
-GV = 55  # geocoder version: bump to re-validate every stored event on the next run
+GV = 56  # geocoder version: bump to re-validate every stored event on the next run
 _C = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ctrl.json")))
 HOU_RX = re.compile(r"(?<![\w])(?:و|ف|ب|ل|لل|ك)?(?:ال)?(?:ميليشيا|ميليشيات|مليشيا|مليشيات|جماعة|الجماعة)?\s*(?:ال)?حوثي\w*")
 GOV_RX = re.compile(r"(?<![\w])(?:الجيش الوطني|القوات الحكومية|القوات المشتركة|(?:ال|لل)حكومة|(?:ال|لل)شرعية|(?:ال|لل)مقاومة|ألوية العمالقة|(?:ال|لل)عمالقة|المجلس الانتقالي|الجيش اليمني|قوات التحالف|(?:ال|لل)تحالف|الطيران السعودي|الجيش السعودي)")
@@ -1089,6 +1089,8 @@ def same_incident(a, b):
     # 30 Dec: 'تستهدف حي أم القرى وسط تعز بصاروخ باليستي' (12:51), then 'هجوم إرهابي حوثي بصاروخين باليستيين على مدينة تعز' and 'إصابة أكثر من 40 مدنيا في قصف حوثي بصاروخ باليستي على حي سكني' hours later: the statements and casualty tolls of one ballistic strike on the same city
     if a["type"] == b["type"] == "drone" and dt <= 4 and d <= 5 and all(re.search(r"باليستي", x["title"]) for x in (a, b)) and any(re.search(r"إصابة|اصابة|قتلى|جرحى|ضحايا|حصيلة|شهداء|إرهابي|ارهابي|أعلن|اعلن|تعلن|أدان|ادان|يدين", x["title"]) for x in (a, b)) and not (_nums(a["title"]) and _nums(b["title"]) and not _nums(a["title"]) & _nums(b["title"])) and not (_hoods(a["title"]) and _hoods(b["title"]) and not _hoods(a["title"]) & _hoods(b["title"])): return True
     # 30 Dec: 'سلاح الطيران المسير… استهدف آليات وعناصر للحوثيين في الجبهات الشمالية بمحافظة مأرب' and 'نفذنا في الجبهة الشمالية لمأرب ضربات عبر المسيرات وأعطبنا آليات' an hour later: one drone operation told twice
+    # 2 Jan 2027: 'صددنا هجوما… في الجبهة الشرقية لتعز… في حي ثعبات' and 2.5 h later 'صد هجوم شنته مليشيا الحوثي في الجبهة الشرقية لمدينة تعز': one repulsed attack on one front
+    if a["type"] == b["type"] == "clash" and dt <= 4 and d <= 15 and _front(a["title"]) and _front(a["title"]) == _front(b["title"]) and all(re.search(r"(?:صد|صددنا|تصد|احباط|إحباط|يحبط|كسر|افشال|إفشال)\S*\s+(?:\S+\s+){0,1}?هجوم", x["title"]) for x in (a, b)): return True
     if {a["type"], b["type"]} <= {"air", "drone"} and dt <= 3 and d <= 60 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and all(re.search(r"(?:ال)?مسير(?:ات|ة)|(?:ال)?طيران\s+(?:ال)?مسير", x["title"]) for x in (a, b)) and _front(a["title"]) == _front(b["title"]) and _front(a["title"]) and all(re.search(r"القوات|الجيش|نفذنا|استهدفنا", x["title"]) for x in (a, b)): return True
     # 1 Jan: 'قصف مليشيا الحوثي جامع عقبة بن نافع… أثناء صلاة الجمعة', 'جرحى في قصف… مسجد عقبة بن نافع في حي الجحملية' and 'أطلقت 3 مقذوفات… باتجاه مسجد عقبة بن نافع': one strike on one named mosque
     if dt <= 6 and {a["type"], b["type"]} <= {"clash", "drone", "air"} and d <= 30 + 1.5 * max(a.get("approx") or 0, b.get("approx") or 0) and _named_site(a["title"]) & _named_site(b["title"]): return True
