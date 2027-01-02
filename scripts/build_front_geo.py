@@ -27,6 +27,24 @@ FRG = {"ir": [{"n": ir["AR"].get(f["n"], f["n"]), "c": poly(f["t"], f["c"], .02,
        "ps": {k: poly(ps["CTRL"][k]["t"], ps["CTRL"][k]["c"], .004, 3) for k in ("hou", "gov") if ps["CTRL"].get(k, {}).get("c")},
        "psr": [{"n": ps["AR"].get(f["n"], f["n"]), "c": poly(f["t"], f["c"], .004, 3)} for f in ps["GEO"]["ye"]],
        "cities": [c[:3] + [1] for c in ir["CITIES"] if c[3] == 1 and c[0] != "كرج"] + [c[:3] + [2 if c[3] == 1 else 3] for c in ps["CITIES"] if c[3] <= 2]}   # [name, lon, lat, tier]: 1 Iran, 2/3 occupied Palestine (shown closer in)
+# Iranian cities the news names, matched as whole words (index.html frStrikes): the Iran room's cities, their other spellings, and towns the
+# news names that the room lacks. Abu Musa and the Tunbs are not listed: they are Emirati islands occupied by Iran, never Iranian places.
+ALIAS = {"أرومية": ["أورومية", "اورمية"], "مدينة همدان": ["همدان"], "عبادان": ["آبادان", "أبادان"], "بیرجند": ["بيرجند"], "جرجان": ["غرغان", "كركان"], "خميني شهر": [], "الأهواز": ["أهواز", "الاهواز", "اهواز"], "كرج": [], "ساري": []}
+EXTRA = [["أنديمشك", 48.35, 32.46, ["آنديمشك", "انديمشك"]], ["مامونية", 50.50, 35.31, ["مأمونية"]], ["بارشين", 51.77, 35.52, ["بارتشين", "پارچين"]],
+         ["آبدانان", 47.42, 32.99, ["أبدانان"]], ["قشم", 56.27, 26.95, []], ["جاسك", 57.77, 25.64, []], ["خمين", 50.08, 33.64, []], ["نطنز", 51.92, 33.51, []],
+         ["فوردو", 50.99, 34.88, []], ["بوشهر", 50.84, 28.97, []], ["تشابهار", 60.64, 25.29, ["جابهار", "چابهار", "شابهار"]], ["شاهرود", 54.98, 36.42, []],
+         ["سمنان", 53.39, 35.58, []], ["إيلام", 46.42, 33.64, ["ايلام"]], ["ياسوج", 51.59, 30.67, []], ["شهركرد", 50.86, 32.33, []], ["بجنورد", 57.33, 37.47, []],
+         ["مهاباد", 45.72, 36.76, []], ["كنارك", 60.40, 25.43, []], ["بندر لنجة", 54.88, 26.56, []], ["خارك", 50.32, 29.26, ["جزيرة خرج"]], ["كيش", 53.98, 26.53, []],
+         ["أصفهان", 51.68, 32.65, ["اصفهان"]], ["شيراز", 52.53, 29.59, []], ["مشهد", 59.57, 36.30, []], ["إسلام شهر", 51.23, 35.55, ["اسلامشهر"]],
+         ["ورامين", 51.65, 35.32, []], ["بندر ماهشهر", 49.19, 30.56, ["ماهشهر"]], ["أميدية", 49.66, 30.75, []], ["سنندج", 46.99, 35.31, []], ["قصر شيرين", 45.58, 34.52, []]]
+irc = {}
+for c in ir["CITIES"]:
+    irc[c[0]] = [c[0], round(c[1], 3), round(c[2], 3), ALIAS.get(c[0], [])]
+for n, lo, la, al in EXTRA:
+    if n in irc: irc[n][3] = sorted(set(irc[n][3] + al))
+    else: irc[n] = [n, lo, la, al]
+FRG["irc"] = list(irc.values())
+FRG["irp"] = [ir["AR"].get(f["n"], f["n"]) for f in ir["GEO"]["ye"]]
 js = "const FRG=" + json.dumps(FRG, ensure_ascii=False, separators=(",", ":")) + ";"
 p = os.path.join(ROOT, "index.html"); s = open(p, encoding="utf-8").read()
 s, n = re.subn(r"(?m)^const FRG=.*;$", lambda _: js, s)
