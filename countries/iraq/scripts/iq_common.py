@@ -11,7 +11,8 @@ def iq_channels():
     return channels()
 
 # armed-faction and Iranian state outlets are not a source (same principle as the Houthi filter)
-IQ_BAN = re.compile(r"صابرين\s*نيوز|تسنيم|فارس نيوز|وكالة فارس|برس\s*تي\s*في|press\s*tv|قناة العالم|المسيرة|الميادين|المنار|الاتجاه|النجباء|كتائب حزب الله تقول", re.I)
+# an outlet is matched by its name as an outlet, never by an everyday word: «العالم» (the world), «المسيرة» (the drone) and «أركان/اختبارنا» dropped real news until 2 Jan 2027
+IQ_BAN = re.compile(r"صابرين\s*نيوز|تسنيم|فارس نيوز|وكالة فارس|برس\s*تي\s*في|press\s*tv|(?:قناة|شبكة|تلفزيون|إذاعة|موقع)\s+(?:العالم|المسيرة|الميادين|المنار|الاتجاه)(?![\u0621-\u064A])|^\W*(?:المسيرة|الميادين|المنار)\s*:|النجباء|كتائب حزب الله تقول", re.I)
 _N = str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ى": "ي", "ة": "ه"})
 def _nz(x): return re.sub(r"[ً-ٰٟـ]", "", x).translate(_N)
 def banned(t): return bool(BASE_BAN.search(t) or IQ_BAN.search(t) or HOUSRC.search(t))

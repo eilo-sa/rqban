@@ -12,16 +12,18 @@ OUT = "region.json"; ST = "region.state"; VOUT = "vital.json"
 # the front's vital sectors (owner, 2 Jan 2027): nuclear sites, oil and gas, ports, power and water, bridges and railways, aviation, shipping. The rooms' tickers hold
 # only their newest 80 items — six hours on a busy day — so a closed airport or a destroyed bridge was forgotten and the board said «لا بلاغات». Kept here for the full
 # 24 hours, from the same approved channels and the same pages; the page itself judges what each report means (frVitOne)
-VITAL = re.compile(r"نفط|مصفا[ةه]|مصافي|(?<![\u0621-\u064A])(?:ال|لل|و|ب)*غاز(?![\u0621-\u064A])|بتروكيماو|وقود|ميناء|موانئ|مرفأ|كهرباء|الكهربائي|تحلية|محط(?:ة|ات) (?:ال)?(?:مياه|توليد)|جسر|جسور|سكك|قطار|هرمز(?!غان)|ناقل[ةتا]|سفين|سفن|الملاحة|المجال الجوي|الأجواء|أجواء|مطار|الرحلات|حركة الطائرات|نووي|مفاعل|تخصيب|فوردو|نطنز|[أآا]راك(?![\u0621-\u064A])|خنداب|بارتشين|بارشين|خارك|عسلوية|بارس الجنوبي|بازان|ليفياثان|ديمونا|سوريك")
-VSIDE = re.compile(r"إيران|طهران|إسرائيل|الاحتلال|تل أبيب|بن غوريون|حيفا|أسدود|إيلات|عسقلان|الخضيرة|ديمونا|سوريك|هرمز|ناقل|الخليج|الحرس الثوري|فوردو|نطنز|أصفهان|بوشهر|تبريز|أورومية|مشهد|شيراز|الأهواز|عبادان|بندر عباس|خوزستان|كرمانشاه|خارك|عسلوية|مهرآباد")
+VITAL = re.compile(r"نفط|مصفا[ةه]|مصافي|(?<![\u0621-\u064A])(?:ال|لل|و|ب)*غاز(?![\u0621-\u064A])|بتروكيماو|وقود|ميناء|موانئ|مرفأ|كهرباء|الكهربائي|تحلية|محط(?:ة|ات) (?:ال)?(?:مياه|توليد)|جسر|جسور|سكك|قطار|هرمز(?!غان)|ناقل[ةتا]|سفين|سفن|الملاحة|المجال الجوي|الأجواء|أجواء|مطار|الرحلات|حركة الطائرات|نووي|مفاعل|تخصيب|فوردو|نطنز|[أآا]راك(?![\u0621-\u064A])|خنداب|بارتشين|بارشين|خارك|عسلوية|بارس الجنوبي|بازان|ليفياثان|ديمونا|سوريك"
+    r"|نترنت|بلوكس|شبك(?:ة|ات) (?:ال)?(?:اتصال|هاتف|محمول)|خدم(?:ة|ات) (?:ال)?(?:اتصال|هاتف)|الاتصالات (?:الهاتفية|الخلوية|الدولية)|إشعاع|مشع[ةه]?(?![\u0621-\u064A])|جنود الاحتياط|قوات الاحتياط|الاحتياط(?![\u0621-\u064A])|التعبئة العامة|تشويش|سيبراني|هجوم إلكتروني|هجمات إلكترونية|قراصنة|GPS|تحديد المواقع"
+    r"|خامنئي|اغتيال|اغتال|(?:مقتل|استشهاد|تصفية|قتل).{0,60}(?:قائد|وزير|نائب|أمين|مستشار|ممثل|رئيس|قادة|مسؤول|جنرال|علماء|المرشد)|(?:منظوم|أنظمة|ترسانة|منصات|منصة|بطاري|مخازن|مخزون|مستودعات|مجموعة|قواعد|مواقع|مدن)\S* .{0,20}(?:صواريخ|صاروخ|الباليستي|الدفاع)|القبة الحديدية")
+VSIDE = re.compile(r"خامنئي|الاحتياط|إشعاع|إيران|طهران|إسرائيل|الاحتلال|تل أبيب|بن غوريون|حيفا|أسدود|إيلات|عسقلان|الخضيرة|ديمونا|سوريك|هرمز|ناقل|الخليج|الحرس الثوري|فوردو|نطنز|أصفهان|بوشهر|تبريز|أورومية|مشهد|شيراز|الأهواز|عبادان|بندر عباس|خوزستان|كرمانشاه|خارك|عسلوية|مهرآباد")
 try:
     from content_type import classify, ticker_rules, strip_decor
     from promo import is_promo
     INC = ticker_rules("iran")[0]
 except Exception as _e: classify = None; print("vital rules:", type(_e).__name__)
-def vital(name, post, t, raw):
+def vital(name, post, t, raw):   # the channel is an approved source: what it quotes, and from whom, never drops its report
     h = text(raw)
-    if not classify or len(h) < 20 or not VITAL.search(h) or not VSIDE.search(h) or banned(h) or is_promo(h) or classify(h, INC)[0] != "news": return None
+    if not classify or len(h) < 20 or not VITAL.search(h) or not VSIDE.search(h) or is_promo(h) or classify(h, INC)[0] != "news": return None
     return {"id": hashlib.sha1(post.encode()).hexdigest()[:12], "t": t, "s": name, "h": strip_decor(h)[:600], "url": "https://t.me/" + post}
 OFF = {"SaudiDCD": ("الدفاع المدني السعودي", "SA"), "QatarNewsAgency": ("وكالة الأنباء القطرية", "QA")}
 def page(ch, before=None):
@@ -64,8 +66,8 @@ if __name__ == "__main__":
     except Exception: old = {}
     try: state = json.load(open(ST, encoding="utf-8"))
     except Exception: state = {}
-    if "vit" not in state:   # first run with the vital sectors: the last 24 hours are read again, once
-        state = {"raw": state.get("raw", [])}
+    if state.get("max:vk") != 2:   # first run with the vital sectors: the last 24 hours are read again, once
+        state = {"raw": state.get("raw", []), "vit": state.get("vit", []), "max:vk": 2}
     dirty = [0]; vit = {x["id"]: x for x in state.get("vit", []) if x.get("s") in {c["name"] for c in ir_channels()}}; by = {x["id"]: x for x in state.get("raw", [])}; ok = 0
     def first(ch):
         try: return page(ch)

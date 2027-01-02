@@ -20,7 +20,7 @@ DEFAULT_CH = [
 ]
 
 # ---- safety filters: baseline in code, ALWAYS active; control.json can only ADD, never weaken ----
-BASE_HOUSRC = (r"26 ?سبتمبر|٢٦ ?سبتمبر|26sep|المسيرة|almasirah|saba\.ye|الثورة نت|althawrah|الساحات|yemen\.ye|"
+BASE_HOUSRC = (r"26 ?سبتمبر|٢٦ ?سبتمبر|26sep|(?<!طائرات )(?<!طائرة )(?<!زوارق )المسيرة|almasirah|saba\.ye|الثورة نت|althawrah|الساحات|yemen\.ye|"
                r"أنصار ?الله|ansarollah|ansarallah|يمن ?برس|yemen ?press|صعدة ?نيوز|المسيرة ?نت")
 BASE_BAN = (r"العدو\s*(?:ال)?(?:سعودي|أمريكي|امريكي|إسرائيلي|اسرائيلي|صهيوني|بريطاني|إماراتي|اماراتي)|"
             r"(?:ال)?عدوان\s*(?:ال)?(?:سعودي|أمريكي|امريكي|إماراتي|اماراتي|غاشم)|تحالف\s*العدوان|"

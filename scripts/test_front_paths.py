@@ -16,5 +16,8 @@ if 'frWaves()' not in traj or 'PG.forEach' not in traj: bad.append('frTraj no lo
 card = body('card')
 if 'F=!!window.RQFRONT' not in card or "$('lvg').hidden=F" not in card: bad.append('the front card points to a room again')
 if 'if(window.RQFRONT)return;' not in body('go'): bad.append('a room opens from the front')
+if "FRVR=['palestine','iran','vital']" not in S: bad.append('the board forgets what is older than the tickers')
+mk = S[S.index('const mk=k=>'):S.index('const side=(k,f,n)')]
+if 'esc(q.v)' not in mk or 'q.v||q.no0' not in mk: bad.append('a sector without a report is shown as a state')
 print('FAIL ' + '; '.join(bad) if bad else 'ok')
 sys.exit(1 if bad else 0)
