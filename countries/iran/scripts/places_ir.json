@@ -1312,6 +1312,15 @@
    "lon": 50.17,
    "k": "facility",
    "acc": 2
+  },
+  {
+   "ar": "ميناب",
+   "en": "Minab",
+   "lat": 27.1506,
+   "lon": 57.0753,
+   "k": "city",
+   "acc": 2,
+   "src": "OpenStreetMap Nominatim, 2 Jan 2027"
   }
  ]
 }
